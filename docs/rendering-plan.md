@@ -10,7 +10,7 @@ fork. Code that is no longer needed, such as the old renderers, is deleted.
 |-|-|
 |Goal|Modernise the game: widescreen, higher frame rates, HD assets and text. Game code changes as needed.|
 |Colour accuracy|Translucency is blended in RGB on the GPU. Small differences from the 8-bit palette blends are accepted, and the golden-frame tolerances measure them.|
-|Graphics API|SDL3's GPU API: Vulkan on Windows and Linux, D3D12 where Vulkan drivers are poor, Metal on the Mac. Shaders are HLSL, compiled with SDL_shadercross, also at run time for mods.|
+|Graphics API|SDL3's GPU API: Vulkan on Windows and Linux, D3D12 where Vulkan drivers are poor, Metal on the Mac. M1's shaders are GLSL, compiled ahead of time to SPIR-V and MSL (glslangValidator, spirv-cross). D3D12 needs DXIL, from dxc or SDL_shadercross, which can also compile mods' shaders at run time.|
 |Old renderers|D2Gdi, D2DDraw, D2Glide, D2Direct3D, D2OpenGL and D2Rave are deleted once the GPU renderer covers them. D2Uni (software) stays as the fallback and the test reference, ported to Windows.|
 |Minimum hardware|Vulkan 1.1, D3D12 feature level 11_1 or Metal (roughly 2013 and later). Anything older runs the software renderer.|
 |Multiplayer|Redivivus clients only. Server-side changes are allowed, such as how far out the map loads for widescreen.|
@@ -18,7 +18,7 @@ fork. Code that is no longer needed, such as the old renderers, is deleted.
 |Fonts|A free font that looks like the original by default, rendered from outlines. The original look stays available as an override.|
 |HD art|A loader for replacement art, plus batch tools to export every original frame and import upscaled art.|
 |Tests|CI renders in software (lavapipe for Vulkan, WARP for D3D12) on synthetic traces. Traces made from game data are made locally and not committed.|
-|Location|New code in `Redivivus/Render/`. The GPU renderer is video mode 8, `-gpu`, until it becomes the default.|
+|Location|New code in `Redivivus/Render/`. The GPU renderer is chosen with `-gpu`, until it becomes the default. It takes the software renderer's row (mode 2), not a new mode 8, so the game gives it the software inputs without changes elsewhere.|
 
 ## Milestones
 
@@ -26,16 +26,23 @@ fork. Code that is no longer needed, such as the old renderers, is deleted.
 renderer with golden-frame comparison, a synthetic trace and CI tests. See
 [Redivivus/Render/Trace/README.md](../Redivivus/Render/Trace/README.md).
 
-**M1: the GPU renderer, at parity.**
-- A new renderer table in `Redivivus/Render/Gpu/`.
-- Each frame's draws are recorded in order and merged into batches where neighbouring draws share
-  state.
-- Sprites and tiles are stored as 8-bit index textures in atlases. The shader applies the remap
-  table, then the palette, so lighting and colour tints stay exact.
-- The final pass scales the image to the window. Gamma is a shader setting, and the screenshot slot
-  reads the frame back from the GPU.
-- The Bink and Smacker videos become GPU textures.
-- The replay's `--compare` against D2Uni is the acceptance test.
+**M1: the GPU renderer, at parity (done on Linux; Metal unverified).** See
+[Redivivus/Render/Gpu/README.md](../Redivivus/Render/Gpu/README.md).
+- A renderer table in `Redivivus/Render/Gpu/`, chosen with `-gpu`.
+- Each frame's draws are recorded in order, one instance each, and drawn in batches that share a
+  blend state.
+- Sprites and tiles are index textures in an atlas. The shader applies the remap, light and gamma
+  tables, then the palette, as the software blitters do, including the floor and wall light ramps.
+- Only the blends differ from D2Uni: they are RGB, not the 8-bit tables. On the synthetic trace,
+  every other pixel is identical and no pixel is more than 37 out of 255 away.
+- The frame is scaled into the window and read back for screenshots and traces. Bink is presented
+  as its own frame; Smacker frames are drawn as images.
+- The replay's `--compare` against D2Uni's golden frames is the acceptance test, in Linux CI on
+  lavapipe.
+
+Still open from M1: D3D12 (DXIL shaders) and Windows, which belong with M2; running Metal on a
+Mac; gamma and contrast in the shader; the sharp scale mode; and trying Bink, Smacker and a real game
+session, which need the game's data.
 
 **M2: drop the old renderers.** Delete the six modules, the original video setup tool's renderer
 choices and the switches that select them. Port D2Uni's SDL back end to Windows as the fallback.

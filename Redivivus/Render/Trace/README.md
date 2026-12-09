@@ -35,12 +35,15 @@ Replay, inspect, compare:
 ./diablo2 --replay town.d2rt --compare golden/ --tolerance 4 --max-bad 0.001
 ./diablo2 --replay town.d2rt --frames 100-120 --out frames/
 ./diablo2 --replay town.d2rt --renderer gl                 # D2OpenGL instead of the software renderer
+./diablo2 --replay town.d2rt --renderer gpu                # the GPU renderer (Redivivus/Render/Gpu)
 ./diablo2 --replay town.d2rt --live 40                     # in a window, 40 ms a frame
 ./diablo2 --trace-dump town.d2rt                           # the records by kind (D2_TRACE_DUMP_ALL=1: each)
 ./diablo2 --synth-trace synth.d2rt                         # the test trace, no game data
 ```
 
-The replay runs headless (SDL's dummy video driver) unless `--live` is given. Frames are read
+The replay runs headless unless `--live` is given: SDL's dummy video driver, or its offscreen one
+for the GPU renderer. With `--renderer gpu` and no GPU device, the replay stops with status 3
+rather than fall back to D2Uni. Frames are read
 back through the renderer's own screenshot slot, `GetBackBuffer`, so every renderer is captured the
 same way. `--compare` reports, per frame, how many pixels differ by more than `--tolerance` in any
 channel. A frame fails when that share is above `--max-bad` (default 0: every pixel within the
@@ -68,6 +71,10 @@ implements:
 Partway through, it changes the palette (a call) and the palette tables' contents (no call, as the
 game does: the renderer reads the tables through the pointers it was given).
 
+The palette is a colour cube and a grey ramp. The tables are built from it as the game's `.pl2`
+files are: each blend or light-level entry is the palette colour nearest to the RGB result. That
+makes the GPU renderer's RGB blends comparable with D2Uni's 8-bit ones.
+
 The script checks four things:
 
 1. The replay through D2Uni matches `test/golden/synth` exactly.
@@ -75,6 +82,9 @@ The script checks four things:
    misses nothing the software renderer uses.
 3. A trace started at frame 3 replays on its own.
 4. A wrong golden frame fails.
+5. The GPU renderer draws the same frames, every pixel within 40 (the blends' rounding). With no
+   GPU device this is skipped, unless `D2_GPU_TEST=require` (Linux CI). `D2_GPU_TEST=warn`
+   (macOS CI) reports a difference without failing.
 
 ## Format
 

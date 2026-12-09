@@ -57,36 +57,101 @@ public:
 
 // ---- the data ----
 
+// The palette: index 0 black, then a 6x6x6 colour cube (its channel order by variant, so a
+// palette change moves every colour), then a grey ramp. Dense enough that the tables below, built
+// as the game's .pl2 tables are (each entry the nearest colour to an RGB result), stay close to
+// that RGB result: the GPU renderer, which blends in RGB, is compared against them.
 std::vector<uint8_t> MakePalette(int nVariant) {
-    std::vector<uint8_t> p(256 * 4);
-    for (int i = 0; i < 256; i++) {
-        p[i * 4 + 0] = (uint8_t)(i + nVariant * 40);       // red
-        p[i * 4 + 1] = (uint8_t)((i * 3) ^ (nVariant * 17)); // green
-        p[i * 4 + 2] = (uint8_t)(255 - i);                  // blue
-        p[i * 4 + 3] = 0;
+    std::vector<uint8_t> p(256 * 4, 0);
+    for (int i = 1; i < 256; i++) {
+        uint8_t c[3];
+        if (i <= 216) {
+            int n = i - 1;
+            c[0] = (uint8_t)(n % 6 * 51);
+            c[1] = (uint8_t)(n / 6 % 6 * 51);
+            c[2] = (uint8_t)(n / 36 * 51);
+        } else {
+            c[0] = c[1] = c[2] = (uint8_t)((i - 216) * 255 / 39);
+        }
+        for (int k = 0; k < 3; k++) {
+            p[(size_t)i * 4 + (size_t)k] = c[(k + nVariant) % 3];
+        }
     }
-    p[0] = p[1] = p[2] = 0; // index 0 black, as the game's palettes
     return p;
 }
 
-std::vector<uint8_t> MakeTable(int nIndex, int nVariant) {
+uint8_t Nearest(const std::vector<uint8_t> & pal, int r, int g, int b) {
+    r = r < 0 ? 0 : r > 255 ? 255 : r;
+    g = g < 0 ? 0 : g > 255 ? 255 : g;
+    b = b < 0 ? 0 : b > 255 ? 255 : b;
+    int nBest = 0x7FFFFFFF;
+    int nIndex = 0;
+    for (int i = 0; i < 256; i++) {
+        int dr = pal[(size_t)i * 4] - r;
+        int dg = pal[(size_t)i * 4 + 1] - g;
+        int db = pal[(size_t)i * 4 + 2] - b;
+        int d = dr * dr + dg * dg + db * db;
+        if (d < nBest) {
+            nBest = d;
+            nIndex = i;
+        }
+    }
+    return (uint8_t)nIndex;
+}
+
+// Table nIndex for the palette of variant nPalette, laid out as the game's .pl2 file has them
+// (D2WinPalette.cpp): 0-2 the 75%, 50% and 25% blends, 3-34 the 32 light levels, 35-50 the
+// inverse colours, 51 the selection shift, 52-64 the text colour shifts, 65 additive, 66
+// multiplicative, 67 the larger component, 68 darkened, 69 the 39 bytes of text colours, 70 the
+// brightened menu and 71 the red tones. A 256x256 table is indexed [src + dst * 256]. nVariant
+// changes the remaps (the light levels are tinted), never the blends.
+std::vector<uint8_t> MakeTable(int nIndex, int nPalette, int nVariant) {
+    std::vector<uint8_t> pal = MakePalette(nPalette);
     uint32_t nSize = PaletteTableSize(nIndex);
     std::vector<uint8_t> t(nSize);
-    if (nSize == 0x10000) {
-        // 256x256: [src * 256 + dst], a weighted mix that differs by table.
-        int nWeight = 1 + nIndex % 3;
-        for (int s = 0; s < 256; s++) {
-            for (int d = 0; d < 256; d++) {
-                t[(size_t)s * 256 + d] = (uint8_t)((s * nWeight + d * (4 - nWeight)) / 4 + nVariant);
+    auto blend = [&](auto fn) {
+        // [src + dst * 256]: the nearest colour to fn of the two, channel by channel.
+        for (int d = 0; d < 256; d++) {
+            for (int s = 0; s < 256; s++) {
+                int c[3];
+                for (int k = 0; k < 3; k++) {
+                    c[k] = fn((int)pal[(size_t)s * 4 + (size_t)k], (int)pal[(size_t)d * 4 + (size_t)k]);
+                }
+                t[(size_t)d * 256 + (size_t)s] = Nearest(pal, c[0], c[1], c[2]);
             }
         }
-    } else if (nIndex >= 3 && nIndex <= 51) {
-        // The light levels: index 3 darkest, 34 and up full.
-        int nLevel = nIndex - 3 > 31 ? 31 : nIndex - 3;
+    };
+    auto remap = [&](auto fn) {
         for (int i = 0; i < 256; i++) {
-            t[(size_t)i] = (uint8_t)(i * nLevel / 31);
+            int c[3];
+            for (int k = 0; k < 3; k++) {
+                c[k] = fn((int)pal[(size_t)i * 4 + (size_t)k], k);
+            }
+            t[(size_t)i] = Nearest(pal, c[0], c[1], c[2]);
         }
+    };
+    if (nIndex <= 2) {
+        int nWeight = 3 - nIndex; // quarters of the source: 75%, 50%, 25%
+        blend([&](int s, int d) { return (s * nWeight + d * (4 - nWeight) + 2) / 4; });
+    } else if (nIndex <= 34) {
+        int nLevel = nIndex - 3;
+        remap([&](int c, int k) { return c * nLevel / 31 + (nVariant && k == 0 ? nLevel : 0); });
+    } else if (nIndex <= 50) {
+        remap([&](int c, int k) { return 255 - c + (nIndex - 35) * (k == 1 ? 4 : 0); });
+    } else if (nIndex == 65) {
+        blend([](int s, int d) { return s + d; });
+    } else if (nIndex == 66) {
+        blend([](int s, int d) { return s * d / 255; });
+    } else if (nIndex == 67) {
+        blend([](int s, int d) { return s > d ? s : d; });
+    } else if (nIndex == 68) {
+        remap([](int c, int) { return c / 2; });
+    } else if (nIndex == 70) {
+        remap([](int c, int) { return c * 170 / 100; });
+    } else if (nIndex == 71) {
+        remap([](int c, int k) { return k == 0 ? c : 0; });
     } else {
+        // 51-64 and 69: remaps with no colour meaning (a renderer looks them up, never blends).
         for (uint32_t i = 0; i < nSize; i++) {
             t[i] = (uint8_t)(i * 5 + nIndex * 11 + nVariant);
         }
@@ -295,16 +360,16 @@ int SynthMain(const char * szPath) {
         w.U64(t.Blob(BLOB_PALETTE, MakePalette(nVariant)));
         t.Emit(OP_SET_PALETTE, w);
     };
-    auto tables = [&](bool bCall, int nVariant) {
+    auto tables = [&](bool bCall, int nPalette, int nVariant) {
         Writer w;
         w.U8(bCall ? 1 : 0);
         for (int i = 0; i < kPaletteTableCount; i++) {
-            w.U64(t.Blob(BLOB_TABLE, MakeTable(i, nVariant)));
+            w.U64(t.Blob(BLOB_TABLE, MakeTable(i, nPalette, nVariant)));
         }
         t.Emit(OP_PALETTE_TABLES, w);
     };
     palette(0);
-    tables(true, 0);
+    tables(true, 0, 0);
     t.Ints(OP_SET_GLOBAL_LIGHT, {255, 255, 255});
 
     uint64_t hBall = t.Blob(BLOB_SPRITE, MakeSprite(48, 64, -24, 0, 0x20));
@@ -320,10 +385,12 @@ int SynthMain(const char * szPath) {
     const int kFrames = 6;
     for (int f = 0; f < kFrames; f++) {
         if (f == 3) {
+            // A new act: its palette and the tables made for it, as D2WINPAL_LoadPaletteFiles loads them.
             palette(1);
+            tables(true, 1, 0);
         }
         if (f == 4) {
-            tables(false, 7); // the contents change, no call: the renderer reads them as they are
+            tables(false, 1, 7); // the contents change, no call: the renderer reads them as they are
         }
         t.Ints(OP_BEGIN_SCENE, {1, 0, 0, 0});
         t.Ints(OP_CLEAR_SCREEN, {0});

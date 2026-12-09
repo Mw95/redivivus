@@ -205,9 +205,10 @@ jobs:
             ./build-modern/$t
             echo "::endgroup::"
           done
-          # The render trace recorder and replay (Redivivus/Render/Trace).
+          # The render trace recorder and replay (Redivivus/Render/Trace). The GPU renderer's Metal
+          # shaders are not yet checked on a Mac: a difference there warns, it does not fail.
           echo "::group::render trace tests"
-          sh Redivivus/Render/Trace/test/run-tests.sh "build-modern/Diablo II"
+          D2_GPU_TEST=warn sh Redivivus/Render/Trace/test/run-tests.sh "build-modern/Diablo II"
           echo "::endgroup::"
 
       - name: Check the bundle

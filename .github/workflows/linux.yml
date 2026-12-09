@@ -55,7 +55,8 @@ jobs:
             clang lld cmake ninja-build ccache pkg-config \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev \
             libwayland-dev libxkbcommon-dev wayland-protocols libegl-dev libgl-dev libglu1-mesa-dev \
-            libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev
+            libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev \
+            libvulkan1 mesa-vulkan-drivers
 
       - name: Restore SDL3
         id: sdl3
@@ -106,8 +107,11 @@ jobs:
           done
 
       # The render trace recorder and replay (Redivivus/Render/Trace): a synthetic trace through
-      # the software renderer against its golden frames, and the recorder's round trips.
+      # the software renderer against its golden frames, the recorder's round trips, and the GPU
+      # renderer (Redivivus/Render/Gpu) on Mesa's software Vulkan (lavapipe), which must run here.
       - name: The render trace tests
+        env:
+          D2_GPU_TEST: require
         run: sh Redivivus/Render/Trace/test/run-tests.sh build-linux/diablo2
 
       # The server is headless: d2host, the shared library, the static library and the tests

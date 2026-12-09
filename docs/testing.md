@@ -340,7 +340,10 @@ libd2's. It reports and does not fail the run. On arm64: 13,736 of 13,736 levels
 The modern Linux and macOS builds record what the game draws and replay it through any renderer,
 headless, writing or comparing PNG frames ([Redivivus/Render/Trace/README.md](../Redivivus/Render/Trace/README.md)).
 Their test needs no game data: a synthetic trace through the software renderer against
-`Redivivus/Render/Trace/test/golden/synth`, and the recorder's round trips.
+`Redivivus/Render/Trace/test/golden/synth`, the recorder's round trips, and the GPU renderer
+([Redivivus/Render/Gpu/README.md](../Redivivus/Render/Gpu/README.md)) against the same frames.
+The GPU step needs a Vulkan driver: on Linux without a GPU, Mesa's lavapipe
+(`mesa-vulkan-drivers`).
 
 ```sh
 ninja -C build-linux d2_modern

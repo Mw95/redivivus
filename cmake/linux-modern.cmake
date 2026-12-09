@@ -173,6 +173,9 @@ add_dependencies(d2_modern_objs d2_modern_opengl_built)
 
 file(GLOB _uni_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Source/D2Uni/Src/*.cpp")
 list(FILTER _uni_sources EXCLUDE REGEX "/Source/D2Uni/Src/(dspCore|qdCore)\\.cpp$")
+# The GPU renderer (Redivivus/Render/Gpu), on SDL3's GPU API beside D2Uni; "-gpu" picks it.
+file(GLOB _gpu_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Redivivus/Render/Gpu/*.cpp")
+list(APPEND _uni_sources ${_gpu_sources})
 
 # ---- Win32Posix and the link ----
 # As cmake/mac-modern.cmake, less the Objective-C units (the AppKit menu bar).

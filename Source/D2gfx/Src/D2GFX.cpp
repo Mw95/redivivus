@@ -20,6 +20,9 @@
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Client/Game/Draw.h"
+#if D2_TARGET_CLIENT && D2_BACKEND_POSIX
+#include "Redivivus/Render/Gpu/GpuRenderer.h"
+#endif
 #if D2_RENDER_TRACE
 #include "Redivivus/Render/Trace/RenderTrace.h"
 #endif
@@ -418,6 +421,13 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
     D2GFX_SetupRenderFunctions();
     atexit(thunk_D2GFX_ResetViewport);
     D2RendererFunctionsStrc* pRendererFns = RENDERER_RenderedFunctionsSelector[eRenderedMode];
+#if D2_TARGET_CLIENT && D2_BACKEND_POSIX
+    // The GPU renderer (Redivivus/Render/Gpu) takes the software row when "-gpu" asks for it and a
+    // GPU device can be made: the game then prepares the software renderer's inputs for it.
+    if (eRenderedMode == 2 && Redivivus::Render::Gpu::IsRequested() && Redivivus::Render::Gpu::IsAvailable()) {
+      pRendererFns = Redivivus::Render::Gpu::FunctionTable();
+    }
+#endif
 #if D2_RENDER_TRACE
     // The render trace recorder (Redivivus/Render/Trace): with D2_RENDER_TRACE set, the table
     // that records each call and passes it on.

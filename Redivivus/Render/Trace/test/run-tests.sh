@@ -4,7 +4,12 @@
 #   run-tests.sh <diablo2>            replays the synthetic trace through the software renderer
 #                                     and checks the frames against golden/synth, then checks the
 #                                     recorder: a trace recorded during a replay, whole and started
-#                                     mid-way, draws the same frames.
+#                                     mid-way, draws the same frames. Then the GPU renderer against
+#                                     the same frames, within the RGB rounding of its blends.
+#
+# D2_GPU_TEST says what a GPU renderer run that cannot pass means: "require" (no GPU device fails
+# too), "optional" (the default: no device skips it, a wrong frame fails) or "warn" (nothing
+# fails, for a back end not yet checked, such as Metal).
 #   run-tests.sh <diablo2> --update   writes golden/synth anew (after a deliberate change to what
 #                                     the software renderer draws, or to TraceSynth.cpp).
 set -eu
@@ -47,6 +52,25 @@ cp "$GOLDEN"/*.png "$TMP/wrong/"
 cp "$GOLDEN/frame_00000.png" "$TMP/wrong/frame_00005.png"
 if "$BIN" --replay "$TMP/synth.d2rt" --compare "$TMP/wrong" >/dev/null 2>&1; then
     echo "FAIL: a wrong golden frame passed"
+    exit 1
+fi
+
+echo "== the GPU renderer draws the same frames, but for the blends' RGB rounding"
+# Every pixel within 40 of D2Uni's: the 8-bit blend tables round to the nearest palette colour,
+# the GPU blends in RGB. Everything unblended is the same to the bit.
+GPU_TEST="${D2_GPU_TEST:-optional}"
+set +e
+SDL_VIDEODRIVER=offscreen "$BIN" --replay "$TMP/synth.d2rt" --renderer gpu --compare "$GOLDEN" --tolerance 40
+GPU_STATUS=$?
+set -e
+if [ "$GPU_STATUS" -eq 0 ]; then
+    :
+elif [ "$GPU_STATUS" -eq 3 ] && [ "$GPU_TEST" != "require" ]; then
+    echo "skipped: no GPU device"
+elif [ "$GPU_TEST" = "warn" ]; then
+    echo "WARNING: the GPU renderer's frames differ (status $GPU_STATUS); not failing (D2_GPU_TEST=warn)"
+else
+    echo "FAIL: the GPU renderer (status $GPU_STATUS)"
     exit 1
 fi
 

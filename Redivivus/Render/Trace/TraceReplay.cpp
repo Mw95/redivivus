@@ -3,15 +3,18 @@
 // the renderer's screenshot slot (GetBackBuffer), so every renderer is captured the same way, and
 // written as a PNG, compared with a golden PNG, or both.
 //
-//   diablo2 --replay <trace> [--renderer uni|gl] [--out <dir>] [--compare <dir>]
+//   diablo2 --replay <trace> [--renderer uni|gl|gpu] [--out <dir>] [--compare <dir>]
 //           [--tolerance <0-255>] [--max-bad <fraction>] [--frames <first>-<last>] [--live [ms]]
 //   diablo2 --synth-trace <trace>      a trace of synthetic sprites, tiles and primitives (TraceSynth.cpp)
 //   diablo2 --trace-dump <trace>       the records, one a line
 //
-// Headless unless --live: SDL's dummy video driver. With D2_RENDER_TRACE also set, the replay
+// Headless unless --live: SDL's dummy video driver (the offscreen one for the GPU renderer). With D2_RENDER_TRACE also set, the replay
 // records what it replays (the recorder's own check: the two traces draw the same frames).
 #include "Redivivus/Render/Trace/RenderTrace.h"
 #include "Redivivus/Render/Trace/TraceFormat.h"
+#if !defined(_WIN32) && D2_BACKEND_POSIX
+#include "Redivivus/Render/Gpu/GpuRenderer.h"
+#endif
 
 #include <algorithm>
 #include <cerrno>
@@ -141,6 +144,7 @@ public:
     int nLiveDelayMs = 40;
     std::string outDir;
     std::string compareDir;
+    bool bGpu = false;
     int nTolerance = 0;
     double fMaxBad = 0.0;
     long nFirstFrame = 0;
@@ -922,6 +926,9 @@ int ReplayMain(int argc, char ** argv, const char * szTrace) {
         if (a == "--renderer") {
             std::string r = next();
             replay.nRendererMode = r == "gl" ? 5 : 2;
+            // The GPU renderer takes the software row (Redivivus/Render/Gpu); D2_GPU picks it.
+            setenv("D2_GPU", r == "gpu" ? "1" : "0", 1);
+            replay.bGpu = r == "gpu";
         } else if (a == "--out") {
             replay.outDir = next();
         } else if (a == "--compare") {
@@ -957,9 +964,17 @@ int ReplayMain(int argc, char ** argv, const char * szTrace) {
     }
 
     if (!replay.bLive && !getenv("SDL_VIDEODRIVER")) {
-        setenv("SDL_VIDEODRIVER", "dummy", 1);
+        // The dummy driver has no GPU surface support: the GPU renderer runs on the offscreen one.
+        setenv("SDL_VIDEODRIVER", replay.bGpu ? "offscreen" : "dummy", 1);
     }
 
+#if !defined(_WIN32) && D2_BACKEND_POSIX
+    // D2gfx falls back to D2Uni when no GPU device can be made: say so rather than compare D2Uni.
+    if (replay.bGpu && !Redivivus::Render::Gpu::IsAvailable()) {
+        fprintf(stderr, "replay: no GPU device for the GPU renderer\n");
+        return 3;
+    }
+#endif
     gbReplayWrap = true;
     if (!D2gfx::D2GFX::D2GFX_Initialize(GetModuleHandleA(nullptr), DefWindowProcA, (eD2RendererMode)replay.nRendererMode,
                                         1)) {
