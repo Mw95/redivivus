@@ -46,13 +46,33 @@ jobs:
           key: ccache-mingw-i686-${{ github.sha }}
           restore-keys: ccache-mingw-i686-
 
+      # The client's platform layer and renderer (Redivivus/Render) are SDL3's.
+      - name: Fetch SDL3 for mingw
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/sdl3.tar.gz" \
+            https://github.com/libsdl-org/SDL/releases/download/release-3.4.12/SDL3-devel-3.4.12-mingw.tar.gz
+          tar -xzf "$RUNNER_TEMP/sdl3.tar.gz" -C "$RUNNER_TEMP"
+          echo "SDL3_DIR=$RUNNER_TEMP/SDL3-3.4.12/i686-w64-mingw32/lib/cmake/SDL3" >> "$GITHUB_ENV"
+
       - name: Build from a clean clone
         env:
           CHECK_BUILD_WORK: ${{ runner.temp }}/redivivus
           CHECK_BUILD_REPORTS: ${{ runner.temp }}/reports
+          CHECK_BUILD_ARTIFACTS: ${{ runner.temp }}/client
         run: |
           export CCACHE_DIR=$HOME/.cache/ccache CCACHE_MAXSIZE=2G CCACHE_COMPRESS=true
           tools/check-build.sh "$GITHUB_WORKSPACE" "$GITHUB_SHA"
+
+      # d2.exe and SDL3.dll, with no-op stand-ins for the licensed Bink, Smacker and IJL DLLs so
+      # it starts without a game install, for the render trace tests on Windows below.
+      - name: Stand-ins for the licensed DLLs
+        run: sh tools/stub-dlls.sh "$RUNNER_TEMP/client"
+
+      - name: Keep the client
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-windows-i686
+          path: ${{ runner.temp }}/client
 
       # Report only: a wrong-direction include between modules fails the build only in
       # a module the module table marks strict.
@@ -83,6 +103,23 @@ jobs:
   # The 64-bit dedicated server: link only, nothing runs. FFmpeg's headers are a
   # compile-time dependency of every 64-bit configure (Redivivus/x64/), so the
   # distro's dev package stands in for the include/ of a Windows FFmpeg build.
+  # The render trace tests (Redivivus/Render/Trace/README.md) on Windows: the synthetic trace
+  # through the software renderer, then the GPU renderer (D3D12; WARP where the runner has no GPU).
+  render-trace-windows:
+    needs: mingw-i686
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-windows-i686
+          path: client
+      - name: The render trace tests
+        shell: bash
+        env:
+          D2_GPU_TEST: warn
+        run: sh Redivivus/Render/Trace/test/run-tests.sh client/d2.exe
+
   mingw-x86_64-d2host:
     runs-on: ubuntu-24.04
     steps:
@@ -106,7 +143,7 @@ jobs:
           cmake -G Ninja -S . -B build64 \
             -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-x86_64.cmake \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache \
-            -DREDIVIVUS_SERVER=ON -DREDIVIVUS_MODULE_LIBRARIES=ON -DREDIVIVUS_OPENGL=OFF \
+            -DREDIVIVUS_SERVER=ON -DREDIVIVUS_MODULE_LIBRARIES=ON \
             -DREDIVIVUS_PERMISSIVE=OFF -DREDIVIVUS_FFMPEG_INCLUDE="$inc"
 
       - name: Link d2host and the server library
@@ -142,7 +179,7 @@ jobs:
           retention-days: 30
 
   # The modern macOS build (cmake/mac-appleclang.cmake, cmake/mac-modern.cmake): Apple clang from
-  # the runner's Xcode, arm64, SDL3 from Homebrew, D2OpenGL linked in. It builds the game, the
+  # the runner's Xcode, arm64, SDL3 from Homebrew, the SDL GPU renderer on Metal. It builds the game, the
   # .app bundle and the Win32Posix tests, runs the tests headless, and checks the bundle's
   # signature and that nothing in it still points into Homebrew. No MPQs, so the game itself
   # is not started. The 1.14d Mac build (cmake/mac-i386-clang425.cmake) needs Apple clang 4.2.5
@@ -278,6 +315,17 @@ jobs:
           Expand-Archive $zip "$env:RUNNER_TEMP\ffmpeg"
           $inc = (Get-ChildItem "$env:RUNNER_TEMP\ffmpeg\*\include" -Directory | Select-Object -First 1).FullName
           "REDIVIVUS_FFMPEG_INCLUDE=$inc" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      # The client's window, video and renderer are SDL3's. The VC package's config picks the
+      # x86 or x64 library by the compiler's pointer size.
+      - name: SDL3
+        shell: pwsh
+        run: |
+          $zip = "$env:RUNNER_TEMP\sdl3.zip"
+          Invoke-WebRequest -UseBasicParsing -OutFile $zip `
+            https://github.com/libsdl-org/SDL/releases/download/release-3.4.12/SDL3-devel-3.4.12-VC.zip
+          Expand-Archive $zip "$env:RUNNER_TEMP\sdl3"
+          "SDL3_DIR=$env:RUNNER_TEMP\sdl3\SDL3-3.4.12\cmake" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Configure
         run: cmake --preset ${{ matrix.preset }}

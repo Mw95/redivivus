@@ -28438,12 +28438,6 @@ export interface D2fpSkillFuncSub {
     nTargetLimit: number;
     nMissileTxtNo: number;
 }
-/** struct D3DTextureCacheSetStrc (Source/globals/globals.h). */
-export interface D3DTextureCacheSetStrc {
-    aCaches: CArray<CData>;
-    apSpriteTextures: CArray<Pointer<"IDirect3DTexture2">>;
-    apSpriteSurfaces: CArray<Pointer<"IDirectDrawSurface7">>;
-}
 /** struct DC6 (Source/D2Win/D2Win.h). */
 export interface DC6 {
     nVersion: number;
@@ -31005,7 +30999,6 @@ export interface EngineRecords {
     D2ZlibExtraLBitsBlOrderStrc: D2ZlibExtraLBitsBlOrderStrc;
     D2fpSkillFuncArg: D2fpSkillFuncArg;
     D2fpSkillFuncSub: D2fpSkillFuncSub;
-    D3DTextureCacheSetStrc: D3DTextureCacheSetStrc;
     DC6: DC6;
     DC6Block: DC6Block;
     DRAW_UI_StatWindow_I_Slotm10: DRAW_UI_StatWindow_I_Slotm10;

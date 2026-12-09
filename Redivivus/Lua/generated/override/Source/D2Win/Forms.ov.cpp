@@ -4,27 +4,27 @@
 #if D2_FEATURE_MODS
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
-namespace D2Win::Forms { constexpr auto d2lua_ov_12676 = &D2WIN_RegisterWindowHandler; }
-namespace D2Win::Forms { constexpr auto d2lua_ov_12677 = &D2WIN_UnregisterWindowHandler; }
-namespace D2Win::Forms { constexpr auto d2lua_ov_12678 = &D2WIN_RegisterWindowHandlerArray; }
-namespace D2Win::Forms { constexpr auto d2lua_ov_12679 = &D2WIN_UnregisterWindowHandlerArray; }
-namespace D2Win::Forms { constexpr auto d2lua_ov_12680 = &D2WINLIST_AddListItemFromCharName; }
-namespace D2Win::Forms { constexpr auto d2lua_ov_12681 = &PROGRESSBAR_SetProgress; }
+namespace D2Win::Forms { constexpr auto d2lua_ov_12201 = &D2WIN_RegisterWindowHandler; }
+namespace D2Win::Forms { constexpr auto d2lua_ov_12202 = &D2WIN_UnregisterWindowHandler; }
+namespace D2Win::Forms { constexpr auto d2lua_ov_12203 = &D2WIN_RegisterWindowHandlerArray; }
+namespace D2Win::Forms { constexpr auto d2lua_ov_12204 = &D2WIN_UnregisterWindowHandlerArray; }
+namespace D2Win::Forms { constexpr auto d2lua_ov_12205 = &D2WINLIST_AddListItemFromCharName; }
+namespace D2Win::Forms { constexpr auto d2lua_ov_12206 = &PROGRESSBAR_SetProgress; }
 
-D2LUA_OV_CHECK("D2Win.Forms.D2WIN_RegisterWindowHandler", ::D2Win::Forms::d2lua_ov_12676, "vpnnp");
-D2LUA_OV_CHECK("D2Win.Forms.D2WIN_UnregisterWindowHandler", ::D2Win::Forms::d2lua_ov_12677, "vpnnp");
-D2LUA_OV_CHECK("D2Win.Forms.D2WIN_RegisterWindowHandlerArray", ::D2Win::Forms::d2lua_ov_12678, "vppn");
-D2LUA_OV_CHECK("D2Win.Forms.D2WIN_UnregisterWindowHandlerArray", ::D2Win::Forms::d2lua_ov_12679, "vppn");
-D2LUA_OV_CHECK("D2Win.Forms.D2WINLIST_AddListItemFromCharName", ::D2Win::Forms::d2lua_ov_12680, "vpppnnnn");
-D2LUA_OV_CHECK("D2Win.Forms.PROGRESSBAR_SetProgress", ::D2Win::Forms::d2lua_ov_12681, "npn");
+D2LUA_OV_CHECK("D2Win.Forms.D2WIN_RegisterWindowHandler", ::D2Win::Forms::d2lua_ov_12201, "vpnnp");
+D2LUA_OV_CHECK("D2Win.Forms.D2WIN_UnregisterWindowHandler", ::D2Win::Forms::d2lua_ov_12202, "vpnnp");
+D2LUA_OV_CHECK("D2Win.Forms.D2WIN_RegisterWindowHandlerArray", ::D2Win::Forms::d2lua_ov_12203, "vppn");
+D2LUA_OV_CHECK("D2Win.Forms.D2WIN_UnregisterWindowHandlerArray", ::D2Win::Forms::d2lua_ov_12204, "vppn");
+D2LUA_OV_CHECK("D2Win.Forms.D2WINLIST_AddListItemFromCharName", ::D2Win::Forms::d2lua_ov_12205, "vpppnnnn");
+D2LUA_OV_CHECK("D2Win.Forms.PROGRESSBAR_SetProgress", ::D2Win::Forms::d2lua_ov_12206, "npn");
 
 static const D2LuaOvEntry s_aEntries[] = {
-    D2LUA_OV(12676, "D2Win.Forms.D2WIN_RegisterWindowHandler", ::D2Win::Forms::d2lua_ov_12676, 4, "vpnnp", "HWND|pfnSEvtHandler"),
-    D2LUA_OV(12677, "D2Win.Forms.D2WIN_UnregisterWindowHandler", ::D2Win::Forms::d2lua_ov_12677, 4, "vpnnp", "HWND|pfnSEvtHandler"),
-    D2LUA_OV(12678, "D2Win.Forms.D2WIN_RegisterWindowHandlerArray", ::D2Win::Forms::d2lua_ov_12678, 4, "vppn", "HWND|D2WinWndHandlerStrc"),
-    D2LUA_OV(12679, "D2Win.Forms.D2WIN_UnregisterWindowHandlerArray", ::D2Win::Forms::d2lua_ov_12679, 4, "vppn", "HWND|D2WinWndHandlerStrc"),
-    D2LUA_OV(12680, "D2Win.Forms.D2WINLIST_AddListItemFromCharName", ::D2Win::Forms::d2lua_ov_12680, 4, "vpppnnnn", "D2WinList|char|fpListEntryCallback"),
-    D2LUA_OV(12681, "D2Win.Forms.PROGRESSBAR_SetProgress", ::D2Win::Forms::d2lua_ov_12681, 4, "npn", "D2WinProgressBar"),
+    D2LUA_OV(12201, "D2Win.Forms.D2WIN_RegisterWindowHandler", ::D2Win::Forms::d2lua_ov_12201, 4, "vpnnp", "HWND|pfnSEvtHandler"),
+    D2LUA_OV(12202, "D2Win.Forms.D2WIN_UnregisterWindowHandler", ::D2Win::Forms::d2lua_ov_12202, 4, "vpnnp", "HWND|pfnSEvtHandler"),
+    D2LUA_OV(12203, "D2Win.Forms.D2WIN_RegisterWindowHandlerArray", ::D2Win::Forms::d2lua_ov_12203, 4, "vppn", "HWND|D2WinWndHandlerStrc"),
+    D2LUA_OV(12204, "D2Win.Forms.D2WIN_UnregisterWindowHandlerArray", ::D2Win::Forms::d2lua_ov_12204, 4, "vppn", "HWND|D2WinWndHandlerStrc"),
+    D2LUA_OV(12205, "D2Win.Forms.D2WINLIST_AddListItemFromCharName", ::D2Win::Forms::d2lua_ov_12205, 4, "vpppnnnn", "D2WinList|char|fpListEntryCallback"),
+    D2LUA_OV(12206, "D2Win.Forms.PROGRESSBAR_SetProgress", ::D2Win::Forms::d2lua_ov_12206, 4, "npn", "D2WinProgressBar"),
     D2LUA_OV_REFUSED(-1, nullptr, nullptr, 0, nullptr, 0),
 };
 static D2LuaOvTable s_tD2LuaOv_D2Win_Forms = { s_aEntries, (int)(sizeof(s_aEntries) / sizeof(s_aEntries[0])) - 1, nullptr };

@@ -530,7 +530,11 @@ int __stdcall GetMouseY() {
 // SetCursorPos(nX, nY), then caches nX in the GetMouseX global (007a6ab0) and nY in the
 // GetMouseY global (007a6aac). nX arrives in ECX, nY in EDX (00468752/00468754).
 void __fastcall UI_SetMousePosition(int32_t nX, int32_t nY) {
+#if defined(_WIN32)
+    D2gfx::D2GFX::D2GFX_SetCursorGamePos(nX, nY);
+#else
     SetCursorPos(nX, nY);
+#endif
     MouseX = nX;
     MouseY = nY;
 }
@@ -545,6 +549,10 @@ void __fastcall SetMouseXY(int32_t x, int32_t y) {
       Fog::Src::ErrorManager::ERROR_UnrecoverableInternalError_Halt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x310);
       exit(-1);
     }
+#if defined(_WIN32)
+    // The picture is scaled into the window (Redivivus/Render/Host): D2gfx maps the point.
+    D2gfx::D2GFX::D2GFX_SetCursorGamePos(x, y);
+#else
     if (!D2gfx::D2GFX::IsFullscreen()) {
       RECT sWindowRect;
       GetWindowRect(D2gfx::D2GFX::GetHwnd(), &sWindowRect);
@@ -554,6 +562,7 @@ void __fastcall SetMouseXY(int32_t x, int32_t y) {
     } else {
       SetCursorPos(x, y);
     }
+#endif
 
     MouseY = y;
     MouseX = x;
@@ -587,7 +596,11 @@ void __stdcall UI_HandleMousePositionUpdate(D2UIMouseMsgStrc * pMsg) {
       if (bClamped) {
         nMouseY = MouseY;
         nMouseX = MouseX;
+#if defined(_WIN32)
+        D2gfx::D2GFX::D2GFX_SetCursorGamePos(MouseX, MouseY);
+#else
         /* int Y for SetCursorPos */ /* int X for SetCursorPos */ SetCursorPos(MouseX, MouseY);
+#endif
         MouseX = nMouseX;
         MouseY = nMouseY;
         return;

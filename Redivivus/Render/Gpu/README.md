@@ -79,8 +79,10 @@ D2_GPU_TEST=require sh Redivivus/Render/Trace/test/run-tests.sh build-linux/diab
 
 ## Not done yet
 
-- **Direct3D 12 and Windows.** D3D12 needs DXIL shaders, which need dxc or SDL_shadercross. Windows
-  also needs the Win32Posix window layer, or a window of the renderer's own (M2).
+- **Direct3D 12 on a real Windows machine.** The DXIL shaders are built (`build-shaders.sh` with
+  `DXC=`) and `d2.exe` links with them; the window comes from `Redivivus/Render/Host/RenderHostWin32.cpp`.
+  CI replays the synthetic trace on a Windows runner, but only as a warning, and no one has played
+  on Windows with `-gpu` yet.
 - **Untested paths.** The Metal path has never run: the MSL is generated but no Mac has tried it.
   Bink, Smacker and a real game session have not been tried either, because this environment has no
   game data. Only the synthetic trace and a live window under Xvfb have run.

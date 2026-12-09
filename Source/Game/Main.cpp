@@ -31,9 +31,6 @@ static_assert(sizeof(void*) != 4 || sizeof(D2IniConfigStrc) == 0x3cd, "D2IniConf
 #if D2_RENDER_TRACE && D2_TARGET_CLIENT
 #include "Redivivus/Render/Trace/RenderTrace.h"
 #endif
-#if !defined(_WIN32) && D2_BACKEND_POSIX && D2_OS_LINUX && D2_RENDERER_OPENGL && D2_TARGET_CLIENT
-#include "Source/D2OpenGL/Src/oglSdl.h"
-#endif
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
@@ -1113,42 +1110,11 @@ int __fastcall ApplicationMain(HINSTANCE hInstance, D2IniConfigStrc * pD2IniData
     }
 
     D2Lang::StrTable::strtable::MISC_GetLanguageCode();
-#if D2_OS_WIN
-#if D2_RENDERER_OPENGL
-    if (pD2IniData->bOPENGL) {
-      eD2ApplicationModeAndRenderer = RENDERED_Unused5;
-    } else
-#endif
-    if (pD2IniData->b3DFX) {
-      eD2ApplicationModeAndRenderer = RENDERER_Glide;
-    } else {
-      if (pD2IniData->bWINDOW) {
-        eD2ApplicationModeAndRenderer = RENDERER_Windowed;
-      } else {
-        eD2ApplicationModeAndRenderer = (pD2IniData->bD3D ? 3 : 0) + RENDERED_DirectDraw;
-      }
-    }
-#elif D2_BACKEND_POSIX
-    // The Win32Posix builds (the modern Mac, Linux): the software renderer (D2Uni on SDL3, mode
-    // 2), or OpenGL once it is linked in (D2_RENDERER_OPENGL). The Mac opens OpenGL when -opengl
-    // asks for it; Linux unless -nogl asks for D2Uni or no OpenGL 2.1 context opens.
-#if D2_RENDERER_OPENGL
-#if D2_OS_LINUX && D2_TARGET_CLIENT
-    BOOL bOpenGL = D2OpenGL::oglMac::OGL_SdlPreferOpenGL(pD2IniData->bOPENGL);
-#else
-    BOOL bOpenGL = pD2IniData->bOPENGL;
-#endif
-    if (bOpenGL) {
-      eD2ApplicationModeAndRenderer = RENDERED_Unused5;
-    } else
-#endif
+    // One video mode on every platform: 2, the software row. D2gfx gives it to D2Uni on SDL3, or
+    // to the GPU renderer when -gpu asks for it (Redivivus/Render/Gpu). The Glide, DirectDraw,
+    // GDI, Direct3D, OpenGL and RAVE renderers are gone, and with them -3dfx, -d3d, -opengl and
+    // -rave; -w still picks a window over full screen.
     eD2ApplicationModeAndRenderer = RENDERER_Unused2;
-#elif D2_OS_MAC
-    // The Mac 1.14d (0019ebbe) has only the OpenGL row and always asks for it.
-    eD2ApplicationModeAndRenderer = RENDERED_Unused5;
-#else
-#error "Main.cpp: define one of D2_OS_WIN, D2_OS_MAC or D2_BACKEND_POSIX"
-#endif
 
     BOOL bWindowed = pD2IniData->bWINDOW != 0;
     int nResolution = *(int*)pD2IniData->bD2ExpMpqExistsOrLanugageCode ? 2 : 0;
@@ -1816,23 +1782,14 @@ void __fastcall PreInitApplication(int32_t argc, char * * argv) {
     CLIENT_CheckIfApplicationModeIsInCommandLineAndSetItToArgument(&eAppMode, szRawCommandLine);
     MISC_InitD2IniAndIgnorelist(&pD2IniData, szCommandLine);
     pD2IniData.pTrueFunction = ReturnTrue;
-#if D2_RENDERER_OPENGL
-    // -opengl stays set: ApplicationMain selects the OpenGL row for it.
-#else
+    // The renderer family flags stay clear: every platform renders through mode 2 (ApplicationMain).
+    // With bD3D set, ClientInit_Renderer_D3D makes the client's engine 6, so DrawFloorTile,
+    // dRoofDraw and the wall pass build 6x6 vertex light grids, while D2Uni and the GPU renderer
+    // light through D2gfx's fpDrawGroundTile, which reads an 8x8 grid.
     pD2IniData.bOPENGL = false;
-#endif
-#if !defined(_WIN32) && D2_BACKEND_POSIX
-    // Win32Posix has no Direct3D: full screen is D2Uni (mode 2) or OpenGL, never mode 6. With
-    // bD3D set, ClientInit_Renderer_D3D makes the client's engine 6, so DrawFloorTile, dRoofDraw
-    // and the wall pass build 6x6 vertex light grids, while D2Uni lights through D2gfx's
-    // fpDrawGroundTile, which reads an 8x8 grid: subtile rows 3 and 4 of every floor tile took
-    // their light from past the 6x6 grid and the floor was banded dark per tile row.
+    pD2IniData.b3DFX = false;
+    pD2IniData.bRAVE = false;
     pD2IniData.bD3D = false;
-#else
-    if (!pD2IniData.b3DFX) {
-      pD2IniData.bD3D = !pD2IniData.bWINDOW;
-    }
-#endif
 
     ApplicationMain(WinMain_hInstance, &pD2IniData, eAppMode);
     D2LUA_Shutdown();
@@ -1908,6 +1865,13 @@ static void * keep_00406470 = (0 ? (Unreferenced_00406470(*(SC_HANDLE * *)0, *(S
 // Process entry point — the linker resolves `WinMain` at root scope,
 // not `Game::Main::WinMain`.
 extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int32_t nShowCmd) {
+#if D2_RENDER_TRACE && D2_TARGET_CLIENT
+    // The render trace tools (--replay, --synth-trace, --trace-dump) need no game data.
+    int nToolStatus = Redivivus::Render::Trace::ToolMain(__argc, __argv);
+    if (nToolStatus >= 0) {
+      return nToolStatus;
+    }
+#endif
     return Game::Main::WinMain(hInstance, hPrevInstance, lpCmdLine, nShowCmd);
 }
 #endif

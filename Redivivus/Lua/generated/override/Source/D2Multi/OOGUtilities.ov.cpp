@@ -4,219 +4,219 @@
 #if D2_FEATURE_MODS
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12241 = &OOGUTIL_SendChatMessageWide; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12242 = &Unreferenced_00442a70; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12243 = &OOGUTIL_GetStringEnd; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12244 = &OOGUTIL_CheckCharacterLevel; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12245 = &OOGMENU_AddGameToCache; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12246 = &OOGMENU_RefreshGameListDisplay; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12247 = &OOGUTIL_SetPendingJoinGame; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12248 = &OOGMENU_RequestGameInfo; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12249 = &OOGUTIL_ShowGameListEntryDetails; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12250 = &OOGMENU_DisplayGameDetails; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12251 = &UIMENU_DestroyLobbyAndJoinGameForms; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12252 = &OOGUTIL_LoadMaxPlayersSetting; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12253 = &OOGUTIL_UpdateGameListFilter; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12254 = &OOGUTIL_ParseMaxPlayersEditBox; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12255 = &OOGUTIL_Unused4; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12256 = &OOGUTIL_OnPressMaxPlayersUp; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12257 = &OOGUTIL_OnPressMaxPlayersDown; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12258 = &OOGUTIL_OnPressLevelRestrictionUp; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12259 = &OOGUTIL_OnPressLevelRestrictionDown; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12260 = &OOGUTIL_SendPasswordPacket; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12261 = &OOGUTIL_IsFirstCharPrintableAscii; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12262 = &OOGUTIL_FilterPrintableAsciiChar; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12263 = &OOGUTIL_RefreshGameList; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12264 = &OOGUTIL_SetJoinGameError; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12265 = &OOGUTIL_EnterChatPumpCallback; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12266 = &UIMENU_TitleClickCallback; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12267 = &OOG_PollMCPJoinD2GSPump; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12268 = &OOGUTIL_OnPressWaitInLineCancel; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12269 = &OOGUTIL_HandleGameListEntry; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12270 = &OOGUTIL_ProcessGameListEntry; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12271 = &OOGUTIL_OnPressNoAction; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12272 = &OOGUTIL_OnPressDifficultyNormal; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12273 = &OOGUTIL_OnPressDifficultyNightmare; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12274 = &OOGUTIL_OnPressDifficultyHell; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12275 = &OOGUTIL_SetProfileUser; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12276 = &UIMENU_PlayerProfileLabels; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12277 = &OOGUTIL_CloseProfileDialog; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12278 = &OOGUTIL_OnPressProfileLadder; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12279 = &OOGUTIL_GetProfileCharacterName; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12280 = &OOGUTIL_OnPressProfileClose; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12281 = &OOGUTIL_OnPressProfileOK; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12282 = &UIMENU_DialogWindowChatCommands; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12283 = &OOGUTIL_DestroyChatCommandsDialog; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12284 = &OOGUTIL_RequestGameListFromServer; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12285 = &OOGMENU_RequestGameList; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12286 = &OOGUTIL_SendGamePassword; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12287 = &EDITBOX_Cb_OOGUTIL_SetJoinGameError; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12288 = &OOGUTIL_HandleGameCreation; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12289 = &OOGUTIL_UpdateLevelRestrictionControls; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12290 = &OOGUTIL_LoadLevelRestrictionSetting; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12291 = &UIMENU_WaitInLine; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12292 = &OOGUTIL_OnTimerRefreshWaitInLine; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12293 = &OOGUTIL_OnPressLevelRestrictionCheckbox; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12294 = &EDITBOX_Cb_OOGUTIL_RefreshGameList; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12295 = &OOGUTILITIES_EditBoxInput_RefreshGameList_ForMaxPlayers; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12296 = &OOGUTILITIES_EditBoxInput_RefreshGameList_ForLevelRestriction; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12297 = &NET_MCP_CLIENT_PrepareGameCreatePacket; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12298 = &OOGUTIL_CreateEditProfileDialog; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12299 = &OOGUTIL_CreateViewProfileDialog; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12300 = &UIMENU_JoinGame; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12301 = &OOGUTIL_OpenCreateGameDialog; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12302 = &OOGUTIL_StrChr; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12303 = &OOGUTIL_GetAccountName; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12304 = &OOGUTIL_CopyChannelName; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12305 = &OOGUTIL_ValidateUsername1; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12306 = &OOGUTIL_ValidateUsername2; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12307 = &OOGUTIL_ValidateUsername3; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12308 = &OOGUTIL_ValidateUsername4; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12309 = &OOGUTIL_AppendChatText; }
-namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_12310 = &OOGUTIL_ValidateStringFilter; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11766 = &OOGUTIL_SendChatMessageWide; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11767 = &Unreferenced_00442a70; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11768 = &OOGUTIL_GetStringEnd; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11769 = &OOGUTIL_CheckCharacterLevel; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11770 = &OOGMENU_AddGameToCache; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11771 = &OOGMENU_RefreshGameListDisplay; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11772 = &OOGUTIL_SetPendingJoinGame; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11773 = &OOGMENU_RequestGameInfo; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11774 = &OOGUTIL_ShowGameListEntryDetails; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11775 = &OOGMENU_DisplayGameDetails; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11776 = &UIMENU_DestroyLobbyAndJoinGameForms; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11777 = &OOGUTIL_LoadMaxPlayersSetting; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11778 = &OOGUTIL_UpdateGameListFilter; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11779 = &OOGUTIL_ParseMaxPlayersEditBox; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11780 = &OOGUTIL_Unused4; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11781 = &OOGUTIL_OnPressMaxPlayersUp; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11782 = &OOGUTIL_OnPressMaxPlayersDown; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11783 = &OOGUTIL_OnPressLevelRestrictionUp; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11784 = &OOGUTIL_OnPressLevelRestrictionDown; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11785 = &OOGUTIL_SendPasswordPacket; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11786 = &OOGUTIL_IsFirstCharPrintableAscii; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11787 = &OOGUTIL_FilterPrintableAsciiChar; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11788 = &OOGUTIL_RefreshGameList; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11789 = &OOGUTIL_SetJoinGameError; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11790 = &OOGUTIL_EnterChatPumpCallback; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11791 = &UIMENU_TitleClickCallback; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11792 = &OOG_PollMCPJoinD2GSPump; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11793 = &OOGUTIL_OnPressWaitInLineCancel; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11794 = &OOGUTIL_HandleGameListEntry; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11795 = &OOGUTIL_ProcessGameListEntry; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11796 = &OOGUTIL_OnPressNoAction; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11797 = &OOGUTIL_OnPressDifficultyNormal; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11798 = &OOGUTIL_OnPressDifficultyNightmare; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11799 = &OOGUTIL_OnPressDifficultyHell; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11800 = &OOGUTIL_SetProfileUser; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11801 = &UIMENU_PlayerProfileLabels; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11802 = &OOGUTIL_CloseProfileDialog; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11803 = &OOGUTIL_OnPressProfileLadder; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11804 = &OOGUTIL_GetProfileCharacterName; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11805 = &OOGUTIL_OnPressProfileClose; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11806 = &OOGUTIL_OnPressProfileOK; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11807 = &UIMENU_DialogWindowChatCommands; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11808 = &OOGUTIL_DestroyChatCommandsDialog; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11809 = &OOGUTIL_RequestGameListFromServer; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11810 = &OOGMENU_RequestGameList; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11811 = &OOGUTIL_SendGamePassword; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11812 = &EDITBOX_Cb_OOGUTIL_SetJoinGameError; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11813 = &OOGUTIL_HandleGameCreation; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11814 = &OOGUTIL_UpdateLevelRestrictionControls; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11815 = &OOGUTIL_LoadLevelRestrictionSetting; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11816 = &UIMENU_WaitInLine; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11817 = &OOGUTIL_OnTimerRefreshWaitInLine; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11818 = &OOGUTIL_OnPressLevelRestrictionCheckbox; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11819 = &EDITBOX_Cb_OOGUTIL_RefreshGameList; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11820 = &OOGUTILITIES_EditBoxInput_RefreshGameList_ForMaxPlayers; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11821 = &OOGUTILITIES_EditBoxInput_RefreshGameList_ForLevelRestriction; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11822 = &NET_MCP_CLIENT_PrepareGameCreatePacket; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11823 = &OOGUTIL_CreateEditProfileDialog; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11824 = &OOGUTIL_CreateViewProfileDialog; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11825 = &UIMENU_JoinGame; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11826 = &OOGUTIL_OpenCreateGameDialog; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11827 = &OOGUTIL_StrChr; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11828 = &OOGUTIL_GetAccountName; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11829 = &OOGUTIL_CopyChannelName; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11830 = &OOGUTIL_ValidateUsername1; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11831 = &OOGUTIL_ValidateUsername2; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11832 = &OOGUTIL_ValidateUsername3; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11833 = &OOGUTIL_ValidateUsername4; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11834 = &OOGUTIL_AppendChatText; }
+namespace D2Multi::OOGUtilities { constexpr auto d2lua_ov_11835 = &OOGUTIL_ValidateStringFilter; }
 
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SendChatMessageWide", ::D2Multi::OOGUtilities::d2lua_ov_12241, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.Unreferenced_00442a70", ::D2Multi::OOGUtilities::d2lua_ov_12242, "npn");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_GetStringEnd", ::D2Multi::OOGUtilities::d2lua_ov_12243, "pp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CheckCharacterLevel", ::D2Multi::OOGUtilities::d2lua_ov_12244, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_AddGameToCache", ::D2Multi::OOGUtilities::d2lua_ov_12245, "vp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_RefreshGameListDisplay", ::D2Multi::OOGUtilities::d2lua_ov_12246, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SetPendingJoinGame", ::D2Multi::OOGUtilities::d2lua_ov_12247, "vpn");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_RequestGameInfo", ::D2Multi::OOGUtilities::d2lua_ov_12248, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ShowGameListEntryDetails", ::D2Multi::OOGUtilities::d2lua_ov_12249, "vn");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_DisplayGameDetails", ::D2Multi::OOGUtilities::d2lua_ov_12250, "vp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_DestroyLobbyAndJoinGameForms", ::D2Multi::OOGUtilities::d2lua_ov_12251, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_LoadMaxPlayersSetting", ::D2Multi::OOGUtilities::d2lua_ov_12252, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_UpdateGameListFilter", ::D2Multi::OOGUtilities::d2lua_ov_12253, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ParseMaxPlayersEditBox", ::D2Multi::OOGUtilities::d2lua_ov_12254, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_Unused4", ::D2Multi::OOGUtilities::d2lua_ov_12255, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressMaxPlayersUp", ::D2Multi::OOGUtilities::d2lua_ov_12256, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressMaxPlayersDown", ::D2Multi::OOGUtilities::d2lua_ov_12257, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionUp", ::D2Multi::OOGUtilities::d2lua_ov_12258, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionDown", ::D2Multi::OOGUtilities::d2lua_ov_12259, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SendPasswordPacket", ::D2Multi::OOGUtilities::d2lua_ov_12260, "nnnp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_IsFirstCharPrintableAscii", ::D2Multi::OOGUtilities::d2lua_ov_12261, "nnnp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_FilterPrintableAsciiChar", ::D2Multi::OOGUtilities::d2lua_ov_12262, "nnnp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_RefreshGameList", ::D2Multi::OOGUtilities::d2lua_ov_12263, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SetJoinGameError", ::D2Multi::OOGUtilities::d2lua_ov_12264, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_EnterChatPumpCallback", ::D2Multi::OOGUtilities::d2lua_ov_12265, "nn");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_TitleClickCallback", ::D2Multi::OOGUtilities::d2lua_ov_12266, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOG_PollMCPJoinD2GSPump", ::D2Multi::OOGUtilities::d2lua_ov_12267, "nn");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressWaitInLineCancel", ::D2Multi::OOGUtilities::d2lua_ov_12268, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_HandleGameListEntry", ::D2Multi::OOGUtilities::d2lua_ov_12269, "nppp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ProcessGameListEntry", ::D2Multi::OOGUtilities::d2lua_ov_12270, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressNoAction", ::D2Multi::OOGUtilities::d2lua_ov_12271, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyNormal", ::D2Multi::OOGUtilities::d2lua_ov_12272, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyNightmare", ::D2Multi::OOGUtilities::d2lua_ov_12273, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyHell", ::D2Multi::OOGUtilities::d2lua_ov_12274, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SetProfileUser", ::D2Multi::OOGUtilities::d2lua_ov_12275, "vnnp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_PlayerProfileLabels", ::D2Multi::OOGUtilities::d2lua_ov_12276, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CloseProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_12277, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressProfileLadder", ::D2Multi::OOGUtilities::d2lua_ov_12278, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_GetProfileCharacterName", ::D2Multi::OOGUtilities::d2lua_ov_12279, "vp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressProfileClose", ::D2Multi::OOGUtilities::d2lua_ov_12280, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressProfileOK", ::D2Multi::OOGUtilities::d2lua_ov_12281, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_DialogWindowChatCommands", ::D2Multi::OOGUtilities::d2lua_ov_12282, "n");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_DestroyChatCommandsDialog", ::D2Multi::OOGUtilities::d2lua_ov_12283, "n");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_RequestGameListFromServer", ::D2Multi::OOGUtilities::d2lua_ov_12284, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_RequestGameList", ::D2Multi::OOGUtilities::d2lua_ov_12285, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SendGamePassword", ::D2Multi::OOGUtilities::d2lua_ov_12286, "nnnp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.EDITBOX_Cb_OOGUTIL_SetJoinGameError", ::D2Multi::OOGUtilities::d2lua_ov_12287, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_HandleGameCreation", ::D2Multi::OOGUtilities::d2lua_ov_12288, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_UpdateLevelRestrictionControls", ::D2Multi::OOGUtilities::d2lua_ov_12289, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_LoadLevelRestrictionSetting", ::D2Multi::OOGUtilities::d2lua_ov_12290, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_WaitInLine", ::D2Multi::OOGUtilities::d2lua_ov_12291, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnTimerRefreshWaitInLine", ::D2Multi::OOGUtilities::d2lua_ov_12292, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionCheckbox", ::D2Multi::OOGUtilities::d2lua_ov_12293, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.EDITBOX_Cb_OOGUTIL_RefreshGameList", ::D2Multi::OOGUtilities::d2lua_ov_12294, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTILITIES_EditBoxInput_RefreshGameList_ForMaxPlayers", ::D2Multi::OOGUtilities::d2lua_ov_12295, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTILITIES_EditBoxInput_RefreshGameList_ForLevelRestriction", ::D2Multi::OOGUtilities::d2lua_ov_12296, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.NET_MCP_CLIENT_PrepareGameCreatePacket", ::D2Multi::OOGUtilities::d2lua_ov_12297, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CreateEditProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_12298, "vpnn");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CreateViewProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_12299, "vppnn");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_JoinGame", ::D2Multi::OOGUtilities::d2lua_ov_12300, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OpenCreateGameDialog", ::D2Multi::OOGUtilities::d2lua_ov_12301, "v");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_StrChr", ::D2Multi::OOGUtilities::d2lua_ov_12302, "ppn");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_GetAccountName", ::D2Multi::OOGUtilities::d2lua_ov_12303, "pp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CopyChannelName", ::D2Multi::OOGUtilities::d2lua_ov_12304, "vpp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateUsername1", ::D2Multi::OOGUtilities::d2lua_ov_12305, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateUsername2", ::D2Multi::OOGUtilities::d2lua_ov_12306, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateUsername3", ::D2Multi::OOGUtilities::d2lua_ov_12307, "np");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateUsername4", ::D2Multi::OOGUtilities::d2lua_ov_12308, "nn");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_AppendChatText", ::D2Multi::OOGUtilities::d2lua_ov_12309, "vp");
-D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateStringFilter", ::D2Multi::OOGUtilities::d2lua_ov_12310, "nnp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SendChatMessageWide", ::D2Multi::OOGUtilities::d2lua_ov_11766, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.Unreferenced_00442a70", ::D2Multi::OOGUtilities::d2lua_ov_11767, "npn");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_GetStringEnd", ::D2Multi::OOGUtilities::d2lua_ov_11768, "pp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CheckCharacterLevel", ::D2Multi::OOGUtilities::d2lua_ov_11769, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_AddGameToCache", ::D2Multi::OOGUtilities::d2lua_ov_11770, "vp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_RefreshGameListDisplay", ::D2Multi::OOGUtilities::d2lua_ov_11771, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SetPendingJoinGame", ::D2Multi::OOGUtilities::d2lua_ov_11772, "vpn");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_RequestGameInfo", ::D2Multi::OOGUtilities::d2lua_ov_11773, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ShowGameListEntryDetails", ::D2Multi::OOGUtilities::d2lua_ov_11774, "vn");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_DisplayGameDetails", ::D2Multi::OOGUtilities::d2lua_ov_11775, "vp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_DestroyLobbyAndJoinGameForms", ::D2Multi::OOGUtilities::d2lua_ov_11776, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_LoadMaxPlayersSetting", ::D2Multi::OOGUtilities::d2lua_ov_11777, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_UpdateGameListFilter", ::D2Multi::OOGUtilities::d2lua_ov_11778, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ParseMaxPlayersEditBox", ::D2Multi::OOGUtilities::d2lua_ov_11779, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_Unused4", ::D2Multi::OOGUtilities::d2lua_ov_11780, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressMaxPlayersUp", ::D2Multi::OOGUtilities::d2lua_ov_11781, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressMaxPlayersDown", ::D2Multi::OOGUtilities::d2lua_ov_11782, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionUp", ::D2Multi::OOGUtilities::d2lua_ov_11783, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionDown", ::D2Multi::OOGUtilities::d2lua_ov_11784, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SendPasswordPacket", ::D2Multi::OOGUtilities::d2lua_ov_11785, "nnnp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_IsFirstCharPrintableAscii", ::D2Multi::OOGUtilities::d2lua_ov_11786, "nnnp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_FilterPrintableAsciiChar", ::D2Multi::OOGUtilities::d2lua_ov_11787, "nnnp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_RefreshGameList", ::D2Multi::OOGUtilities::d2lua_ov_11788, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SetJoinGameError", ::D2Multi::OOGUtilities::d2lua_ov_11789, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_EnterChatPumpCallback", ::D2Multi::OOGUtilities::d2lua_ov_11790, "nn");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_TitleClickCallback", ::D2Multi::OOGUtilities::d2lua_ov_11791, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOG_PollMCPJoinD2GSPump", ::D2Multi::OOGUtilities::d2lua_ov_11792, "nn");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressWaitInLineCancel", ::D2Multi::OOGUtilities::d2lua_ov_11793, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_HandleGameListEntry", ::D2Multi::OOGUtilities::d2lua_ov_11794, "nppp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ProcessGameListEntry", ::D2Multi::OOGUtilities::d2lua_ov_11795, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressNoAction", ::D2Multi::OOGUtilities::d2lua_ov_11796, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyNormal", ::D2Multi::OOGUtilities::d2lua_ov_11797, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyNightmare", ::D2Multi::OOGUtilities::d2lua_ov_11798, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyHell", ::D2Multi::OOGUtilities::d2lua_ov_11799, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SetProfileUser", ::D2Multi::OOGUtilities::d2lua_ov_11800, "vnnp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_PlayerProfileLabels", ::D2Multi::OOGUtilities::d2lua_ov_11801, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CloseProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_11802, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressProfileLadder", ::D2Multi::OOGUtilities::d2lua_ov_11803, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_GetProfileCharacterName", ::D2Multi::OOGUtilities::d2lua_ov_11804, "vp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressProfileClose", ::D2Multi::OOGUtilities::d2lua_ov_11805, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressProfileOK", ::D2Multi::OOGUtilities::d2lua_ov_11806, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_DialogWindowChatCommands", ::D2Multi::OOGUtilities::d2lua_ov_11807, "n");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_DestroyChatCommandsDialog", ::D2Multi::OOGUtilities::d2lua_ov_11808, "n");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_RequestGameListFromServer", ::D2Multi::OOGUtilities::d2lua_ov_11809, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGMENU_RequestGameList", ::D2Multi::OOGUtilities::d2lua_ov_11810, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_SendGamePassword", ::D2Multi::OOGUtilities::d2lua_ov_11811, "nnnp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.EDITBOX_Cb_OOGUTIL_SetJoinGameError", ::D2Multi::OOGUtilities::d2lua_ov_11812, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_HandleGameCreation", ::D2Multi::OOGUtilities::d2lua_ov_11813, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_UpdateLevelRestrictionControls", ::D2Multi::OOGUtilities::d2lua_ov_11814, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_LoadLevelRestrictionSetting", ::D2Multi::OOGUtilities::d2lua_ov_11815, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_WaitInLine", ::D2Multi::OOGUtilities::d2lua_ov_11816, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnTimerRefreshWaitInLine", ::D2Multi::OOGUtilities::d2lua_ov_11817, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionCheckbox", ::D2Multi::OOGUtilities::d2lua_ov_11818, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.EDITBOX_Cb_OOGUTIL_RefreshGameList", ::D2Multi::OOGUtilities::d2lua_ov_11819, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTILITIES_EditBoxInput_RefreshGameList_ForMaxPlayers", ::D2Multi::OOGUtilities::d2lua_ov_11820, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTILITIES_EditBoxInput_RefreshGameList_ForLevelRestriction", ::D2Multi::OOGUtilities::d2lua_ov_11821, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.NET_MCP_CLIENT_PrepareGameCreatePacket", ::D2Multi::OOGUtilities::d2lua_ov_11822, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CreateEditProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_11823, "vpnn");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CreateViewProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_11824, "vppnn");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.UIMENU_JoinGame", ::D2Multi::OOGUtilities::d2lua_ov_11825, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_OpenCreateGameDialog", ::D2Multi::OOGUtilities::d2lua_ov_11826, "v");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_StrChr", ::D2Multi::OOGUtilities::d2lua_ov_11827, "ppn");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_GetAccountName", ::D2Multi::OOGUtilities::d2lua_ov_11828, "pp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_CopyChannelName", ::D2Multi::OOGUtilities::d2lua_ov_11829, "vpp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateUsername1", ::D2Multi::OOGUtilities::d2lua_ov_11830, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateUsername2", ::D2Multi::OOGUtilities::d2lua_ov_11831, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateUsername3", ::D2Multi::OOGUtilities::d2lua_ov_11832, "np");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateUsername4", ::D2Multi::OOGUtilities::d2lua_ov_11833, "nn");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_AppendChatText", ::D2Multi::OOGUtilities::d2lua_ov_11834, "vp");
+D2LUA_OV_CHECK("D2Multi.OOGUtilities.OOGUTIL_ValidateStringFilter", ::D2Multi::OOGUtilities::d2lua_ov_11835, "nnp");
 
 static const D2LuaOvEntry s_aEntries[] = {
-    D2LUA_OV(12241, "D2Multi.OOGUtilities.OOGUTIL_SendChatMessageWide", ::D2Multi::OOGUtilities::d2lua_ov_12241, 4, "np", "uint16_t"),
-    D2LUA_OV(12242, "D2Multi.OOGUtilities.Unreferenced_00442a70", ::D2Multi::OOGUtilities::d2lua_ov_12242, 4, "npn", "uint32_t"),
-    D2LUA_OV(12243, "D2Multi.OOGUtilities.OOGUTIL_GetStringEnd", ::D2Multi::OOGUtilities::d2lua_ov_12243, 4, "pp", "char|char"),
-    D2LUA_OV(12244, "D2Multi.OOGUtilities.OOGUTIL_CheckCharacterLevel", ::D2Multi::OOGUtilities::d2lua_ov_12244, 4, "np", "uint8_t"),
-    D2LUA_OV(12245, "D2Multi.OOGUtilities.OOGMENU_AddGameToCache", ::D2Multi::OOGUtilities::d2lua_ov_12245, 4, "vp", "D2McpGameInfoStrc"),
-    D2LUA_OV(12246, "D2Multi.OOGUtilities.OOGMENU_RefreshGameListDisplay", ::D2Multi::OOGUtilities::d2lua_ov_12246, 4, "v", ""),
-    D2LUA_OV(12247, "D2Multi.OOGUtilities.OOGUTIL_SetPendingJoinGame", ::D2Multi::OOGUtilities::d2lua_ov_12247, 4, "vpn", "char"),
-    D2LUA_OV(12248, "D2Multi.OOGUtilities.OOGMENU_RequestGameInfo", ::D2Multi::OOGUtilities::d2lua_ov_12248, 4, "v", ""),
-    D2LUA_OV(12249, "D2Multi.OOGUtilities.OOGUTIL_ShowGameListEntryDetails", ::D2Multi::OOGUtilities::d2lua_ov_12249, 4, "vn", ""),
-    D2LUA_OV(12250, "D2Multi.OOGUtilities.OOGMENU_DisplayGameDetails", ::D2Multi::OOGUtilities::d2lua_ov_12250, 4, "vp", "D2McpGameInfoStrc"),
-    D2LUA_OV(12251, "D2Multi.OOGUtilities.UIMENU_DestroyLobbyAndJoinGameForms", ::D2Multi::OOGUtilities::d2lua_ov_12251, 4, "v", ""),
-    D2LUA_OV(12252, "D2Multi.OOGUtilities.OOGUTIL_LoadMaxPlayersSetting", ::D2Multi::OOGUtilities::d2lua_ov_12252, 4, "v", ""),
-    D2LUA_OV(12253, "D2Multi.OOGUtilities.OOGUTIL_UpdateGameListFilter", ::D2Multi::OOGUtilities::d2lua_ov_12253, 4, "v", ""),
-    D2LUA_OV(12254, "D2Multi.OOGUtilities.OOGUTIL_ParseMaxPlayersEditBox", ::D2Multi::OOGUtilities::d2lua_ov_12254, 4, "v", ""),
-    D2LUA_OV(12255, "D2Multi.OOGUtilities.OOGUTIL_Unused4", ::D2Multi::OOGUtilities::d2lua_ov_12255, 4, "v", ""),
-    D2LUA_OV(12256, "D2Multi.OOGUtilities.OOGUTIL_OnPressMaxPlayersUp", ::D2Multi::OOGUtilities::d2lua_ov_12256, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12257, "D2Multi.OOGUtilities.OOGUTIL_OnPressMaxPlayersDown", ::D2Multi::OOGUtilities::d2lua_ov_12257, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12258, "D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionUp", ::D2Multi::OOGUtilities::d2lua_ov_12258, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12259, "D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionDown", ::D2Multi::OOGUtilities::d2lua_ov_12259, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12260, "D2Multi.OOGUtilities.OOGUTIL_SendPasswordPacket", ::D2Multi::OOGUtilities::d2lua_ov_12260, 4, "nnnp", "char"),
-    D2LUA_OV(12261, "D2Multi.OOGUtilities.OOGUTIL_IsFirstCharPrintableAscii", ::D2Multi::OOGUtilities::d2lua_ov_12261, 4, "nnnp", "char"),
-    D2LUA_OV(12262, "D2Multi.OOGUtilities.OOGUTIL_FilterPrintableAsciiChar", ::D2Multi::OOGUtilities::d2lua_ov_12262, 4, "nnnp", "char"),
-    D2LUA_OV(12263, "D2Multi.OOGUtilities.OOGUTIL_RefreshGameList", ::D2Multi::OOGUtilities::d2lua_ov_12263, 4, "v", ""),
-    D2LUA_OV(12264, "D2Multi.OOGUtilities.OOGUTIL_SetJoinGameError", ::D2Multi::OOGUtilities::d2lua_ov_12264, 4, "v", ""),
-    D2LUA_OV(12265, "D2Multi.OOGUtilities.OOGUTIL_EnterChatPumpCallback", ::D2Multi::OOGUtilities::d2lua_ov_12265, 4, "nn", ""),
-    D2LUA_OV(12266, "D2Multi.OOGUtilities.UIMENU_TitleClickCallback", ::D2Multi::OOGUtilities::d2lua_ov_12266, 4, "np", "void"),
-    D2LUA_OV(12267, "D2Multi.OOGUtilities.OOG_PollMCPJoinD2GSPump", ::D2Multi::OOGUtilities::d2lua_ov_12267, 4, "nn", ""),
-    D2LUA_OV(12268, "D2Multi.OOGUtilities.OOGUTIL_OnPressWaitInLineCancel", ::D2Multi::OOGUtilities::d2lua_ov_12268, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12269, "D2Multi.OOGUtilities.OOGUTIL_HandleGameListEntry", ::D2Multi::OOGUtilities::d2lua_ov_12269, 4, "nppp", "char|char|D2LanGameEntryStrc"),
-    D2LUA_OV(12270, "D2Multi.OOGUtilities.OOGUTIL_ProcessGameListEntry", ::D2Multi::OOGUtilities::d2lua_ov_12270, 4, "np", "D2ControlStrc"),
-    D2LUA_OV(12271, "D2Multi.OOGUtilities.OOGUTIL_OnPressNoAction", ::D2Multi::OOGUtilities::d2lua_ov_12271, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12272, "D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyNormal", ::D2Multi::OOGUtilities::d2lua_ov_12272, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12273, "D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyNightmare", ::D2Multi::OOGUtilities::d2lua_ov_12273, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12274, "D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyHell", ::D2Multi::OOGUtilities::d2lua_ov_12274, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12275, "D2Multi.OOGUtilities.OOGUTIL_SetProfileUser", ::D2Multi::OOGUtilities::d2lua_ov_12275, 4, "vnnp", "char"),
-    D2LUA_OV(12276, "D2Multi.OOGUtilities.UIMENU_PlayerProfileLabels", ::D2Multi::OOGUtilities::d2lua_ov_12276, 4, "v", ""),
-    D2LUA_OV(12277, "D2Multi.OOGUtilities.OOGUTIL_CloseProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_12277, 4, "v", ""),
-    D2LUA_OV(12278, "D2Multi.OOGUtilities.OOGUTIL_OnPressProfileLadder", ::D2Multi::OOGUtilities::d2lua_ov_12278, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12279, "D2Multi.OOGUtilities.OOGUTIL_GetProfileCharacterName", ::D2Multi::OOGUtilities::d2lua_ov_12279, 4, "vp", "char"),
-    D2LUA_OV(12280, "D2Multi.OOGUtilities.OOGUTIL_OnPressProfileClose", ::D2Multi::OOGUtilities::d2lua_ov_12280, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12281, "D2Multi.OOGUtilities.OOGUTIL_OnPressProfileOK", ::D2Multi::OOGUtilities::d2lua_ov_12281, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12282, "D2Multi.OOGUtilities.UIMENU_DialogWindowChatCommands", ::D2Multi::OOGUtilities::d2lua_ov_12282, 4, "n", ""),
-    D2LUA_OV(12283, "D2Multi.OOGUtilities.OOGUTIL_DestroyChatCommandsDialog", ::D2Multi::OOGUtilities::d2lua_ov_12283, 4, "n", ""),
-    D2LUA_OV(12284, "D2Multi.OOGUtilities.OOGUTIL_RequestGameListFromServer", ::D2Multi::OOGUtilities::d2lua_ov_12284, 4, "v", ""),
-    D2LUA_OV(12285, "D2Multi.OOGUtilities.OOGMENU_RequestGameList", ::D2Multi::OOGUtilities::d2lua_ov_12285, 4, "v", ""),
-    D2LUA_OV(12286, "D2Multi.OOGUtilities.OOGUTIL_SendGamePassword", ::D2Multi::OOGUtilities::d2lua_ov_12286, 4, "nnnp", "char"),
-    D2LUA_OV(12287, "D2Multi.OOGUtilities.EDITBOX_Cb_OOGUTIL_SetJoinGameError", ::D2Multi::OOGUtilities::d2lua_ov_12287, 4, "np", "void"),
-    D2LUA_OV(12288, "D2Multi.OOGUtilities.OOGUTIL_HandleGameCreation", ::D2Multi::OOGUtilities::d2lua_ov_12288, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12289, "D2Multi.OOGUtilities.OOGUTIL_UpdateLevelRestrictionControls", ::D2Multi::OOGUtilities::d2lua_ov_12289, 4, "v", ""),
-    D2LUA_OV(12290, "D2Multi.OOGUtilities.OOGUTIL_LoadLevelRestrictionSetting", ::D2Multi::OOGUtilities::d2lua_ov_12290, 4, "v", ""),
-    D2LUA_OV(12291, "D2Multi.OOGUtilities.UIMENU_WaitInLine", ::D2Multi::OOGUtilities::d2lua_ov_12291, 4, "v", ""),
-    D2LUA_OV(12292, "D2Multi.OOGUtilities.OOGUTIL_OnTimerRefreshWaitInLine", ::D2Multi::OOGUtilities::d2lua_ov_12292, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12293, "D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionCheckbox", ::D2Multi::OOGUtilities::d2lua_ov_12293, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12294, "D2Multi.OOGUtilities.EDITBOX_Cb_OOGUTIL_RefreshGameList", ::D2Multi::OOGUtilities::d2lua_ov_12294, 4, "np", "void"),
-    D2LUA_OV(12295, "D2Multi.OOGUtilities.OOGUTILITIES_EditBoxInput_RefreshGameList_ForMaxPlayers", ::D2Multi::OOGUtilities::d2lua_ov_12295, 4, "np", "void"),
-    D2LUA_OV(12296, "D2Multi.OOGUtilities.OOGUTILITIES_EditBoxInput_RefreshGameList_ForLevelRestriction", ::D2Multi::OOGUtilities::d2lua_ov_12296, 4, "np", "void"),
-    D2LUA_OV(12297, "D2Multi.OOGUtilities.NET_MCP_CLIENT_PrepareGameCreatePacket", ::D2Multi::OOGUtilities::d2lua_ov_12297, 4, "np", "D2ControlStrc"),
-    D2LUA_OV(12298, "D2Multi.OOGUtilities.OOGUTIL_CreateEditProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_12298, 4, "vpnn", "char"),
-    D2LUA_OV(12299, "D2Multi.OOGUtilities.OOGUTIL_CreateViewProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_12299, 4, "vppnn", "char|char"),
-    D2LUA_OV(12300, "D2Multi.OOGUtilities.UIMENU_JoinGame", ::D2Multi::OOGUtilities::d2lua_ov_12300, 4, "v", ""),
-    D2LUA_OV(12301, "D2Multi.OOGUtilities.OOGUTIL_OpenCreateGameDialog", ::D2Multi::OOGUtilities::d2lua_ov_12301, 4, "v", ""),
-    D2LUA_OV(12302, "D2Multi.OOGUtilities.OOGUTIL_StrChr", ::D2Multi::OOGUtilities::d2lua_ov_12302, 4, "ppn", "char|uint32_t"),
-    D2LUA_OV(12303, "D2Multi.OOGUtilities.OOGUTIL_GetAccountName", ::D2Multi::OOGUtilities::d2lua_ov_12303, 4, "pp", "char|char"),
-    D2LUA_OV(12304, "D2Multi.OOGUtilities.OOGUTIL_CopyChannelName", ::D2Multi::OOGUtilities::d2lua_ov_12304, 4, "vpp", "char|char"),
-    D2LUA_OV(12305, "D2Multi.OOGUtilities.OOGUTIL_ValidateUsername1", ::D2Multi::OOGUtilities::d2lua_ov_12305, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12306, "D2Multi.OOGUtilities.OOGUTIL_ValidateUsername2", ::D2Multi::OOGUtilities::d2lua_ov_12306, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12307, "D2Multi.OOGUtilities.OOGUTIL_ValidateUsername3", ::D2Multi::OOGUtilities::d2lua_ov_12307, 4, "np", "D2ControlMsg"),
-    D2LUA_OV(12308, "D2Multi.OOGUtilities.OOGUTIL_ValidateUsername4", ::D2Multi::OOGUtilities::d2lua_ov_12308, 4, "nn", ""),
-    D2LUA_OV(12309, "D2Multi.OOGUtilities.OOGUTIL_AppendChatText", ::D2Multi::OOGUtilities::d2lua_ov_12309, 4, "vp", "uint16_t"),
-    D2LUA_OV(12310, "D2Multi.OOGUtilities.OOGUTIL_ValidateStringFilter", ::D2Multi::OOGUtilities::d2lua_ov_12310, 4, "nnp", "char"),
+    D2LUA_OV(11766, "D2Multi.OOGUtilities.OOGUTIL_SendChatMessageWide", ::D2Multi::OOGUtilities::d2lua_ov_11766, 4, "np", "uint16_t"),
+    D2LUA_OV(11767, "D2Multi.OOGUtilities.Unreferenced_00442a70", ::D2Multi::OOGUtilities::d2lua_ov_11767, 4, "npn", "uint32_t"),
+    D2LUA_OV(11768, "D2Multi.OOGUtilities.OOGUTIL_GetStringEnd", ::D2Multi::OOGUtilities::d2lua_ov_11768, 4, "pp", "char|char"),
+    D2LUA_OV(11769, "D2Multi.OOGUtilities.OOGUTIL_CheckCharacterLevel", ::D2Multi::OOGUtilities::d2lua_ov_11769, 4, "np", "uint8_t"),
+    D2LUA_OV(11770, "D2Multi.OOGUtilities.OOGMENU_AddGameToCache", ::D2Multi::OOGUtilities::d2lua_ov_11770, 4, "vp", "D2McpGameInfoStrc"),
+    D2LUA_OV(11771, "D2Multi.OOGUtilities.OOGMENU_RefreshGameListDisplay", ::D2Multi::OOGUtilities::d2lua_ov_11771, 4, "v", ""),
+    D2LUA_OV(11772, "D2Multi.OOGUtilities.OOGUTIL_SetPendingJoinGame", ::D2Multi::OOGUtilities::d2lua_ov_11772, 4, "vpn", "char"),
+    D2LUA_OV(11773, "D2Multi.OOGUtilities.OOGMENU_RequestGameInfo", ::D2Multi::OOGUtilities::d2lua_ov_11773, 4, "v", ""),
+    D2LUA_OV(11774, "D2Multi.OOGUtilities.OOGUTIL_ShowGameListEntryDetails", ::D2Multi::OOGUtilities::d2lua_ov_11774, 4, "vn", ""),
+    D2LUA_OV(11775, "D2Multi.OOGUtilities.OOGMENU_DisplayGameDetails", ::D2Multi::OOGUtilities::d2lua_ov_11775, 4, "vp", "D2McpGameInfoStrc"),
+    D2LUA_OV(11776, "D2Multi.OOGUtilities.UIMENU_DestroyLobbyAndJoinGameForms", ::D2Multi::OOGUtilities::d2lua_ov_11776, 4, "v", ""),
+    D2LUA_OV(11777, "D2Multi.OOGUtilities.OOGUTIL_LoadMaxPlayersSetting", ::D2Multi::OOGUtilities::d2lua_ov_11777, 4, "v", ""),
+    D2LUA_OV(11778, "D2Multi.OOGUtilities.OOGUTIL_UpdateGameListFilter", ::D2Multi::OOGUtilities::d2lua_ov_11778, 4, "v", ""),
+    D2LUA_OV(11779, "D2Multi.OOGUtilities.OOGUTIL_ParseMaxPlayersEditBox", ::D2Multi::OOGUtilities::d2lua_ov_11779, 4, "v", ""),
+    D2LUA_OV(11780, "D2Multi.OOGUtilities.OOGUTIL_Unused4", ::D2Multi::OOGUtilities::d2lua_ov_11780, 4, "v", ""),
+    D2LUA_OV(11781, "D2Multi.OOGUtilities.OOGUTIL_OnPressMaxPlayersUp", ::D2Multi::OOGUtilities::d2lua_ov_11781, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11782, "D2Multi.OOGUtilities.OOGUTIL_OnPressMaxPlayersDown", ::D2Multi::OOGUtilities::d2lua_ov_11782, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11783, "D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionUp", ::D2Multi::OOGUtilities::d2lua_ov_11783, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11784, "D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionDown", ::D2Multi::OOGUtilities::d2lua_ov_11784, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11785, "D2Multi.OOGUtilities.OOGUTIL_SendPasswordPacket", ::D2Multi::OOGUtilities::d2lua_ov_11785, 4, "nnnp", "char"),
+    D2LUA_OV(11786, "D2Multi.OOGUtilities.OOGUTIL_IsFirstCharPrintableAscii", ::D2Multi::OOGUtilities::d2lua_ov_11786, 4, "nnnp", "char"),
+    D2LUA_OV(11787, "D2Multi.OOGUtilities.OOGUTIL_FilterPrintableAsciiChar", ::D2Multi::OOGUtilities::d2lua_ov_11787, 4, "nnnp", "char"),
+    D2LUA_OV(11788, "D2Multi.OOGUtilities.OOGUTIL_RefreshGameList", ::D2Multi::OOGUtilities::d2lua_ov_11788, 4, "v", ""),
+    D2LUA_OV(11789, "D2Multi.OOGUtilities.OOGUTIL_SetJoinGameError", ::D2Multi::OOGUtilities::d2lua_ov_11789, 4, "v", ""),
+    D2LUA_OV(11790, "D2Multi.OOGUtilities.OOGUTIL_EnterChatPumpCallback", ::D2Multi::OOGUtilities::d2lua_ov_11790, 4, "nn", ""),
+    D2LUA_OV(11791, "D2Multi.OOGUtilities.UIMENU_TitleClickCallback", ::D2Multi::OOGUtilities::d2lua_ov_11791, 4, "np", "void"),
+    D2LUA_OV(11792, "D2Multi.OOGUtilities.OOG_PollMCPJoinD2GSPump", ::D2Multi::OOGUtilities::d2lua_ov_11792, 4, "nn", ""),
+    D2LUA_OV(11793, "D2Multi.OOGUtilities.OOGUTIL_OnPressWaitInLineCancel", ::D2Multi::OOGUtilities::d2lua_ov_11793, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11794, "D2Multi.OOGUtilities.OOGUTIL_HandleGameListEntry", ::D2Multi::OOGUtilities::d2lua_ov_11794, 4, "nppp", "char|char|D2LanGameEntryStrc"),
+    D2LUA_OV(11795, "D2Multi.OOGUtilities.OOGUTIL_ProcessGameListEntry", ::D2Multi::OOGUtilities::d2lua_ov_11795, 4, "np", "D2ControlStrc"),
+    D2LUA_OV(11796, "D2Multi.OOGUtilities.OOGUTIL_OnPressNoAction", ::D2Multi::OOGUtilities::d2lua_ov_11796, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11797, "D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyNormal", ::D2Multi::OOGUtilities::d2lua_ov_11797, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11798, "D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyNightmare", ::D2Multi::OOGUtilities::d2lua_ov_11798, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11799, "D2Multi.OOGUtilities.OOGUTIL_OnPressDifficultyHell", ::D2Multi::OOGUtilities::d2lua_ov_11799, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11800, "D2Multi.OOGUtilities.OOGUTIL_SetProfileUser", ::D2Multi::OOGUtilities::d2lua_ov_11800, 4, "vnnp", "char"),
+    D2LUA_OV(11801, "D2Multi.OOGUtilities.UIMENU_PlayerProfileLabels", ::D2Multi::OOGUtilities::d2lua_ov_11801, 4, "v", ""),
+    D2LUA_OV(11802, "D2Multi.OOGUtilities.OOGUTIL_CloseProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_11802, 4, "v", ""),
+    D2LUA_OV(11803, "D2Multi.OOGUtilities.OOGUTIL_OnPressProfileLadder", ::D2Multi::OOGUtilities::d2lua_ov_11803, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11804, "D2Multi.OOGUtilities.OOGUTIL_GetProfileCharacterName", ::D2Multi::OOGUtilities::d2lua_ov_11804, 4, "vp", "char"),
+    D2LUA_OV(11805, "D2Multi.OOGUtilities.OOGUTIL_OnPressProfileClose", ::D2Multi::OOGUtilities::d2lua_ov_11805, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11806, "D2Multi.OOGUtilities.OOGUTIL_OnPressProfileOK", ::D2Multi::OOGUtilities::d2lua_ov_11806, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11807, "D2Multi.OOGUtilities.UIMENU_DialogWindowChatCommands", ::D2Multi::OOGUtilities::d2lua_ov_11807, 4, "n", ""),
+    D2LUA_OV(11808, "D2Multi.OOGUtilities.OOGUTIL_DestroyChatCommandsDialog", ::D2Multi::OOGUtilities::d2lua_ov_11808, 4, "n", ""),
+    D2LUA_OV(11809, "D2Multi.OOGUtilities.OOGUTIL_RequestGameListFromServer", ::D2Multi::OOGUtilities::d2lua_ov_11809, 4, "v", ""),
+    D2LUA_OV(11810, "D2Multi.OOGUtilities.OOGMENU_RequestGameList", ::D2Multi::OOGUtilities::d2lua_ov_11810, 4, "v", ""),
+    D2LUA_OV(11811, "D2Multi.OOGUtilities.OOGUTIL_SendGamePassword", ::D2Multi::OOGUtilities::d2lua_ov_11811, 4, "nnnp", "char"),
+    D2LUA_OV(11812, "D2Multi.OOGUtilities.EDITBOX_Cb_OOGUTIL_SetJoinGameError", ::D2Multi::OOGUtilities::d2lua_ov_11812, 4, "np", "void"),
+    D2LUA_OV(11813, "D2Multi.OOGUtilities.OOGUTIL_HandleGameCreation", ::D2Multi::OOGUtilities::d2lua_ov_11813, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11814, "D2Multi.OOGUtilities.OOGUTIL_UpdateLevelRestrictionControls", ::D2Multi::OOGUtilities::d2lua_ov_11814, 4, "v", ""),
+    D2LUA_OV(11815, "D2Multi.OOGUtilities.OOGUTIL_LoadLevelRestrictionSetting", ::D2Multi::OOGUtilities::d2lua_ov_11815, 4, "v", ""),
+    D2LUA_OV(11816, "D2Multi.OOGUtilities.UIMENU_WaitInLine", ::D2Multi::OOGUtilities::d2lua_ov_11816, 4, "v", ""),
+    D2LUA_OV(11817, "D2Multi.OOGUtilities.OOGUTIL_OnTimerRefreshWaitInLine", ::D2Multi::OOGUtilities::d2lua_ov_11817, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11818, "D2Multi.OOGUtilities.OOGUTIL_OnPressLevelRestrictionCheckbox", ::D2Multi::OOGUtilities::d2lua_ov_11818, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11819, "D2Multi.OOGUtilities.EDITBOX_Cb_OOGUTIL_RefreshGameList", ::D2Multi::OOGUtilities::d2lua_ov_11819, 4, "np", "void"),
+    D2LUA_OV(11820, "D2Multi.OOGUtilities.OOGUTILITIES_EditBoxInput_RefreshGameList_ForMaxPlayers", ::D2Multi::OOGUtilities::d2lua_ov_11820, 4, "np", "void"),
+    D2LUA_OV(11821, "D2Multi.OOGUtilities.OOGUTILITIES_EditBoxInput_RefreshGameList_ForLevelRestriction", ::D2Multi::OOGUtilities::d2lua_ov_11821, 4, "np", "void"),
+    D2LUA_OV(11822, "D2Multi.OOGUtilities.NET_MCP_CLIENT_PrepareGameCreatePacket", ::D2Multi::OOGUtilities::d2lua_ov_11822, 4, "np", "D2ControlStrc"),
+    D2LUA_OV(11823, "D2Multi.OOGUtilities.OOGUTIL_CreateEditProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_11823, 4, "vpnn", "char"),
+    D2LUA_OV(11824, "D2Multi.OOGUtilities.OOGUTIL_CreateViewProfileDialog", ::D2Multi::OOGUtilities::d2lua_ov_11824, 4, "vppnn", "char|char"),
+    D2LUA_OV(11825, "D2Multi.OOGUtilities.UIMENU_JoinGame", ::D2Multi::OOGUtilities::d2lua_ov_11825, 4, "v", ""),
+    D2LUA_OV(11826, "D2Multi.OOGUtilities.OOGUTIL_OpenCreateGameDialog", ::D2Multi::OOGUtilities::d2lua_ov_11826, 4, "v", ""),
+    D2LUA_OV(11827, "D2Multi.OOGUtilities.OOGUTIL_StrChr", ::D2Multi::OOGUtilities::d2lua_ov_11827, 4, "ppn", "char|uint32_t"),
+    D2LUA_OV(11828, "D2Multi.OOGUtilities.OOGUTIL_GetAccountName", ::D2Multi::OOGUtilities::d2lua_ov_11828, 4, "pp", "char|char"),
+    D2LUA_OV(11829, "D2Multi.OOGUtilities.OOGUTIL_CopyChannelName", ::D2Multi::OOGUtilities::d2lua_ov_11829, 4, "vpp", "char|char"),
+    D2LUA_OV(11830, "D2Multi.OOGUtilities.OOGUTIL_ValidateUsername1", ::D2Multi::OOGUtilities::d2lua_ov_11830, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11831, "D2Multi.OOGUtilities.OOGUTIL_ValidateUsername2", ::D2Multi::OOGUtilities::d2lua_ov_11831, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11832, "D2Multi.OOGUtilities.OOGUTIL_ValidateUsername3", ::D2Multi::OOGUtilities::d2lua_ov_11832, 4, "np", "D2ControlMsg"),
+    D2LUA_OV(11833, "D2Multi.OOGUtilities.OOGUTIL_ValidateUsername4", ::D2Multi::OOGUtilities::d2lua_ov_11833, 4, "nn", ""),
+    D2LUA_OV(11834, "D2Multi.OOGUtilities.OOGUTIL_AppendChatText", ::D2Multi::OOGUtilities::d2lua_ov_11834, 4, "vp", "uint16_t"),
+    D2LUA_OV(11835, "D2Multi.OOGUtilities.OOGUTIL_ValidateStringFilter", ::D2Multi::OOGUtilities::d2lua_ov_11835, 4, "nnp", "char"),
     D2LUA_OV_REFUSED(-1, nullptr, nullptr, 0, nullptr, 0),
 };
 static D2LuaOvTable s_tD2LuaOv_D2Multi_OOGUtilities = { s_aEntries, (int)(sizeof(s_aEntries) / sizeof(s_aEntries[0])) - 1, nullptr };

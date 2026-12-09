@@ -77,8 +77,6 @@ option(REDIVIVUS_LOUD
     "Loud build: 0xFE-filled locals, stack canaries, array index checks and guard zones between globals that report at the defect (Redivivus/d2_loud.cpp). Not for release." OFF)
 option(REDIVIVUS_LOUD_STACK_PROTECTOR
     "With REDIVIVUS_LOUD: also -fstack-protector-strong (fatal on a smashed canary). OFF gives the playable loud build." ON)
-option(REDIVIVUS_OPENGL
-    "Link the D2OpenGL renderer into the game as video mode 5 (-opengl), defining D2_RENDERER_OPENGL=1. Not part of the 1.14d Windows build." OFF)
 option(REDIVIVUS_X64_LOWMEM_SMOKE
     "64-bit smoke test only: link d2 and d2host without large-address awareness, high-entropy VA or ASLR at a low image base, so every address stays below 2 GB and a pointer the code still truncates to 32 bits survives. Never a release setting." OFF)
 option(REDIVIVUS_SERVER
@@ -141,16 +139,14 @@ foreach(list D2_SOURCES D2_HEADERS)
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/D2Server/")
     # The dedicated-server host (Redivivus/Server) is its own executable below.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/Server/")
-    # D2OpenGL and the MacSpecific texture manager it builds on are the Mac 1.14d
-    # renderer, their own object library below; the rest of MacSpecific (the Mac shell)
-    # is Mac-only, built by cmake/mac.cmake, and so is Source/StormMac (Storm's Mac
-    # project). Their directories stay off the include path too: they include by
-    # tree-relative path, and their globals.h would shadow.
-    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/(D2OpenGL|MacSpecific|StormMac)/")
-    # D2Rave and D2Uni are the classic Mac PowerPC renderers (RAVE, and DrawSprocket with
-    # QuickDraw), and Redivivus/Platform holds the stub headers they are checked against:
-    # none belongs to any build here. cmake/check-macppc.sh syntax-checks them.
-    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/(Source/D2Rave|Source/D2Uni|Redivivus/Platform)/")
+    # MacSpecific (the Mac shell) is Mac-only, built by cmake/mac.cmake, and so is
+    # Source/StormMac (Storm's Mac project). Their directories stay off the include path too:
+    # they include by tree-relative path, and their globals.h would shadow.
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Source/(MacSpecific|StormMac)/")
+    # D2Uni, the software renderer, builds here on SDL3 (its shared slots and sdlCore.cpp);
+    # its classic Mac PowerPC back ends (DrawSprocket, QuickDraw), its SDL test program and the
+    # stub headers they are checked against (Redivivus/Platform, cmake/check-macppc.sh) do not.
+    list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/(Source/D2Uni/(Src/(dspCore|qdCore)\\.cpp|Tests/)|Redivivus/Platform/)")
 endforeach()
 if(D2_ARCH_X64 OR MSVC)
     # GNU i686 assembly: the stub the 64-bit build defines in C++ instead
@@ -247,9 +243,20 @@ endif()
 if(NOT REDIVIVUS_SERVER)
     target_compile_definitions(d2_flags INTERFACE D2_TARGET_CLIENT=1)
 endif()
-# Optional renderers, each a positive flag. The server renders nothing.
-if(REDIVIVUS_OPENGL AND NOT REDIVIVUS_SERVER)
-    target_compile_definitions(d2_flags INTERFACE D2_RENDERER_OPENGL=1)
+# The renderers: D2Uni (the software renderer) and the GPU renderer (Redivivus/Render/Gpu), both
+# on SDL3, drawing into the window D2gfx makes (Redivivus/Render/Host). The server renders nothing.
+# SDL3 is found as a CMake package: for the mingw cross build, the SDL3-devel-<version>-mingw
+# release's <triplet>/lib/cmake/SDL3 (SDL3_DIR, or its <triplet> on CMAKE_PREFIX_PATH).
+if(NOT REDIVIVUS_SERVER)
+    find_package(SDL3 3.2 CONFIG REQUIRED NO_CMAKE_FIND_ROOT_PATH)
+    # D2_RENDER_TRACE: the render trace recorder and tools (Redivivus/Render/Trace), as on the
+    # modern Mac and Linux; the recorder stays off unless D2_RENDER_TRACE is set at run time.
+    target_compile_definitions(d2_flags INTERFACE D2_BACKEND_SDL=1 D2_RENDER_TRACE=1)
+    target_link_libraries(d2_flags INTERFACE SDL3::Headers)
+    # The units that include SDL3 take <intrin.h> early (d2_platform.h), as SDL's headers want it.
+    set(D2_SDL_UNITS ${D2_SOURCES})
+    list(FILTER D2_SDL_UNITS INCLUDE REGEX "^${D2_ROOT}/(Source/D2Uni/Src|Redivivus/Render)/")
+    set_property(SOURCE ${D2_SDL_UNITS} APPEND PROPERTY COMPILE_DEFINITIONS D2_PLATFORM_INTRIN)
 endif()
 if(REDIVIVUS_MODS)
     target_compile_definitions(d2_flags INTERFACE D2_FEATURE_MODS=1)
@@ -422,31 +429,6 @@ if(D2SERVER_SOURCES)
 endif()
 
 # ---------------------------------------------------------------------------
-# D2OpenGL: the OpenGL renderer of the Mac 1.14d build (Source/D2OpenGL/Src, with its
-# texture manager base in Source/MacSpecific/Source/CD2Textures), with the Mac system
-# calls restored on Win32/WGL. Compiled, not linked: the game does not reference it.
-# Not built by default:
-#   cmake --build build --target d2opengl_objs
-# ---------------------------------------------------------------------------
-file(GLOB_RECURSE D2OPENGL_SOURCES CONFIGURE_DEPENDS LIST_DIRECTORIES false
-    "${D2_ROOT}/Source/D2OpenGL/*.cpp"
-    "${D2_ROOT}/Source/MacSpecific/Source/CD2Textures/*.cpp")
-list(SORT D2OPENGL_SOURCES)
-# The renderer is written for GCC/Clang (__attribute__ in its headers). A Visual Studio
-# generator builds every target in "Build Solution", EXCLUDE_FROM_ALL or not, so under MSVC
-# the target is defined only when REDIVIVUS_OPENGL asks for it.
-if(D2OPENGL_SOURCES AND (NOT MSVC OR REDIVIVUS_OPENGL))
-    add_library(d2opengl_objs OBJECT EXCLUDE_FROM_ALL ${D2OPENGL_SOURCES})
-    target_link_libraries(d2opengl_objs PRIVATE d2_flags)
-    # REDIVIVUS_OPENGL links it into the game: D2GFX_Initialize's mode-5 row and
-    # ApplicationMain's -opengl choice are compiled in with D2_RENDERER_OPENGL.
-    if(REDIVIVUS_OPENGL AND NOT REDIVIVUS_SERVER)
-        target_sources(d2 PRIVATE $<TARGET_OBJECTS:d2opengl_objs>)
-        target_link_libraries(d2 PRIVATE opengl32 glu32)
-    endif()
-endif()
-
-# ---------------------------------------------------------------------------
 # The module gate report: every include of a module the includer may not see,
 # per module pair (build/module-gates.tsv, per module module-gates-summary.tsv).
 # Report only, except for a module marked strict in the module table.
@@ -563,7 +545,14 @@ endif()
 target_link_libraries(d2 PRIVATE
     kernel32 user32 gdi32 advapi32 shell32 ole32 oleaut32
     winmm ws2_32 version comctl32 comdlg32 imm32 uuid
-    ddraw dsound dxguid wintrust crypt32)
+    dsound dxguid wintrust crypt32)
+if(NOT REDIVIVUS_SERVER)
+    # SDL3.dll beside d2.exe: the renderers' only dependency outside Windows itself.
+    target_link_libraries(d2 PRIVATE SDL3::SDL3)
+    add_custom_command(TARGET d2 POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:SDL3::SDL3>" "$<TARGET_FILE_DIR:d2>"
+        VERBATIM)
+endif()
 
 # Bink, Smacker and IJL were licensed DLLs, never inside Game.exe. Their import
 # libraries are built from the checked-in .def files (derived from the shipped
@@ -617,15 +606,8 @@ if(D2_ARCH_X64)
         target_include_directories(x64deps_test PRIVATE "${D2_ROOT}" "${D2_ROOT}/Source/D2Headers" "${D2_ROOT}/3rdparty/stb")
         target_link_libraries(x64deps_test PRIVATE d2_x64deps)
     endif()
-    # A 64-bit glide3x.dll beside it, resolved by the decorated names Glide.cpp asks for.
-    add_executable(glidetest WIN32 EXCLUDE_FROM_ALL "${D2_SUPPORT}/x64/test/glidetest.cpp")
-    target_compile_features(glidetest PRIVATE cxx_std_17)
-    target_link_libraries(glidetest PRIVATE user32 gdi32)
-    if(NOT MSVC)
-        if(D2_HAVE_FFMPEG)
-            target_link_options(x64deps_test PRIVATE -static -static-libgcc -static-libstdc++)
-        endif()
-        target_link_options(glidetest PRIVATE -static -static-libgcc -static-libstdc++)
+    if(NOT MSVC AND D2_HAVE_FFMPEG)
+        target_link_options(x64deps_test PRIVATE -static -static-libgcc -static-libstdc++)
     endif()
 elseif(NOT D2_ARCH_X64 AND MSVC AND EXISTS "${D2_IMPLIB_DEFS}")
     d2_msvc_implibs("${D2_IMPLIB_DEFS}" D2_IMPLIBS)

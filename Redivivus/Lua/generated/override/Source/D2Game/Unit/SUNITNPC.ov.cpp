@@ -4,168 +4,168 @@
 #if D2_FEATURE_MODS
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11171 = &SUNITNPC_InitNpcInventory; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11172 = &SUNITNPC_RepairItem; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11173 = &SUNITNPC_RepairAllItemCallback; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11174 = &SUNITNPC_SetItemForNpc; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11175 = &SUNITNPC_GetItemStorePage; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11176 = &SUNITNPC_GenerateNpcItems; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11177 = &SUNITNPC_RefreshNpcItem; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11178 = &SUNITNPC_RemoveStoreItem; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11179 = &SendMercForHireList; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11180 = &SUNITNPC_GetActCappedLevel; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11181 = &SUNITNPC_RollStoreItemQuality; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11182 = &SUNITNPC_FillNpcStore; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11183 = &SUNITNPC_RepairAllItems; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11184 = &SUNITNPC_RollTradeListItemCode; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11185 = &CheckIfPlayerCanAffordCost; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11186 = &SUNITNPC_ApplyScrollSkill; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11187 = &SUNITNPC_CheckNpcCanSellItem; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11188 = &SUNITNPC_GiveGoldOrDrop; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11189 = &SUNITNPC_RemovePurchasedItemFromStore; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11190 = &ResetNpcHireListIfEmpty; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11191 = &NPC_ProcessMercHire; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11192 = &SUNITNPC_UpdateHirelingPosition; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11193 = &SUNITNPC_RefreshHirelingItemStats; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11194 = &CreateMerc; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11195 = &SUNITNPC_GetBuyableStackSize; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11196 = &SUNITNPC_CloneItemFromSerialized; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11197 = &SUNITNPC_FindExistingStackInInventory; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11198 = &SUNITNPC_BuyItem; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11199 = &SUNITNPC_HandleBuyConfirmation; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11200 = &NPC_ValidateAndProcessMercHire; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11201 = &SUNITNPC_ProcessRepair; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11202 = &SUNITNPC_HandleIdentify; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11203 = &UnitHasItemInInventory; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11204 = &SUNITNPC_CheckCanIdentify; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11205 = &SUNITNPC_RepairAndRecharge; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11206 = &GAMBLE_GenerateGambleInventory; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11207 = &SUNITNPC_ValidateNpcInteraction; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11208 = &SUNITNPC_ProcessNpcAction; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11209 = &SUNITNPC_RemoveCurableStates; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11210 = &HealByPlayerPetsByNPC; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11211 = &HealByPlayerByNPC; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11212 = &SUNITNPC_OnInteractHeal; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11213 = &ExecutePrayUnused; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11214 = &SUNITNPC_DiscardTradeListRolls; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11215 = &SUNITNPC_HandleResurrect; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11216 = &SUNITNPC_CloseNpcInteraction; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11217 = &HireMercFromNpc; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11218 = &SUNITNPC_OpenTradeScreen; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11219 = &SUNITNPC_HandleTradeAction; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11220 = &SUNITNPC_SellItem; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11221 = &SUNITNPC_ResurrectHireling; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11222 = &SUNITNPC_ResurrectMerc; }
-namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_11223 = &UseMenu; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10929 = &SUNITNPC_InitNpcInventory; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10930 = &SUNITNPC_RepairItem; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10931 = &SUNITNPC_RepairAllItemCallback; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10932 = &SUNITNPC_SetItemForNpc; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10933 = &SUNITNPC_GetItemStorePage; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10934 = &SUNITNPC_GenerateNpcItems; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10935 = &SUNITNPC_RefreshNpcItem; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10936 = &SUNITNPC_RemoveStoreItem; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10937 = &SendMercForHireList; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10938 = &SUNITNPC_GetActCappedLevel; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10939 = &SUNITNPC_RollStoreItemQuality; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10940 = &SUNITNPC_FillNpcStore; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10941 = &SUNITNPC_RepairAllItems; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10942 = &SUNITNPC_RollTradeListItemCode; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10943 = &CheckIfPlayerCanAffordCost; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10944 = &SUNITNPC_ApplyScrollSkill; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10945 = &SUNITNPC_CheckNpcCanSellItem; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10946 = &SUNITNPC_GiveGoldOrDrop; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10947 = &SUNITNPC_RemovePurchasedItemFromStore; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10948 = &ResetNpcHireListIfEmpty; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10949 = &NPC_ProcessMercHire; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10950 = &SUNITNPC_UpdateHirelingPosition; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10951 = &SUNITNPC_RefreshHirelingItemStats; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10952 = &CreateMerc; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10953 = &SUNITNPC_GetBuyableStackSize; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10954 = &SUNITNPC_CloneItemFromSerialized; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10955 = &SUNITNPC_FindExistingStackInInventory; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10956 = &SUNITNPC_BuyItem; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10957 = &SUNITNPC_HandleBuyConfirmation; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10958 = &NPC_ValidateAndProcessMercHire; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10959 = &SUNITNPC_ProcessRepair; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10960 = &SUNITNPC_HandleIdentify; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10961 = &UnitHasItemInInventory; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10962 = &SUNITNPC_CheckCanIdentify; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10963 = &SUNITNPC_RepairAndRecharge; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10964 = &GAMBLE_GenerateGambleInventory; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10965 = &SUNITNPC_ValidateNpcInteraction; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10966 = &SUNITNPC_ProcessNpcAction; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10967 = &SUNITNPC_RemoveCurableStates; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10968 = &HealByPlayerPetsByNPC; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10969 = &HealByPlayerByNPC; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10970 = &SUNITNPC_OnInteractHeal; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10971 = &ExecutePrayUnused; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10972 = &SUNITNPC_DiscardTradeListRolls; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10973 = &SUNITNPC_HandleResurrect; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10974 = &SUNITNPC_CloseNpcInteraction; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10975 = &HireMercFromNpc; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10976 = &SUNITNPC_OpenTradeScreen; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10977 = &SUNITNPC_HandleTradeAction; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10978 = &SUNITNPC_SellItem; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10979 = &SUNITNPC_ResurrectHireling; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10980 = &SUNITNPC_ResurrectMerc; }
+namespace D2Game::UNIT::SUNITNPC { constexpr auto d2lua_ov_10981 = &UseMenu; }
 
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_InitNpcInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11171, "vpnp");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RepairItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11172, "vpww");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAllItemCallback", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11173, "vpww");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_SetItemForNpc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11174, "vwwpnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GetItemStorePage", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11175, "nw");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GenerateNpcItems", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11176, "wwnpnnnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RefreshNpcItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11177, "vwwwpn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RemoveStoreItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11178, "vwwpn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SendMercForHireList", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11179, "vppwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GetActCappedLevel", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11180, "npwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RollStoreItemQuality", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11181, "npnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_FillNpcStore", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11182, "vpwwp");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAllItems", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11183, "vwp");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RollTradeListItemCode", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11184, "npwpnpp");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.CheckIfPlayerCanAffordCost", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11185, "npwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ApplyScrollSkill", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11186, "vwnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_CheckNpcCanSellItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11187, "bpww");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GiveGoldOrDrop", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11188, "vpwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RemovePurchasedItemFromStore", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11189, "vpwwwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.ResetNpcHireListIfEmpty", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11190, "vpnp");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.NPC_ProcessMercHire", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11191, "vpwwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_UpdateHirelingPosition", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11192, "vpw");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RefreshHirelingItemStats", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11193, "nw");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.CreateMerc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11194, "wpwnnnnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GetBuyableStackSize", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11195, "wwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_CloneItemFromSerialized", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11196, "vpww");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_FindExistingStackInInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11197, "wpwwp");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_BuyItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11198, "npwwnnnnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_HandleBuyConfirmation", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11199, "npwnnnnnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.NPC_ValidateAndProcessMercHire", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11200, "vpwnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ProcessRepair", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11201, "npwnnnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_HandleIdentify", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11202, "vpwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.UnitHasItemInInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11203, "nnw");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_CheckCanIdentify", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11204, "vpwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAndRecharge", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11205, "npnnnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.GAMBLE_GenerateGambleInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11206, "vpwwp");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ValidateNpcInteraction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11207, "vpwwp");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ProcessNpcAction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11208, "vpwwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RemoveCurableStates", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11209, "nw");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.HealByPlayerPetsByNPC", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11210, "vwp");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.HealByPlayerByNPC", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11211, "vpww");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_OnInteractHeal", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11212, "vpww");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.ExecutePrayUnused", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11213, "vpwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_DiscardTradeListRolls", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11214, "npwwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_HandleResurrect", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11215, "vpw");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_CloseNpcInteraction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11216, "vpww");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.HireMercFromNpc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11217, "vpwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_OpenTradeScreen", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11218, "npwwwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_HandleTradeAction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11219, "vpwwpn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_SellItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11220, "npwnnnn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ResurrectHireling", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11221, "vpww");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ResurrectMerc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11222, "vpwn");
-D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.UseMenu", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11223, "npwnnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_InitNpcInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10929, "vpnp");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RepairItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10930, "vpww");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAllItemCallback", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10931, "vpww");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_SetItemForNpc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10932, "vwwpnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GetItemStorePage", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10933, "nw");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GenerateNpcItems", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10934, "wwnpnnnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RefreshNpcItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10935, "vwwwpn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RemoveStoreItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10936, "vwwpn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SendMercForHireList", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10937, "vppwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GetActCappedLevel", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10938, "npwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RollStoreItemQuality", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10939, "npnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_FillNpcStore", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10940, "vpwwp");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAllItems", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10941, "vwp");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RollTradeListItemCode", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10942, "npwpnpp");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.CheckIfPlayerCanAffordCost", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10943, "npwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ApplyScrollSkill", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10944, "vwnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_CheckNpcCanSellItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10945, "bpww");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GiveGoldOrDrop", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10946, "vpwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RemovePurchasedItemFromStore", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10947, "vpwwwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.ResetNpcHireListIfEmpty", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10948, "vpnp");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.NPC_ProcessMercHire", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10949, "vpwwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_UpdateHirelingPosition", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10950, "vpw");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RefreshHirelingItemStats", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10951, "nw");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.CreateMerc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10952, "wpwnnnnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_GetBuyableStackSize", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10953, "wwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_CloneItemFromSerialized", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10954, "vpww");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_FindExistingStackInInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10955, "wpwwp");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_BuyItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10956, "npwwnnnnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_HandleBuyConfirmation", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10957, "npwnnnnnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.NPC_ValidateAndProcessMercHire", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10958, "vpwnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ProcessRepair", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10959, "npwnnnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_HandleIdentify", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10960, "vpwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.UnitHasItemInInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10961, "nnw");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_CheckCanIdentify", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10962, "vpwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAndRecharge", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10963, "npnnnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.GAMBLE_GenerateGambleInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10964, "vpwwp");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ValidateNpcInteraction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10965, "vpwwp");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ProcessNpcAction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10966, "vpwwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_RemoveCurableStates", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10967, "nw");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.HealByPlayerPetsByNPC", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10968, "vwp");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.HealByPlayerByNPC", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10969, "vpww");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_OnInteractHeal", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10970, "vpww");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.ExecutePrayUnused", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10971, "vpwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_DiscardTradeListRolls", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10972, "npwwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_HandleResurrect", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10973, "vpw");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_CloseNpcInteraction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10974, "vpww");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.HireMercFromNpc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10975, "vpwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_OpenTradeScreen", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10976, "npwwwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_HandleTradeAction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10977, "vpwwpn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_SellItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10978, "npwnnnn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ResurrectHireling", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10979, "vpww");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.SUNITNPC_ResurrectMerc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10980, "vpwn");
+D2LUA_OV_CHECK("D2Game.UNIT.SUNITNPC.UseMenu", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10981, "npwnnn");
 
 static const D2LuaOvEntry s_aEntries[] = {
-    D2LUA_OV(11171, "D2Game.UNIT.SUNITNPC.SUNITNPC_InitNpcInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11171, 2, "vpnp", "SGAMEDATA|D2GameNpcStrc"),
-    D2LUA_OV(11172, "D2Game.UNIT.SUNITNPC.SUNITNPC_RepairItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11172, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11173, "D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAllItemCallback", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11173, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11174, "D2Game.UNIT.SUNITNPC.SUNITNPC_SetItemForNpc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11174, 2, "vwwpnn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
-    D2LUA_OV(11175, "D2Game.UNIT.SUNITNPC.SUNITNPC_GetItemStorePage", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11175, 2, "nw", "D2UnitStrc"),
-    D2LUA_OV(11176, "D2Game.UNIT.SUNITNPC.SUNITNPC_GenerateNpcItems", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11176, 2, "wwnpnnnn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
-    D2LUA_OV(11177, "D2Game.UNIT.SUNITNPC.SUNITNPC_RefreshNpcItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11177, 2, "vwwwpn", "D2UnitStrc|D2UnitStrc|D2UnitStrc|SGAMEDATA"),
-    D2LUA_OV(11178, "D2Game.UNIT.SUNITNPC.SUNITNPC_RemoveStoreItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11178, 2, "vwwpn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
-    D2LUA_OV(11179, "D2Game.UNIT.SUNITNPC.SendMercForHireList", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11179, 2, "vppwn", "SGAMEDATA|D2ClientStrc|D2UnitStrc"),
-    D2LUA_OV(11180, "D2Game.UNIT.SUNITNPC.SUNITNPC_GetActCappedLevel", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11180, 2, "npwn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11181, "D2Game.UNIT.SUNITNPC.SUNITNPC_RollStoreItemQuality", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11181, 2, "npnn", "D2SeedStrc"),
-    D2LUA_OV(11182, "D2Game.UNIT.SUNITNPC.SUNITNPC_FillNpcStore", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11182, 2, "vpwwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2NpcTradeStateStrc"),
-    D2LUA_OV(11183, "D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAllItems", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11183, 2, "vwp", "D2UnitStrc|D2InventoryStrc"),
-    D2LUA_OV(11184, "D2Game.UNIT.SUNITNPC.SUNITNPC_RollTradeListItemCode", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11184, 2, "npwpnpp", "SGAMEDATA|D2UnitStrc|D2SeedStrc|uint32_t|uint32_t"),
-    D2LUA_OV(11185, "D2Game.UNIT.SUNITNPC.CheckIfPlayerCanAffordCost", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11185, 2, "npwn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11186, "D2Game.UNIT.SUNITNPC.SUNITNPC_ApplyScrollSkill", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11186, 2, "vwnn", "D2UnitStrc"),
-    D2LUA_OV(11187, "D2Game.UNIT.SUNITNPC.SUNITNPC_CheckNpcCanSellItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11187, 2, "bpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11188, "D2Game.UNIT.SUNITNPC.SUNITNPC_GiveGoldOrDrop", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11188, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11189, "D2Game.UNIT.SUNITNPC.SUNITNPC_RemovePurchasedItemFromStore", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11189, 2, "vpwwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11190, "D2Game.UNIT.SUNITNPC.ResetNpcHireListIfEmpty", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11190, 2, "vpnp", "SGAMEDATA|D2GameNpcStrc"),
-    D2LUA_OV(11191, "D2Game.UNIT.SUNITNPC.NPC_ProcessMercHire", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11191, 2, "vpwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11192, "D2Game.UNIT.SUNITNPC.SUNITNPC_UpdateHirelingPosition", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11192, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11193, "D2Game.UNIT.SUNITNPC.SUNITNPC_RefreshHirelingItemStats", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11193, 2, "nw", "D2UnitStrc"),
-    D2LUA_OV(11194, "D2Game.UNIT.SUNITNPC.CreateMerc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11194, 2, "wpwnnnnn", "D2UnitStrc|SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11195, "D2Game.UNIT.SUNITNPC.SUNITNPC_GetBuyableStackSize", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11195, 2, "wwn", "D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11196, "D2Game.UNIT.SUNITNPC.SUNITNPC_CloneItemFromSerialized", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11196, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11197, "D2Game.UNIT.SUNITNPC.SUNITNPC_FindExistingStackInInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11197, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|int"),
-    D2LUA_OV(11198, "D2Game.UNIT.SUNITNPC.SUNITNPC_BuyItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11198, 2, "npwwnnnnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11199, "D2Game.UNIT.SUNITNPC.SUNITNPC_HandleBuyConfirmation", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11199, 2, "npwnnnnnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11200, "D2Game.UNIT.SUNITNPC.NPC_ValidateAndProcessMercHire", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11200, 2, "vpwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11201, "D2Game.UNIT.SUNITNPC.SUNITNPC_ProcessRepair", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11201, 2, "npwnnnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11202, "D2Game.UNIT.SUNITNPC.SUNITNPC_HandleIdentify", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11202, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11203, "D2Game.UNIT.SUNITNPC.UnitHasItemInInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11203, 2, "nnw", "D2UnitStrc"),
-    D2LUA_OV(11204, "D2Game.UNIT.SUNITNPC.SUNITNPC_CheckCanIdentify", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11204, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11205, "D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAndRecharge", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11205, 2, "npnnnn", "SGAMEDATA"),
-    D2LUA_OV(11206, "D2Game.UNIT.SUNITNPC.GAMBLE_GenerateGambleInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11206, 2, "vpwwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2GameNpcStrc"),
-    D2LUA_OV(11207, "D2Game.UNIT.SUNITNPC.SUNITNPC_ValidateNpcInteraction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11207, 2, "vpwwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2GameNpcStrc"),
-    D2LUA_OV(11208, "D2Game.UNIT.SUNITNPC.SUNITNPC_ProcessNpcAction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11208, 2, "vpwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11209, "D2Game.UNIT.SUNITNPC.SUNITNPC_RemoveCurableStates", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11209, 2, "nw", "D2UnitStrc"),
-    D2LUA_OV(11210, "D2Game.UNIT.SUNITNPC.HealByPlayerPetsByNPC", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11210, 2, "vwp", "D2UnitStrc|BOOL"),
-    D2LUA_OV(11211, "D2Game.UNIT.SUNITNPC.HealByPlayerByNPC", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11211, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11212, "D2Game.UNIT.SUNITNPC.SUNITNPC_OnInteractHeal", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11212, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11213, "D2Game.UNIT.SUNITNPC.ExecutePrayUnused", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11213, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11214, "D2Game.UNIT.SUNITNPC.SUNITNPC_DiscardTradeListRolls", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11214, 2, "npwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11215, "D2Game.UNIT.SUNITNPC.SUNITNPC_HandleResurrect", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11215, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11216, "D2Game.UNIT.SUNITNPC.SUNITNPC_CloseNpcInteraction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11216, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11217, "D2Game.UNIT.SUNITNPC.HireMercFromNpc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11217, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11218, "D2Game.UNIT.SUNITNPC.SUNITNPC_OpenTradeScreen", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11218, 2, "npwwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11219, "D2Game.UNIT.SUNITNPC.SUNITNPC_HandleTradeAction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11219, 2, "vpwwpn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2ClientStrc"),
-    D2LUA_OV(11220, "D2Game.UNIT.SUNITNPC.SUNITNPC_SellItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11220, 2, "npwnnnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11221, "D2Game.UNIT.SUNITNPC.SUNITNPC_ResurrectHireling", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11221, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(11222, "D2Game.UNIT.SUNITNPC.SUNITNPC_ResurrectMerc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11222, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(11223, "D2Game.UNIT.SUNITNPC.UseMenu", ::D2Game::UNIT::SUNITNPC::d2lua_ov_11223, 2, "npwnnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10929, "D2Game.UNIT.SUNITNPC.SUNITNPC_InitNpcInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10929, 2, "vpnp", "SGAMEDATA|D2GameNpcStrc"),
+    D2LUA_OV(10930, "D2Game.UNIT.SUNITNPC.SUNITNPC_RepairItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10930, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10931, "D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAllItemCallback", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10931, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10932, "D2Game.UNIT.SUNITNPC.SUNITNPC_SetItemForNpc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10932, 2, "vwwpnn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
+    D2LUA_OV(10933, "D2Game.UNIT.SUNITNPC.SUNITNPC_GetItemStorePage", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10933, 2, "nw", "D2UnitStrc"),
+    D2LUA_OV(10934, "D2Game.UNIT.SUNITNPC.SUNITNPC_GenerateNpcItems", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10934, 2, "wwnpnnnn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
+    D2LUA_OV(10935, "D2Game.UNIT.SUNITNPC.SUNITNPC_RefreshNpcItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10935, 2, "vwwwpn", "D2UnitStrc|D2UnitStrc|D2UnitStrc|SGAMEDATA"),
+    D2LUA_OV(10936, "D2Game.UNIT.SUNITNPC.SUNITNPC_RemoveStoreItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10936, 2, "vwwpn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
+    D2LUA_OV(10937, "D2Game.UNIT.SUNITNPC.SendMercForHireList", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10937, 2, "vppwn", "SGAMEDATA|D2ClientStrc|D2UnitStrc"),
+    D2LUA_OV(10938, "D2Game.UNIT.SUNITNPC.SUNITNPC_GetActCappedLevel", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10938, 2, "npwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10939, "D2Game.UNIT.SUNITNPC.SUNITNPC_RollStoreItemQuality", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10939, 2, "npnn", "D2SeedStrc"),
+    D2LUA_OV(10940, "D2Game.UNIT.SUNITNPC.SUNITNPC_FillNpcStore", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10940, 2, "vpwwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2NpcTradeStateStrc"),
+    D2LUA_OV(10941, "D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAllItems", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10941, 2, "vwp", "D2UnitStrc|D2InventoryStrc"),
+    D2LUA_OV(10942, "D2Game.UNIT.SUNITNPC.SUNITNPC_RollTradeListItemCode", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10942, 2, "npwpnpp", "SGAMEDATA|D2UnitStrc|D2SeedStrc|uint32_t|uint32_t"),
+    D2LUA_OV(10943, "D2Game.UNIT.SUNITNPC.CheckIfPlayerCanAffordCost", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10943, 2, "npwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10944, "D2Game.UNIT.SUNITNPC.SUNITNPC_ApplyScrollSkill", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10944, 2, "vwnn", "D2UnitStrc"),
+    D2LUA_OV(10945, "D2Game.UNIT.SUNITNPC.SUNITNPC_CheckNpcCanSellItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10945, 2, "bpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10946, "D2Game.UNIT.SUNITNPC.SUNITNPC_GiveGoldOrDrop", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10946, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10947, "D2Game.UNIT.SUNITNPC.SUNITNPC_RemovePurchasedItemFromStore", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10947, 2, "vpwwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10948, "D2Game.UNIT.SUNITNPC.ResetNpcHireListIfEmpty", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10948, 2, "vpnp", "SGAMEDATA|D2GameNpcStrc"),
+    D2LUA_OV(10949, "D2Game.UNIT.SUNITNPC.NPC_ProcessMercHire", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10949, 2, "vpwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10950, "D2Game.UNIT.SUNITNPC.SUNITNPC_UpdateHirelingPosition", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10950, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10951, "D2Game.UNIT.SUNITNPC.SUNITNPC_RefreshHirelingItemStats", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10951, 2, "nw", "D2UnitStrc"),
+    D2LUA_OV(10952, "D2Game.UNIT.SUNITNPC.CreateMerc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10952, 2, "wpwnnnnn", "D2UnitStrc|SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10953, "D2Game.UNIT.SUNITNPC.SUNITNPC_GetBuyableStackSize", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10953, 2, "wwn", "D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10954, "D2Game.UNIT.SUNITNPC.SUNITNPC_CloneItemFromSerialized", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10954, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10955, "D2Game.UNIT.SUNITNPC.SUNITNPC_FindExistingStackInInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10955, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|int"),
+    D2LUA_OV(10956, "D2Game.UNIT.SUNITNPC.SUNITNPC_BuyItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10956, 2, "npwwnnnnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10957, "D2Game.UNIT.SUNITNPC.SUNITNPC_HandleBuyConfirmation", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10957, 2, "npwnnnnnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10958, "D2Game.UNIT.SUNITNPC.NPC_ValidateAndProcessMercHire", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10958, 2, "vpwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10959, "D2Game.UNIT.SUNITNPC.SUNITNPC_ProcessRepair", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10959, 2, "npwnnnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10960, "D2Game.UNIT.SUNITNPC.SUNITNPC_HandleIdentify", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10960, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10961, "D2Game.UNIT.SUNITNPC.UnitHasItemInInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10961, 2, "nnw", "D2UnitStrc"),
+    D2LUA_OV(10962, "D2Game.UNIT.SUNITNPC.SUNITNPC_CheckCanIdentify", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10962, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10963, "D2Game.UNIT.SUNITNPC.SUNITNPC_RepairAndRecharge", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10963, 2, "npnnnn", "SGAMEDATA"),
+    D2LUA_OV(10964, "D2Game.UNIT.SUNITNPC.GAMBLE_GenerateGambleInventory", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10964, 2, "vpwwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2GameNpcStrc"),
+    D2LUA_OV(10965, "D2Game.UNIT.SUNITNPC.SUNITNPC_ValidateNpcInteraction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10965, 2, "vpwwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2GameNpcStrc"),
+    D2LUA_OV(10966, "D2Game.UNIT.SUNITNPC.SUNITNPC_ProcessNpcAction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10966, 2, "vpwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10967, "D2Game.UNIT.SUNITNPC.SUNITNPC_RemoveCurableStates", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10967, 2, "nw", "D2UnitStrc"),
+    D2LUA_OV(10968, "D2Game.UNIT.SUNITNPC.HealByPlayerPetsByNPC", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10968, 2, "vwp", "D2UnitStrc|BOOL"),
+    D2LUA_OV(10969, "D2Game.UNIT.SUNITNPC.HealByPlayerByNPC", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10969, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10970, "D2Game.UNIT.SUNITNPC.SUNITNPC_OnInteractHeal", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10970, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10971, "D2Game.UNIT.SUNITNPC.ExecutePrayUnused", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10971, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10972, "D2Game.UNIT.SUNITNPC.SUNITNPC_DiscardTradeListRolls", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10972, 2, "npwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10973, "D2Game.UNIT.SUNITNPC.SUNITNPC_HandleResurrect", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10973, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10974, "D2Game.UNIT.SUNITNPC.SUNITNPC_CloseNpcInteraction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10974, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10975, "D2Game.UNIT.SUNITNPC.HireMercFromNpc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10975, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10976, "D2Game.UNIT.SUNITNPC.SUNITNPC_OpenTradeScreen", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10976, 2, "npwwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10977, "D2Game.UNIT.SUNITNPC.SUNITNPC_HandleTradeAction", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10977, 2, "vpwwpn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2ClientStrc"),
+    D2LUA_OV(10978, "D2Game.UNIT.SUNITNPC.SUNITNPC_SellItem", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10978, 2, "npwnnnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10979, "D2Game.UNIT.SUNITNPC.SUNITNPC_ResurrectHireling", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10979, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10980, "D2Game.UNIT.SUNITNPC.SUNITNPC_ResurrectMerc", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10980, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10981, "D2Game.UNIT.SUNITNPC.UseMenu", ::D2Game::UNIT::SUNITNPC::d2lua_ov_10981, 2, "npwnnn", "SGAMEDATA|D2UnitStrc"),
     D2LUA_OV_REFUSED(-1, nullptr, nullptr, 0, nullptr, 0),
 };
 static D2LuaOvTable s_tD2LuaOv_D2Game_Unit_SUNITNPC = { s_aEntries, (int)(sizeof(s_aEntries) / sizeof(s_aEntries[0])) - 1, nullptr };

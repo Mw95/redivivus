@@ -1402,7 +1402,11 @@ void __stdcall MOUSE_CaptureMousePosition(D2UIMouseMsgStrc * phWnd) {
         bClamped = TRUE;
       }
       if (bClamped) {
+#if defined(_WIN32)
+        D2gfx::D2GFX::D2GFX_SetCursorGamePos(nMouseX, nMouseY);
+#else
         SetCursorPos(nMouseX, nMouseY);
+#endif
       }
     }
 

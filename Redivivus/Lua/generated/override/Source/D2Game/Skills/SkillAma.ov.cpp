@@ -4,72 +4,72 @@
 #if D2_FEATURE_MODS
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10609 = &SKILLAMA_SrvStFn04_ArrowAttack; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10610 = &SKILLAMA_SrvStFn05_Jab; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10611 = &SKILLAMA_SrvStFn06_PowerStrike; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10612 = &UseQuanityAndDurability; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10613 = &SKILLAMA_SrvStFn07_Impale; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10614 = &SKILLAMA_SrvStFn08_Strafe; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10615 = &SKILLAMA_SrvStFn09_Fend; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10616 = &SKILLAMA_SrvStFn37_MultiStrike; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10617 = &SKILLAMA_SrvStFn10_LightningStrike; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10618 = &SKILLAMZ_AuraCallback_InnerSight_SlowMissiles; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10619 = &Skills_SrvDoFunc_006_InnerSight_SlowMissiles; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10620 = &Skills_SrvDoFunc_007_Jab; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10621 = &Skills_SrvDoFunc_008_MultipleShot; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10622 = &SKILLS_AmazonDamagePercentCallback; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10623 = &Skills_SrvDoFunc_010_GuidedArrowLaunch; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10624 = &Skills_SrvDoFunc_011_ChargedStrike; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10625 = &Skills_SrvDoFunc_012_StrafeContinue; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10626 = &Skills_SrvDoFunc_013_MultiHitAttack; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10627 = &Skills_SrvDoFunc_014_LightningStrike; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10628 = &Skills_SrvDoFunc_015_SummonDecoy; }
-namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10629 = &Skills_SrvDoFunc_016_SummonValkyrie; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10367 = &SKILLAMA_SrvStFn04_ArrowAttack; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10368 = &SKILLAMA_SrvStFn05_Jab; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10369 = &SKILLAMA_SrvStFn06_PowerStrike; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10370 = &UseQuanityAndDurability; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10371 = &SKILLAMA_SrvStFn07_Impale; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10372 = &SKILLAMA_SrvStFn08_Strafe; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10373 = &SKILLAMA_SrvStFn09_Fend; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10374 = &SKILLAMA_SrvStFn37_MultiStrike; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10375 = &SKILLAMA_SrvStFn10_LightningStrike; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10376 = &SKILLAMZ_AuraCallback_InnerSight_SlowMissiles; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10377 = &Skills_SrvDoFunc_006_InnerSight_SlowMissiles; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10378 = &Skills_SrvDoFunc_007_Jab; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10379 = &Skills_SrvDoFunc_008_MultipleShot; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10380 = &SKILLS_AmazonDamagePercentCallback; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10381 = &Skills_SrvDoFunc_010_GuidedArrowLaunch; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10382 = &Skills_SrvDoFunc_011_ChargedStrike; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10383 = &Skills_SrvDoFunc_012_StrafeContinue; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10384 = &Skills_SrvDoFunc_013_MultiHitAttack; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10385 = &Skills_SrvDoFunc_014_LightningStrike; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10386 = &Skills_SrvDoFunc_015_SummonDecoy; }
+namespace D2Game::SKILLS::SkillAma { constexpr auto d2lua_ov_10387 = &Skills_SrvDoFunc_016_SummonValkyrie; }
 
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn04_ArrowAttack", ::D2Game::SKILLS::SkillAma::d2lua_ov_10609, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn05_Jab", ::D2Game::SKILLS::SkillAma::d2lua_ov_10610, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn06_PowerStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10611, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.UseQuanityAndDurability", ::D2Game::SKILLS::SkillAma::d2lua_ov_10612, "vpnnww");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn07_Impale", ::D2Game::SKILLS::SkillAma::d2lua_ov_10613, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn08_Strafe", ::D2Game::SKILLS::SkillAma::d2lua_ov_10614, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn09_Fend", ::D2Game::SKILLS::SkillAma::d2lua_ov_10615, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn37_MultiStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10616, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn10_LightningStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10617, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMZ_AuraCallback_InnerSight_SlowMissiles", ::D2Game::SKILLS::SkillAma::d2lua_ov_10618, "npw");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_006_InnerSight_SlowMissiles", ::D2Game::SKILLS::SkillAma::d2lua_ov_10619, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_007_Jab", ::D2Game::SKILLS::SkillAma::d2lua_ov_10620, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_008_MultipleShot", ::D2Game::SKILLS::SkillAma::d2lua_ov_10621, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLS_AmazonDamagePercentCallback", ::D2Game::SKILLS::SkillAma::d2lua_ov_10622, "vwn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_010_GuidedArrowLaunch", ::D2Game::SKILLS::SkillAma::d2lua_ov_10623, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_011_ChargedStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10624, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_012_StrafeContinue", ::D2Game::SKILLS::SkillAma::d2lua_ov_10625, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_013_MultiHitAttack", ::D2Game::SKILLS::SkillAma::d2lua_ov_10626, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_014_LightningStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10627, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_015_SummonDecoy", ::D2Game::SKILLS::SkillAma::d2lua_ov_10628, "npwnn");
-D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_016_SummonValkyrie", ::D2Game::SKILLS::SkillAma::d2lua_ov_10629, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn04_ArrowAttack", ::D2Game::SKILLS::SkillAma::d2lua_ov_10367, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn05_Jab", ::D2Game::SKILLS::SkillAma::d2lua_ov_10368, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn06_PowerStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10369, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.UseQuanityAndDurability", ::D2Game::SKILLS::SkillAma::d2lua_ov_10370, "vpnnww");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn07_Impale", ::D2Game::SKILLS::SkillAma::d2lua_ov_10371, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn08_Strafe", ::D2Game::SKILLS::SkillAma::d2lua_ov_10372, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn09_Fend", ::D2Game::SKILLS::SkillAma::d2lua_ov_10373, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn37_MultiStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10374, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn10_LightningStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10375, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLAMZ_AuraCallback_InnerSight_SlowMissiles", ::D2Game::SKILLS::SkillAma::d2lua_ov_10376, "npw");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_006_InnerSight_SlowMissiles", ::D2Game::SKILLS::SkillAma::d2lua_ov_10377, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_007_Jab", ::D2Game::SKILLS::SkillAma::d2lua_ov_10378, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_008_MultipleShot", ::D2Game::SKILLS::SkillAma::d2lua_ov_10379, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.SKILLS_AmazonDamagePercentCallback", ::D2Game::SKILLS::SkillAma::d2lua_ov_10380, "vwn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_010_GuidedArrowLaunch", ::D2Game::SKILLS::SkillAma::d2lua_ov_10381, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_011_ChargedStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10382, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_012_StrafeContinue", ::D2Game::SKILLS::SkillAma::d2lua_ov_10383, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_013_MultiHitAttack", ::D2Game::SKILLS::SkillAma::d2lua_ov_10384, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_014_LightningStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10385, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_015_SummonDecoy", ::D2Game::SKILLS::SkillAma::d2lua_ov_10386, "npwnn");
+D2LUA_OV_CHECK("D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_016_SummonValkyrie", ::D2Game::SKILLS::SkillAma::d2lua_ov_10387, "npwnn");
 
 static const D2LuaOvEntry s_aEntries[] = {
-    D2LUA_OV(10609, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn04_ArrowAttack", ::D2Game::SKILLS::SkillAma::d2lua_ov_10609, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10610, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn05_Jab", ::D2Game::SKILLS::SkillAma::d2lua_ov_10610, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10611, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn06_PowerStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10611, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10612, "D2Game.SKILLS.SkillAma.UseQuanityAndDurability", ::D2Game::SKILLS::SkillAma::d2lua_ov_10612, 2, "vpnnww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(10613, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn07_Impale", ::D2Game::SKILLS::SkillAma::d2lua_ov_10613, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10614, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn08_Strafe", ::D2Game::SKILLS::SkillAma::d2lua_ov_10614, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10615, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn09_Fend", ::D2Game::SKILLS::SkillAma::d2lua_ov_10615, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10616, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn37_MultiStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10616, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10617, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn10_LightningStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10617, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10618, "D2Game.SKILLS.SkillAma.SKILLAMZ_AuraCallback_InnerSight_SlowMissiles", ::D2Game::SKILLS::SkillAma::d2lua_ov_10618, 2, "npw", "D2SkillCallbackContextStrc|D2UnitStrc"),
-    D2LUA_OV(10619, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_006_InnerSight_SlowMissiles", ::D2Game::SKILLS::SkillAma::d2lua_ov_10619, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10620, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_007_Jab", ::D2Game::SKILLS::SkillAma::d2lua_ov_10620, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10621, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_008_MultipleShot", ::D2Game::SKILLS::SkillAma::d2lua_ov_10621, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10622, "D2Game.SKILLS.SkillAma.SKILLS_AmazonDamagePercentCallback", ::D2Game::SKILLS::SkillAma::d2lua_ov_10622, 2, "vwn", "D2UnitStrc"),
-    D2LUA_OV(10623, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_010_GuidedArrowLaunch", ::D2Game::SKILLS::SkillAma::d2lua_ov_10623, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10624, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_011_ChargedStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10624, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10625, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_012_StrafeContinue", ::D2Game::SKILLS::SkillAma::d2lua_ov_10625, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10626, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_013_MultiHitAttack", ::D2Game::SKILLS::SkillAma::d2lua_ov_10626, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10627, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_014_LightningStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10627, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10628, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_015_SummonDecoy", ::D2Game::SKILLS::SkillAma::d2lua_ov_10628, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(10629, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_016_SummonValkyrie", ::D2Game::SKILLS::SkillAma::d2lua_ov_10629, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10367, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn04_ArrowAttack", ::D2Game::SKILLS::SkillAma::d2lua_ov_10367, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10368, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn05_Jab", ::D2Game::SKILLS::SkillAma::d2lua_ov_10368, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10369, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn06_PowerStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10369, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10370, "D2Game.SKILLS.SkillAma.UseQuanityAndDurability", ::D2Game::SKILLS::SkillAma::d2lua_ov_10370, 2, "vpnnww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(10371, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn07_Impale", ::D2Game::SKILLS::SkillAma::d2lua_ov_10371, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10372, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn08_Strafe", ::D2Game::SKILLS::SkillAma::d2lua_ov_10372, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10373, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn09_Fend", ::D2Game::SKILLS::SkillAma::d2lua_ov_10373, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10374, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn37_MultiStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10374, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10375, "D2Game.SKILLS.SkillAma.SKILLAMA_SrvStFn10_LightningStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10375, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10376, "D2Game.SKILLS.SkillAma.SKILLAMZ_AuraCallback_InnerSight_SlowMissiles", ::D2Game::SKILLS::SkillAma::d2lua_ov_10376, 2, "npw", "D2SkillCallbackContextStrc|D2UnitStrc"),
+    D2LUA_OV(10377, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_006_InnerSight_SlowMissiles", ::D2Game::SKILLS::SkillAma::d2lua_ov_10377, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10378, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_007_Jab", ::D2Game::SKILLS::SkillAma::d2lua_ov_10378, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10379, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_008_MultipleShot", ::D2Game::SKILLS::SkillAma::d2lua_ov_10379, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10380, "D2Game.SKILLS.SkillAma.SKILLS_AmazonDamagePercentCallback", ::D2Game::SKILLS::SkillAma::d2lua_ov_10380, 2, "vwn", "D2UnitStrc"),
+    D2LUA_OV(10381, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_010_GuidedArrowLaunch", ::D2Game::SKILLS::SkillAma::d2lua_ov_10381, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10382, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_011_ChargedStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10382, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10383, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_012_StrafeContinue", ::D2Game::SKILLS::SkillAma::d2lua_ov_10383, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10384, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_013_MultiHitAttack", ::D2Game::SKILLS::SkillAma::d2lua_ov_10384, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10385, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_014_LightningStrike", ::D2Game::SKILLS::SkillAma::d2lua_ov_10385, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10386, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_015_SummonDecoy", ::D2Game::SKILLS::SkillAma::d2lua_ov_10386, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(10387, "D2Game.SKILLS.SkillAma.Skills_SrvDoFunc_016_SummonValkyrie", ::D2Game::SKILLS::SkillAma::d2lua_ov_10387, 2, "npwnn", "SGAMEDATA|D2UnitStrc"),
     D2LUA_OV_REFUSED(-1, nullptr, nullptr, 0, nullptr, 0),
 };
 static D2LuaOvTable s_tD2LuaOv_D2Game_Skills_SkillAma = { s_aEntries, (int)(sizeof(s_aEntries) / sizeof(s_aEntries[0])) - 1, nullptr };

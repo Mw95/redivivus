@@ -5,16 +5,16 @@
 // Not an original header name (no PPC string names one); see Source/D2Uni/README.md. Globals are
 // listed with their LoD 1.10b classic address. Names are inferred unless a comment says otherwise.
 //
-// Classic Mac PowerPC, and the Win32Posix build: the guard is
-// `#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)`, from the compiler
-// flags of the target (never from D2Arch.h). On D2_BACKEND_POSIX the DrawSprocket and QuickDraw
+// Classic Mac PowerPC, and the SDL builds (Windows, Linux, modern macOS): the guard is
+// `#if (!defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_SDL`, from the compiler
+// flags of the target (never from D2Arch.h). On D2_BACKEND_SDL the DrawSprocket and QuickDraw
 // back ends and the Mac platform calls are left out, and the SDL3 back end (sdlCore.cpp) stands
 // in for them; uniPosix.h supplies the Toolbox and RAD records the shared slots read.
 #pragma once
 
-#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#if (!defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_SDL
 
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
 // The Mac C library owns FILE; d2_platform.h's MSVC _iobuf stand-in is for the Windows CRT layout.
 #ifndef _FILE_DEFINED
 #define _FILE_DEFINED
@@ -25,6 +25,7 @@
 #include "Redivivus/Platform/MacClassic/MacClassicUniRad.h"
 #else
 #include "Source/D2Uni/Src/uniPosix.h"
+#include "Redivivus/Render/Host/RenderHost.h"
 // The 1.14d record, whose cel UniGetCel reads (uniSprite.cpp).
 #include "Source/D2Client/D2GfxDataStrc.h"
 #endif
@@ -44,7 +45,7 @@ enum eD2UniMode {
     UNIMODE_DRAWSPROCKET = 1,
     UNIMODE_QUICKDRAW = 2,
     UNIMODE_COREGRAPHICS = 3,
-#if D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
     UNIMODE_SDL = 4, // the Win32Posix build's only back end, windowed or full screen
 #endif
 };
@@ -59,7 +60,7 @@ struct D2MacDisplayModeStrc {
     /* 0x04 */ int32_t fRefreshRate; // Fixed 16.16
 };
 
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
 // The Storm Mac "vid" table (a CFM data import): the renderer registers its suspend/resume and
 // cursor callbacks here so Storm's Mac event loop can switch it out. Only the slots D2Uni calls
 // are named; the offsets are the ones the PEF code loads.
@@ -151,7 +152,7 @@ BYTE * UniGetPaletteTable(int nDrawMode, int * pnTableKind);
 // uniCore.cpp
 BOOL UniBinkBlit(Rect * pRect);
 
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
 // ---------------------------------------------------------------------------------------------
 // dspCore.cpp - the DrawSprocket back end (full screen; the Windows twin is D2DDraw ddCore.cpp)
 int * DSpGetRenderStatistics();
@@ -251,12 +252,12 @@ BOOL SdlInputPending();
 // The rest of the game fragment. Named by their Windows twins or their own log strings; the
 // address is the LoD 1.10b classic one.
 
-// The Mac platform log (1.10b 1003c160). sdlCore.cpp defines it on D2_BACKEND_POSIX.
+// The Mac platform log (1.10b 1003c160). sdlCore.cpp defines it on D2_BACKEND_SDL.
 void LogPrintf(const char * szFormat, ...);
 // Halts with the message (1.10b 10006820: FPvfatal + ExitToShell). sdlCore.cpp defines it on
-// D2_BACKEND_POSIX.
+// D2_BACKEND_SDL.
 void MacFatal(const char * szMessage);
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
 // Mac platform gamma helpers. MacSetGammaCurve (1.10b 10012bc0) builds a ramp with
 // MacBuildGammaTable and loads it into the device's gamma table (PBStatus/Control on the driver);
 // MacRestoreGamma (1.10b 10012a30) puts the saved table back (Control).
@@ -304,7 +305,7 @@ struct Unicode {
     Unicode() : wChar(0) {}
     static Unicode * toUnicode(Unicode * pDest, const char * szSrc, int nMax); // 1.10b 1009b940
 };
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
 int D2Win_SetTextFont(int nFont);                                                  // 1.10b 1004b630
 void D2Win_DrawText(const Unicode * wszText, int nX, int nY, int nColor, BOOL bCentered); // 1.10b 1004a400
 #else
@@ -330,7 +331,7 @@ inline void D2Win_DrawText(const Unicode * wszText, int nX, int nY, int nColor, 
 }
 #endif
 
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
 // ---------------------------------------------------------------------------------------------
 // The Storm Mac layer (CFM imports from StormLib; the Win32-on-Mac names are Storm's).
 extern "C" {
@@ -346,4 +347,4 @@ void YieldToThinThread(int nFlags);
 int16_t FilepathToFSSpec(FSSpec * pSpec, const char * szPath, int hBase);
 #endif
 
-#endif // !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#endif // (!defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_SDL

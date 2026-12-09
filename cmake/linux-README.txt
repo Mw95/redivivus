@@ -4,11 +4,9 @@ Redivivus for Linux
 Diablo II 1.14d recovered as source that builds, compiled natively for Linux (x86_64 or arm64):
 the game on SDL3 and the Win32Posix layer, and the dedicated server.
 
-  diablo2         the game. Renders with D2OpenGL (an OpenGL 2.1 compatibility context)
-                  by default; where no such context opens (no GL, or one older than 2.1)
-                  it says so and renders in software (D2Uni) instead. -nogl asks for
-                  software rendering, -opengl for OpenGL without falling back. -w runs
-                  in a window.
+  diablo2         the game. Renders in software (D2Uni) by default; -gpu (or D2_GPU=1)
+                  renders through the SDL GPU renderer (Vulkan), falling back to software
+                  where no GPU device opens. -w runs in a window.
   d2host          the dedicated game server, headless: no window, no sound, no SDL.
   include/, lib/  the game server as a library with a C API (redivivus/server.h,
                   libredivivus_server.so and .a, lib/pkgconfig): a host brings its own realm.
@@ -26,7 +24,7 @@ The game data is not included: it needs the .mpq files of your own Diablo II 1.1
 Saves, Registry.ini and Win32Posix.ini are kept in $XDG_DATA_HOME/Diablo II
 (D2_INSTALL_DIR names another folder); mods in its mods/ folder or beside the program.
 
-The game needs glibc 2.39 or later (Ubuntu 24.04, Debian 13, Fedora 40), libGL and libGLU.
+The game needs glibc 2.39 or later (Ubuntu 24.04, Debian 13, Fedora 40). -gpu needs a Vulkan driver.
 
 The server (d2host, lib/) needs no SDL, no X11 or Wayland, no GL and no audio library: only
 libc, libm, libstdc++ and libgcc_s, as Ubuntu 24.04 or Debian 13 has them, so it runs in a slim

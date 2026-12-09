@@ -1,7 +1,7 @@
 #!/bin/sh
 # The render trace tests (Redivivus/Render/Trace/README.md). No game data: the trace is synthetic.
 #
-#   run-tests.sh <diablo2>            replays the synthetic trace through the software renderer
+#   run-tests.sh <diablo2|d2.exe>     replays the synthetic trace through the software renderer
 #                                     and checks the frames against golden/synth, then checks the
 #                                     recorder: a trace recorded during a replay, whole and started
 #                                     mid-way, draws the same frames. Then the GPU renderer against
@@ -18,6 +18,12 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 GOLDEN="$HERE/golden/synth"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
+# Under Git Bash or MSYS on Windows, hand d2.exe C:/... paths: it does not know /tmp, and the
+# shell converts arguments but not the D2_RENDER_TRACE values below.
+if command -v cygpath >/dev/null 2>&1; then
+    TMP=$(cygpath -m "$TMP")
+    GOLDEN=$(cygpath -m "$GOLDEN")
+fi
 export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-dummy}"
 export SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-dummy}"
 export XDG_DATA_HOME="$TMP/home"

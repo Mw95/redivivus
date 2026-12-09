@@ -20,7 +20,7 @@
 #                              functions form (a split unit); a unit with no function last. The data
 #                              unit is not among them: the library takes it after them
 
-set(D2_MODULES crashy Fog Game Storm D2Client D2Launch D2Multi D2MCPClient D2gfx D2Win D2Glide D2DDraw D2Sound D2Hell Bnclient D2Lang D2Net D2Game D2CMP D2Common D2Direct3D D2Gdi D2Headers Redivivus libbacktrace)
+set(D2_MODULES crashy Fog Game Storm D2Client D2Launch D2Multi D2MCPClient D2gfx D2Win D2Sound D2Hell Bnclient D2Lang D2Net D2Game D2CMP D2Common D2Headers Redivivus libbacktrace)
 
 # crashy -> Fog (import): 1.14-only crash reporter (no 1.13d counterpart); it calls Fog's FILETOOLS_*_UTF8 and STRING_* (00401100, 00401220, 00401790), Safesock WSACleanup (004016c0) and InitializeDebugSubsystem (00401640)
 # crashy -> Storm (import): 1.14-only crash reporter; it frees through Storm's MISC_OperatorDeleteShim (00401090)
@@ -365,17 +365,13 @@ set(D2_MODULE_D2MCPClient_UNITS
 
 # D2gfx -> Storm (import): 1.13d D2gfx import table: 4 symbol(s) from Storm; also in 1.13c, 1.10f
 # D2gfx -> Fog (import): 1.13d D2gfx import table: 6 symbol(s) from Fog; also in 1.13c, 1.10f
-# D2gfx -> D2Gdi (load): LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports
-# D2gfx -> D2DDraw (load): LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports
-# D2gfx -> D2Direct3D (load): LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports
-# D2gfx -> D2Glide (load): LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports
 set(D2_MODULE_D2gfx_DIR "Source/D2gfx")
 set(D2_MODULE_D2gfx_KIND "dll-module")
-set(D2_MODULE_D2gfx_DEPENDS Storm Fog D2Gdi D2DDraw D2Direct3D D2Glide)
+set(D2_MODULE_D2gfx_DEPENDS Storm Fog)
 set(D2_MODULE_D2gfx_IMPORTS Storm Fog)
-set(D2_MODULE_D2gfx_LOADS D2Gdi D2DDraw D2Direct3D D2Glide)
+set(D2_MODULE_D2gfx_LOADS )
 set(D2_MODULE_D2gfx_PUBLIC "Source/D2gfx/D2gfx.public.h")
-set(D2_MODULE_D2gfx_SEES Fog Storm D2gfx D2Glide D2DDraw D2Hell D2Direct3D D2Gdi D2Headers Redivivus)
+set(D2_MODULE_D2gfx_SEES Fog Storm D2gfx D2Hell D2Headers Redivivus)
 set(D2_MODULE_D2gfx_EXCEPTIONS )
 set(D2_MODULE_D2gfx_STRICT OFF)
 set(D2_MODULE_D2gfx_GENERATED ON)
@@ -423,59 +419,6 @@ set(D2_MODULE_D2Win_UNITS
     Source/D2Win/Src/D2WinProgressBar.cpp  # 00507db0, 1 run
     Source/D2Win/Src/D2WinScrollbar.cpp  # 00507ee0, 1 run
     Source/D2Win/Src/D2WinPopup.cpp  # 005085a0, 1 run
-)
-
-# D2Glide -> Storm (import): 1.13d D2Glide import table: 5 symbol(s) from Storm; also in 1.13c, 1.10f
-# D2Glide -> Fog (import): 1.13d D2Glide import table: 7 symbol(s) from Fog; also in 1.13c, 1.10f
-# D2Glide -> D2CMP (import): 1.13d D2Glide import table: 10 symbol(s) from D2CMP; also in 1.13c, 1.10f
-# D2Glide -> D2Sound (import): 1.13d D2Glide import table: 1 symbol(s) from D2Sound; also in 1.13c, 1.10f
-set(D2_MODULE_D2Glide_DIR "Source/D2Glide")
-set(D2_MODULE_D2Glide_KIND "dll-module")
-set(D2_MODULE_D2Glide_DEPENDS Storm Fog D2CMP D2Sound)
-set(D2_MODULE_D2Glide_IMPORTS Storm Fog D2CMP D2Sound)
-set(D2_MODULE_D2Glide_LOADS )
-set(D2_MODULE_D2Glide_PUBLIC "Source/D2Glide/D2Glide.h")
-set(D2_MODULE_D2Glide_SEES Fog Storm D2gfx D2Glide D2Sound D2Hell D2CMP D2Headers Redivivus)
-set(D2_MODULE_D2Glide_EXCEPTIONS )
-set(D2_MODULE_D2Glide_STRICT OFF)
-set(D2_MODULE_D2Glide_GENERATED ON)
-set(D2_MODULE_D2Glide_DATA "Source/globals/D2Glide.cpp")
-set(D2_MODULE_D2Glide_UNIT_ORDER "original-address")
-set(D2_MODULE_D2Glide_UNITS
-    Source/D2Glide/Renderer/Glide.cpp  # 00508f90, 7 runs
-    Source/D2Glide/Src/glCore.cpp  # 00508fe0, 3 runs
-    Source/D2Glide/Src/glSprite.cpp  # 0050a0c0, 1 run
-    Source/D2Glide/Src/glDebugFont.cpp  # 0050b860, 1 run
-    Source/D2Glide/Src/glEngine.cpp  # 0050bf50, 1 run
-    Source/D2Glide/Src/glVertex.cpp  # 0050db20, 1 run
-    Source/D2Glide/Src/glPerspective.cpp  # 0050dc80, 1 run
-    Source/D2Glide/Src/glSmack.cpp  # 0050df10, 1 run
-    Source/D2Glide/Src/glTextureCache.cpp  # 0050e890, 1 run
-    Source/D2Glide/Src/glSubtileCache.cpp  # 0050ed90, 1 run
-    Source/D2Glide/Src/glFloorCache.cpp  # 0050f320, 1 run
-    Source/D2Glide/Src/glBlocks.cpp  # 0050f870, 1 run
-)
-
-# D2DDraw -> Storm (import): 1.13d D2DDraw import table: 7 symbol(s) from Storm; also in 1.13c, 1.10f
-# D2DDraw -> Fog (import): 1.13d D2DDraw import table: 9 symbol(s) from Fog; also in 1.13c, 1.10f
-# D2DDraw -> D2CMP (import): 1.13d D2DDraw import table: 11 symbol(s) from D2CMP; also in 1.13c, 1.10f
-# D2DDraw -> D2Sound (import): 1.13d D2DDraw import table: 1 symbol(s) from D2Sound; also in 1.13c, 1.10f
-set(D2_MODULE_D2DDraw_DIR "Source/D2DDraw")
-set(D2_MODULE_D2DDraw_KIND "dll-module")
-set(D2_MODULE_D2DDraw_DEPENDS Storm Fog D2CMP D2Sound)
-set(D2_MODULE_D2DDraw_IMPORTS Storm Fog D2CMP D2Sound)
-set(D2_MODULE_D2DDraw_LOADS )
-set(D2_MODULE_D2DDraw_PUBLIC "Source/D2DDraw/D2DDraw.h")
-set(D2_MODULE_D2DDraw_SEES Fog Storm D2gfx D2DDraw D2Sound D2Hell D2CMP D2Headers Redivivus)
-set(D2_MODULE_D2DDraw_EXCEPTIONS )
-set(D2_MODULE_D2DDraw_STRICT OFF)
-set(D2_MODULE_D2DDraw_GENERATED ON)
-set(D2_MODULE_D2DDraw_DATA "Source/globals/D2DDraw.cpp")
-set(D2_MODULE_D2DDraw_UNIT_ORDER "original-address")
-set(D2_MODULE_D2DDraw_UNITS
-    Source/D2DDraw/Renderer/DirectDraw.cpp  # 00510020, 6 runs
-    Source/D2DDraw/Src/ddSprite.cpp  # 00511d70, 1 run
-    Source/D2DDraw/Src/ddDebugFont.cpp  # 00512430, 1 run
 )
 
 # D2Sound -> Storm (import): 1.13d D2Sound import table: 13 symbol(s) from Storm; also in 1.13c, 1.10f
@@ -870,59 +813,6 @@ set(D2_MODULE_D2Common_UNITS
     Source/D2Common/Drlg/OutWild.cpp  # 0067fc70, 1 run
 )
 
-# D2Direct3D -> Storm (import): 1.13d D2Direct3D import table: 7 symbol(s) from Storm; also in 1.13c, 1.10f
-# D2Direct3D -> Fog (import): 1.13d D2Direct3D import table: 9 symbol(s) from Fog; also in 1.13c, 1.10f
-# D2Direct3D -> D2CMP (import): 1.13d D2Direct3D import table: 10 symbol(s) from D2CMP; also in 1.13c, 1.10f
-# D2Direct3D -> D2Sound (import): 1.13d D2Direct3D import table: 1 symbol(s) from D2Sound; also in 1.13c, 1.10f
-set(D2_MODULE_D2Direct3D_DIR "Source/D2Direct3D")
-set(D2_MODULE_D2Direct3D_KIND "dll-module")
-set(D2_MODULE_D2Direct3D_DEPENDS Storm Fog D2CMP D2Sound)
-set(D2_MODULE_D2Direct3D_IMPORTS Storm Fog D2CMP D2Sound)
-set(D2_MODULE_D2Direct3D_LOADS )
-set(D2_MODULE_D2Direct3D_PUBLIC "Source/D2Direct3D/D2Direct3D.h")
-set(D2_MODULE_D2Direct3D_SEES Fog Storm D2gfx D2Sound D2Hell D2CMP D2Direct3D D2Headers Redivivus)
-set(D2_MODULE_D2Direct3D_EXCEPTIONS )
-set(D2_MODULE_D2Direct3D_STRICT OFF)
-set(D2_MODULE_D2Direct3D_GENERATED ON)
-set(D2_MODULE_D2Direct3D_DATA "Source/globals/D2Direct3D.cpp")
-set(D2_MODULE_D2Direct3D_UNIT_ORDER "original-address")
-set(D2_MODULE_D2Direct3D_UNITS
-    Source/D2Direct3D/Renderer/Direct3D.cpp  # 006b1b60, 4 runs
-    Source/D2Direct3D/Src/d3dCore.cpp  # 006b4fd0, 1 run
-    Source/D2Direct3D/Src/d3dSprite.cpp  # 006b5b10, 1 run
-    Source/D2Direct3D/Src/d3dEngine.cpp  # 006b72a0, 1 run
-    Source/D2Direct3D/Src/d3dWall.cpp  # 006b7f20, 1 run
-    Source/D2Direct3D/Src/d3dVertex.cpp  # 006b96c0, 1 run
-    Source/D2Direct3D/Src/d3dPerspective.cpp  # 006b97d0, 1 run
-    Source/D2Direct3D/Src/d3dSmack.cpp  # 006b9a10, 1 run
-    Source/D2Direct3D/Src/d3dTextureCache.cpp  # 006ba420, 1 run
-    Source/D2Direct3D/Src/d3dSubtileCache.cpp  # 006ba9a0, 1 run
-    Source/D2Direct3D/Src/d3dFloorCache.cpp  # 006bafc0, 1 run
-    Source/D2Direct3D/Src/d3dBlocks.cpp  # 006bb5e0, 1 run
-)
-
-# D2Gdi -> Storm (import): 1.13d D2Gdi import table: 3 symbol(s) from Storm; also in 1.13c, 1.10f
-# D2Gdi -> Fog (import): 1.13d D2Gdi import table: 4 symbol(s) from Fog; also in 1.13c, 1.10f
-# D2Gdi -> D2CMP (import): 1.13d D2Gdi import table: 11 symbol(s) from D2CMP; also in 1.13c, 1.10f
-# D2Gdi -> D2gfx (import): 1.13d D2Gdi import table: 1 symbol(s) from D2gfx; also in 1.13c
-set(D2_MODULE_D2Gdi_DIR "Source/D2Gdi")
-set(D2_MODULE_D2Gdi_KIND "dll-module")
-set(D2_MODULE_D2Gdi_DEPENDS Storm Fog D2CMP D2gfx)
-set(D2_MODULE_D2Gdi_IMPORTS Storm Fog D2CMP D2gfx)
-set(D2_MODULE_D2Gdi_LOADS )
-set(D2_MODULE_D2Gdi_PUBLIC "Source/D2Gdi/D2Gdi.h")
-set(D2_MODULE_D2Gdi_SEES Fog Storm D2gfx D2Hell D2CMP D2Gdi D2Headers Redivivus)
-set(D2_MODULE_D2Gdi_EXCEPTIONS )
-set(D2_MODULE_D2Gdi_STRICT OFF)
-set(D2_MODULE_D2Gdi_GENERATED ON)
-set(D2_MODULE_D2Gdi_DATA "Source/globals/D2Gdi.cpp")
-set(D2_MODULE_D2Gdi_UNIT_ORDER "original-address")
-set(D2_MODULE_D2Gdi_UNITS
-    Source/D2Gdi/Renderer/Windowed.cpp  # 006c7a70, 5 runs
-    Source/D2Gdi/Src/gdiSprite.cpp  # 006c8250, 1 run
-    Source/D2Gdi/Src/gdiDebugFont.cpp  # 006c8930, 1 run
-)
-
 set(D2_MODULE_D2Headers_DIR "Source/D2Headers")
 set(D2_MODULE_D2Headers_KIND "headers-only")
 set(D2_MODULE_D2Headers_DEPENDS )
@@ -944,7 +834,7 @@ set(D2_MODULE_Redivivus_DEPENDS libbacktrace)
 set(D2_MODULE_Redivivus_IMPORTS libbacktrace)
 set(D2_MODULE_Redivivus_LOADS )
 set(D2_MODULE_Redivivus_PUBLIC "")
-set(D2_MODULE_Redivivus_SEES crashy Fog Game Storm D2Client D2Launch D2Multi D2MCPClient D2gfx D2Win D2Glide D2DDraw D2Sound D2Hell Bnclient D2Lang D2Net D2Game D2CMP D2Common D2Direct3D D2Gdi D2Headers Redivivus libbacktrace)
+set(D2_MODULE_Redivivus_SEES crashy Fog Game Storm D2Client D2Launch D2Multi D2MCPClient D2gfx D2Win D2Sound D2Hell Bnclient D2Lang D2Net D2Game D2CMP D2Common D2Headers Redivivus libbacktrace)
 set(D2_MODULE_Redivivus_EXCEPTIONS )
 set(D2_MODULE_Redivivus_STRICT OFF)
 set(D2_MODULE_Redivivus_GENERATED OFF)

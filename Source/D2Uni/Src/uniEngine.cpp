@@ -10,8 +10,8 @@
 //
 // Bodies from the LoD 1.10b classic PEF; differences in other builds are noted where seen.
 //
-// Classic Mac PowerPC, and the Win32Posix build (D2_BACKEND_POSIX) over the SDL3 back end.
-#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+// Classic Mac PowerPC, and the SDL builds (D2_BACKEND_SDL: Windows, Linux, modern macOS) over the SDL3 back end.
+#if (!defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_SDL
 
 #include "Source/D2Uni/Src/uniInternal.h"
 
@@ -371,13 +371,13 @@ void __fastcall UniDrawLight(DWORD * pLight, DWORD * pPlayerLight, int nPosX, in
 void UniBinkRenderFrame(BYTE * pDest, int nDestPitch, uint32_t dwSurfaceType) {
     BinkDoFrame(ghUniBink);
     BinkCopyToBuffer(ghUniBink, pDest, nDestPitch, ghUniBink->Height, gnUniBinkDestX, gnUniBinkDestY, dwSurfaceType);
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
     BinkGetRects(ghUniBink, dwSurfaceType);
 #endif
 
     int16_t nTop = (int16_t)((gnUniScreenHeight - (int)ghUniBink->Height) >> 1);
     int16_t nLeft = (int16_t)((gnUniScreenWidth - (int)ghUniBink->Width) >> 1);
-#if D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
     // The 64-bit Bink keeps no dirty rectangles (uniPosix.h): the whole frame is presented.
     Rect tDirty;
     tDirty.top = nTop;
@@ -431,7 +431,7 @@ void UniBinkRenderFrame(BYTE * pDest, int nDestPitch, uint32_t dwSurfaceType) {
 void UniPlayBinkFile(char * szFile, int nResolution, BYTE * pDest, int nDestPitch, uint32_t dwSurfaceType,
                      fnBinkFrameCallback pfnFrame) {
     HANDLE hFile;
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
     int16_t nRefNum;
     EventRecord tEvent;
 #endif
@@ -441,7 +441,7 @@ void UniPlayBinkFile(char * szFile, int nResolution, BYTE * pDest, int nDestPitc
         return;
     }
 
-#if D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
     // Win32Posix's DirectSound, as Windows D2DDraw's BINK_PlayVideoFile opens it.
     BinkSetSoundSystem(BinkOpenDirectSound, 0);
 #else
@@ -453,7 +453,7 @@ void UniPlayBinkFile(char * szFile, int nResolution, BYTE * pDest, int nDestPitc
     if (!hFile) {
         LogPrintf("UniPlayBinkFile: *** Couldn't load Bink movie \"%s\".", szFile);
     } else {
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
         FileRefFromHANDLE(hFile, &nRefNum);
 #endif
         uint32_t dwOpenFlags = BINKFILEHANDLE;
@@ -469,7 +469,7 @@ void UniPlayBinkFile(char * szFile, int nResolution, BYTE * pDest, int nDestPitc
                 break;
         }
 
-#if D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
         // BinkOpen takes the Storm file HANDLE, as on Windows.
         ghUniBink = (HBINK)BinkOpen(hFile, dwOpenFlags);
 #else
@@ -491,7 +491,7 @@ void UniPlayBinkFile(char * szFile, int nResolution, BYTE * pDest, int nDestPitc
                 if (pfnFrame) {
                     pfnFrame();
                 }
-#if D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
                 if (Win32Posix_QuitPending()) {
                     break;
                 }
@@ -521,4 +521,4 @@ void UniPlayBinkFile(char * szFile, int nResolution, BYTE * pDest, int nDestPitc
     }
 }
 
-#endif // !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#endif // (!defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_SDL

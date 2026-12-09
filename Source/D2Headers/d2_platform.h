@@ -681,6 +681,12 @@ char* _strrev(char*);
 // Helpers the decompiler-artifact lowerings call (see artifact-support.ts).
 #include <cstring>
 #include <cmath>
+// A unit that includes SDL3 on mingw (the renderers: D2_PLATFORM_INTRIN, set by the build) takes
+// <intrin.h> first, as SDL's headers include it: after <x86intrin.h> its declarations clash, and
+// with it the _rotl16 inline below is left out (__INTRINSIC_DEFINED__rotl16).
+#if defined(D2_PLATFORM_INTRIN) && defined(_WIN32) && defined(__GNUC__) && !defined(__clang__)
+#  include <intrin.h>
+#endif
 // __rdtsc (RDTSC) and, on mingw, __debugbreak (INT3) for the instruction-like pseudo-ops.
 #if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
 #  include <x86intrin.h>

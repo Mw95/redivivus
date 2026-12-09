@@ -4,228 +4,228 @@
 #if D2_FEATURE_MODS
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8100 = &Unreferenced_00555cc0; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8101 = &ITEMDROP_AddToDropList; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8102 = &ITEMDROP_GetDropListEntry; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8103 = &ITEM_InitializeDroppedItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8104 = &FindBestSpotToSpawnItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8105 = &ITEMDROP_IsItemClassEligible; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8106 = &ITEMDROP_RollArmorItemClass; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8107 = &ITEMDROP_RollWeaponItemClass; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8108 = &ITEMDROP_RollMiscItemClass; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8109 = &ITEMDROP_RollItemClassByLevel; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8110 = &ITEM_RollBaseArmorClass; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8111 = &ITEM_SetBaseDamageStats; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8112 = &ITEM_CheckUniqueBitmask; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8113 = &ITEM_IsUniqueAlreadyDropped; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8114 = &ITEM_MarkUniqueAsDropped; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8115 = &ITEM_RollMagicPrefixSuffix; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8116 = &ITEM_RollUniqueItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8117 = &ITEM_RollForcedMagicAffix; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8118 = static_cast<void (__stdcall *)(::SGAMEDATA *, D2UnitStrc *, D2ItemGenContextStrc *)>(&ITEM_RollSocketCount); }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8119 = &ITEM_ApplyEthereal; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8120 = &ITEM_ApplySpecialTypeProperties; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8121 = &ITEM_ApplySpecialTypePropertiesExp; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8122 = &ITEM_ApplyNormalTypeProperties; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8123 = &ITEM_RollItemQuality; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8124 = &ITEM_ClearAllMagicAffixes; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8125 = &ITEM_FallbackToNormalQuality; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8126 = &ITEM_FallbackToSuperiorQuality; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8127 = &ITEM_FallbackToMagicQuality; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8128 = &ITEM_FallbackToRareQuality; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8129 = &ITEM_ApplyQualityAndAffixes; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8130 = &ITEM_RollVariantGraphic; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8131 = &ITEM_InitItemBaseStats; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8132 = &ITEM_FreeItemInventoryAndTimers; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8133 = &INVENTORY_RemoveItemFromOwner; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8134 = &ITEM_RemoveFromOwnerInventory; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8135 = &thunk_IterateAllUnits; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8136 = &ITEM_DeleteItemAndFreeUnit; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8137 = &AlreadyHoldingItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8138 = &ITEM_FindUniqueItemByFileIndex; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8139 = &HasQuestItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8140 = static_cast<int32_t (__fastcall *)(D2UnitStrc *, eD2LevelId)>(&GetLevel); }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8141 = &ITEMS_FillItemGenerationData; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8142 = &UNIT_GetMaxAvailableHPCharCode; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8143 = &UNIT_GetMaxAvailableMPCharCode; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8144 = &RefreshDurability; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8145 = &RefreshQuantity; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8146 = &ITEM_GetTotalMagicFind; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8147 = &ITEMDROP_AdjustDrop; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8148 = &GAME_GetItemQuality; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8149 = &ITEM_ApplyGoldBonus; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8150 = &ITEM_CalculateDespawnTimer; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8151 = &DropItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8152 = &ITEM_FreeGroundItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8153 = &FreeUnusedItems; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8154 = &ITEM_RemoveRuneword; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8155 = &ITEM_CreateFromSaveData; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8156 = &ITEM_CreateItemInstance; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8157 = &DROP_SpawnRandomItemInRoom; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8158 = &DROP_SpawnGoldInRoom; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8159 = &DROP_SpawnArmorItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8160 = &DROP_SpawnWeaponItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8161 = &DROP_SpawnMiscItem; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8162 = &ITEM_RewardItemToDrop; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8163 = &ITEM_CreateFromTemplate; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8164 = &ITEMS_ReduceDurability; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8165 = &DROP_SpawnGoldPiles; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8166 = &ITEM_DropEarOnPvpDeath; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8167 = &ITEM_CloneFromSerializedData; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8168 = &ITEMGEN_CreateItemFromClassIdAndQuality; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8169 = &SERVER_ITEM_RollItemToDrop; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8170 = &SERVER_ITEM_RollItemAndGetTreasureClass; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8171 = &DROP_SpawnGoldOnGround; }
-namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_8172 = &ITEM_GiveGoldOrDrop; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7858 = &Unreferenced_00555cc0; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7859 = &ITEMDROP_AddToDropList; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7860 = &ITEMDROP_GetDropListEntry; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7861 = &ITEM_InitializeDroppedItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7862 = &FindBestSpotToSpawnItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7863 = &ITEMDROP_IsItemClassEligible; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7864 = &ITEMDROP_RollArmorItemClass; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7865 = &ITEMDROP_RollWeaponItemClass; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7866 = &ITEMDROP_RollMiscItemClass; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7867 = &ITEMDROP_RollItemClassByLevel; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7868 = &ITEM_RollBaseArmorClass; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7869 = &ITEM_SetBaseDamageStats; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7870 = &ITEM_CheckUniqueBitmask; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7871 = &ITEM_IsUniqueAlreadyDropped; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7872 = &ITEM_MarkUniqueAsDropped; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7873 = &ITEM_RollMagicPrefixSuffix; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7874 = &ITEM_RollUniqueItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7875 = &ITEM_RollForcedMagicAffix; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7876 = static_cast<void (__stdcall *)(::SGAMEDATA *, D2UnitStrc *, D2ItemGenContextStrc *)>(&ITEM_RollSocketCount); }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7877 = &ITEM_ApplyEthereal; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7878 = &ITEM_ApplySpecialTypeProperties; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7879 = &ITEM_ApplySpecialTypePropertiesExp; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7880 = &ITEM_ApplyNormalTypeProperties; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7881 = &ITEM_RollItemQuality; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7882 = &ITEM_ClearAllMagicAffixes; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7883 = &ITEM_FallbackToNormalQuality; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7884 = &ITEM_FallbackToSuperiorQuality; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7885 = &ITEM_FallbackToMagicQuality; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7886 = &ITEM_FallbackToRareQuality; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7887 = &ITEM_ApplyQualityAndAffixes; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7888 = &ITEM_RollVariantGraphic; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7889 = &ITEM_InitItemBaseStats; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7890 = &ITEM_FreeItemInventoryAndTimers; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7891 = &INVENTORY_RemoveItemFromOwner; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7892 = &ITEM_RemoveFromOwnerInventory; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7893 = &thunk_IterateAllUnits; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7894 = &ITEM_DeleteItemAndFreeUnit; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7895 = &AlreadyHoldingItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7896 = &ITEM_FindUniqueItemByFileIndex; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7897 = &HasQuestItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7898 = static_cast<int32_t (__fastcall *)(D2UnitStrc *, eD2LevelId)>(&GetLevel); }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7899 = &ITEMS_FillItemGenerationData; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7900 = &UNIT_GetMaxAvailableHPCharCode; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7901 = &UNIT_GetMaxAvailableMPCharCode; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7902 = &RefreshDurability; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7903 = &RefreshQuantity; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7904 = &ITEM_GetTotalMagicFind; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7905 = &ITEMDROP_AdjustDrop; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7906 = &GAME_GetItemQuality; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7907 = &ITEM_ApplyGoldBonus; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7908 = &ITEM_CalculateDespawnTimer; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7909 = &DropItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7910 = &ITEM_FreeGroundItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7911 = &FreeUnusedItems; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7912 = &ITEM_RemoveRuneword; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7913 = &ITEM_CreateFromSaveData; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7914 = &ITEM_CreateItemInstance; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7915 = &DROP_SpawnRandomItemInRoom; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7916 = &DROP_SpawnGoldInRoom; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7917 = &DROP_SpawnArmorItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7918 = &DROP_SpawnWeaponItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7919 = &DROP_SpawnMiscItem; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7920 = &ITEM_RewardItemToDrop; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7921 = &ITEM_CreateFromTemplate; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7922 = &ITEMS_ReduceDurability; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7923 = &DROP_SpawnGoldPiles; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7924 = &ITEM_DropEarOnPvpDeath; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7925 = &ITEM_CloneFromSerializedData; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7926 = &ITEMGEN_CreateItemFromClassIdAndQuality; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7927 = &SERVER_ITEM_RollItemToDrop; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7928 = &SERVER_ITEM_RollItemAndGetTreasureClass; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7929 = &DROP_SpawnGoldOnGround; }
+namespace D2Game::ITEMS::Items::Drop { constexpr auto d2lua_ov_7930 = &ITEM_GiveGoldOrDrop; }
 
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.Unreferenced_00555cc0", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8100, "n");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_AddToDropList", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8101, "vppnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_GetDropListEntry", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8102, "nnnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_InitializeDroppedItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8103, "vwpnp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.FindBestSpotToSpawnItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8104, "ppppnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_IsItemClassEligible", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8105, "npnnpn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_RollArmorItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8106, "nppnnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_RollWeaponItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8107, "nppnnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_RollMiscItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8108, "nppnnnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_RollItemClassByLevel", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8109, "nppnnnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollBaseArmorClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8110, "vw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_SetBaseDamageStats", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8111, "vw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CheckUniqueBitmask", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8112, "nnp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_IsUniqueAlreadyDropped", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8113, "npw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_MarkUniqueAsDropped", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8114, "npw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollMagicPrefixSuffix", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8115, "npp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollUniqueItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8116, "npwp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollForcedMagicAffix", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8117, "npw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollSocketCount", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8118, "vpwp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplyEthereal", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8119, "vwp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplySpecialTypeProperties", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8120, "vwpp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplySpecialTypePropertiesExp", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8121, "vwp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplyNormalTypeProperties", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8122, "vpwp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollItemQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8123, "nwp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ClearAllMagicAffixes", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8124, "vp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FallbackToNormalQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8125, "vpppn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FallbackToSuperiorQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8126, "nppp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FallbackToMagicQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8127, "nppp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FallbackToRareQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8128, "nppp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplyQualityAndAffixes", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8129, "nppp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollVariantGraphic", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8130, "vw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_InitItemBaseStats", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8131, "npppn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FreeItemInventoryAndTimers", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8132, "vpw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.INVENTORY_RemoveItemFromOwner", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8133, "vpw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RemoveFromOwnerInventory", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8134, "vpww");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.thunk_IterateAllUnits", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8135, "vpp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_DeleteItemAndFreeUnit", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8136, "vpw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.AlreadyHoldingItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8137, "nwwp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FindUniqueItemByFileIndex", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8138, "wwn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.HasQuestItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8139, "wpwn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.GetLevel", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8140, "nwn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMS_FillItemGenerationData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8141, "vppw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.UNIT_GetMaxAvailableHPCharCode", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8142, "nw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.UNIT_GetMaxAvailableMPCharCode", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8143, "nw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.RefreshDurability", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8144, "vpw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.RefreshQuantity", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8145, "vpw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_GetTotalMagicFind", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8146, "nw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_AdjustDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8147, "nnnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.GAME_GetItemQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8148, "npwwpnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplyGoldBonus", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8149, "vww");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CalculateDespawnTimer", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8150, "npw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DropItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8151, "vpwwpnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FreeGroundItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8152, "vpw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.FreeUnusedItems", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8153, "vpn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RemoveRuneword", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8154, "vpw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CreateFromSaveData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8155, "wpppnnppn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CreateItemInstance", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8156, "wppn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnRandomItemInRoom", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8157, "wpppp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnGoldInRoom", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8158, "wppp");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnArmorItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8159, "wpppnnw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnWeaponItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8160, "wpppnnw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnMiscItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8161, "wpppnnw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RewardItemToDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8162, "wpwnppnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CreateFromTemplate", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8163, "wwnpnnnnnnnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMS_ReduceDurability", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8164, "vpww");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnGoldPiles", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8165, "vpwnppn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_DropEarOnPvpDeath", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8166, "vpw");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CloneFromSerializedData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8167, "wpwwn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMGEN_CreateItemFromClassIdAndQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8168, "wnwpnnn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.SERVER_ITEM_RollItemToDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8169, "vpwwpnnnppn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.SERVER_ITEM_RollItemAndGetTreasureClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8170, "vpwwnnnnppn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnGoldOnGround", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8171, "vpwn");
-D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_GiveGoldOrDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8172, "vpwn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.Unreferenced_00555cc0", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7858, "n");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_AddToDropList", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7859, "vppnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_GetDropListEntry", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7860, "nnnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_InitializeDroppedItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7861, "vwpnp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.FindBestSpotToSpawnItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7862, "ppppnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_IsItemClassEligible", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7863, "npnnpn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_RollArmorItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7864, "nppnnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_RollWeaponItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7865, "nppnnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_RollMiscItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7866, "nppnnnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_RollItemClassByLevel", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7867, "nppnnnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollBaseArmorClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7868, "vw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_SetBaseDamageStats", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7869, "vw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CheckUniqueBitmask", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7870, "nnp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_IsUniqueAlreadyDropped", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7871, "npw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_MarkUniqueAsDropped", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7872, "npw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollMagicPrefixSuffix", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7873, "npp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollUniqueItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7874, "npwp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollForcedMagicAffix", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7875, "npw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollSocketCount", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7876, "vpwp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplyEthereal", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7877, "vwp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplySpecialTypeProperties", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7878, "vwpp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplySpecialTypePropertiesExp", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7879, "vwp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplyNormalTypeProperties", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7880, "vpwp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollItemQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7881, "nwp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ClearAllMagicAffixes", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7882, "vp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FallbackToNormalQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7883, "vpppn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FallbackToSuperiorQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7884, "nppp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FallbackToMagicQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7885, "nppp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FallbackToRareQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7886, "nppp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplyQualityAndAffixes", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7887, "nppp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RollVariantGraphic", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7888, "vw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_InitItemBaseStats", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7889, "npppn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FreeItemInventoryAndTimers", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7890, "vpw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.INVENTORY_RemoveItemFromOwner", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7891, "vpw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RemoveFromOwnerInventory", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7892, "vpww");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.thunk_IterateAllUnits", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7893, "vpp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_DeleteItemAndFreeUnit", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7894, "vpw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.AlreadyHoldingItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7895, "nwwp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FindUniqueItemByFileIndex", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7896, "wwn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.HasQuestItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7897, "wpwn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.GetLevel", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7898, "nwn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMS_FillItemGenerationData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7899, "vppw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.UNIT_GetMaxAvailableHPCharCode", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7900, "nw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.UNIT_GetMaxAvailableMPCharCode", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7901, "nw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.RefreshDurability", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7902, "vpw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.RefreshQuantity", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7903, "vpw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_GetTotalMagicFind", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7904, "nw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMDROP_AdjustDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7905, "nnnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.GAME_GetItemQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7906, "npwwpnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_ApplyGoldBonus", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7907, "vww");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CalculateDespawnTimer", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7908, "npw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DropItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7909, "vpwwpnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_FreeGroundItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7910, "vpw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.FreeUnusedItems", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7911, "vpn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RemoveRuneword", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7912, "vpw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CreateFromSaveData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7913, "wpppnnppn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CreateItemInstance", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7914, "wppn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnRandomItemInRoom", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7915, "wpppp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnGoldInRoom", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7916, "wppp");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnArmorItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7917, "wpppnnw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnWeaponItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7918, "wpppnnw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnMiscItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7919, "wpppnnw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_RewardItemToDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7920, "wpwnppnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CreateFromTemplate", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7921, "wwnpnnnnnnnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMS_ReduceDurability", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7922, "vpww");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnGoldPiles", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7923, "vpwnppn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_DropEarOnPvpDeath", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7924, "vpw");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_CloneFromSerializedData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7925, "wpwwn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEMGEN_CreateItemFromClassIdAndQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7926, "wnwpnnn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.SERVER_ITEM_RollItemToDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7927, "vpwwpnnnppn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.SERVER_ITEM_RollItemAndGetTreasureClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7928, "vpwwnnnnppn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.DROP_SpawnGoldOnGround", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7929, "vpwn");
+D2LUA_OV_CHECK("D2Game.ITEMS.Items.Drop.ITEM_GiveGoldOrDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7930, "vpwn");
 
 static const D2LuaOvEntry s_aEntries[] = {
-    D2LUA_OV(8100, "D2Game.ITEMS.Items.Drop.Unreferenced_00555cc0", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8100, 2, "n", ""),
-    D2LUA_OV(8101, "D2Game.ITEMS.Items.Drop.ITEMDROP_AddToDropList", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8101, 2, "vppnn", "int|uint32_t"),
-    D2LUA_OV(8102, "D2Game.ITEMS.Items.Drop.ITEMDROP_GetDropListEntry", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8102, 2, "nnnn", ""),
-    D2LUA_OV(8103, "D2Game.ITEMS.Items.Drop.ITEM_InitializeDroppedItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8103, 2, "vwpnp", "D2UnitStrc|SGAMEDATA|D2RoomStrc"),
-    D2LUA_OV(8104, "D2Game.ITEMS.Items.Drop.FindBestSpotToSpawnItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8104, 2, "ppppnn", "D2RoomStrc|D2RoomStrc|POINT|POINT"),
-    D2LUA_OV(8105, "D2Game.ITEMS.Items.Drop.ITEMDROP_IsItemClassEligible", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8105, 2, "npnnpn", "D2SeedStrc|D2ItemsTxt"),
-    D2LUA_OV(8106, "D2Game.ITEMS.Items.Drop.ITEMDROP_RollArmorItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8106, 2, "nppnnn", "SGAMEDATA|D2SeedStrc"),
-    D2LUA_OV(8107, "D2Game.ITEMS.Items.Drop.ITEMDROP_RollWeaponItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8107, 2, "nppnnn", "SGAMEDATA|D2SeedStrc"),
-    D2LUA_OV(8108, "D2Game.ITEMS.Items.Drop.ITEMDROP_RollMiscItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8108, 2, "nppnnnn", "SGAMEDATA|D2SeedStrc"),
-    D2LUA_OV(8109, "D2Game.ITEMS.Items.Drop.ITEMDROP_RollItemClassByLevel", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8109, 2, "nppnnnn", "SGAMEDATA|D2SeedStrc"),
-    D2LUA_OV(8110, "D2Game.ITEMS.Items.Drop.ITEM_RollBaseArmorClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8110, 2, "vw", "D2UnitStrc"),
-    D2LUA_OV(8111, "D2Game.ITEMS.Items.Drop.ITEM_SetBaseDamageStats", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8111, 2, "vw", "D2UnitStrc"),
-    D2LUA_OV(8112, "D2Game.ITEMS.Items.Drop.ITEM_CheckUniqueBitmask", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8112, 2, "nnp", "SGAMEDATA"),
-    D2LUA_OV(8113, "D2Game.ITEMS.Items.Drop.ITEM_IsUniqueAlreadyDropped", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8113, 2, "npw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8114, "D2Game.ITEMS.Items.Drop.ITEM_MarkUniqueAsDropped", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8114, 2, "npw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8115, "D2Game.ITEMS.Items.Drop.ITEM_RollMagicPrefixSuffix", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8115, 2, "npp", "D2ItemGenContextStrc|D2UnitStrc"),
-    D2LUA_OV(8116, "D2Game.ITEMS.Items.Drop.ITEM_RollUniqueItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8116, 2, "npwp", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
-    D2LUA_OV(8117, "D2Game.ITEMS.Items.Drop.ITEM_RollForcedMagicAffix", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8117, 2, "npw", "D2ItemGenContextStrc|D2UnitStrc"),
-    D2LUA_OV(8118, "D2Game.ITEMS.Items.Drop.ITEM_RollSocketCount", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8118, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
-    D2LUA_OV(8119, "D2Game.ITEMS.Items.Drop.ITEM_ApplyEthereal", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8119, 2, "vwp", "D2UnitStrc|D2ItemGenContextStrc"),
-    D2LUA_OV(8120, "D2Game.ITEMS.Items.Drop.ITEM_ApplySpecialTypeProperties", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8120, 2, "vwpp", "D2UnitStrc|SGAMEDATA|D2ItemGenContextStrc"),
-    D2LUA_OV(8121, "D2Game.ITEMS.Items.Drop.ITEM_ApplySpecialTypePropertiesExp", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8121, 2, "vwp", "D2UnitStrc|D2ItemGenContextStrc"),
-    D2LUA_OV(8122, "D2Game.ITEMS.Items.Drop.ITEM_ApplyNormalTypeProperties", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8122, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
-    D2LUA_OV(8123, "D2Game.ITEMS.Items.Drop.ITEM_RollItemQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8123, 2, "nwp", "D2UnitStrc|D2ItemGenContextStrc"),
-    D2LUA_OV(8124, "D2Game.ITEMS.Items.Drop.ITEM_ClearAllMagicAffixes", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8124, 2, "vp", "D2UnitStrc"),
-    D2LUA_OV(8125, "D2Game.ITEMS.Items.Drop.ITEM_FallbackToNormalQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8125, 2, "vpppn", "SGAMEDATA|D2ItemGenContextStrc|D2UnitStrc"),
-    D2LUA_OV(8126, "D2Game.ITEMS.Items.Drop.ITEM_FallbackToSuperiorQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8126, 2, "nppp", "D2ItemGenContextStrc|D2UnitStrc|int"),
-    D2LUA_OV(8127, "D2Game.ITEMS.Items.Drop.ITEM_FallbackToMagicQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8127, 2, "nppp", "D2ItemGenContextStrc|D2UnitStrc|int"),
-    D2LUA_OV(8128, "D2Game.ITEMS.Items.Drop.ITEM_FallbackToRareQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8128, 2, "nppp", "D2ItemGenContextStrc|D2UnitStrc|int"),
-    D2LUA_OV(8129, "D2Game.ITEMS.Items.Drop.ITEM_ApplyQualityAndAffixes", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8129, 2, "nppp", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
-    D2LUA_OV(8130, "D2Game.ITEMS.Items.Drop.ITEM_RollVariantGraphic", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8130, 2, "vw", "D2UnitStrc"),
-    D2LUA_OV(8131, "D2Game.ITEMS.Items.Drop.ITEM_InitItemBaseStats", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8131, 2, "npppn", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
-    D2LUA_OV(8132, "D2Game.ITEMS.Items.Drop.ITEM_FreeItemInventoryAndTimers", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8132, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8133, "D2Game.ITEMS.Items.Drop.INVENTORY_RemoveItemFromOwner", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8133, 2, "vpw", "D2InventoryStrc|D2UnitStrc"),
-    D2LUA_OV(8134, "D2Game.ITEMS.Items.Drop.ITEM_RemoveFromOwnerInventory", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8134, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8135, "D2Game.ITEMS.Items.Drop.thunk_IterateAllUnits", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8135, 2, "vpp", "SGAMEDATA|uint32_t"),
-    D2LUA_OV(8136, "D2Game.ITEMS.Items.Drop.ITEM_DeleteItemAndFreeUnit", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8136, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8137, "D2Game.ITEMS.Items.Drop.AlreadyHoldingItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8137, 2, "nwwp", "D2UnitStrc|D2UnitStrc|D2InventoryStrc"),
-    D2LUA_OV(8138, "D2Game.ITEMS.Items.Drop.ITEM_FindUniqueItemByFileIndex", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8138, 2, "wwn", "D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8139, "D2Game.ITEMS.Items.Drop.HasQuestItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8139, 2, "wpwn", "D2UnitStrc|SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8140, "D2Game.ITEMS.Items.Drop.GetLevel", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8140, 2, "nwn", "D2UnitStrc"),
-    D2LUA_OV(8141, "D2Game.ITEMS.Items.Drop.ITEMS_FillItemGenerationData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8141, 2, "vppw", "SGAMEDATA|D2ItemGenContextStrc|D2UnitStrc"),
-    D2LUA_OV(8142, "D2Game.ITEMS.Items.Drop.UNIT_GetMaxAvailableHPCharCode", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8142, 2, "nw", "D2UnitStrc"),
-    D2LUA_OV(8143, "D2Game.ITEMS.Items.Drop.UNIT_GetMaxAvailableMPCharCode", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8143, 2, "nw", "D2UnitStrc"),
-    D2LUA_OV(8144, "D2Game.ITEMS.Items.Drop.RefreshDurability", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8144, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8145, "D2Game.ITEMS.Items.Drop.RefreshQuantity", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8145, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8146, "D2Game.ITEMS.Items.Drop.ITEM_GetTotalMagicFind", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8146, 2, "nw", "D2UnitStrc"),
-    D2LUA_OV(8147, "D2Game.ITEMS.Items.Drop.ITEMDROP_AdjustDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8147, 2, "nnnn", ""),
-    D2LUA_OV(8148, "D2Game.ITEMS.Items.Drop.GAME_GetItemQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8148, 2, "npwwpnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|uint16_t"),
-    D2LUA_OV(8149, "D2Game.ITEMS.Items.Drop.ITEM_ApplyGoldBonus", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8149, 2, "vww", "D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8150, "D2Game.ITEMS.Items.Drop.ITEM_CalculateDespawnTimer", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8150, 2, "npw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8151, "D2Game.ITEMS.Items.Drop.DropItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8151, 2, "vpwwpnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2RoomStrc"),
-    D2LUA_OV(8152, "D2Game.ITEMS.Items.Drop.ITEM_FreeGroundItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8152, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8153, "D2Game.ITEMS.Items.Drop.FreeUnusedItems", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8153, 2, "vpn", "SGAMEDATA"),
-    D2LUA_OV(8154, "D2Game.ITEMS.Items.Drop.ITEM_RemoveRuneword", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8154, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8155, "D2Game.ITEMS.Items.Drop.ITEM_CreateFromSaveData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8155, 2, "wpppnnppn", "D2UnitStrc|SGAMEDATA|D2RoomStrc|uint8_t|D2UnitDataItemDetailsStrc|int"),
-    D2LUA_OV(8156, "D2Game.ITEMS.Items.Drop.ITEM_CreateItemInstance", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8156, 2, "wppn", "D2UnitStrc|SGAMEDATA|D2ItemGenContextStrc"),
-    D2LUA_OV(8157, "D2Game.ITEMS.Items.Drop.DROP_SpawnRandomItemInRoom", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8157, 2, "wpppp", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT|D2ItemGenContextStrc"),
-    D2LUA_OV(8158, "D2Game.ITEMS.Items.Drop.DROP_SpawnGoldInRoom", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8158, 2, "wppp", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT"),
-    D2LUA_OV(8159, "D2Game.ITEMS.Items.Drop.DROP_SpawnArmorItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8159, 2, "wpppnnw", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT|D2UnitStrc"),
-    D2LUA_OV(8160, "D2Game.ITEMS.Items.Drop.DROP_SpawnWeaponItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8160, 2, "wpppnnw", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT|D2UnitStrc"),
-    D2LUA_OV(8161, "D2Game.ITEMS.Items.Drop.DROP_SpawnMiscItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8161, 2, "wpppnnw", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT|D2UnitStrc"),
-    D2LUA_OV(8162, "D2Game.ITEMS.Items.Drop.ITEM_RewardItemToDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8162, 2, "wpwnppnn", "D2UnitStrc|SGAMEDATA|D2UnitStrc|int32_t|D2ItemGenContextStrc"),
-    D2LUA_OV(8163, "D2Game.ITEMS.Items.Drop.ITEM_CreateFromTemplate", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8163, 2, "wwnpnnnnnnnn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
-    D2LUA_OV(8164, "D2Game.ITEMS.Items.Drop.ITEMS_ReduceDurability", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8164, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8165, "D2Game.ITEMS.Items.Drop.DROP_SpawnGoldPiles", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8165, 2, "vpwnppn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|int"),
-    D2LUA_OV(8166, "D2Game.ITEMS.Items.Drop.ITEM_DropEarOnPvpDeath", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8166, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8167, "D2Game.ITEMS.Items.Drop.ITEM_CloneFromSerializedData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8167, 2, "wpwwn", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8168, "D2Game.ITEMS.Items.Drop.ITEMGEN_CreateItemFromClassIdAndQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8168, 2, "wnwpnnn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
-    D2LUA_OV(8169, "D2Game.ITEMS.Items.Drop.SERVER_ITEM_RollItemToDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8169, 2, "vpwwpnnnppn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2ParsedTreasureClassStrc|D2UnitStrc|int"),
-    D2LUA_OV(8170, "D2Game.ITEMS.Items.Drop.SERVER_ITEM_RollItemAndGetTreasureClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8170, 2, "vpwwnnnnppn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc|int"),
-    D2LUA_OV(8171, "D2Game.ITEMS.Items.Drop.DROP_SpawnGoldOnGround", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8171, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8172, "D2Game.ITEMS.Items.Drop.ITEM_GiveGoldOrDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_8172, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7858, "D2Game.ITEMS.Items.Drop.Unreferenced_00555cc0", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7858, 2, "n", ""),
+    D2LUA_OV(7859, "D2Game.ITEMS.Items.Drop.ITEMDROP_AddToDropList", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7859, 2, "vppnn", "int|uint32_t"),
+    D2LUA_OV(7860, "D2Game.ITEMS.Items.Drop.ITEMDROP_GetDropListEntry", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7860, 2, "nnnn", ""),
+    D2LUA_OV(7861, "D2Game.ITEMS.Items.Drop.ITEM_InitializeDroppedItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7861, 2, "vwpnp", "D2UnitStrc|SGAMEDATA|D2RoomStrc"),
+    D2LUA_OV(7862, "D2Game.ITEMS.Items.Drop.FindBestSpotToSpawnItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7862, 2, "ppppnn", "D2RoomStrc|D2RoomStrc|POINT|POINT"),
+    D2LUA_OV(7863, "D2Game.ITEMS.Items.Drop.ITEMDROP_IsItemClassEligible", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7863, 2, "npnnpn", "D2SeedStrc|D2ItemsTxt"),
+    D2LUA_OV(7864, "D2Game.ITEMS.Items.Drop.ITEMDROP_RollArmorItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7864, 2, "nppnnn", "SGAMEDATA|D2SeedStrc"),
+    D2LUA_OV(7865, "D2Game.ITEMS.Items.Drop.ITEMDROP_RollWeaponItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7865, 2, "nppnnn", "SGAMEDATA|D2SeedStrc"),
+    D2LUA_OV(7866, "D2Game.ITEMS.Items.Drop.ITEMDROP_RollMiscItemClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7866, 2, "nppnnnn", "SGAMEDATA|D2SeedStrc"),
+    D2LUA_OV(7867, "D2Game.ITEMS.Items.Drop.ITEMDROP_RollItemClassByLevel", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7867, 2, "nppnnnn", "SGAMEDATA|D2SeedStrc"),
+    D2LUA_OV(7868, "D2Game.ITEMS.Items.Drop.ITEM_RollBaseArmorClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7868, 2, "vw", "D2UnitStrc"),
+    D2LUA_OV(7869, "D2Game.ITEMS.Items.Drop.ITEM_SetBaseDamageStats", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7869, 2, "vw", "D2UnitStrc"),
+    D2LUA_OV(7870, "D2Game.ITEMS.Items.Drop.ITEM_CheckUniqueBitmask", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7870, 2, "nnp", "SGAMEDATA"),
+    D2LUA_OV(7871, "D2Game.ITEMS.Items.Drop.ITEM_IsUniqueAlreadyDropped", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7871, 2, "npw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7872, "D2Game.ITEMS.Items.Drop.ITEM_MarkUniqueAsDropped", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7872, 2, "npw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7873, "D2Game.ITEMS.Items.Drop.ITEM_RollMagicPrefixSuffix", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7873, 2, "npp", "D2ItemGenContextStrc|D2UnitStrc"),
+    D2LUA_OV(7874, "D2Game.ITEMS.Items.Drop.ITEM_RollUniqueItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7874, 2, "npwp", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
+    D2LUA_OV(7875, "D2Game.ITEMS.Items.Drop.ITEM_RollForcedMagicAffix", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7875, 2, "npw", "D2ItemGenContextStrc|D2UnitStrc"),
+    D2LUA_OV(7876, "D2Game.ITEMS.Items.Drop.ITEM_RollSocketCount", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7876, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
+    D2LUA_OV(7877, "D2Game.ITEMS.Items.Drop.ITEM_ApplyEthereal", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7877, 2, "vwp", "D2UnitStrc|D2ItemGenContextStrc"),
+    D2LUA_OV(7878, "D2Game.ITEMS.Items.Drop.ITEM_ApplySpecialTypeProperties", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7878, 2, "vwpp", "D2UnitStrc|SGAMEDATA|D2ItemGenContextStrc"),
+    D2LUA_OV(7879, "D2Game.ITEMS.Items.Drop.ITEM_ApplySpecialTypePropertiesExp", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7879, 2, "vwp", "D2UnitStrc|D2ItemGenContextStrc"),
+    D2LUA_OV(7880, "D2Game.ITEMS.Items.Drop.ITEM_ApplyNormalTypeProperties", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7880, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
+    D2LUA_OV(7881, "D2Game.ITEMS.Items.Drop.ITEM_RollItemQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7881, 2, "nwp", "D2UnitStrc|D2ItemGenContextStrc"),
+    D2LUA_OV(7882, "D2Game.ITEMS.Items.Drop.ITEM_ClearAllMagicAffixes", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7882, 2, "vp", "D2UnitStrc"),
+    D2LUA_OV(7883, "D2Game.ITEMS.Items.Drop.ITEM_FallbackToNormalQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7883, 2, "vpppn", "SGAMEDATA|D2ItemGenContextStrc|D2UnitStrc"),
+    D2LUA_OV(7884, "D2Game.ITEMS.Items.Drop.ITEM_FallbackToSuperiorQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7884, 2, "nppp", "D2ItemGenContextStrc|D2UnitStrc|int"),
+    D2LUA_OV(7885, "D2Game.ITEMS.Items.Drop.ITEM_FallbackToMagicQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7885, 2, "nppp", "D2ItemGenContextStrc|D2UnitStrc|int"),
+    D2LUA_OV(7886, "D2Game.ITEMS.Items.Drop.ITEM_FallbackToRareQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7886, 2, "nppp", "D2ItemGenContextStrc|D2UnitStrc|int"),
+    D2LUA_OV(7887, "D2Game.ITEMS.Items.Drop.ITEM_ApplyQualityAndAffixes", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7887, 2, "nppp", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
+    D2LUA_OV(7888, "D2Game.ITEMS.Items.Drop.ITEM_RollVariantGraphic", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7888, 2, "vw", "D2UnitStrc"),
+    D2LUA_OV(7889, "D2Game.ITEMS.Items.Drop.ITEM_InitItemBaseStats", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7889, 2, "npppn", "SGAMEDATA|D2UnitStrc|D2ItemGenContextStrc"),
+    D2LUA_OV(7890, "D2Game.ITEMS.Items.Drop.ITEM_FreeItemInventoryAndTimers", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7890, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7891, "D2Game.ITEMS.Items.Drop.INVENTORY_RemoveItemFromOwner", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7891, 2, "vpw", "D2InventoryStrc|D2UnitStrc"),
+    D2LUA_OV(7892, "D2Game.ITEMS.Items.Drop.ITEM_RemoveFromOwnerInventory", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7892, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(7893, "D2Game.ITEMS.Items.Drop.thunk_IterateAllUnits", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7893, 2, "vpp", "SGAMEDATA|uint32_t"),
+    D2LUA_OV(7894, "D2Game.ITEMS.Items.Drop.ITEM_DeleteItemAndFreeUnit", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7894, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7895, "D2Game.ITEMS.Items.Drop.AlreadyHoldingItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7895, 2, "nwwp", "D2UnitStrc|D2UnitStrc|D2InventoryStrc"),
+    D2LUA_OV(7896, "D2Game.ITEMS.Items.Drop.ITEM_FindUniqueItemByFileIndex", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7896, 2, "wwn", "D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(7897, "D2Game.ITEMS.Items.Drop.HasQuestItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7897, 2, "wpwn", "D2UnitStrc|SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7898, "D2Game.ITEMS.Items.Drop.GetLevel", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7898, 2, "nwn", "D2UnitStrc"),
+    D2LUA_OV(7899, "D2Game.ITEMS.Items.Drop.ITEMS_FillItemGenerationData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7899, 2, "vppw", "SGAMEDATA|D2ItemGenContextStrc|D2UnitStrc"),
+    D2LUA_OV(7900, "D2Game.ITEMS.Items.Drop.UNIT_GetMaxAvailableHPCharCode", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7900, 2, "nw", "D2UnitStrc"),
+    D2LUA_OV(7901, "D2Game.ITEMS.Items.Drop.UNIT_GetMaxAvailableMPCharCode", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7901, 2, "nw", "D2UnitStrc"),
+    D2LUA_OV(7902, "D2Game.ITEMS.Items.Drop.RefreshDurability", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7902, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7903, "D2Game.ITEMS.Items.Drop.RefreshQuantity", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7903, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7904, "D2Game.ITEMS.Items.Drop.ITEM_GetTotalMagicFind", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7904, 2, "nw", "D2UnitStrc"),
+    D2LUA_OV(7905, "D2Game.ITEMS.Items.Drop.ITEMDROP_AdjustDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7905, 2, "nnnn", ""),
+    D2LUA_OV(7906, "D2Game.ITEMS.Items.Drop.GAME_GetItemQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7906, 2, "npwwpnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|uint16_t"),
+    D2LUA_OV(7907, "D2Game.ITEMS.Items.Drop.ITEM_ApplyGoldBonus", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7907, 2, "vww", "D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(7908, "D2Game.ITEMS.Items.Drop.ITEM_CalculateDespawnTimer", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7908, 2, "npw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7909, "D2Game.ITEMS.Items.Drop.DropItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7909, 2, "vpwwpnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2RoomStrc"),
+    D2LUA_OV(7910, "D2Game.ITEMS.Items.Drop.ITEM_FreeGroundItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7910, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7911, "D2Game.ITEMS.Items.Drop.FreeUnusedItems", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7911, 2, "vpn", "SGAMEDATA"),
+    D2LUA_OV(7912, "D2Game.ITEMS.Items.Drop.ITEM_RemoveRuneword", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7912, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7913, "D2Game.ITEMS.Items.Drop.ITEM_CreateFromSaveData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7913, 2, "wpppnnppn", "D2UnitStrc|SGAMEDATA|D2RoomStrc|uint8_t|D2UnitDataItemDetailsStrc|int"),
+    D2LUA_OV(7914, "D2Game.ITEMS.Items.Drop.ITEM_CreateItemInstance", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7914, 2, "wppn", "D2UnitStrc|SGAMEDATA|D2ItemGenContextStrc"),
+    D2LUA_OV(7915, "D2Game.ITEMS.Items.Drop.DROP_SpawnRandomItemInRoom", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7915, 2, "wpppp", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT|D2ItemGenContextStrc"),
+    D2LUA_OV(7916, "D2Game.ITEMS.Items.Drop.DROP_SpawnGoldInRoom", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7916, 2, "wppp", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT"),
+    D2LUA_OV(7917, "D2Game.ITEMS.Items.Drop.DROP_SpawnArmorItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7917, 2, "wpppnnw", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT|D2UnitStrc"),
+    D2LUA_OV(7918, "D2Game.ITEMS.Items.Drop.DROP_SpawnWeaponItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7918, 2, "wpppnnw", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT|D2UnitStrc"),
+    D2LUA_OV(7919, "D2Game.ITEMS.Items.Drop.DROP_SpawnMiscItem", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7919, 2, "wpppnnw", "D2UnitStrc|SGAMEDATA|D2RoomStrc|POINT|D2UnitStrc"),
+    D2LUA_OV(7920, "D2Game.ITEMS.Items.Drop.ITEM_RewardItemToDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7920, 2, "wpwnppnn", "D2UnitStrc|SGAMEDATA|D2UnitStrc|int32_t|D2ItemGenContextStrc"),
+    D2LUA_OV(7921, "D2Game.ITEMS.Items.Drop.ITEM_CreateFromTemplate", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7921, 2, "wwnpnnnnnnnn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
+    D2LUA_OV(7922, "D2Game.ITEMS.Items.Drop.ITEMS_ReduceDurability", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7922, 2, "vpww", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(7923, "D2Game.ITEMS.Items.Drop.DROP_SpawnGoldPiles", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7923, 2, "vpwnppn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|int"),
+    D2LUA_OV(7924, "D2Game.ITEMS.Items.Drop.ITEM_DropEarOnPvpDeath", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7924, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7925, "D2Game.ITEMS.Items.Drop.ITEM_CloneFromSerializedData", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7925, 2, "wpwwn", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(7926, "D2Game.ITEMS.Items.Drop.ITEMGEN_CreateItemFromClassIdAndQuality", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7926, 2, "wnwpnnn", "D2UnitStrc|D2UnitStrc|SGAMEDATA"),
+    D2LUA_OV(7927, "D2Game.ITEMS.Items.Drop.SERVER_ITEM_RollItemToDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7927, 2, "vpwwpnnnppn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2ParsedTreasureClassStrc|D2UnitStrc|int"),
+    D2LUA_OV(7928, "D2Game.ITEMS.Items.Drop.SERVER_ITEM_RollItemAndGetTreasureClass", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7928, 2, "vpwwnnnnppn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc|int"),
+    D2LUA_OV(7929, "D2Game.ITEMS.Items.Drop.DROP_SpawnGoldOnGround", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7929, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(7930, "D2Game.ITEMS.Items.Drop.ITEM_GiveGoldOrDrop", ::D2Game::ITEMS::Items::Drop::d2lua_ov_7930, 2, "vpwn", "SGAMEDATA|D2UnitStrc"),
     D2LUA_OV_REFUSED(-1, nullptr, nullptr, 0, nullptr, 0),
 };
 static D2LuaOvTable s_tD2LuaOv_D2Game_Items_Items_Drop = { s_aEntries, (int)(sizeof(s_aEntries) / sizeof(s_aEntries[0])) - 1, nullptr };

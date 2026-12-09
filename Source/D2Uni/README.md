@@ -7,20 +7,21 @@ the mode array as mode 2 (`DISPLAYTYPE_SOFTWARE`).
 
 It is one renderer table over two back ends. `SetOption(8, windowed)` picks the back end: full
 screen runs DrawSprocket (`dspCore.cpp`), windowed runs QuickDraw (`qdCore.cpp`). That is where
-Windows picks a DLL: D2DDraw (full screen) and D2Gdi (windowed). The drawing slots draw into one
-8-bit back buffer and are shared by both.
+the original Windows build picked a DLL: D2DDraw (full screen) and D2Gdi (windowed), both now
+removed from this tree. The drawing slots draw into one 8-bit back buffer and are shared by both.
 
-**Mac PowerPC, and the Win32Posix build.** The DrawSprocket and QuickDraw back ends compile to
+**Mac PowerPC, and the SDL builds.** The DrawSprocket and QuickDraw back ends compile to
 nothing unless the Mac PowerPC target's flags define `D2_OS_MAC`, `D2_MAC_CARBON` and
 `D2_ARCH_PPC` (`#if !defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC`). The shared files -
 `D2Uni.h`, `uniInternal.h`, `uniCore.cpp`, `uniEngine.cpp`, `uniSprite.cpp`, `uniSmack.cpp` - also
-build on the modern macOS target, `#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) ||
-D2_BACKEND_POSIX)`, where the SDL3 back end `sdlCore.cpp` stands in for both (below). The VC8
+build on every client with an SDL platform layer (Windows, Linux, modern macOS: `D2_BACKEND_SDL`),
+`#if (!defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_SDL`, where the SDL3 back
+end `sdlCore.cpp` stands in for both (below). The VC8
 oracle's translator skips `!defined(_WIN32)` blocks; every guard sits before any include. Nothing
 here includes `D2Arch.h`. The Carbon builds' CoreGraphics back end (`cgCore.cpp`) is not
 reconstructed.
 
-## The SDL3 back end (Win32Posix build)
+## The SDL3 back end
 
 `sdlCore.cpp` is ours: no Mac build had an SDL back end. `uniCore.cpp` dispatches to it as gnUniMode
 4 (`UNIMODE_SDL`), the way the Carbon builds added CoreGraphics as 3; SetOption(8) always picks it,
@@ -28,15 +29,20 @@ since Win32Posix makes the one window full screen or not. It keeps QuickDraw's s
 and 800x600 buffers, the surface teardown, the 32-bit cutscene surface, the palette compare) and
 presents by converting the 8-bit back buffer through the palette into an ARGB8888 streaming
 texture, scaled into the client area `Win32Posix_GetViewport` gives (aspect kept, nearest), with
-vsync when the settings ask. D2gfx picks it as mode 2 on the modern Mac (`D2GFX.cpp`,
-`Main.cpp`); D2OpenGL takes mode 5 once it is linked in (`D2_RENDERER_OPENGL`), with `-opengl` on
-the Mac and by default on Linux, where D2Uni is `-nogl` and the fallback when no OpenGL 2.1
-context opens.
+vsync when the settings ask. D2gfx picks it as mode 2, the only video mode left, on every SDL
+client (`D2GFX.cpp`, `Main.cpp`); `-gpu` replaces its table with the GPU renderer
+(`Redivivus/Render/Gpu`), and D2Uni stays the fallback where no GPU device opens.
 
-Every POSIX difference in the shared files is an `#if D2_BACKEND_POSIX` branch, so the PowerPC
+On Windows the window is the game's own HWND, which `Redivivus/Render/Host/RenderHostWin32.cpp`
+hands to SDL (`SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER`); that file supplies the
+`Win32Posix_GetViewport` family the back end calls, and maps the mouse from the scaled client area
+back to game pixels. Full screen is a borderless window over the monitor, not a display mode
+change.
+
+Every SDL difference in the shared files is an `#if D2_BACKEND_SDL` branch, so the PowerPC
 preprocessed output is unchanged byte for byte:
 
-|where|PowerPC|Win32Posix|
+|where|PowerPC|SDL builds|
 |-|-|-|
 |`uniInternal.h`|the classic stub headers|`Src/uniPosix.h`: the Toolbox and RAD records the slots read, natively laid out, and the Memory Manager and block calls as inlines|
 |`UniGetCel`|the 1.10 `D2GfxDataStrc`, cel in the first word|the 1.14d record's `pDC6Block`|
@@ -98,8 +104,7 @@ RAD headers: the Toolbox, DrawSprocket, Bink and Smacker names D2Uni uses (the C
 `d2-surveys/macppc/uni/api.md`), written from the public documentation, with only the record
 fields D2Uni touches. They exist so the module can be syntax-checked without the old SDKs. Bink
 and Smacker calls that `Source/D2Headers/d2_platform.h` already declares for every target are not
-redeclared. A parallel D2Rave branch carries its own stub set in the same folder; the two should
-be folded into one when both land.
+redeclared.
 
 ## Checking
 

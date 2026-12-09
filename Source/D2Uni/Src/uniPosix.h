@@ -1,5 +1,5 @@
-// uniPosix.h - what the shared D2Uni slots need from the Mac Toolbox and RAD on the Win32Posix
-// build (D2_BACKEND_POSIX), where neither exists. uniInternal.h reads this in place of the
+// uniPosix.h - what the shared D2Uni slots need from the Mac Toolbox and RAD on the SDL3 builds
+// (D2_BACKEND_SDL: Windows, the modern Mac, Linux), where the Toolbox does not exist. uniInternal.h reads this in place of the
 // classic stub headers (Redivivus/Platform/MacClassic/MacClassicUni*.h), which stay PowerPC only.
 //
 // The records are the ones the slots read, natively laid out: every field is a fixed-width
@@ -10,7 +10,7 @@
 // Ours, not an Apple or RAD header. See Source/D2Uni/README.md.
 #pragma once
 
-#if !defined(_WIN32) && D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
 
 #include <stddef.h>
 #include <stdint.h>
@@ -92,7 +92,9 @@ static inline int32_t GetCTSeed() {
     return ++s_nSeed;
 }
 
-// The Storm Mac layer's block calls. Lengths are 32-bit, as the slots pass them.
+// The Storm Mac layer's block calls. Lengths are 32-bit, as the slots pass them. Windows has them
+// already, as macros over memcpy and memset with the same argument order (winnt.h).
+#if !defined(_WIN32)
 static inline void CopyMemory(void * pDest, const void * pSrc, uint32_t nBytes) {
     memcpy(pDest, pSrc, nBytes);
 }
@@ -104,6 +106,7 @@ static inline void FillMemory(void * pDest, uint32_t nBytes, BYTE nFill) {
 static inline void ZeroMemory(void * pDest, uint32_t nBytes) {
     memset(pDest, 0, nBytes);
 }
+#endif
 
 // ---- RAD: the Bink and Smacker record fields the slots read ----
 // The calls themselves are declared by d2_platform.h; the 64-bit builds take them from
@@ -144,4 +147,4 @@ enum {
     SMACKTRACKS = 0x000FE000,
 };
 
-#endif // !defined(_WIN32) && D2_BACKEND_POSIX
+#endif // D2_BACKEND_SDL

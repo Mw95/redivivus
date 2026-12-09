@@ -5,7 +5,7 @@
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
 namespace D2Client::GAME::View { constexpr auto d2lua_ov_1906 = &DRAW_CoordIsInCoord; }
-namespace D2Client::GAME::View { constexpr auto d2lua_ov_1907 = static_cast<void (__stdcall *)()>(&DrawLight); }
+namespace D2Client::GAME::View { constexpr auto d2lua_ov_1907 = &DrawLight; }
 namespace D2Client::GAME::View { constexpr auto d2lua_ov_1908 = &VIEW_Init; }
 namespace D2Client::GAME::View { constexpr auto d2lua_ov_1909 = &VIEW_AllocByteTable; }
 namespace D2Client::GAME::View { constexpr auto d2lua_ov_1910 = &Unreferenced_00475c30; }

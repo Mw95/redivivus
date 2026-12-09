@@ -3,16 +3,10 @@
 # (Source/StormMac/Win32Posix) in place of Blizzard's Carbon one. Included from
 # CMakeLists.txt when the toolchain is cmake/mac-appleclang.cmake.
 #
-# d2_modern_objs         compile only, outside `all`: `ninja -k 0 d2_modern_objs` measures it
-#                        (and builds d2_modern_opengl_objs with it).
-# d2_modern_opengl_objs  the D2OpenGL renderer, compiled with the same flags. Its window, context
-#                        and swap are oglSdl.cpp's: an OpenGL 2.1 compatibility context on the
-#                        game window through SDL3 and the system OpenGL.framework, no display mode
-#                        switching. Its other Mac SDK calls (Core Graphics, Carbon) are
-#                        MacSdkOnPosix.cpp's, on Win32Posix. Linked into d2_modern with
-#                        REDIVIVUS_OPENGL.
+# d2_modern_objs         compile only, outside `all`: `ninja -k 0 d2_modern_objs` measures it.
 # d2_uni_objs            the D2Uni renderer's shared slots and its SDL3 back end (sdlCore.cpp),
 #                        D2gfx's video mode 2.
+# d2_gpu_objs            the GPU renderer (Redivivus/Render/Gpu), which -gpu puts in mode 2's place.
 #
 # What it leaves out, and why:
 #   Source/StormMac        Storm's Mac project: SOURCE is the Carbon Storm, Win32Mac the
@@ -20,27 +14,14 @@
 #                          SReg ...) are built instead, on Win32Posix.
 #   Source/MacSpecific/Source/MacShell, Source/D2gfx/Mac, Source/D2Hell/Mac
 #                          the Carbon shell, the Carbon D2gfx and the Mac copy protection.
-#   Source/D2Rave, and D2Uni's DrawSprocket and QuickDraw back ends   the classic Mac PowerPC
-#                          renderers (D2Uni's shared slots build here, in d2_uni_objs).
-#   Source/D2DDraw, D2Direct3D, D2Gdi, D2Glide   the Windows renderers (not in the module list).
-#   Source/D2OpenGL/Src/MacSdkOnWin32.cpp        the renderer's Mac SDK on Win32/WGL.
+#   D2Uni's DrawSprocket and QuickDraw back ends   the classic Mac PowerPC ones (D2Uni's shared
+#                          slots build here, in d2_uni_objs).
 #   3rdparty/macstubs and the other Mac link dependencies (cmake/mac.cmake).
-# What it keeps beside the shared modules: D2OpenGL, and the texture manager it builds on
-# (Source/MacSpecific/Source/CD2Textures, no Carbon), as the Windows d2opengl_objs does - compiled
-# in d2_modern_opengl_objs.
-#
-# REDIVIVUS_OPENGL (on by default here; off on Windows) links D2OpenGL into d2_modern and defines
-# D2_RENDERER_OPENGL=1: D2GFX_Initialize gets the mode-5 row, and -opengl on the command line
-# selects it (ApplicationMain), as in the Windows build with the same option. Without -opengl
-# the game renders through D2Uni (mode 2) on the Mac; Linux (cmake/linux-modern.cmake) opens
-# OpenGL by default instead.
 #
 # The target axes: D2_OS_MAC (macOS behaviour, shared with the 1.14d Mac build),
 # D2_BACKEND_POSIX (the Win32Posix layer), D2_MAC_CARBON=0 (no Carbon layer), and one
 # architecture macro per slice: -Xarch_ keeps a universal build to one compile per unit.
 
-option(REDIVIVUS_OPENGL
-    "Link the D2OpenGL renderer into d2_modern as video mode 5 (-opengl), defining D2_RENDERER_OPENGL=1." ON)
 # REDIVIVUS_MODS: the mod runtime (Redivivus/Lua on LuaJIT, 3rdparty/luajit) linked into d2_modern,
 # every game unit compiled with D2_FEATURE_MODS=1, each Source unit that has an override table
 # compiled through it (Redivivus/Lua/generated/override/<unit>.ov.cpp, which #includes the unit),
@@ -83,10 +64,6 @@ list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Core/Lng\\.cpp$")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Warden/(WardenClient\\.cpp|NWardenClient/.*)$")
 
-file(GLOB _ogl_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false
-    "${CMAKE_SOURCE_DIR}/Source/D2OpenGL/Src/*.cpp"
-    "${CMAKE_SOURCE_DIR}/Source/MacSpecific/Source/CD2Textures/*.cpp")
-list(FILTER _ogl_sources EXCLUDE REGEX "/Source/D2OpenGL/Src/MacSdkOnWin32\\.cpp$")
 list(REMOVE_DUPLICATES D2_MODERN_SOURCES)
 list(SORT D2_MODERN_SOURCES)
 if(REDIVIVUS_MODS)
@@ -112,7 +89,7 @@ endif()
 file(GLOB_RECURSE _modern_headers CONFIGURE_DEPENDS LIST_DIRECTORIES false
     "${CMAKE_SOURCE_DIR}/Source/*.h")
 list(FILTER _modern_headers EXCLUDE REGEX
-    "^${CMAKE_SOURCE_DIR}/Source/(D2OpenGL|MacSpecific|StormMac|D2Rave|D2Uni|D2Server)/")
+    "^${CMAKE_SOURCE_DIR}/Source/(MacSpecific|StormMac|D2Uni|D2Server)/")
 set(D2_MODERN_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}")
 foreach(h IN LISTS _modern_headers)
     get_filename_component(_dir "${h}" DIRECTORY)
@@ -140,10 +117,7 @@ function(d2_modern_game_setup _target)
     set_target_properties(${_target} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON)
     target_include_directories(${_target} PRIVATE ${D2_MODERN_INCLUDE_DIRS})
     target_compile_definitions(${_target} PRIVATE
-        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_MAC_CARBON=0 D2_TARGET_CLIENT=1 D2_RENDER_TRACE=1)
-    if(REDIVIVUS_OPENGL)
-        target_compile_definitions(${_target} PRIVATE D2_RENDERER_OPENGL=1)
-    endif()
+        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_MAC_CARBON=0 D2_TARGET_CLIENT=1 D2_BACKEND_SDL=1 D2_RENDER_TRACE=1)
     if(REDIVIVUS_MODS)
         target_compile_definitions(${_target} PRIVATE D2_FEATURE_MODS=1)
     endif()
@@ -185,10 +159,7 @@ if(REDIVIVUS_MODS)
     # named as system ones.
     set_property(SOURCE ${_lua_engine_sources} APPEND PROPERTY INCLUDE_DIRECTORIES ${D2_MODERN_INCLUDE_DIRS})
     target_compile_definitions(d2_modern_lua_objs PRIVATE
-        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_MAC_CARBON=0 D2_TARGET_CLIENT=1 D2_FEATURE_MODS=1)
-    if(REDIVIVUS_OPENGL)
-        target_compile_definitions(d2_modern_lua_objs PRIVATE D2_RENDERER_OPENGL=1)
-    endif()
+        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_MAC_CARBON=0 D2_TARGET_CLIENT=1 D2_BACKEND_SDL=1 D2_FEATURE_MODS=1)
     target_compile_options(d2_modern_lua_objs PRIVATE ${_d2_arch_flags} -g -fwrapv)
     set_source_files_properties(${_lua_engine_sources} PROPERTIES COMPILE_OPTIONS
         "-include;${CMAKE_SOURCE_DIR}/Redivivus/Lua/d2_lua_posix_prelude.h;-include;${CMAKE_SOURCE_DIR}/Source/D2Headers/d2_platform.h;-fpascal-strings;-Wno-ignored-attributes;-Wno-writable-strings;-Wno-deprecated-declarations")
@@ -203,13 +174,6 @@ if(REDIVIVUS_MODS)
     # The host's own test program, natively (d2_lua_host_test).
     add_subdirectory("${CMAKE_SOURCE_DIR}/Redivivus/Lua/test" "${CMAKE_BINARY_DIR}/lua-host-test")
 endif()
-add_library(d2_modern_opengl_objs OBJECT EXCLUDE_FROM_ALL ${_ogl_sources})
-d2_modern_game_setup(d2_modern_opengl_objs)
-# OpenGL.framework is deprecated on macOS but present; its headers' notes are silenced here only.
-target_compile_definitions(d2_modern_opengl_objs PRIVATE GL_SILENCE_DEPRECATION=1)
-# Built with d2_modern_objs, so `ninja d2_modern_objs` still compiles the renderer.
-add_custom_target(d2_modern_opengl_built DEPENDS $<TARGET_OBJECTS:d2_modern_opengl_objs>)
-add_dependencies(d2_modern_objs d2_modern_opengl_built)
 
 # D2Uni: every unit but the PowerPC back ends (dspCore.cpp, qdCore.cpp compile to nothing here
 # anyway). Its tree headers are found from the root, as the PowerPC check finds them.
@@ -217,7 +181,6 @@ file(GLOB _uni_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_
 list(FILTER _uni_sources EXCLUDE REGEX "/Source/D2Uni/Src/(dspCore|qdCore)\\.cpp$")
 # The GPU renderer (Redivivus/Render/Gpu), on SDL3's GPU API beside D2Uni; "-gpu" picks it.
 file(GLOB _gpu_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Redivivus/Render/Gpu/*.cpp")
-list(APPEND _uni_sources ${_gpu_sources})
 
 # ---- Win32Posix and the link ----
 #
@@ -284,7 +247,7 @@ function(d2_win32posix_setup _target)
     set_target_properties(${_target} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON)
     target_include_directories(${_target} PRIVATE "${CMAKE_SOURCE_DIR}")
     target_compile_definitions(${_target} PRIVATE
-        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_MAC_CARBON=0 D2_TARGET_CLIENT=1)
+        D2_OS_MAC=1 D2_BACKEND_POSIX=1 D2_MAC_CARBON=0 D2_TARGET_CLIENT=1 D2_BACKEND_SDL=1)
     target_compile_options(${_target} PRIVATE ${_d2_arch_flags}
         -g -fwrapv -fpascal-strings -Wshorten-64-to-32 -Wno-ignored-attributes -Wno-writable-strings
         -Wno-deprecated-declarations -Werror=implicit-function-declaration)
@@ -322,10 +285,11 @@ if(SDL3_FOUND)
     add_library(d2_uni_objs OBJECT EXCLUDE_FROM_ALL ${_uni_sources})
     d2_modern_game_setup(d2_uni_objs)
     target_link_libraries(d2_uni_objs PRIVATE SDL3::SDL3)
-    target_link_libraries(d2_modern_opengl_objs PRIVATE SDL3::SDL3)
-    if(REDIVIVUS_OPENGL)
-        set(_ogl_objs $<TARGET_OBJECTS:d2_modern_opengl_objs>)
-    endif()
+    # Its own library: the GPU renderer calls into the game (Storm, D2CMP, D2gfx), and the D2Uni
+    # test links D2Uni without the game.
+    add_library(d2_gpu_objs OBJECT EXCLUDE_FROM_ALL ${_gpu_sources})
+    d2_modern_game_setup(d2_gpu_objs)
+    target_link_libraries(d2_gpu_objs PRIVATE SDL3::SDL3)
     if(_posix_rest)
         add_library(d2_win32posix OBJECT EXCLUDE_FROM_ALL ${_posix_rest})
         d2_win32posix_setup(d2_win32posix)
@@ -345,10 +309,10 @@ if(SDL3_FOUND)
         set(_media_objs $<TARGET_OBJECTS:d2_modern_media>)
     endif()
     add_executable(d2_modern EXCLUDE_FROM_ALL
-        $<TARGET_OBJECTS:d2_modern_objs> $<TARGET_OBJECTS:d2_uni_objs> $<TARGET_OBJECTS:d2_win32posix_kernel>
-        ${_posix_rest_objs} $<TARGET_OBJECTS:d2_modern_link_deps> ${_media_objs} ${_ogl_objs} ${_lua_objs})
+        $<TARGET_OBJECTS:d2_modern_objs> $<TARGET_OBJECTS:d2_uni_objs> $<TARGET_OBJECTS:d2_gpu_objs> $<TARGET_OBJECTS:d2_win32posix_kernel>
+        ${_posix_rest_objs} $<TARGET_OBJECTS:d2_modern_link_deps> ${_media_objs} ${_lua_objs})
     set_target_properties(d2_modern PROPERTIES OUTPUT_NAME "Diablo II")
-    target_link_libraries(d2_modern PRIVATE SDL3::SDL3 "-framework OpenGL" ${_posix_frameworks})
+    target_link_libraries(d2_modern PRIVATE SDL3::SDL3 ${_posix_frameworks})
     if(REDIVIVUS_MODS)
         target_link_libraries(d2_modern PRIVATE luajit)
     endif()

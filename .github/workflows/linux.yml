@@ -1,7 +1,7 @@
 name: linux
 
 # The native Linux build (cmake/linux-clang.cmake, cmake/linux-modern.cmake): clang, SDL3, the
-# Win32Posix layer and D2OpenGL on libGL, for x86_64 and arm64. Each job builds the game with mods
+# Win32Posix layer and the SDL GPU renderer (Vulkan), for x86_64 and arm64. Each job builds the game with mods
 # (d2_modern), the native dedicated server (d2host) and the Lua host's test, runs that test and the
 # Win32Posix layer's tests headless, builds the server library (redivivus_server, shared and
 # static) and runs its C test, checks that the server links no SDL, starts d2host (also in a
@@ -54,7 +54,7 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends \
             clang lld cmake ninja-build ccache pkg-config \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev \
-            libwayland-dev libxkbcommon-dev wayland-protocols libegl-dev libgl-dev libglu1-mesa-dev \
+            libwayland-dev libxkbcommon-dev wayland-protocols libegl-dev \
             libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev \
             libvulkan1 mesa-vulkan-drivers
 

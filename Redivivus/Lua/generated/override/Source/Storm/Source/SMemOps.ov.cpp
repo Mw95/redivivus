@@ -4,24 +4,24 @@
 #if D2_FEATURE_MODS
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
-namespace Storm::Source::SMem { constexpr auto d2lua_ov_14465 = &SMemCmp; }
-namespace Storm::Source::SMem { constexpr auto d2lua_ov_14466 = &SMemCopy; }
-namespace Storm::Source::SMem { constexpr auto d2lua_ov_14467 = &SMemFill; }
-namespace Storm::Source::SMem { constexpr auto d2lua_ov_14468 = &SMemMove; }
-namespace Storm::Source::SMem { constexpr auto d2lua_ov_14469 = &SMemZero; }
+namespace Storm::Source::SMem { constexpr auto d2lua_ov_13990 = &SMemCmp; }
+namespace Storm::Source::SMem { constexpr auto d2lua_ov_13991 = &SMemCopy; }
+namespace Storm::Source::SMem { constexpr auto d2lua_ov_13992 = &SMemFill; }
+namespace Storm::Source::SMem { constexpr auto d2lua_ov_13993 = &SMemMove; }
+namespace Storm::Source::SMem { constexpr auto d2lua_ov_13994 = &SMemZero; }
 
-D2LUA_OV_CHECK("Storm.Source.SMem.SMemCmp", ::Storm::Source::SMem::d2lua_ov_14465, "nppn");
-D2LUA_OV_CHECK("Storm.Source.SMem.SMemCopy", ::Storm::Source::SMem::d2lua_ov_14466, "vppn");
-D2LUA_OV_CHECK("Storm.Source.SMem.SMemFill", ::Storm::Source::SMem::d2lua_ov_14467, "vpnn");
-D2LUA_OV_CHECK("Storm.Source.SMem.SMemMove", ::Storm::Source::SMem::d2lua_ov_14468, "vppn");
-D2LUA_OV_CHECK("Storm.Source.SMem.SMemZero", ::Storm::Source::SMem::d2lua_ov_14469, "vpn");
+D2LUA_OV_CHECK("Storm.Source.SMem.SMemCmp", ::Storm::Source::SMem::d2lua_ov_13990, "nppn");
+D2LUA_OV_CHECK("Storm.Source.SMem.SMemCopy", ::Storm::Source::SMem::d2lua_ov_13991, "vppn");
+D2LUA_OV_CHECK("Storm.Source.SMem.SMemFill", ::Storm::Source::SMem::d2lua_ov_13992, "vpnn");
+D2LUA_OV_CHECK("Storm.Source.SMem.SMemMove", ::Storm::Source::SMem::d2lua_ov_13993, "vppn");
+D2LUA_OV_CHECK("Storm.Source.SMem.SMemZero", ::Storm::Source::SMem::d2lua_ov_13994, "vpn");
 
 static const D2LuaOvEntry s_aEntries[] = {
-    D2LUA_OV(14465, "Storm.Source.SMem.SMemCmp", ::Storm::Source::SMem::d2lua_ov_14465, 6, "nppn", "uint8_t|uint8_t"),
-    D2LUA_OV(14466, "Storm.Source.SMem.SMemCopy", ::Storm::Source::SMem::d2lua_ov_14466, 6, "vppn", "void|void"),
-    D2LUA_OV(14467, "Storm.Source.SMem.SMemFill", ::Storm::Source::SMem::d2lua_ov_14467, 6, "vpnn", "void"),
-    D2LUA_OV(14468, "Storm.Source.SMem.SMemMove", ::Storm::Source::SMem::d2lua_ov_14468, 6, "vppn", "void|void"),
-    D2LUA_OV(14469, "Storm.Source.SMem.SMemZero", ::Storm::Source::SMem::d2lua_ov_14469, 6, "vpn", "void"),
+    D2LUA_OV(13990, "Storm.Source.SMem.SMemCmp", ::Storm::Source::SMem::d2lua_ov_13990, 6, "nppn", "uint8_t|uint8_t"),
+    D2LUA_OV(13991, "Storm.Source.SMem.SMemCopy", ::Storm::Source::SMem::d2lua_ov_13991, 6, "vppn", "void|void"),
+    D2LUA_OV(13992, "Storm.Source.SMem.SMemFill", ::Storm::Source::SMem::d2lua_ov_13992, 6, "vpnn", "void"),
+    D2LUA_OV(13993, "Storm.Source.SMem.SMemMove", ::Storm::Source::SMem::d2lua_ov_13993, 6, "vppn", "void|void"),
+    D2LUA_OV(13994, "Storm.Source.SMem.SMemZero", ::Storm::Source::SMem::d2lua_ov_13994, 6, "vpn", "void"),
     D2LUA_OV_REFUSED(-1, nullptr, nullptr, 0, nullptr, 0),
 };
 static D2LuaOvTable s_tD2LuaOv_Storm_Source_SMemOps = { s_aEntries, (int)(sizeof(s_aEntries) / sizeof(s_aEntries[0])) - 1, nullptr };

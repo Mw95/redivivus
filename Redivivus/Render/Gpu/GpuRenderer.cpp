@@ -24,7 +24,7 @@
 // D2Uni's slots (Source/D2Uni/Src), whose visibility tests and table choices are repeated here.
 //
 // Win32Posix builds only.
-#if !defined(_WIN32) && D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
 
 #include "Redivivus/Render/Gpu/GpuRenderer.h"
 
@@ -42,10 +42,12 @@
 #include "Source/D2Multi/D2Multi.h"
 #include "Source/D2Win/DC6Block.h"
 #include "Source/D2gfx/D2gfx.globals.h"
-#include "Source/StormMac/Win32Posix/Win32PosixUser.h"
+#include "Redivivus/Render/Host/RenderHost.h"
 
+#include "Redivivus/Render/Gpu/shaders/generated/kDraw_frag_dxil.h"
 #include "Redivivus/Render/Gpu/shaders/generated/kDraw_frag_msl.h"
 #include "Redivivus/Render/Gpu/shaders/generated/kDraw_frag_spv.h"
+#include "Redivivus/Render/Gpu/shaders/generated/kDraw_vert_dxil.h"
 #include "Redivivus/Render/Gpu/shaders/generated/kDraw_vert_msl.h"
 #include "Redivivus/Render/Gpu/shaders/generated/kDraw_vert_spv.h"
 
@@ -238,8 +240,13 @@ SDL_GPUShader * MakeShader(SDL_GPUShaderStage eStage) {
         ci.code = bVertex ? kDraw_vert_msl : kDraw_frag_msl;
         ci.code_size = (bVertex ? sizeof(kDraw_vert_msl) : sizeof(kDraw_frag_msl)) - 1;
         ci.entrypoint = "main0";
+    } else if (nFormats & SDL_GPU_SHADERFORMAT_DXIL) {
+        ci.format = SDL_GPU_SHADERFORMAT_DXIL;
+        ci.code = bVertex ? kDraw_vert_dxil : kDraw_frag_dxil;
+        ci.code_size = bVertex ? sizeof(kDraw_vert_dxil) : sizeof(kDraw_frag_dxil);
+        ci.entrypoint = "main";
     } else {
-        Log("no shader format this device takes (Direct3D 12 needs DXIL, not built yet)");
+        Log("no shader format this device takes");
         return nullptr;
     }
     if (bVertex) {
@@ -396,7 +403,8 @@ bool CreateDevice() {
         return false;
     }
     bool bDebug = getenv("D2_GPU_DEBUG") && atoi(getenv("D2_GPU_DEBUG"));
-    s.pDevice = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_MSL, bDebug, nullptr);
+    s.pDevice = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_DXIL,
+                                     bDebug, nullptr);
     if (!s.pDevice) {
         Log("no GPU device: %s", SDL_GetError());
         return false;
@@ -2249,4 +2257,4 @@ D2RendererFunctionsStrc * FunctionTable() {
 
 } // namespace Redivivus::Render::Gpu
 
-#endif // !defined(_WIN32) && D2_BACKEND_POSIX
+#endif // D2_BACKEND_SDL

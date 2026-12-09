@@ -1,8 +1,11 @@
 #!/bin/sh
-# Compiles the GPU renderer's shaders into the headers GpuShaders.h includes: SPIR-V (Vulkan) with
-# glslangValidator, and MSL (Metal) from that SPIR-V with spirv-cross. Run it after changing a
-# shader and commit the headers with it; the build itself needs neither tool.
-#   sh Redivivus/Render/Gpu/shaders/build-shaders.sh
+# Compiles the GPU renderer's shaders into the headers GpuRenderer.cpp includes: SPIR-V (Vulkan)
+# with glslangValidator, MSL (Metal) from that SPIR-V with spirv-cross, and DXIL (Direct3D 12)
+# from spirv-cross's HLSL with DXC. Run it after changing a shader and commit the headers with it;
+# the build itself needs none of the tools.
+#   DXC=/path/to/dxc sh Redivivus/Render/Gpu/shaders/build-shaders.sh
+# DXC is Microsoft's DirectXShaderCompiler (its Linux, macOS or Windows release; libdxil beside it
+# signs the output). Without it the DXIL headers are left as they are.
 set -e
 cd "$(dirname "$0")"
 OUT=generated
@@ -37,5 +40,14 @@ for stage in vert frag; do
         "$TMP/draw.$stage.metal"
     printf '\0' >> "$TMP/draw.$stage.metal"
     bytes "kDraw_${stage}_msl" "$TMP/draw.$stage.metal" "draw.$stage"
+    # SDL's Direct3D 12 back end: the registers (SDL_CreateGPUShader) are space0 and space1 for
+    # the vertex stage, space2 and space3 for the fragment stage, which is what spirv-cross makes
+    # of the GLSL sets 0 to 3 (the same layout SPIR-V takes).
+    if [ -n "${DXC:-}" ]; then
+        spirv-cross --hlsl --shader-model 60 --output "$TMP/draw.$stage.hlsl" "$TMP/draw.$stage.spv"
+        case $stage in vert) profile=vs_6_0 ;; frag) profile=ps_6_0 ;; esac
+        "$DXC" -T $profile -E main -Fo "$TMP/draw.$stage.dxil" "$TMP/draw.$stage.hlsl"
+        bytes "kDraw_${stage}_dxil" "$TMP/draw.$stage.dxil" "draw.$stage"
+    fi
 done
 echo "build-shaders: wrote $OUT/"

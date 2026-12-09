@@ -50,6 +50,12 @@ The x64 game executable needs FFmpeg's headers, as the mingw x64 build does
 environment (or as a cache variable) to the `include` directory of an FFmpeg shared
 build. The server presets do not need it.
 
+The game executable needs SDL3 (its window, video and renderer): unpack
+`SDL3-devel-<version>-VC.zip` from an [SDL release](https://github.com/libsdl-org/SDL/releases)
+and set `SDL3_DIR` in the environment to its `cmake` folder (`SDL3-3.4.12\cmake`, as CI does). The
+package holds both x86 and x64; the build copies `SDL3.dll` beside `d2.exe`. The server presets do
+not need it.
+
 ## What differs from the mingw build
 
 - **Debug information is a PDB**, in every configuration, Release included

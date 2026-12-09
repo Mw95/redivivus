@@ -95,37 +95,11 @@ without it the loop decodes as fast as it can. The clips come out of `d2video.mp
 `.smk`, so bring one from another title. The exe runs under Wine (x86_64) as well as on
 Windows.
 
-### Glide on 64-bit
+### Rendering on 64-bit
 
-`glide3x.dll` is loaded by name (`Source/D2Glide/Renderer/Glide.cpp`), and no 64-bit
-Glide exists from 3dfx, so a missing DLL fails the Glide mode the same way on both
-targets. For a working 64-bit Glide mode use **gl2d9** (github.com/PlayNeth/gl2d9, MIT,
-Glide 2.1/2.x/3.x on Direct3D 9). Its sources are plain C++ and build with the
-x86_64 mingw compiler unchanged; only its export table has to lose the `@N` on the
-internal names, because x86-64 has no stdcall decoration while the game still asks
-`GetProcAddress` for `_grSstWinOpen@28` and the other 44 decorated names:
-
-```sh
-git clone https://github.com/PlayNeth/gl2d9 && cd gl2d9        # tested at 1.2.0, fc2714c
-sed -E 's/^( +_[A-Za-z0-9_]+@[0-9]+) = ([A-Za-z0-9_]+)@[0-9]+$/\1 = \2/' src/glide3x.def > glide3x64.def
-for s in main aa api_common core display draw gu gu3df gump gutex hook lfb present render \
-         renderlfb renderstate rendertex shader shadercache state stipple targets texmem util window api3; do
-  x86_64-w64-mingw32-g++ -std=c++17 -O2 -DNDEBUG -msse2 -mfpmath=sse -w -c src/$s.cpp -o $s.o
-done
-x86_64-w64-mingw32-g++ -shared -o glide3x.dll *.o glide3x64.def -static -static-libgcc -static-libstdc++ -lgdi32 -luser32
-```
-
-The result exports all 45 entry points the tree calls under their decorated names and
-loads Direct3D 9 at run time. gl2d9 is a drop-in DLL and patches nothing in the game, so it
-is the candidate that fits this executable; it ships beside `d2.exe` as a separate MIT
-component, not in the tree. `glidetest` (target of the same name, `Redivivus/x64/test/glidetest.cpp`)
-is the smoke test: a 64-bit exe that resolves the decorated names as Glide.cpp does, opens a
-640x480 context on its window and draws through `grBufferClear` and the LFB. On the Windows VM
-with this DLL it opened the context and rendered the LFB gradient. The other wrappers looked at do not fit: OpenGlide and
-psVoodoo implement Glide 2.x only (psVoodoo is also 32-bit only by construction), D2DX is
-GPL-3 and hooks Game.exe's internals per game version through Detours, and nGlide and
-dgVoodoo2 are closed source and 32-bit. In-game verification of the Glide mode waits on the
-64-bit executable reaching its renderer at all (above).
+The Glide, DirectDraw, GDI and Direct3D renderers are gone (docs/rendering-plan.md, M2), and with
+them the question of a 64-bit `glide3x.dll`. The 64-bit client draws through D2Uni or the GPU
+renderer on SDL3 as the 32-bit one does, and needs an x86_64 SDL3 (`-DSDL3_DIR=<SDL3-x.y.z>/x86_64-w64-mingw32/lib/cmake/SDL3`).
 
 ### What differs between the targets in hand-written code
 

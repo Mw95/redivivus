@@ -1,11 +1,9 @@
 # The Mac build: the Mac-only code of 1.14d, compiled, not linked (included from
 # CMakeLists.txt when the target is Apple; toolchain cmake/mac-i386-clang425.cmake).
 #
-# d2_mac_objs  StormMac, the Mac Storm project (Source/StormMac/), the game's Mac-only
-#              module (Source/MacSpecific/Source/: the Mac shell and CD2Textures) and the
-#              OpenGL renderer (Source/D2OpenGL/Src) on the 10.7 SDK. The renderer's Win32/WGL
-#              and Win32Posix restorations (MacSdkOnWin32.cpp, MacSdkOnPosix.cpp, oglSdl.cpp) and
-#              its D2gfx adapter (D2gfxRenderer.cpp) are the other builds' alone. The 1.14d Mac flags:
+# d2_mac_objs  StormMac, the Mac Storm project (Source/StormMac/), and the game's Mac-only
+#              module (Source/MacSpecific/Source/: the Mac shell) on the 10.7 SDK. Its renderer,
+#              D2OpenGL, has been removed: this build has no video mode. The 1.14d Mac flags:
 #              -Os -fstack-protector, libc++, Pascal string literals (Xcode's
 #              default; "\p" literals sit in __TEXT,__const).
 #
@@ -19,10 +17,7 @@ file(GLOB_RECURSE D2_MAC_SOURCES CONFIGURE_DEPENDS LIST_DIRECTORIES false
     "${CMAKE_SOURCE_DIR}/Source/D2gfx/Mac/*.cpp"
     "${CMAKE_SOURCE_DIR}/Source/D2gfx/Mac/*.mm"
     "${CMAKE_SOURCE_DIR}/Source/D2Hell/Mac/*.cpp"
-    "${CMAKE_SOURCE_DIR}/Source/MacSpecific/Source/MacShell/*.cpp"
-    "${CMAKE_SOURCE_DIR}/Source/MacSpecific/Source/CD2Textures/*.cpp"
-    "${CMAKE_SOURCE_DIR}/Source/D2OpenGL/Src/*.cpp")
-list(FILTER D2_MAC_SOURCES EXCLUDE REGEX "/Source/D2OpenGL/Src/(MacSdkOnWin32|MacSdkOnPosix|oglSdl|D2gfxRenderer)\\.cpp$")
+    "${CMAKE_SOURCE_DIR}/Source/MacSpecific/Source/MacShell/*.cpp")
 # Win32Posix is the modern build's layer (cmake/mac-modern.cmake), not Storm's Mac one.
 list(FILTER D2_MAC_SOURCES EXCLUDE REGEX "/Source/StormMac/Win32Posix/")
 list(REMOVE_DUPLICATES D2_MAC_SOURCES)
@@ -112,7 +107,7 @@ list(SORT D2_MAC_SHARED_SOURCES)
 file(GLOB_RECURSE _mac_shared_headers CONFIGURE_DEPENDS LIST_DIRECTORIES false
     "${CMAKE_SOURCE_DIR}/Source/*.h")
 list(FILTER _mac_shared_headers EXCLUDE REGEX
-    "^${CMAKE_SOURCE_DIR}/Source/(D2OpenGL|MacSpecific|StormMac|D2Rave|D2Uni|D2Server)/")
+    "^${CMAKE_SOURCE_DIR}/Source/(MacSpecific|StormMac|D2Uni|D2Server)/")
 set(D2_MAC_SHARED_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}")
 foreach(h IN LISTS _mac_shared_headers)
     get_filename_component(_dir "${h}" DIRECTORY)

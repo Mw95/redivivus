@@ -20,7 +20,7 @@ clone ([.github/workflows/](../.github/workflows/)).
 - **Produces:** `build/d2.exe`, a 32-bit Windows executable. `d2host.exe` (the windowless
   game-server loop) with `-DREDIVIVUS_SERVER=ON`.
 - **Toolchain:** mingw-w64 `i686-w64-mingw32-g++` 13 on mingw-w64 11 headers (what CI uses),
-  CMake 3.24 or later, Ninja.
+  CMake 3.24 or later, Ninja, SDL3 for mingw (`-DSDL3_DIR=`, see [building.md](building.md)).
 - **Build:**
 
   ```sh
@@ -31,9 +31,10 @@ clone ([.github/workflows/](../.github/workflows/)).
 - **Targets:** `d2.exe` (default), `d2host` (`cmake --build build-server --target d2host`),
   `d2_lua_ffi_dump` (the mods' raw-tier layout check, [Redivivus/Lua/README.md](../Redivivus/Lua/README.md)).
   `tools/check-build.sh` builds from a clean clone and checks the result.
-- **For:** shipping. Copy `d2.exe` next to `Game.exe` and run `d2.exe -w`.
+- **For:** shipping. Copy `d2.exe` and `SDL3.dll` next to `Game.exe` and run `d2.exe -w`.
 - **Status:** builds strict (`-std=c++17`, no `-fpermissive`) and links with no undefined symbol; a
-  full playthrough has been completed on the VC8 build. CI job `mingw-i686`.
+  full playthrough has been completed on the VC8 build (with the original renderers, since removed).
+  CI job `mingw-i686`; `render-trace-windows` runs the render trace tests on a Windows runner.
 
 ## Windows x86-64
 
@@ -112,8 +113,8 @@ CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
     `Contents/Frameworks` reached through `@executable_path/../Frameworks`;
   - headless tests.
 - **Toolchain:** Apple clang from Xcode, the current macOS SDK, CMake, Ninja, SDL3
-  (`brew install sdl3 ninja cmake`). The renderer is D2Uni on SDL3 by default, D2OpenGL
-  (OpenGL 2.1 compatibility context through SDL3) with `-opengl`.
+  (`brew install sdl3 ninja cmake`). The renderer is D2Uni on SDL3 by default, the GPU renderer
+  (SDL GPU on Metal) with `-gpu`.
 - **SDK caveat:** the toolchain file takes the compiler and SDK from `D2_XCODE` (default
   `/Applications/Xcode.app/Contents/Developer`) and sets `CMAKE_OSX_SYSROOT` itself, because an
   `SDKROOT` in the environment can name a Command Line Tools SDK that is not installed. Pass
@@ -137,7 +138,7 @@ CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
   |`d2_win32posix_test`, `d2_win32posix_crt_test`, `d2_mpqdir_test`, `d2_smem_test`, `d2_scomp_test`, `d2_sockets_test`, `d2_directsound_test`, `d2_uni_test`|headless tests (`SDL_AUDIO_DRIVER=dummy SDL_VIDEO_DRIVER=dummy`)|
   |`d2_lua_ffi_dump`|the record layouts as Apple clang sees them, for the mods' raw tier ([Redivivus/Lua/README.md](../Redivivus/Lua/README.md))|
 
-  `-DREDIVIVUS_OPENGL=OFF` leaves D2OpenGL out. `-DCMAKE_OSX_ARCHITECTURES=x86_64` builds the
+  `-DCMAKE_OSX_ARCHITECTURES=x86_64` builds the
   objects for Intel, but the bundle takes the architectures of the SDL3 it copies.
 - **Videos:** Bink and Smacker play through FFmpeg when its headers are found at configure time
   (`REDIVIVUS_FFMPEG_INCLUDE`, or Homebrew's `include/`); the dylibs are loaded at run time. Without
@@ -150,8 +151,8 @@ CI builds the `msvc-x86-debug` and `msvc-x64-debug` presets.
   5. otherwise a folder picker, which asks again for a folder without `d2data.mpq` and remembers the choice.
 
   Saves, the registry and logs go to `~/Library/Application Support/Diablo II`.
-- **Run:** `-w` windowed, `-opengl` the D2OpenGL renderer; Cmd-F toggles full screen.
+- **Run:** `-w` windowed, `-gpu` the GPU renderer; Cmd-F toggles full screen.
 - **For:** playing and testing on a current Mac.
 - **Status:** arm64 only for now (Homebrew's SDL3 is arm64). Reaches the main menu, Act 1, save and
-  load; Charsi's trade window crashes (64-bit pointer bug). D2OpenGL links but its first frame is
-  not verified. CI job `macos-arm64` builds the bundle and runs the tests.
+  load; Charsi's trade window crashes (64-bit pointer bug). The GPU renderer's Metal path passes
+  the trace tests in CI only as a warning (`D2_GPU_TEST=warn`). CI job `macos-arm64` builds the bundle and runs the tests.

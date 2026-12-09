@@ -4,126 +4,126 @@
 #if D2_FEATURE_MODS
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12594 = &SOUND_GetAmbientSoundEntry; }
-namespace D2Sound::Sound { constexpr auto d2lua_ov_12595 = &SOUND_InitMusicBuffer; }
-namespace D2Sound::Sound { constexpr auto d2lua_ov_12596 = &SOUND_FreeMusicBuffer; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12119 = &SOUND_GetAmbientSoundEntry; }
+namespace D2Sound::Sound { constexpr auto d2lua_ov_12120 = &SOUND_InitMusicBuffer; }
+namespace D2Sound::Sound { constexpr auto d2lua_ov_12121 = &SOUND_FreeMusicBuffer; }
 #if defined(_WIN32) || !D2_OS_MAC
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12597 = &SOUNDSTRM_PlayMusicFile; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12122 = &SOUNDSTRM_PlayMusicFile; }
 #endif
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12598 = &SOUND_IsAmbientStreaming; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12123 = &SOUND_IsAmbientStreaming; }
 #if !defined(_WIN32) && D2_OS_MAC
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12599 = &SOUND_ResetAmbientSoundFlags; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12124 = &SOUND_ResetAmbientSoundFlags; }
 #endif
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12600 = &SOUND_SetMusicEnabled; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12601 = &SOUND_GetMusicEnabled; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12602 = &SOUND_StopMusic; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12603 = static_cast<void (__stdcall *)()>(&SOUND_FadeOutMusic); }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12125 = &SOUND_SetMusicEnabled; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12126 = &SOUND_GetMusicEnabled; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12127 = &SOUND_StopMusic; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12128 = static_cast<void (__stdcall *)()>(&SOUND_FadeOutMusic); }
 #if !defined(_WIN32) && D2_OS_MAC
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12604 = &SOUND_PlayNextAmbientSound; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12129 = &SOUND_PlayNextAmbientSound; }
 #endif
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12605 = &SOUND_LoadRegistrySettings; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12606 = &SOUND_GetSoundMixer; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12607 = &SOUND_SetSoundMixer; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12608 = &SOUND_GetMasterVolume; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12609 = &SOUND_SetMasterVolume; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12610 = &SOUND_GetMusicVolume; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12611 = &SOUND_SetMusicVolume; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12612 = &SOUND_GetPositionalBias; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12613 = &SOUND_SetPositionalBias; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12614 = &SOUND_GetNpcSpeech; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12615 = &SOUND_SetNpcSpeech; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12616 = &SOUND_GetOptionsMusic; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12617 = &SOUND_SetOptionsMusic; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12618 = &SOUND_InitSoundEffectBuffers; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12619 = &SOUND_LoadWavFile; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12620 = &SOUND_PlaySoundEffect; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12621 = &SOUND_IsAnySoundEffectPlaying; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12622 = &Unreferenced_00514ff0; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12623 = &SOUND_FadeOutAllSoundEffects; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12624 = &SOUND_IsSoundEffectsInitialized; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12625 = &SOUND_FreeSoundEffectBuffers; }
-namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12626 = &Unreferenced_00515110; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12130 = &SOUND_LoadRegistrySettings; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12131 = &SOUND_GetSoundMixer; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12132 = &SOUND_SetSoundMixer; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12133 = &SOUND_GetMasterVolume; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12134 = &SOUND_SetMasterVolume; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12135 = &SOUND_GetMusicVolume; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12136 = &SOUND_SetMusicVolume; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12137 = &SOUND_GetPositionalBias; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12138 = &SOUND_SetPositionalBias; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12139 = &SOUND_GetNpcSpeech; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12140 = &SOUND_SetNpcSpeech; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12141 = &SOUND_GetOptionsMusic; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12142 = &SOUND_SetOptionsMusic; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12143 = &SOUND_InitSoundEffectBuffers; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12144 = &SOUND_LoadWavFile; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12145 = &SOUND_PlaySoundEffect; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12146 = &SOUND_IsAnySoundEffectPlaying; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12147 = &Unreferenced_00514ff0; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12148 = &SOUND_FadeOutAllSoundEffects; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12149 = &SOUND_IsSoundEffectsInitialized; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12150 = &SOUND_FreeSoundEffectBuffers; }
+namespace D2Sound::Src::D2SoundFast { constexpr auto d2lua_ov_12151 = &Unreferenced_00515110; }
 
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetAmbientSoundEntry", ::D2Sound::Src::D2SoundFast::d2lua_ov_12594, "pn");
-D2LUA_OV_CHECK("D2Sound.Sound.SOUND_InitMusicBuffer", ::D2Sound::Sound::d2lua_ov_12595, "vn");
-D2LUA_OV_CHECK("D2Sound.Sound.SOUND_FreeMusicBuffer", ::D2Sound::Sound::d2lua_ov_12596, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetAmbientSoundEntry", ::D2Sound::Src::D2SoundFast::d2lua_ov_12119, "pn");
+D2LUA_OV_CHECK("D2Sound.Sound.SOUND_InitMusicBuffer", ::D2Sound::Sound::d2lua_ov_12120, "vn");
+D2LUA_OV_CHECK("D2Sound.Sound.SOUND_FreeMusicBuffer", ::D2Sound::Sound::d2lua_ov_12121, "v");
 #if defined(_WIN32) || !D2_OS_MAC
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUNDSTRM_PlayMusicFile", ::D2Sound::Src::D2SoundFast::d2lua_ov_12597, "npn");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUNDSTRM_PlayMusicFile", ::D2Sound::Src::D2SoundFast::d2lua_ov_12122, "npn");
 #endif
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_IsAmbientStreaming", ::D2Sound::Src::D2SoundFast::d2lua_ov_12598, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_IsAmbientStreaming", ::D2Sound::Src::D2SoundFast::d2lua_ov_12123, "n");
 #if !defined(_WIN32) && D2_OS_MAC
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_ResetAmbientSoundFlags", ::D2Sound::Src::D2SoundFast::d2lua_ov_12599, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_ResetAmbientSoundFlags", ::D2Sound::Src::D2SoundFast::d2lua_ov_12124, "v");
 #endif
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetMusicEnabled", ::D2Sound::Src::D2SoundFast::d2lua_ov_12600, "vn");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetMusicEnabled", ::D2Sound::Src::D2SoundFast::d2lua_ov_12601, "n");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_StopMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12602, "v");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_FadeOutMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12603, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetMusicEnabled", ::D2Sound::Src::D2SoundFast::d2lua_ov_12125, "vn");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetMusicEnabled", ::D2Sound::Src::D2SoundFast::d2lua_ov_12126, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_StopMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12127, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_FadeOutMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12128, "v");
 #if !defined(_WIN32) && D2_OS_MAC
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_PlayNextAmbientSound", ::D2Sound::Src::D2SoundFast::d2lua_ov_12604, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_PlayNextAmbientSound", ::D2Sound::Src::D2SoundFast::d2lua_ov_12129, "n");
 #endif
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_LoadRegistrySettings", ::D2Sound::Src::D2SoundFast::d2lua_ov_12605, "v");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetSoundMixer", ::D2Sound::Src::D2SoundFast::d2lua_ov_12606, "n");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetSoundMixer", ::D2Sound::Src::D2SoundFast::d2lua_ov_12607, "nn");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetMasterVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12608, "n");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetMasterVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12609, "nn");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetMusicVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12610, "n");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetMusicVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12611, "nn");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetPositionalBias", ::D2Sound::Src::D2SoundFast::d2lua_ov_12612, "n");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetPositionalBias", ::D2Sound::Src::D2SoundFast::d2lua_ov_12613, "nn");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetNpcSpeech", ::D2Sound::Src::D2SoundFast::d2lua_ov_12614, "n");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetNpcSpeech", ::D2Sound::Src::D2SoundFast::d2lua_ov_12615, "nn");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetOptionsMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12616, "n");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetOptionsMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12617, "nn");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_InitSoundEffectBuffers", ::D2Sound::Src::D2SoundFast::d2lua_ov_12618, "v");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_LoadWavFile", ::D2Sound::Src::D2SoundFast::d2lua_ov_12619, "vp");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_PlaySoundEffect", ::D2Sound::Src::D2SoundFast::d2lua_ov_12620, "vp");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_IsAnySoundEffectPlaying", ::D2Sound::Src::D2SoundFast::d2lua_ov_12621, "n");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.Unreferenced_00514ff0", ::D2Sound::Src::D2SoundFast::d2lua_ov_12622, "v");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_FadeOutAllSoundEffects", ::D2Sound::Src::D2SoundFast::d2lua_ov_12623, "v");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_IsSoundEffectsInitialized", ::D2Sound::Src::D2SoundFast::d2lua_ov_12624, "n");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_FreeSoundEffectBuffers", ::D2Sound::Src::D2SoundFast::d2lua_ov_12625, "v");
-D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.Unreferenced_00515110", ::D2Sound::Src::D2SoundFast::d2lua_ov_12626, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_LoadRegistrySettings", ::D2Sound::Src::D2SoundFast::d2lua_ov_12130, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetSoundMixer", ::D2Sound::Src::D2SoundFast::d2lua_ov_12131, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetSoundMixer", ::D2Sound::Src::D2SoundFast::d2lua_ov_12132, "nn");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetMasterVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12133, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetMasterVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12134, "nn");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetMusicVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12135, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetMusicVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12136, "nn");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetPositionalBias", ::D2Sound::Src::D2SoundFast::d2lua_ov_12137, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetPositionalBias", ::D2Sound::Src::D2SoundFast::d2lua_ov_12138, "nn");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetNpcSpeech", ::D2Sound::Src::D2SoundFast::d2lua_ov_12139, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetNpcSpeech", ::D2Sound::Src::D2SoundFast::d2lua_ov_12140, "nn");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_GetOptionsMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12141, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_SetOptionsMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12142, "nn");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_InitSoundEffectBuffers", ::D2Sound::Src::D2SoundFast::d2lua_ov_12143, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_LoadWavFile", ::D2Sound::Src::D2SoundFast::d2lua_ov_12144, "vp");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_PlaySoundEffect", ::D2Sound::Src::D2SoundFast::d2lua_ov_12145, "vp");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_IsAnySoundEffectPlaying", ::D2Sound::Src::D2SoundFast::d2lua_ov_12146, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.Unreferenced_00514ff0", ::D2Sound::Src::D2SoundFast::d2lua_ov_12147, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_FadeOutAllSoundEffects", ::D2Sound::Src::D2SoundFast::d2lua_ov_12148, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_IsSoundEffectsInitialized", ::D2Sound::Src::D2SoundFast::d2lua_ov_12149, "n");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.SOUND_FreeSoundEffectBuffers", ::D2Sound::Src::D2SoundFast::d2lua_ov_12150, "v");
+D2LUA_OV_CHECK("D2Sound.Src.D2SoundFast.Unreferenced_00515110", ::D2Sound::Src::D2SoundFast::d2lua_ov_12151, "v");
 
 static const D2LuaOvEntry s_aEntries[] = {
-    D2LUA_OV(12594, "D2Sound.Src.D2SoundFast.SOUND_GetAmbientSoundEntry", ::D2Sound::Src::D2SoundFast::d2lua_ov_12594, 4, "pn", "D2AmbientSoundEntryStrc"),
-    D2LUA_OV(12595, "D2Sound.Sound.SOUND_InitMusicBuffer", ::D2Sound::Sound::d2lua_ov_12595, 4, "vn", ""),
-    D2LUA_OV(12596, "D2Sound.Sound.SOUND_FreeMusicBuffer", ::D2Sound::Sound::d2lua_ov_12596, 4, "v", ""),
+    D2LUA_OV(12119, "D2Sound.Src.D2SoundFast.SOUND_GetAmbientSoundEntry", ::D2Sound::Src::D2SoundFast::d2lua_ov_12119, 4, "pn", "D2AmbientSoundEntryStrc"),
+    D2LUA_OV(12120, "D2Sound.Sound.SOUND_InitMusicBuffer", ::D2Sound::Sound::d2lua_ov_12120, 4, "vn", ""),
+    D2LUA_OV(12121, "D2Sound.Sound.SOUND_FreeMusicBuffer", ::D2Sound::Sound::d2lua_ov_12121, 4, "v", ""),
 #if defined(_WIN32) || !D2_OS_MAC
-    D2LUA_OV(12597, "D2Sound.Src.D2SoundFast.SOUNDSTRM_PlayMusicFile", ::D2Sound::Src::D2SoundFast::d2lua_ov_12597, 4, "npn", "char"),
+    D2LUA_OV(12122, "D2Sound.Src.D2SoundFast.SOUNDSTRM_PlayMusicFile", ::D2Sound::Src::D2SoundFast::d2lua_ov_12122, 4, "npn", "char"),
 #endif
-    D2LUA_OV(12598, "D2Sound.Src.D2SoundFast.SOUND_IsAmbientStreaming", ::D2Sound::Src::D2SoundFast::d2lua_ov_12598, 4, "n", ""),
+    D2LUA_OV(12123, "D2Sound.Src.D2SoundFast.SOUND_IsAmbientStreaming", ::D2Sound::Src::D2SoundFast::d2lua_ov_12123, 4, "n", ""),
 #if !defined(_WIN32) && D2_OS_MAC
-    D2LUA_OV(12599, "D2Sound.Src.D2SoundFast.SOUND_ResetAmbientSoundFlags", ::D2Sound::Src::D2SoundFast::d2lua_ov_12599, 4, "v", ""),
+    D2LUA_OV(12124, "D2Sound.Src.D2SoundFast.SOUND_ResetAmbientSoundFlags", ::D2Sound::Src::D2SoundFast::d2lua_ov_12124, 4, "v", ""),
 #endif
-    D2LUA_OV(12600, "D2Sound.Src.D2SoundFast.SOUND_SetMusicEnabled", ::D2Sound::Src::D2SoundFast::d2lua_ov_12600, 4, "vn", ""),
-    D2LUA_OV(12601, "D2Sound.Src.D2SoundFast.SOUND_GetMusicEnabled", ::D2Sound::Src::D2SoundFast::d2lua_ov_12601, 4, "n", ""),
-    D2LUA_OV(12602, "D2Sound.Src.D2SoundFast.SOUND_StopMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12602, 4, "v", ""),
-    D2LUA_OV(12603, "D2Sound.Src.D2SoundFast.SOUND_FadeOutMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12603, 4, "v", ""),
+    D2LUA_OV(12125, "D2Sound.Src.D2SoundFast.SOUND_SetMusicEnabled", ::D2Sound::Src::D2SoundFast::d2lua_ov_12125, 4, "vn", ""),
+    D2LUA_OV(12126, "D2Sound.Src.D2SoundFast.SOUND_GetMusicEnabled", ::D2Sound::Src::D2SoundFast::d2lua_ov_12126, 4, "n", ""),
+    D2LUA_OV(12127, "D2Sound.Src.D2SoundFast.SOUND_StopMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12127, 4, "v", ""),
+    D2LUA_OV(12128, "D2Sound.Src.D2SoundFast.SOUND_FadeOutMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12128, 4, "v", ""),
 #if !defined(_WIN32) && D2_OS_MAC
-    D2LUA_OV(12604, "D2Sound.Src.D2SoundFast.SOUND_PlayNextAmbientSound", ::D2Sound::Src::D2SoundFast::d2lua_ov_12604, 4, "n", ""),
+    D2LUA_OV(12129, "D2Sound.Src.D2SoundFast.SOUND_PlayNextAmbientSound", ::D2Sound::Src::D2SoundFast::d2lua_ov_12129, 4, "n", ""),
 #endif
-    D2LUA_OV(12605, "D2Sound.Src.D2SoundFast.SOUND_LoadRegistrySettings", ::D2Sound::Src::D2SoundFast::d2lua_ov_12605, 4, "v", ""),
-    D2LUA_OV(12606, "D2Sound.Src.D2SoundFast.SOUND_GetSoundMixer", ::D2Sound::Src::D2SoundFast::d2lua_ov_12606, 4, "n", ""),
-    D2LUA_OV(12607, "D2Sound.Src.D2SoundFast.SOUND_SetSoundMixer", ::D2Sound::Src::D2SoundFast::d2lua_ov_12607, 4, "nn", ""),
-    D2LUA_OV(12608, "D2Sound.Src.D2SoundFast.SOUND_GetMasterVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12608, 4, "n", ""),
-    D2LUA_OV(12609, "D2Sound.Src.D2SoundFast.SOUND_SetMasterVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12609, 4, "nn", ""),
-    D2LUA_OV(12610, "D2Sound.Src.D2SoundFast.SOUND_GetMusicVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12610, 4, "n", ""),
-    D2LUA_OV(12611, "D2Sound.Src.D2SoundFast.SOUND_SetMusicVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12611, 4, "nn", ""),
-    D2LUA_OV(12612, "D2Sound.Src.D2SoundFast.SOUND_GetPositionalBias", ::D2Sound::Src::D2SoundFast::d2lua_ov_12612, 4, "n", ""),
-    D2LUA_OV(12613, "D2Sound.Src.D2SoundFast.SOUND_SetPositionalBias", ::D2Sound::Src::D2SoundFast::d2lua_ov_12613, 4, "nn", ""),
-    D2LUA_OV(12614, "D2Sound.Src.D2SoundFast.SOUND_GetNpcSpeech", ::D2Sound::Src::D2SoundFast::d2lua_ov_12614, 4, "n", ""),
-    D2LUA_OV(12615, "D2Sound.Src.D2SoundFast.SOUND_SetNpcSpeech", ::D2Sound::Src::D2SoundFast::d2lua_ov_12615, 4, "nn", ""),
-    D2LUA_OV(12616, "D2Sound.Src.D2SoundFast.SOUND_GetOptionsMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12616, 4, "n", ""),
-    D2LUA_OV(12617, "D2Sound.Src.D2SoundFast.SOUND_SetOptionsMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12617, 4, "nn", ""),
-    D2LUA_OV(12618, "D2Sound.Src.D2SoundFast.SOUND_InitSoundEffectBuffers", ::D2Sound::Src::D2SoundFast::d2lua_ov_12618, 4, "v", ""),
-    D2LUA_OV(12619, "D2Sound.Src.D2SoundFast.SOUND_LoadWavFile", ::D2Sound::Src::D2SoundFast::d2lua_ov_12619, 4, "vp", "char"),
-    D2LUA_OV(12620, "D2Sound.Src.D2SoundFast.SOUND_PlaySoundEffect", ::D2Sound::Src::D2SoundFast::d2lua_ov_12620, 4, "vp", "uint8_t"),
-    D2LUA_OV(12621, "D2Sound.Src.D2SoundFast.SOUND_IsAnySoundEffectPlaying", ::D2Sound::Src::D2SoundFast::d2lua_ov_12621, 4, "n", ""),
-    D2LUA_OV(12622, "D2Sound.Src.D2SoundFast.Unreferenced_00514ff0", ::D2Sound::Src::D2SoundFast::d2lua_ov_12622, 4, "v", ""),
-    D2LUA_OV(12623, "D2Sound.Src.D2SoundFast.SOUND_FadeOutAllSoundEffects", ::D2Sound::Src::D2SoundFast::d2lua_ov_12623, 4, "v", ""),
-    D2LUA_OV(12624, "D2Sound.Src.D2SoundFast.SOUND_IsSoundEffectsInitialized", ::D2Sound::Src::D2SoundFast::d2lua_ov_12624, 4, "n", ""),
-    D2LUA_OV(12625, "D2Sound.Src.D2SoundFast.SOUND_FreeSoundEffectBuffers", ::D2Sound::Src::D2SoundFast::d2lua_ov_12625, 4, "v", ""),
-    D2LUA_OV(12626, "D2Sound.Src.D2SoundFast.Unreferenced_00515110", ::D2Sound::Src::D2SoundFast::d2lua_ov_12626, 4, "v", ""),
+    D2LUA_OV(12130, "D2Sound.Src.D2SoundFast.SOUND_LoadRegistrySettings", ::D2Sound::Src::D2SoundFast::d2lua_ov_12130, 4, "v", ""),
+    D2LUA_OV(12131, "D2Sound.Src.D2SoundFast.SOUND_GetSoundMixer", ::D2Sound::Src::D2SoundFast::d2lua_ov_12131, 4, "n", ""),
+    D2LUA_OV(12132, "D2Sound.Src.D2SoundFast.SOUND_SetSoundMixer", ::D2Sound::Src::D2SoundFast::d2lua_ov_12132, 4, "nn", ""),
+    D2LUA_OV(12133, "D2Sound.Src.D2SoundFast.SOUND_GetMasterVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12133, 4, "n", ""),
+    D2LUA_OV(12134, "D2Sound.Src.D2SoundFast.SOUND_SetMasterVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12134, 4, "nn", ""),
+    D2LUA_OV(12135, "D2Sound.Src.D2SoundFast.SOUND_GetMusicVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12135, 4, "n", ""),
+    D2LUA_OV(12136, "D2Sound.Src.D2SoundFast.SOUND_SetMusicVolume", ::D2Sound::Src::D2SoundFast::d2lua_ov_12136, 4, "nn", ""),
+    D2LUA_OV(12137, "D2Sound.Src.D2SoundFast.SOUND_GetPositionalBias", ::D2Sound::Src::D2SoundFast::d2lua_ov_12137, 4, "n", ""),
+    D2LUA_OV(12138, "D2Sound.Src.D2SoundFast.SOUND_SetPositionalBias", ::D2Sound::Src::D2SoundFast::d2lua_ov_12138, 4, "nn", ""),
+    D2LUA_OV(12139, "D2Sound.Src.D2SoundFast.SOUND_GetNpcSpeech", ::D2Sound::Src::D2SoundFast::d2lua_ov_12139, 4, "n", ""),
+    D2LUA_OV(12140, "D2Sound.Src.D2SoundFast.SOUND_SetNpcSpeech", ::D2Sound::Src::D2SoundFast::d2lua_ov_12140, 4, "nn", ""),
+    D2LUA_OV(12141, "D2Sound.Src.D2SoundFast.SOUND_GetOptionsMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12141, 4, "n", ""),
+    D2LUA_OV(12142, "D2Sound.Src.D2SoundFast.SOUND_SetOptionsMusic", ::D2Sound::Src::D2SoundFast::d2lua_ov_12142, 4, "nn", ""),
+    D2LUA_OV(12143, "D2Sound.Src.D2SoundFast.SOUND_InitSoundEffectBuffers", ::D2Sound::Src::D2SoundFast::d2lua_ov_12143, 4, "v", ""),
+    D2LUA_OV(12144, "D2Sound.Src.D2SoundFast.SOUND_LoadWavFile", ::D2Sound::Src::D2SoundFast::d2lua_ov_12144, 4, "vp", "char"),
+    D2LUA_OV(12145, "D2Sound.Src.D2SoundFast.SOUND_PlaySoundEffect", ::D2Sound::Src::D2SoundFast::d2lua_ov_12145, 4, "vp", "uint8_t"),
+    D2LUA_OV(12146, "D2Sound.Src.D2SoundFast.SOUND_IsAnySoundEffectPlaying", ::D2Sound::Src::D2SoundFast::d2lua_ov_12146, 4, "n", ""),
+    D2LUA_OV(12147, "D2Sound.Src.D2SoundFast.Unreferenced_00514ff0", ::D2Sound::Src::D2SoundFast::d2lua_ov_12147, 4, "v", ""),
+    D2LUA_OV(12148, "D2Sound.Src.D2SoundFast.SOUND_FadeOutAllSoundEffects", ::D2Sound::Src::D2SoundFast::d2lua_ov_12148, 4, "v", ""),
+    D2LUA_OV(12149, "D2Sound.Src.D2SoundFast.SOUND_IsSoundEffectsInitialized", ::D2Sound::Src::D2SoundFast::d2lua_ov_12149, 4, "n", ""),
+    D2LUA_OV(12150, "D2Sound.Src.D2SoundFast.SOUND_FreeSoundEffectBuffers", ::D2Sound::Src::D2SoundFast::d2lua_ov_12150, 4, "v", ""),
+    D2LUA_OV(12151, "D2Sound.Src.D2SoundFast.Unreferenced_00515110", ::D2Sound::Src::D2SoundFast::d2lua_ov_12151, 4, "v", ""),
     D2LUA_OV_REFUSED(-1, nullptr, nullptr, 0, nullptr, 0),
 };
 static D2LuaOvTable s_tD2LuaOv_D2Sound_Src_D2SoundFast = { s_aEntries, (int)(sizeof(s_aEntries) / sizeof(s_aEntries[0])) - 1, nullptr };

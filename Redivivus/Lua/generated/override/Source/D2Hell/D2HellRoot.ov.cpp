@@ -5,230 +5,230 @@
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
 #if defined(_WIN32)
-namespace D2Hell { constexpr auto d2lua_ov_11690 = &D2FILE_CreateProcess; }
+namespace D2Hell { constexpr auto d2lua_ov_11215 = &D2FILE_CreateProcess; }
 #endif
 #if defined(_WIN32)
-namespace D2Hell { constexpr auto d2lua_ov_11691 = &D2FILE_VerifyFileSignature; }
+namespace D2Hell { constexpr auto d2lua_ov_11216 = &D2FILE_VerifyFileSignature; }
 #endif
-namespace D2Hell { constexpr auto d2lua_ov_11692 = &CheckIfFileExists; }
-namespace D2Hell { constexpr auto d2lua_ov_11693 = &D2FILE_CloseFile; }
-namespace D2Hell { constexpr auto d2lua_ov_11694 = &D2FILE_GetFileSize; }
-namespace D2Hell { constexpr auto d2lua_ov_11695 = &D2FILE_SeekFile; }
-namespace D2Hell { constexpr auto d2lua_ov_11696 = &D2FILE_ReadFile; }
-namespace D2Hell { constexpr auto d2lua_ov_11697 = &D2FILE_ReadFile_HaltTail; }
-namespace D2Hell { constexpr auto d2lua_ov_11698 = &D2FILE_OpenAndReadFile; }
-namespace D2Hell { constexpr auto d2lua_ov_11699 = &D2FILE_AllocAndLoadD2File; }
+namespace D2Hell { constexpr auto d2lua_ov_11217 = &CheckIfFileExists; }
+namespace D2Hell { constexpr auto d2lua_ov_11218 = &D2FILE_CloseFile; }
+namespace D2Hell { constexpr auto d2lua_ov_11219 = &D2FILE_GetFileSize; }
+namespace D2Hell { constexpr auto d2lua_ov_11220 = &D2FILE_SeekFile; }
+namespace D2Hell { constexpr auto d2lua_ov_11221 = &D2FILE_ReadFile; }
+namespace D2Hell { constexpr auto d2lua_ov_11222 = &D2FILE_ReadFile_HaltTail; }
+namespace D2Hell { constexpr auto d2lua_ov_11223 = &D2FILE_OpenAndReadFile; }
+namespace D2Hell { constexpr auto d2lua_ov_11224 = &D2FILE_AllocAndLoadD2File; }
 #if defined(_WIN32) || !D2_MAC_CARBON
-namespace D2Hell { constexpr auto d2lua_ov_11700 = &FindMPQOnCd; }
-#endif
-#if defined(_WIN32) || !D2_MAC_CARBON
-namespace D2Hell { constexpr auto d2lua_ov_11701 = &FindMpqFromDiskOrCd; }
-#endif
-namespace D2Hell { constexpr auto d2lua_ov_11702 = &ARCHIVE_FreeMpqFile; }
-namespace D2Hell { constexpr auto d2lua_ov_11703 = &RegisterExitFunction; }
-#if defined(_WIN32) || !D2_MAC_CARBON
-namespace D2Hell { constexpr auto d2lua_ov_11704 = &FAULT_TerminateCurrentProcess; }
+namespace D2Hell { constexpr auto d2lua_ov_11225 = &FindMPQOnCd; }
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-namespace D2Hell { constexpr auto d2lua_ov_11705 = &FAULT_ShowErrorAndTerminate; }
+namespace D2Hell { constexpr auto d2lua_ov_11226 = &FindMpqFromDiskOrCd; }
+#endif
+namespace D2Hell { constexpr auto d2lua_ov_11227 = &ARCHIVE_FreeMpqFile; }
+namespace D2Hell { constexpr auto d2lua_ov_11228 = &RegisterExitFunction; }
+#if defined(_WIN32) || !D2_MAC_CARBON
+namespace D2Hell { constexpr auto d2lua_ov_11229 = &FAULT_TerminateCurrentProcess; }
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-namespace D2Hell { constexpr auto d2lua_ov_11706 = &FAULT_ShowErrorMessageBox; }
+namespace D2Hell { constexpr auto d2lua_ov_11230 = &FAULT_ShowErrorAndTerminate; }
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-namespace D2Hell { constexpr auto d2lua_ov_11707 = &FAULT_FormatAndShowError; }
+namespace D2Hell { constexpr auto d2lua_ov_11231 = &FAULT_ShowErrorMessageBox; }
 #endif
-namespace D2Hell { constexpr auto d2lua_ov_11708 = &LINKEDLIST_GetNodePointer; }
-namespace D2Hell { constexpr auto d2lua_ov_11709 = &TSLink_TMESSAGESOURCE_Unlink; }
-namespace D2Hell { constexpr auto d2lua_ov_11710 = &LINKEDLIST_GetOffset; }
-namespace D2Hell { constexpr auto d2lua_ov_11711 = &LINKEDLIST_SetNodeValue; }
-namespace D2Hell { constexpr auto d2lua_ov_11712 = &LINKEDLIST_InsertNode; }
-namespace D2Hell { constexpr auto d2lua_ov_11713 = &LINKEDLIST_GetNodeAt; }
-namespace D2Hell { constexpr auto d2lua_ov_11714 = &LINKEDLIST_RemoveNode; }
-namespace D2Hell { constexpr auto d2lua_ov_11715 = &LINKEDLIST_GetNodeLinkAtOffset; }
-namespace D2Hell { constexpr auto d2lua_ov_11716 = &TSList_TMESSAGESOURCE_UnlinkAll; }
-namespace D2Hell { constexpr auto d2lua_ov_11717 = &TSList_TMESSAGESOURCE_Destructor; }
-namespace D2Hell { constexpr auto d2lua_ov_11718 = &LINKEDLIST_AllocAndInsertNode; }
-namespace D2Hell { constexpr auto d2lua_ov_11719 = &LINKEDLIST_DetachNode; }
-namespace D2Hell { constexpr auto d2lua_ov_11720 = &TSList_TMESSAGESOURCE_Destructor_5176d3; }
-namespace D2Hell { constexpr auto d2lua_ov_11721 = &TSList_TMESSAGESOURCE_Clear; }
-namespace D2Hell { constexpr auto d2lua_ov_11722 = &LINKEDLIST_FindNode; }
-namespace D2Hell { constexpr auto d2lua_ov_11723 = &AtexitCleanup_FreeLinkedListAndCritSec; }
-namespace D2Hell { constexpr auto d2lua_ov_11724 = &FAULT_RegisterErrorHandler; }
-namespace D2Hell { constexpr auto d2lua_ov_11725 = &FAULT_LookupErrorString; }
-namespace D2Hell { constexpr auto d2lua_ov_11729 = &D2MEM_VirtualAlloc; }
-namespace D2Hell { constexpr auto d2lua_ov_11730 = &D2MEM_VirtualFree; }
-namespace D2Hell { constexpr auto d2lua_ov_11731 = &D2MEM_CopyRows; }
-namespace D2Hell { constexpr auto d2lua_ov_11732 = &D2MEM_CompareBytes; }
-namespace D2Hell { constexpr auto d2lua_ov_11733 = &D2MEM_FindLowestSetBit; }
+#if defined(_WIN32) || !D2_MAC_CARBON
+namespace D2Hell { constexpr auto d2lua_ov_11232 = &FAULT_FormatAndShowError; }
+#endif
+namespace D2Hell { constexpr auto d2lua_ov_11233 = &LINKEDLIST_GetNodePointer; }
+namespace D2Hell { constexpr auto d2lua_ov_11234 = &TSLink_TMESSAGESOURCE_Unlink; }
+namespace D2Hell { constexpr auto d2lua_ov_11235 = &LINKEDLIST_GetOffset; }
+namespace D2Hell { constexpr auto d2lua_ov_11236 = &LINKEDLIST_SetNodeValue; }
+namespace D2Hell { constexpr auto d2lua_ov_11237 = &LINKEDLIST_InsertNode; }
+namespace D2Hell { constexpr auto d2lua_ov_11238 = &LINKEDLIST_GetNodeAt; }
+namespace D2Hell { constexpr auto d2lua_ov_11239 = &LINKEDLIST_RemoveNode; }
+namespace D2Hell { constexpr auto d2lua_ov_11240 = &LINKEDLIST_GetNodeLinkAtOffset; }
+namespace D2Hell { constexpr auto d2lua_ov_11241 = &TSList_TMESSAGESOURCE_UnlinkAll; }
+namespace D2Hell { constexpr auto d2lua_ov_11242 = &TSList_TMESSAGESOURCE_Destructor; }
+namespace D2Hell { constexpr auto d2lua_ov_11243 = &LINKEDLIST_AllocAndInsertNode; }
+namespace D2Hell { constexpr auto d2lua_ov_11244 = &LINKEDLIST_DetachNode; }
+namespace D2Hell { constexpr auto d2lua_ov_11245 = &TSList_TMESSAGESOURCE_Destructor_5176d3; }
+namespace D2Hell { constexpr auto d2lua_ov_11246 = &TSList_TMESSAGESOURCE_Clear; }
+namespace D2Hell { constexpr auto d2lua_ov_11247 = &LINKEDLIST_FindNode; }
+namespace D2Hell { constexpr auto d2lua_ov_11248 = &AtexitCleanup_FreeLinkedListAndCritSec; }
+namespace D2Hell { constexpr auto d2lua_ov_11249 = &FAULT_RegisterErrorHandler; }
+namespace D2Hell { constexpr auto d2lua_ov_11250 = &FAULT_LookupErrorString; }
+namespace D2Hell { constexpr auto d2lua_ov_11254 = &D2MEM_VirtualAlloc; }
+namespace D2Hell { constexpr auto d2lua_ov_11255 = &D2MEM_VirtualFree; }
+namespace D2Hell { constexpr auto d2lua_ov_11256 = &D2MEM_CopyRows; }
+namespace D2Hell { constexpr auto d2lua_ov_11257 = &D2MEM_CompareBytes; }
+namespace D2Hell { constexpr auto d2lua_ov_11258 = &D2MEM_FindLowestSetBit; }
 #if defined(_WIN32)
-namespace D2Hell { constexpr auto d2lua_ov_11734 = &D2FILE_VerifySignatureWinTrust; }
+namespace D2Hell { constexpr auto d2lua_ov_11259 = &D2FILE_VerifySignatureWinTrust; }
 #endif
 #if defined(_WIN32)
-namespace D2Hell { constexpr auto d2lua_ov_11735 = &D2FILE_GetSignerOrganization; }
+namespace D2Hell { constexpr auto d2lua_ov_11260 = &D2FILE_GetSignerOrganization; }
 #endif
-namespace D2Hell { constexpr auto d2lua_ov_11736 = &CRC32_Calculate; }
-namespace D2Hell { constexpr auto d2lua_ov_11737 = &SSTR_StringLength; }
-namespace D2Hell { constexpr auto d2lua_ov_11738 = &FOG_ParseFieldValue; }
-namespace D2Hell { constexpr auto d2lua_ov_11739 = &FOG_FindCharInString; }
-namespace D2Hell { constexpr auto d2lua_ov_11740 = &StaticInit_gFaultHandlerList; }
-namespace D2Hell { constexpr auto d2lua_ov_11741 = &StaticFini_gFaultHandlerList; }
+namespace D2Hell { constexpr auto d2lua_ov_11261 = &CRC32_Calculate; }
+namespace D2Hell { constexpr auto d2lua_ov_11262 = &SSTR_StringLength; }
+namespace D2Hell { constexpr auto d2lua_ov_11263 = &FOG_ParseFieldValue; }
+namespace D2Hell { constexpr auto d2lua_ov_11264 = &FOG_FindCharInString; }
+namespace D2Hell { constexpr auto d2lua_ov_11265 = &StaticInit_gFaultHandlerList; }
+namespace D2Hell { constexpr auto d2lua_ov_11266 = &StaticFini_gFaultHandlerList; }
 #if !defined(_WIN32) && D2_MAC_CARBON
-constexpr auto d2lua_ov_11742 = &D2Hell::ARCHIVE_LoadMPQ;
+constexpr auto d2lua_ov_11267 = &D2Hell::ARCHIVE_LoadMPQ;
 #endif
 
 #if defined(_WIN32)
-D2LUA_OV_CHECK("D2Hell.D2FILE_CreateProcess", ::D2Hell::d2lua_ov_11690, "bp");
+D2LUA_OV_CHECK("D2Hell.D2FILE_CreateProcess", ::D2Hell::d2lua_ov_11215, "bp");
 #endif
 #if defined(_WIN32)
-D2LUA_OV_CHECK("D2Hell.D2FILE_VerifyFileSignature", ::D2Hell::d2lua_ov_11691, "np");
+D2LUA_OV_CHECK("D2Hell.D2FILE_VerifyFileSignature", ::D2Hell::d2lua_ov_11216, "np");
 #endif
-D2LUA_OV_CHECK("D2Hell.CheckIfFileExists", ::D2Hell::d2lua_ov_11692, "npppn");
-D2LUA_OV_CHECK("D2Hell.D2FILE_CloseFile", ::D2Hell::d2lua_ov_11693, "vpp");
-D2LUA_OV_CHECK("D2Hell.D2FILE_GetFileSize", ::D2Hell::d2lua_ov_11694, "nppp");
-D2LUA_OV_CHECK("D2Hell.D2FILE_SeekFile", ::D2Hell::d2lua_ov_11695, "nppnpn");
-D2LUA_OV_CHECK("D2Hell.D2FILE_ReadFile", ::D2Hell::d2lua_ov_11696, "vpppn");
-D2LUA_OV_CHECK("D2Hell.D2FILE_ReadFile_HaltTail", ::D2Hell::d2lua_ov_11697, "vn");
-D2LUA_OV_CHECK("D2Hell.D2FILE_OpenAndReadFile", ::D2Hell::d2lua_ov_11698, "npppn");
-D2LUA_OV_CHECK("D2Hell.D2FILE_AllocAndLoadD2File", ::D2Hell::d2lua_ov_11699, "pppppn");
+D2LUA_OV_CHECK("D2Hell.CheckIfFileExists", ::D2Hell::d2lua_ov_11217, "npppn");
+D2LUA_OV_CHECK("D2Hell.D2FILE_CloseFile", ::D2Hell::d2lua_ov_11218, "vpp");
+D2LUA_OV_CHECK("D2Hell.D2FILE_GetFileSize", ::D2Hell::d2lua_ov_11219, "nppp");
+D2LUA_OV_CHECK("D2Hell.D2FILE_SeekFile", ::D2Hell::d2lua_ov_11220, "nppnpn");
+D2LUA_OV_CHECK("D2Hell.D2FILE_ReadFile", ::D2Hell::d2lua_ov_11221, "vpppn");
+D2LUA_OV_CHECK("D2Hell.D2FILE_ReadFile_HaltTail", ::D2Hell::d2lua_ov_11222, "vn");
+D2LUA_OV_CHECK("D2Hell.D2FILE_OpenAndReadFile", ::D2Hell::d2lua_ov_11223, "npppn");
+D2LUA_OV_CHECK("D2Hell.D2FILE_AllocAndLoadD2File", ::D2Hell::d2lua_ov_11224, "pppppn");
 #if defined(_WIN32) || !D2_MAC_CARBON
-D2LUA_OV_CHECK("D2Hell.FindMPQOnCd", ::D2Hell::d2lua_ov_11700, "npnpp");
-#endif
-#if defined(_WIN32) || !D2_MAC_CARBON
-D2LUA_OV_CHECK("D2Hell.FindMpqFromDiskOrCd", ::D2Hell::d2lua_ov_11701, "ppnpp");
-#endif
-D2LUA_OV_CHECK("D2Hell.ARCHIVE_FreeMpqFile", ::D2Hell::d2lua_ov_11702, "vp");
-D2LUA_OV_CHECK("D2Hell.RegisterExitFunction", ::D2Hell::d2lua_ov_11703, "pp");
-#if defined(_WIN32) || !D2_MAC_CARBON
-D2LUA_OV_CHECK("D2Hell.FAULT_TerminateCurrentProcess", ::D2Hell::d2lua_ov_11704, "v");
+D2LUA_OV_CHECK("D2Hell.FindMPQOnCd", ::D2Hell::d2lua_ov_11225, "npnpp");
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-D2LUA_OV_CHECK("D2Hell.FAULT_ShowErrorAndTerminate", ::D2Hell::d2lua_ov_11705, "vp");
+D2LUA_OV_CHECK("D2Hell.FindMpqFromDiskOrCd", ::D2Hell::d2lua_ov_11226, "ppnpp");
+#endif
+D2LUA_OV_CHECK("D2Hell.ARCHIVE_FreeMpqFile", ::D2Hell::d2lua_ov_11227, "vp");
+D2LUA_OV_CHECK("D2Hell.RegisterExitFunction", ::D2Hell::d2lua_ov_11228, "pp");
+#if defined(_WIN32) || !D2_MAC_CARBON
+D2LUA_OV_CHECK("D2Hell.FAULT_TerminateCurrentProcess", ::D2Hell::d2lua_ov_11229, "v");
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-D2LUA_OV_CHECK("D2Hell.FAULT_ShowErrorMessageBox", ::D2Hell::d2lua_ov_11706, "np");
+D2LUA_OV_CHECK("D2Hell.FAULT_ShowErrorAndTerminate", ::D2Hell::d2lua_ov_11230, "vp");
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-D2LUA_OV_CHECK("D2Hell.FAULT_FormatAndShowError", ::D2Hell::d2lua_ov_11707, "vpnp");
+D2LUA_OV_CHECK("D2Hell.FAULT_ShowErrorMessageBox", ::D2Hell::d2lua_ov_11231, "np");
 #endif
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_GetNodePointer", ::D2Hell::d2lua_ov_11708, "ppn");
-D2LUA_OV_CHECK("D2Hell.TSLink_TMESSAGESOURCE_Unlink", ::D2Hell::d2lua_ov_11709, "vp");
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_GetOffset", ::D2Hell::d2lua_ov_11710, "ppp");
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_SetNodeValue", ::D2Hell::d2lua_ov_11711, "vpn");
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_InsertNode", ::D2Hell::d2lua_ov_11712, "vppnp");
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_GetNodeAt", ::D2Hell::d2lua_ov_11713, "npp");
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_RemoveNode", ::D2Hell::d2lua_ov_11714, "vpp");
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_GetNodeLinkAtOffset", ::D2Hell::d2lua_ov_11715, "npp");
-D2LUA_OV_CHECK("D2Hell.TSList_TMESSAGESOURCE_UnlinkAll", ::D2Hell::d2lua_ov_11716, "vp");
-D2LUA_OV_CHECK("D2Hell.TSList_TMESSAGESOURCE_Destructor", ::D2Hell::d2lua_ov_11717, "vp");
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_AllocAndInsertNode", ::D2Hell::d2lua_ov_11718, "ppnnn");
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_DetachNode", ::D2Hell::d2lua_ov_11719, "ppn");
-D2LUA_OV_CHECK("D2Hell.TSList_TMESSAGESOURCE_Destructor_5176d3", ::D2Hell::d2lua_ov_11720, "vp");
-D2LUA_OV_CHECK("D2Hell.TSList_TMESSAGESOURCE_Clear", ::D2Hell::d2lua_ov_11721, "vp");
-D2LUA_OV_CHECK("D2Hell.LINKEDLIST_FindNode", ::D2Hell::d2lua_ov_11722, "npp");
-D2LUA_OV_CHECK("D2Hell.AtexitCleanup_FreeLinkedListAndCritSec", ::D2Hell::d2lua_ov_11723, "v");
-D2LUA_OV_CHECK("D2Hell.FAULT_RegisterErrorHandler", ::D2Hell::d2lua_ov_11724, "vp");
-D2LUA_OV_CHECK("D2Hell.FAULT_LookupErrorString", ::D2Hell::d2lua_ov_11725, "vnpn");
-D2LUA_OV_CHECK("D2Hell.D2MEM_VirtualAlloc", ::D2Hell::d2lua_ov_11729, "pn");
-D2LUA_OV_CHECK("D2Hell.D2MEM_VirtualFree", ::D2Hell::d2lua_ov_11730, "vp");
-D2LUA_OV_CHECK("D2Hell.D2MEM_CopyRows", ::D2Hell::d2lua_ov_11731, "vppnnnn");
-D2LUA_OV_CHECK("D2Hell.D2MEM_CompareBytes", ::D2Hell::d2lua_ov_11732, "nppn");
-D2LUA_OV_CHECK("D2Hell.D2MEM_FindLowestSetBit", ::D2Hell::d2lua_ov_11733, "nn");
+#if defined(_WIN32) || !D2_MAC_CARBON
+D2LUA_OV_CHECK("D2Hell.FAULT_FormatAndShowError", ::D2Hell::d2lua_ov_11232, "vpnp");
+#endif
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_GetNodePointer", ::D2Hell::d2lua_ov_11233, "ppn");
+D2LUA_OV_CHECK("D2Hell.TSLink_TMESSAGESOURCE_Unlink", ::D2Hell::d2lua_ov_11234, "vp");
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_GetOffset", ::D2Hell::d2lua_ov_11235, "ppp");
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_SetNodeValue", ::D2Hell::d2lua_ov_11236, "vpn");
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_InsertNode", ::D2Hell::d2lua_ov_11237, "vppnp");
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_GetNodeAt", ::D2Hell::d2lua_ov_11238, "npp");
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_RemoveNode", ::D2Hell::d2lua_ov_11239, "vpp");
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_GetNodeLinkAtOffset", ::D2Hell::d2lua_ov_11240, "npp");
+D2LUA_OV_CHECK("D2Hell.TSList_TMESSAGESOURCE_UnlinkAll", ::D2Hell::d2lua_ov_11241, "vp");
+D2LUA_OV_CHECK("D2Hell.TSList_TMESSAGESOURCE_Destructor", ::D2Hell::d2lua_ov_11242, "vp");
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_AllocAndInsertNode", ::D2Hell::d2lua_ov_11243, "ppnnn");
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_DetachNode", ::D2Hell::d2lua_ov_11244, "ppn");
+D2LUA_OV_CHECK("D2Hell.TSList_TMESSAGESOURCE_Destructor_5176d3", ::D2Hell::d2lua_ov_11245, "vp");
+D2LUA_OV_CHECK("D2Hell.TSList_TMESSAGESOURCE_Clear", ::D2Hell::d2lua_ov_11246, "vp");
+D2LUA_OV_CHECK("D2Hell.LINKEDLIST_FindNode", ::D2Hell::d2lua_ov_11247, "npp");
+D2LUA_OV_CHECK("D2Hell.AtexitCleanup_FreeLinkedListAndCritSec", ::D2Hell::d2lua_ov_11248, "v");
+D2LUA_OV_CHECK("D2Hell.FAULT_RegisterErrorHandler", ::D2Hell::d2lua_ov_11249, "vp");
+D2LUA_OV_CHECK("D2Hell.FAULT_LookupErrorString", ::D2Hell::d2lua_ov_11250, "vnpn");
+D2LUA_OV_CHECK("D2Hell.D2MEM_VirtualAlloc", ::D2Hell::d2lua_ov_11254, "pn");
+D2LUA_OV_CHECK("D2Hell.D2MEM_VirtualFree", ::D2Hell::d2lua_ov_11255, "vp");
+D2LUA_OV_CHECK("D2Hell.D2MEM_CopyRows", ::D2Hell::d2lua_ov_11256, "vppnnnn");
+D2LUA_OV_CHECK("D2Hell.D2MEM_CompareBytes", ::D2Hell::d2lua_ov_11257, "nppn");
+D2LUA_OV_CHECK("D2Hell.D2MEM_FindLowestSetBit", ::D2Hell::d2lua_ov_11258, "nn");
 #if defined(_WIN32)
-D2LUA_OV_CHECK("D2Hell.D2FILE_VerifySignatureWinTrust", ::D2Hell::d2lua_ov_11734, "np");
+D2LUA_OV_CHECK("D2Hell.D2FILE_VerifySignatureWinTrust", ::D2Hell::d2lua_ov_11259, "np");
 #endif
 #if defined(_WIN32)
-D2LUA_OV_CHECK("D2Hell.D2FILE_GetSignerOrganization", ::D2Hell::d2lua_ov_11735, "bppn");
+D2LUA_OV_CHECK("D2Hell.D2FILE_GetSignerOrganization", ::D2Hell::d2lua_ov_11260, "bppn");
 #endif
-D2LUA_OV_CHECK("D2Hell.CRC32_Calculate", ::D2Hell::d2lua_ov_11736, "npn");
-D2LUA_OV_CHECK("D2Hell.SSTR_StringLength", ::D2Hell::d2lua_ov_11737, "np");
-D2LUA_OV_CHECK("D2Hell.FOG_ParseFieldValue", ::D2Hell::d2lua_ov_11738, "nppp");
-D2LUA_OV_CHECK("D2Hell.FOG_FindCharInString", ::D2Hell::d2lua_ov_11739, "ppn");
-D2LUA_OV_CHECK("D2Hell.StaticInit_gFaultHandlerList", ::D2Hell::d2lua_ov_11740, "v");
-D2LUA_OV_CHECK("D2Hell.StaticFini_gFaultHandlerList", ::D2Hell::d2lua_ov_11741, "v");
+D2LUA_OV_CHECK("D2Hell.CRC32_Calculate", ::D2Hell::d2lua_ov_11261, "npn");
+D2LUA_OV_CHECK("D2Hell.SSTR_StringLength", ::D2Hell::d2lua_ov_11262, "np");
+D2LUA_OV_CHECK("D2Hell.FOG_ParseFieldValue", ::D2Hell::d2lua_ov_11263, "nppp");
+D2LUA_OV_CHECK("D2Hell.FOG_FindCharInString", ::D2Hell::d2lua_ov_11264, "ppn");
+D2LUA_OV_CHECK("D2Hell.StaticInit_gFaultHandlerList", ::D2Hell::d2lua_ov_11265, "v");
+D2LUA_OV_CHECK("D2Hell.StaticFini_gFaultHandlerList", ::D2Hell::d2lua_ov_11266, "v");
 #if !defined(_WIN32) && D2_MAC_CARBON
-D2LUA_OV_CHECK("D2Hell.ARCHIVE_LoadMPQ", ::d2lua_ov_11742, "ppnpn");
+D2LUA_OV_CHECK("D2Hell.ARCHIVE_LoadMPQ", ::d2lua_ov_11267, "ppnpn");
 #endif
 
 static const D2LuaOvEntry s_aEntries[] = {
 #if defined(_WIN32)
-    D2LUA_OV(11690, "D2Hell.D2FILE_CreateProcess", ::D2Hell::d2lua_ov_11690, 6, "bp", "LPCSTR"),
+    D2LUA_OV(11215, "D2Hell.D2FILE_CreateProcess", ::D2Hell::d2lua_ov_11215, 6, "bp", "LPCSTR"),
 #endif
 #if defined(_WIN32)
-    D2LUA_OV(11691, "D2Hell.D2FILE_VerifyFileSignature", ::D2Hell::d2lua_ov_11691, 6, "np", "LPCSTR"),
+    D2LUA_OV(11216, "D2Hell.D2FILE_VerifyFileSignature", ::D2Hell::d2lua_ov_11216, 6, "np", "LPCSTR"),
 #endif
-    D2LUA_OV(11692, "D2Hell.CheckIfFileExists", ::D2Hell::d2lua_ov_11692, 6, "npppn", "D2PoolManagerStrc|char|D2MPQFileStrc"),
-    D2LUA_OV(11693, "D2Hell.D2FILE_CloseFile", ::D2Hell::d2lua_ov_11693, 6, "vpp", "D2PoolManagerStrc|D2MPQFileStrc"),
-    D2LUA_OV(11694, "D2Hell.D2FILE_GetFileSize", ::D2Hell::d2lua_ov_11694, 6, "nppp", "D2PoolManagerStrc|D2MPQFileStrc|LPDWORD"),
-    D2LUA_OV(11695, "D2Hell.D2FILE_SeekFile", ::D2Hell::d2lua_ov_11695, 6, "nppnpn", "D2PoolManagerStrc|D2MPQFileStrc|int"),
-    D2LUA_OV(11696, "D2Hell.D2FILE_ReadFile", ::D2Hell::d2lua_ov_11696, 6, "vpppn", "D2PoolManagerStrc|D2MPQFileStrc|void"),
-    D2LUA_OV(11697, "D2Hell.D2FILE_ReadFile_HaltTail", ::D2Hell::d2lua_ov_11697, 6, "vn", ""),
-    D2LUA_OV(11698, "D2Hell.D2FILE_OpenAndReadFile", ::D2Hell::d2lua_ov_11698, 6, "npppn", "D2PoolManagerStrc|char|void"),
-    D2LUA_OV(11699, "D2Hell.D2FILE_AllocAndLoadD2File", ::D2Hell::d2lua_ov_11699, 6, "pppppn", "void|D2PoolManagerStrc|char|uint32_t|char"),
+    D2LUA_OV(11217, "D2Hell.CheckIfFileExists", ::D2Hell::d2lua_ov_11217, 6, "npppn", "D2PoolManagerStrc|char|D2MPQFileStrc"),
+    D2LUA_OV(11218, "D2Hell.D2FILE_CloseFile", ::D2Hell::d2lua_ov_11218, 6, "vpp", "D2PoolManagerStrc|D2MPQFileStrc"),
+    D2LUA_OV(11219, "D2Hell.D2FILE_GetFileSize", ::D2Hell::d2lua_ov_11219, 6, "nppp", "D2PoolManagerStrc|D2MPQFileStrc|LPDWORD"),
+    D2LUA_OV(11220, "D2Hell.D2FILE_SeekFile", ::D2Hell::d2lua_ov_11220, 6, "nppnpn", "D2PoolManagerStrc|D2MPQFileStrc|int"),
+    D2LUA_OV(11221, "D2Hell.D2FILE_ReadFile", ::D2Hell::d2lua_ov_11221, 6, "vpppn", "D2PoolManagerStrc|D2MPQFileStrc|void"),
+    D2LUA_OV(11222, "D2Hell.D2FILE_ReadFile_HaltTail", ::D2Hell::d2lua_ov_11222, 6, "vn", ""),
+    D2LUA_OV(11223, "D2Hell.D2FILE_OpenAndReadFile", ::D2Hell::d2lua_ov_11223, 6, "npppn", "D2PoolManagerStrc|char|void"),
+    D2LUA_OV(11224, "D2Hell.D2FILE_AllocAndLoadD2File", ::D2Hell::d2lua_ov_11224, 6, "pppppn", "void|D2PoolManagerStrc|char|uint32_t|char"),
 #if defined(_WIN32) || !D2_MAC_CARBON
-    D2LUA_OV(11700, "D2Hell.FindMPQOnCd", ::D2Hell::d2lua_ov_11700, 6, "npnpp", "char|D2ArchiveStrc|LPSTR"),
-#endif
-#if defined(_WIN32) || !D2_MAC_CARBON
-    D2LUA_OV(11701, "D2Hell.FindMpqFromDiskOrCd", ::D2Hell::d2lua_ov_11701, 6, "ppnpp", "D2ArchiveStrc|char|D2ArchiveStrc|LPSTR"),
-#endif
-    D2LUA_OV(11702, "D2Hell.ARCHIVE_FreeMpqFile", ::D2Hell::d2lua_ov_11702, 6, "vp", "D2FogArchiveStrc"),
-    D2LUA_OV(11703, "D2Hell.RegisterExitFunction", ::D2Hell::d2lua_ov_11703, 6, "pp", "pfnFaultError|pfnFaultError"),
-#if defined(_WIN32) || !D2_MAC_CARBON
-    D2LUA_OV(11704, "D2Hell.FAULT_TerminateCurrentProcess", ::D2Hell::d2lua_ov_11704, 6, "v", ""),
+    D2LUA_OV(11225, "D2Hell.FindMPQOnCd", ::D2Hell::d2lua_ov_11225, 6, "npnpp", "char|D2ArchiveStrc|LPSTR"),
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-    D2LUA_OV(11705, "D2Hell.FAULT_ShowErrorAndTerminate", ::D2Hell::d2lua_ov_11705, 6, "vp", "LPCSTR"),
+    D2LUA_OV(11226, "D2Hell.FindMpqFromDiskOrCd", ::D2Hell::d2lua_ov_11226, 6, "ppnpp", "D2ArchiveStrc|char|D2ArchiveStrc|LPSTR"),
+#endif
+    D2LUA_OV(11227, "D2Hell.ARCHIVE_FreeMpqFile", ::D2Hell::d2lua_ov_11227, 6, "vp", "D2FogArchiveStrc"),
+    D2LUA_OV(11228, "D2Hell.RegisterExitFunction", ::D2Hell::d2lua_ov_11228, 6, "pp", "pfnFaultError|pfnFaultError"),
+#if defined(_WIN32) || !D2_MAC_CARBON
+    D2LUA_OV(11229, "D2Hell.FAULT_TerminateCurrentProcess", ::D2Hell::d2lua_ov_11229, 6, "v", ""),
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-    D2LUA_OV(11706, "D2Hell.FAULT_ShowErrorMessageBox", ::D2Hell::d2lua_ov_11706, 6, "np", "LPCSTR"),
+    D2LUA_OV(11230, "D2Hell.FAULT_ShowErrorAndTerminate", ::D2Hell::d2lua_ov_11230, 6, "vp", "LPCSTR"),
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-    D2LUA_OV(11707, "D2Hell.FAULT_FormatAndShowError", ::D2Hell::d2lua_ov_11707, 6, "vpnp", "LPCSTR|LPCSTR"),
-#endif
-    D2LUA_OV(11708, "D2Hell.LINKEDLIST_GetNodePointer", ::D2Hell::d2lua_ov_11708, 6, "ppn", "StormLinkStrc|StormLinkStrc"),
-    D2LUA_OV(11709, "D2Hell.TSLink_TMESSAGESOURCE_Unlink", ::D2Hell::d2lua_ov_11709, 6, "vp", "StormLinkStrc"),
-    D2LUA_OV(11710, "D2Hell.LINKEDLIST_GetOffset", ::D2Hell::d2lua_ov_11710, 6, "ppp", "StormLinkStrc|StormLinkedListStrc|void"),
-    D2LUA_OV(11711, "D2Hell.LINKEDLIST_SetNodeValue", ::D2Hell::d2lua_ov_11711, 6, "vpn", "StormLinkedListStrc"),
-    D2LUA_OV(11712, "D2Hell.LINKEDLIST_InsertNode", ::D2Hell::d2lua_ov_11712, 6, "vppnp", "StormLinkedListStrc|void|void"),
-    D2LUA_OV(11713, "D2Hell.LINKEDLIST_GetNodeAt", ::D2Hell::d2lua_ov_11713, 6, "npp", "int|void"),
-    D2LUA_OV(11714, "D2Hell.LINKEDLIST_RemoveNode", ::D2Hell::d2lua_ov_11714, 6, "vpp", "int|StormFaultHandlerNodeStrc"),
-    D2LUA_OV(11715, "D2Hell.LINKEDLIST_GetNodeLinkAtOffset", ::D2Hell::d2lua_ov_11715, 6, "npp", "int|void"),
-    D2LUA_OV(11716, "D2Hell.TSList_TMESSAGESOURCE_UnlinkAll", ::D2Hell::d2lua_ov_11716, 6, "vp", "StormLinkedListStrc"),
-    D2LUA_OV(11717, "D2Hell.TSList_TMESSAGESOURCE_Destructor", ::D2Hell::d2lua_ov_11717, 6, "vp", "StormLinkedListStrc"),
-    D2LUA_OV(11718, "D2Hell.LINKEDLIST_AllocAndInsertNode", ::D2Hell::d2lua_ov_11718, 6, "ppnnn", "void|StormLinkedListStrc"),
-    D2LUA_OV(11719, "D2Hell.LINKEDLIST_DetachNode", ::D2Hell::d2lua_ov_11719, 6, "ppn", "FILE|FILE"),
-    D2LUA_OV(11720, "D2Hell.TSList_TMESSAGESOURCE_Destructor_5176d3", ::D2Hell::d2lua_ov_11720, 6, "vp", "StormLinkedListStrc"),
-    D2LUA_OV(11721, "D2Hell.TSList_TMESSAGESOURCE_Clear", ::D2Hell::d2lua_ov_11721, 6, "vp", "StormLinkedListStrc"),
-    D2LUA_OV(11722, "D2Hell.LINKEDLIST_FindNode", ::D2Hell::d2lua_ov_11722, 6, "npp", "int|void"),
-    D2LUA_OV(11723, "D2Hell.AtexitCleanup_FreeLinkedListAndCritSec", ::D2Hell::d2lua_ov_11723, 6, "v", ""),
-    D2LUA_OV(11724, "D2Hell.FAULT_RegisterErrorHandler", ::D2Hell::d2lua_ov_11724, 6, "vp", "pfnStormErrorHandler"),
-    D2LUA_OV(11725, "D2Hell.FAULT_LookupErrorString", ::D2Hell::d2lua_ov_11725, 6, "vnpn", "char"),
-#if defined(_WIN32) || !D2_MAC_CARBON
-    D2LUA_OV_REFUSED(11726, "D2Hell.FAULT_ShowFormattedError", nullptr, 6, "vn", 1),
+    D2LUA_OV(11231, "D2Hell.FAULT_ShowErrorMessageBox", ::D2Hell::d2lua_ov_11231, 6, "np", "LPCSTR"),
 #endif
 #if defined(_WIN32) || !D2_MAC_CARBON
-    D2LUA_OV_REFUSED(11727, "D2Hell.FAULT_ShowFormattedErrorAndTerminate", nullptr, 6, "vn", 1),
+    D2LUA_OV(11232, "D2Hell.FAULT_FormatAndShowError", ::D2Hell::d2lua_ov_11232, 6, "vpnp", "LPCSTR|LPCSTR"),
 #endif
-    D2LUA_OV_REFUSED(11728, "D2Hell.FAULT_ShowFormattedErrorWithArgs", nullptr, 6, "vn", 1),
-    D2LUA_OV(11729, "D2Hell.D2MEM_VirtualAlloc", ::D2Hell::d2lua_ov_11729, 6, "pn", "LPVOID"),
-    D2LUA_OV(11730, "D2Hell.D2MEM_VirtualFree", ::D2Hell::d2lua_ov_11730, 6, "vp", "LPVOID"),
-    D2LUA_OV(11731, "D2Hell.D2MEM_CopyRows", ::D2Hell::d2lua_ov_11731, 6, "vppnnnn", "char|uint8_t"),
-    D2LUA_OV(11732, "D2Hell.D2MEM_CompareBytes", ::D2Hell::d2lua_ov_11732, 6, "nppn", "uint8_t|uint8_t"),
-    D2LUA_OV(11733, "D2Hell.D2MEM_FindLowestSetBit", ::D2Hell::d2lua_ov_11733, 6, "nn", ""),
+    D2LUA_OV(11233, "D2Hell.LINKEDLIST_GetNodePointer", ::D2Hell::d2lua_ov_11233, 6, "ppn", "StormLinkStrc|StormLinkStrc"),
+    D2LUA_OV(11234, "D2Hell.TSLink_TMESSAGESOURCE_Unlink", ::D2Hell::d2lua_ov_11234, 6, "vp", "StormLinkStrc"),
+    D2LUA_OV(11235, "D2Hell.LINKEDLIST_GetOffset", ::D2Hell::d2lua_ov_11235, 6, "ppp", "StormLinkStrc|StormLinkedListStrc|void"),
+    D2LUA_OV(11236, "D2Hell.LINKEDLIST_SetNodeValue", ::D2Hell::d2lua_ov_11236, 6, "vpn", "StormLinkedListStrc"),
+    D2LUA_OV(11237, "D2Hell.LINKEDLIST_InsertNode", ::D2Hell::d2lua_ov_11237, 6, "vppnp", "StormLinkedListStrc|void|void"),
+    D2LUA_OV(11238, "D2Hell.LINKEDLIST_GetNodeAt", ::D2Hell::d2lua_ov_11238, 6, "npp", "int|void"),
+    D2LUA_OV(11239, "D2Hell.LINKEDLIST_RemoveNode", ::D2Hell::d2lua_ov_11239, 6, "vpp", "int|StormFaultHandlerNodeStrc"),
+    D2LUA_OV(11240, "D2Hell.LINKEDLIST_GetNodeLinkAtOffset", ::D2Hell::d2lua_ov_11240, 6, "npp", "int|void"),
+    D2LUA_OV(11241, "D2Hell.TSList_TMESSAGESOURCE_UnlinkAll", ::D2Hell::d2lua_ov_11241, 6, "vp", "StormLinkedListStrc"),
+    D2LUA_OV(11242, "D2Hell.TSList_TMESSAGESOURCE_Destructor", ::D2Hell::d2lua_ov_11242, 6, "vp", "StormLinkedListStrc"),
+    D2LUA_OV(11243, "D2Hell.LINKEDLIST_AllocAndInsertNode", ::D2Hell::d2lua_ov_11243, 6, "ppnnn", "void|StormLinkedListStrc"),
+    D2LUA_OV(11244, "D2Hell.LINKEDLIST_DetachNode", ::D2Hell::d2lua_ov_11244, 6, "ppn", "FILE|FILE"),
+    D2LUA_OV(11245, "D2Hell.TSList_TMESSAGESOURCE_Destructor_5176d3", ::D2Hell::d2lua_ov_11245, 6, "vp", "StormLinkedListStrc"),
+    D2LUA_OV(11246, "D2Hell.TSList_TMESSAGESOURCE_Clear", ::D2Hell::d2lua_ov_11246, 6, "vp", "StormLinkedListStrc"),
+    D2LUA_OV(11247, "D2Hell.LINKEDLIST_FindNode", ::D2Hell::d2lua_ov_11247, 6, "npp", "int|void"),
+    D2LUA_OV(11248, "D2Hell.AtexitCleanup_FreeLinkedListAndCritSec", ::D2Hell::d2lua_ov_11248, 6, "v", ""),
+    D2LUA_OV(11249, "D2Hell.FAULT_RegisterErrorHandler", ::D2Hell::d2lua_ov_11249, 6, "vp", "pfnStormErrorHandler"),
+    D2LUA_OV(11250, "D2Hell.FAULT_LookupErrorString", ::D2Hell::d2lua_ov_11250, 6, "vnpn", "char"),
+#if defined(_WIN32) || !D2_MAC_CARBON
+    D2LUA_OV_REFUSED(11251, "D2Hell.FAULT_ShowFormattedError", nullptr, 6, "vn", 1),
+#endif
+#if defined(_WIN32) || !D2_MAC_CARBON
+    D2LUA_OV_REFUSED(11252, "D2Hell.FAULT_ShowFormattedErrorAndTerminate", nullptr, 6, "vn", 1),
+#endif
+    D2LUA_OV_REFUSED(11253, "D2Hell.FAULT_ShowFormattedErrorWithArgs", nullptr, 6, "vn", 1),
+    D2LUA_OV(11254, "D2Hell.D2MEM_VirtualAlloc", ::D2Hell::d2lua_ov_11254, 6, "pn", "LPVOID"),
+    D2LUA_OV(11255, "D2Hell.D2MEM_VirtualFree", ::D2Hell::d2lua_ov_11255, 6, "vp", "LPVOID"),
+    D2LUA_OV(11256, "D2Hell.D2MEM_CopyRows", ::D2Hell::d2lua_ov_11256, 6, "vppnnnn", "char|uint8_t"),
+    D2LUA_OV(11257, "D2Hell.D2MEM_CompareBytes", ::D2Hell::d2lua_ov_11257, 6, "nppn", "uint8_t|uint8_t"),
+    D2LUA_OV(11258, "D2Hell.D2MEM_FindLowestSetBit", ::D2Hell::d2lua_ov_11258, 6, "nn", ""),
 #if defined(_WIN32)
-    D2LUA_OV(11734, "D2Hell.D2FILE_VerifySignatureWinTrust", ::D2Hell::d2lua_ov_11734, 6, "np", "LPCSTR"),
+    D2LUA_OV(11259, "D2Hell.D2FILE_VerifySignatureWinTrust", ::D2Hell::d2lua_ov_11259, 6, "np", "LPCSTR"),
 #endif
 #if defined(_WIN32)
-    D2LUA_OV(11735, "D2Hell.D2FILE_GetSignerOrganization", ::D2Hell::d2lua_ov_11735, 6, "bppn", "LPCSTR|LPSTR"),
+    D2LUA_OV(11260, "D2Hell.D2FILE_GetSignerOrganization", ::D2Hell::d2lua_ov_11260, 6, "bppn", "LPCSTR|LPSTR"),
 #endif
-    D2LUA_OV(11736, "D2Hell.CRC32_Calculate", ::D2Hell::d2lua_ov_11736, 6, "npn", "uint8_t"),
-    D2LUA_OV(11737, "D2Hell.SSTR_StringLength", ::D2Hell::d2lua_ov_11737, 6, "np", "char"),
-    D2LUA_OV(11738, "D2Hell.FOG_ParseFieldValue", ::D2Hell::d2lua_ov_11738, 6, "nppp", "char|char|int"),
-    D2LUA_OV(11739, "D2Hell.FOG_FindCharInString", ::D2Hell::d2lua_ov_11739, 6, "ppn", "char|char"),
-    D2LUA_OV(11740, "D2Hell.StaticInit_gFaultHandlerList", ::D2Hell::d2lua_ov_11740, 6, "v", ""),
-    D2LUA_OV(11741, "D2Hell.StaticFini_gFaultHandlerList", ::D2Hell::d2lua_ov_11741, 6, "v", ""),
+    D2LUA_OV(11261, "D2Hell.CRC32_Calculate", ::D2Hell::d2lua_ov_11261, 6, "npn", "uint8_t"),
+    D2LUA_OV(11262, "D2Hell.SSTR_StringLength", ::D2Hell::d2lua_ov_11262, 6, "np", "char"),
+    D2LUA_OV(11263, "D2Hell.FOG_ParseFieldValue", ::D2Hell::d2lua_ov_11263, 6, "nppp", "char|char|int"),
+    D2LUA_OV(11264, "D2Hell.FOG_FindCharInString", ::D2Hell::d2lua_ov_11264, 6, "ppn", "char|char"),
+    D2LUA_OV(11265, "D2Hell.StaticInit_gFaultHandlerList", ::D2Hell::d2lua_ov_11265, 6, "v", ""),
+    D2LUA_OV(11266, "D2Hell.StaticFini_gFaultHandlerList", ::D2Hell::d2lua_ov_11266, 6, "v", ""),
 #if !defined(_WIN32) && D2_MAC_CARBON
-    D2LUA_OV(11742, "D2Hell.ARCHIVE_LoadMPQ", ::d2lua_ov_11742, 6, "ppnpn", "D2FogArchiveStrc|char|fpRequiredUserAction"),
+    D2LUA_OV(11267, "D2Hell.ARCHIVE_LoadMPQ", ::d2lua_ov_11267, 6, "ppnpn", "D2FogArchiveStrc|char|fpRequiredUserAction"),
 #endif
     D2LUA_OV_REFUSED(-1, nullptr, nullptr, 0, nullptr, 0),
 };

@@ -4,7 +4,7 @@
 #   cmake -S . -B build-linux -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/linux-clang.cmake
 #   ninja -C build-linux d2_modern
 #
-# The target is cmake/linux-modern.cmake: the game on SDL3, the Win32Posix layer and D2OpenGL,
+# The target is cmake/linux-modern.cmake: the game on SDL3 and the Win32Posix layer,
 # as the modern macOS build (cmake/mac-modern.cmake) has them. Clang, not GCC: the tree's flags are
 # clang's (-fpascal-strings, -Wshorten-64-to-32) and so is the modern macOS build's compiler.
 #

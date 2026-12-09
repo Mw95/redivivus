@@ -174,6 +174,10 @@ BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution);
 BOOL __stdcall D2GFX_DestroyWindow();
 void __stdcall D2GFX_OnActivationChange(BOOL bActive);
 HWND __stdcall GetHwnd();
+// Puts the cursor on a point of the game's picture (client coordinates at the game's size). On
+// Windows the picture is scaled into the window (Redivivus/Render/Host): the point goes through
+// the viewport to the screen. Elsewhere it is SetCursorPos(nX, nY), as the 1.14d callers made it.
+void __stdcall D2GFX_SetCursorGamePos(int32_t nX, int32_t nY);
 int32_t __stdcall D2GFX_GetScreenSize(int * pWidth, int * pHeight);
 void __stdcall UpdateOSCursorVisibilty(int32_t shouldHide);
 uint32_t __stdcall IsFullscreen();

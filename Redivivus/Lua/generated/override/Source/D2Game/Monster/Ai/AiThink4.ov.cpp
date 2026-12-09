@@ -4,489 +4,489 @@
 #if D2_FEATURE_MODS
 #include "Redivivus/Lua/d2_lua_override_gen.h"
 
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8494 = &AI_Fn1_InvisoSpawner; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8495 = &AI_Fn1_MosquitoNest; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8496 = &AI_Fn0_BoneWall; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8497 = &AI_Fn1_BoneWall; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8498 = &MONSTERAI_FindAlliedMonsterToHeal; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8499 = &AI_Fn1_HighPriest; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8500 = &AI_Fn1_DesertTurret; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8501 = &AI_Fn1_Megademon; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8502 = &AI_Fn1_ArcaneTower; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8503 = &AI_Fn1_PantherJavelin; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8504 = &AI_Fn1_FetishBlowgun; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8505 = &AI_Fn1_ReanimatedHorde; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8506 = &MONSTERAI_FindUnassignedImpInRange; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8507 = &MONSTERAI_UpdateClosestTarget; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8508 = &AI_Fn1_SiegeTower; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8509 = &AI_Fn1_SiegeBeast; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8510 = &AI_Fn1_Minion; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8511 = &AI_Fn1_SuicideMinion; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8512 = &AI_Fn1_Succubus; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8513 = &AI_Fn1_SuccubusWitch; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8514 = &HirelingRandomMoveCheck; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8515 = &AI_Overseer_FindMinionCallback; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8516 = &AI_Fn1_Overseer; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8517 = &AI_MinionSpawner_CountMinionsCallback; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8518 = &AITHINK_Fn1_MinionSpawner; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8519 = &AITHINK_Fn0_SpecialMounting; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8520 = &AITHINK_Fn1_SpecialMounting; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8521 = &AITHINK_Fn0_Imp; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8522 = &AITHINK_Fn1_Imp; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8523 = &AITHINK_Fn1_Catapult; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8524 = &AITHINK_Fn1_FrozenHorror; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8525 = &AITHINK_Fn1_BloodLord; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8526 = &AITHINK_Fn1_Spirit; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8527 = &AITHINK_Fn1_Smith; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8252 = &AI_Fn1_InvisoSpawner; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8253 = &AI_Fn1_MosquitoNest; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8254 = &AI_Fn0_BoneWall; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8255 = &AI_Fn1_BoneWall; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8256 = &MONSTERAI_FindAlliedMonsterToHeal; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8257 = &AI_Fn1_HighPriest; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8258 = &AI_Fn1_DesertTurret; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8259 = &AI_Fn1_Megademon; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8260 = &AI_Fn1_ArcaneTower; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8261 = &AI_Fn1_PantherJavelin; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8262 = &AI_Fn1_FetishBlowgun; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8263 = &AI_Fn1_ReanimatedHorde; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8264 = &MONSTERAI_FindUnassignedImpInRange; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8265 = &MONSTERAI_UpdateClosestTarget; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8266 = &AI_Fn1_SiegeTower; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8267 = &AI_Fn1_SiegeBeast; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8268 = &AI_Fn1_Minion; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8269 = &AI_Fn1_SuicideMinion; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8270 = &AI_Fn1_Succubus; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8271 = &AI_Fn1_SuccubusWitch; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8272 = &HirelingRandomMoveCheck; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8273 = &AI_Overseer_FindMinionCallback; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8274 = &AI_Fn1_Overseer; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8275 = &AI_MinionSpawner_CountMinionsCallback; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8276 = &AITHINK_Fn1_MinionSpawner; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8277 = &AITHINK_Fn0_SpecialMounting; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8278 = &AITHINK_Fn1_SpecialMounting; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8279 = &AITHINK_Fn0_Imp; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8280 = &AITHINK_Fn1_Imp; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8281 = &AITHINK_Fn1_Catapult; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8282 = &AITHINK_Fn1_FrozenHorror; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8283 = &AITHINK_Fn1_BloodLord; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8284 = &AITHINK_Fn1_Spirit; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8285 = &AITHINK_Fn1_Smith; }
 #if defined(_WIN32) && defined(D2_ARCH_X86)
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8528 = static_cast<void (__stdcall *)(D2UnitStrc *, D2UnitStrc * *)>(&MONSTERAI_CheckAdjacentUnit); }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8286 = static_cast<void (__stdcall *)(D2UnitStrc *, D2UnitStrc * *)>(&MONSTERAI_CheckAdjacentUnit); }
 #endif
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8529 = &HirelingFollowOwnerAction; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8530 = &AI_Pet_ExecuteMovementBehavior; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8531 = &AI_Pet_EvaluateMovementPriority; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8532 = &AI_Pet_ThinkCombatAndFollow; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8533 = &AITHINK4_PetThinkCastSkillAndFollow; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8534 = &AITHINK_Fn1_NecroPet; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8535 = &AI_Hireling_SelectAndCastSkill; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8536 = &HirelingCombatThink; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8537 = &NihlathakMercAi_ClearInfernoState; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8538 = &AITHINK_Fn1_Hireable; }
-namespace D2Game { constexpr auto d2lua_ov_8539 = &MONSTERAI_FlagIfDeadOrNull; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8540 = &AI_Function0_AttachedCasterInit; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8541 = &AI_Function1_SummonMaster; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8542 = &AITHINK_Fn1_Griswold; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8543 = &AI_Monster_TryCastRateLimitedSkill; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8544 = &AITHINK_Fn1_SpecialCountess; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8545 = &AI_GetRandomMonsterClassForLevel; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8546 = &AITHINK_Fn0_GenericSpawner; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8547 = &AI_Fn1_GenericSpawner; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8548 = &AITHINK_Fn0_BloodRaven; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8549 = &AITHINK_Fn1_BloodRaven; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8550 = &AI_Monster_InitializeHomePosition; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8551 = &AI_Monster_CheckReturnToHome; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8552 = &_PlayerNpcInteraction; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8553 = &AI_Monster_ExecuteAiCommands; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8554 = &AI_Monster_WalkToStoredPosition; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8555 = &AI_Monster_WalkToStoredPositionSlow; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8556 = &AITHINK4_MapAiHandler3_WalkToStoredPosition; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8557 = &AI_Monster_WalkToPositionAndFace; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8558 = &AITHINK4_WalkToPositionAndFace_MonStatFlag9; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8559 = &AI_Monster_ExecuteMapAiBehavior; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8560 = &AI_Fn1_Npc; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8561 = &AI_Monster_TryDefaultIdleIfNoSub; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8562 = &AITHINK_Fn1_NpcStationary; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8563 = &AI_Fn1_Towner; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8564 = &AITHINK_Fn1_JarJar; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8565 = &AI_QuestNpc_InitializeQuestPhase; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8566 = &AITHINK_Fn1_NpcOutOfTown; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8567 = &AITHINK_Fn1_GoodNpcRanged; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8568 = &AITHINK_Fn1_SpecialHireNoOwner; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8569 = &Unreferenced_005e7d30; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8570 = &AITHINK_Fn1_TownRogue; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8571 = &AITHINK_Fn1_SpecialTownRogue; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8572 = &AITHINK_Fn1_Navi; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8573 = &AITHINK_Fn1_Buffy; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8574 = &AITHINK_Fn1_MinionReset; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8575 = &AITHINK_Fn1_SpecialDimVision; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8576 = &AI_Fn0_SpecialTerror; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8577 = &AITHINK_Fn1_SpecialTerror; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8578 = &AITHINK_Fn1_SpecialTaunt; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8579 = &DiabloAi_ResetInfernoAndReattach; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8580 = &CalculateRiskAncientsAndDiablo; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8581 = &AI_Diablo_DecideAction; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8582 = &AI_IsTargetWithinBossRange; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8583 = &SelectTarget; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8584 = &AITHINK_Fn1_Diablo; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8585 = &AI_BAAL_ChooseCombatAction; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8586 = &MONSTERAI_SpawnSpecificMinions; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8587 = &AITHINK_Fn1_UberDiablo; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8588 = &AITHINK_Fn1_Vendor; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8589 = &AITHINK_Fn1_Hydra; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8590 = &AITHINK_Fn1_TrappedSoul; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8591 = &AITHINK_Fn1_7TIllusion; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8592 = &AITHINK_Fn1_DarkWanderer; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8593 = &AITHINK_Fn0_SentryTimerInit; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8594 = &AI_Summon_CheckSkillCooldownTimer; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8595 = &AITHINK_Fn1_AssassinSentry; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8596 = &AITHINK_Fn0_BladeCreeper; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8597 = &AITHINK_Fn1_BladeCreeper; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8598 = &AITHINK_Fn1_InvisoPet; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8599 = &AITHINK_Fn1_DeathSentry; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8600 = &MONSTERAI_CanSummonPetType; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8601 = &MONSTERAI_ValidateSkillConditions; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8602 = &MONSTERAI_ShouldCastSkill; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8603 = &MONSTERAI_CalculateSkillAuraRange; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8604 = &AITHINK_Fn0_ShadowWarrior; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8605 = &AITHINK_Fn1_ShadowWarrior; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8606 = &MONSTERAI_CalcEffectiveSkillLevel; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8607 = &AITHINK_Fn0_ShadowMaster; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8608 = &AITHINK_Fn0_ShadowMasterNoInit; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8609 = &MONSTERAI_IsValidResurrectionTarget; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8610 = &AI_ShadowMaster_ScanCallback; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8611 = &MONSTERAI_HasConflictingStateInGroup; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8612 = &AI_Monster_CastSkillOnTarget; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8613 = &AITHINK_Fn1_ShadowMaster; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8614 = &AITHINK_Fn0_VineInit; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8615 = &AITHINK_Fn1_Vines; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8616 = &AITHINK_Fn1_CycleOfLife; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8617 = &AITHINK_Fn0_Raven; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8618 = &MONSTERAI_CommandWalkToUnitWithCombat; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8619 = &AITHINK_Fn1_Raven; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8620 = &AITHINK_Fn1_DruidWolf_SpiritWolf; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8621 = &AITHINK_Fn1_DruidWolf_Fenris; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8622 = &AITHINK_Fn1_DruidWolf; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8623 = &AITHINK_Fn1_DruidBear; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8624 = &AITHINK_Fn1_Totem; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8625 = &AI_SetStoredPosition; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8626 = &AITHINK_Fn0_NpcBarb; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8627 = &AITHINK_Fn1_NpcBarb; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8628 = &AI_Monster_FindDeadMonsterNearby; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8629 = &AITHINK_Fn1_CatapultSpotter; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8630 = &AITHINK_Fn1_DeathMauler; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8631 = &AITHINK_Fn1_Wussie; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8632 = &AITHINK_Fn0_Nihlathak; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8633 = &AITHINK_Fn1_Nihlathak; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8634 = &AITHINK_Fn1_AncientStatue; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8635 = &AI_SelectTarget_SameLevelFilter; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8636 = &AITHINK_AncientKoric; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8637 = &AITHINK_AncientTalic; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8638 = &AITHINK_AncientMadawc; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8639 = &AITHINK_Fn1_Ancient; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8640 = &Unreferenced_005ef1e0; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8641 = &AI_SetClearFlags; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8642 = &BaalThroneClearFunc; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8643 = &AITHINK_Fn0_BaalThrone; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8644 = &AI_Fn1_BaalThrone; }
-namespace D2Game::Monster::AI::Baal { constexpr auto d2lua_ov_8645 = &AI_Baal_IsPortalInRange; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8646 = &AITHINK_Fn1_BaalToStairs; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8647 = &AITHINK_Fn1_BaalTaunt; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8648 = &AITHINK_Fn1_BaalTentacle; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8649 = &AITHINK_Fn1_BaalMinion; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8650 = &AI_PutridDefiler_FindHostCallback; }
-namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8651 = &AITHINK_Fn1_PutridDefiler; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8287 = &HirelingFollowOwnerAction; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8288 = &AI_Pet_ExecuteMovementBehavior; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8289 = &AI_Pet_EvaluateMovementPriority; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8290 = &AI_Pet_ThinkCombatAndFollow; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8291 = &AITHINK4_PetThinkCastSkillAndFollow; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8292 = &AITHINK_Fn1_NecroPet; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8293 = &AI_Hireling_SelectAndCastSkill; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8294 = &HirelingCombatThink; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8295 = &NihlathakMercAi_ClearInfernoState; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8296 = &AITHINK_Fn1_Hireable; }
+namespace D2Game { constexpr auto d2lua_ov_8297 = &MONSTERAI_FlagIfDeadOrNull; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8298 = &AI_Function0_AttachedCasterInit; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8299 = &AI_Function1_SummonMaster; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8300 = &AITHINK_Fn1_Griswold; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8301 = &AI_Monster_TryCastRateLimitedSkill; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8302 = &AITHINK_Fn1_SpecialCountess; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8303 = &AI_GetRandomMonsterClassForLevel; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8304 = &AITHINK_Fn0_GenericSpawner; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8305 = &AI_Fn1_GenericSpawner; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8306 = &AITHINK_Fn0_BloodRaven; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8307 = &AITHINK_Fn1_BloodRaven; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8308 = &AI_Monster_InitializeHomePosition; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8309 = &AI_Monster_CheckReturnToHome; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8310 = &_PlayerNpcInteraction; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8311 = &AI_Monster_ExecuteAiCommands; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8312 = &AI_Monster_WalkToStoredPosition; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8313 = &AI_Monster_WalkToStoredPositionSlow; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8314 = &AITHINK4_MapAiHandler3_WalkToStoredPosition; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8315 = &AI_Monster_WalkToPositionAndFace; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8316 = &AITHINK4_WalkToPositionAndFace_MonStatFlag9; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8317 = &AI_Monster_ExecuteMapAiBehavior; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8318 = &AI_Fn1_Npc; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8319 = &AI_Monster_TryDefaultIdleIfNoSub; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8320 = &AITHINK_Fn1_NpcStationary; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8321 = &AI_Fn1_Towner; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8322 = &AITHINK_Fn1_JarJar; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8323 = &AI_QuestNpc_InitializeQuestPhase; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8324 = &AITHINK_Fn1_NpcOutOfTown; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8325 = &AITHINK_Fn1_GoodNpcRanged; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8326 = &AITHINK_Fn1_SpecialHireNoOwner; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8327 = &Unreferenced_005e7d30; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8328 = &AITHINK_Fn1_TownRogue; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8329 = &AITHINK_Fn1_SpecialTownRogue; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8330 = &AITHINK_Fn1_Navi; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8331 = &AITHINK_Fn1_Buffy; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8332 = &AITHINK_Fn1_MinionReset; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8333 = &AITHINK_Fn1_SpecialDimVision; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8334 = &AI_Fn0_SpecialTerror; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8335 = &AITHINK_Fn1_SpecialTerror; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8336 = &AITHINK_Fn1_SpecialTaunt; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8337 = &DiabloAi_ResetInfernoAndReattach; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8338 = &CalculateRiskAncientsAndDiablo; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8339 = &AI_Diablo_DecideAction; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8340 = &AI_IsTargetWithinBossRange; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8341 = &SelectTarget; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8342 = &AITHINK_Fn1_Diablo; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8343 = &AI_BAAL_ChooseCombatAction; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8344 = &MONSTERAI_SpawnSpecificMinions; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8345 = &AITHINK_Fn1_UberDiablo; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8346 = &AITHINK_Fn1_Vendor; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8347 = &AITHINK_Fn1_Hydra; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8348 = &AITHINK_Fn1_TrappedSoul; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8349 = &AITHINK_Fn1_7TIllusion; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8350 = &AITHINK_Fn1_DarkWanderer; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8351 = &AITHINK_Fn0_SentryTimerInit; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8352 = &AI_Summon_CheckSkillCooldownTimer; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8353 = &AITHINK_Fn1_AssassinSentry; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8354 = &AITHINK_Fn0_BladeCreeper; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8355 = &AITHINK_Fn1_BladeCreeper; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8356 = &AITHINK_Fn1_InvisoPet; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8357 = &AITHINK_Fn1_DeathSentry; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8358 = &MONSTERAI_CanSummonPetType; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8359 = &MONSTERAI_ValidateSkillConditions; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8360 = &MONSTERAI_ShouldCastSkill; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8361 = &MONSTERAI_CalculateSkillAuraRange; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8362 = &AITHINK_Fn0_ShadowWarrior; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8363 = &AITHINK_Fn1_ShadowWarrior; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8364 = &MONSTERAI_CalcEffectiveSkillLevel; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8365 = &AITHINK_Fn0_ShadowMaster; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8366 = &AITHINK_Fn0_ShadowMasterNoInit; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8367 = &MONSTERAI_IsValidResurrectionTarget; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8368 = &AI_ShadowMaster_ScanCallback; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8369 = &MONSTERAI_HasConflictingStateInGroup; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8370 = &AI_Monster_CastSkillOnTarget; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8371 = &AITHINK_Fn1_ShadowMaster; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8372 = &AITHINK_Fn0_VineInit; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8373 = &AITHINK_Fn1_Vines; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8374 = &AITHINK_Fn1_CycleOfLife; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8375 = &AITHINK_Fn0_Raven; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8376 = &MONSTERAI_CommandWalkToUnitWithCombat; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8377 = &AITHINK_Fn1_Raven; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8378 = &AITHINK_Fn1_DruidWolf_SpiritWolf; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8379 = &AITHINK_Fn1_DruidWolf_Fenris; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8380 = &AITHINK_Fn1_DruidWolf; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8381 = &AITHINK_Fn1_DruidBear; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8382 = &AITHINK_Fn1_Totem; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8383 = &AI_SetStoredPosition; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8384 = &AITHINK_Fn0_NpcBarb; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8385 = &AITHINK_Fn1_NpcBarb; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8386 = &AI_Monster_FindDeadMonsterNearby; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8387 = &AITHINK_Fn1_CatapultSpotter; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8388 = &AITHINK_Fn1_DeathMauler; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8389 = &AITHINK_Fn1_Wussie; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8390 = &AITHINK_Fn0_Nihlathak; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8391 = &AITHINK_Fn1_Nihlathak; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8392 = &AITHINK_Fn1_AncientStatue; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8393 = &AI_SelectTarget_SameLevelFilter; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8394 = &AITHINK_AncientKoric; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8395 = &AITHINK_AncientTalic; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8396 = &AITHINK_AncientMadawc; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8397 = &AITHINK_Fn1_Ancient; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8398 = &Unreferenced_005ef1e0; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8399 = &AI_SetClearFlags; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8400 = &BaalThroneClearFunc; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8401 = &AITHINK_Fn0_BaalThrone; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8402 = &AI_Fn1_BaalThrone; }
+namespace D2Game::Monster::AI::Baal { constexpr auto d2lua_ov_8403 = &AI_Baal_IsPortalInRange; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8404 = &AITHINK_Fn1_BaalToStairs; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8405 = &AITHINK_Fn1_BaalTaunt; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8406 = &AITHINK_Fn1_BaalTentacle; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8407 = &AITHINK_Fn1_BaalMinion; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8408 = &AI_PutridDefiler_FindHostCallback; }
+namespace D2Game::Monster::AI { constexpr auto d2lua_ov_8409 = &AITHINK_Fn1_PutridDefiler; }
 
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_InvisoSpawner", ::D2Game::Monster::AI::d2lua_ov_8494, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_MosquitoNest", ::D2Game::Monster::AI::d2lua_ov_8495, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn0_BoneWall", ::D2Game::Monster::AI::d2lua_ov_8496, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_BoneWall", ::D2Game::Monster::AI::d2lua_ov_8497, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_FindAlliedMonsterToHeal", ::D2Game::Monster::AI::d2lua_ov_8498, "wpwwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_HighPriest", ::D2Game::Monster::AI::d2lua_ov_8499, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_DesertTurret", ::D2Game::Monster::AI::d2lua_ov_8500, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Megademon", ::D2Game::Monster::AI::d2lua_ov_8501, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_ArcaneTower", ::D2Game::Monster::AI::d2lua_ov_8502, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_PantherJavelin", ::D2Game::Monster::AI::d2lua_ov_8503, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_FetishBlowgun", ::D2Game::Monster::AI::d2lua_ov_8504, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_ReanimatedHorde", ::D2Game::Monster::AI::d2lua_ov_8505, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_FindUnassignedImpInRange", ::D2Game::Monster::AI::d2lua_ov_8506, "wpwwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_UpdateClosestTarget", ::D2Game::Monster::AI::d2lua_ov_8507, "vww");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_SiegeTower", ::D2Game::Monster::AI::d2lua_ov_8508, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_SiegeBeast", ::D2Game::Monster::AI::d2lua_ov_8509, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Minion", ::D2Game::Monster::AI::d2lua_ov_8510, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_SuicideMinion", ::D2Game::Monster::AI::d2lua_ov_8511, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Succubus", ::D2Game::Monster::AI::d2lua_ov_8512, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_SuccubusWitch", ::D2Game::Monster::AI::d2lua_ov_8513, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.HirelingRandomMoveCheck", ::D2Game::Monster::AI::d2lua_ov_8514, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Overseer_FindMinionCallback", ::D2Game::Monster::AI::d2lua_ov_8515, "wpwwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Overseer", ::D2Game::Monster::AI::d2lua_ov_8516, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_MinionSpawner_CountMinionsCallback", ::D2Game::Monster::AI::d2lua_ov_8517, "wpwwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_MinionSpawner", ::D2Game::Monster::AI::d2lua_ov_8518, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_SpecialMounting", ::D2Game::Monster::AI::d2lua_ov_8519, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialMounting", ::D2Game::Monster::AI::d2lua_ov_8520, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_Imp", ::D2Game::Monster::AI::d2lua_ov_8521, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Imp", ::D2Game::Monster::AI::d2lua_ov_8522, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Catapult", ::D2Game::Monster::AI::d2lua_ov_8523, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_FrozenHorror", ::D2Game::Monster::AI::d2lua_ov_8524, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BloodLord", ::D2Game::Monster::AI::d2lua_ov_8525, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Spirit", ::D2Game::Monster::AI::d2lua_ov_8526, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Smith", ::D2Game::Monster::AI::d2lua_ov_8527, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_InvisoSpawner", ::D2Game::Monster::AI::d2lua_ov_8252, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_MosquitoNest", ::D2Game::Monster::AI::d2lua_ov_8253, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn0_BoneWall", ::D2Game::Monster::AI::d2lua_ov_8254, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_BoneWall", ::D2Game::Monster::AI::d2lua_ov_8255, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_FindAlliedMonsterToHeal", ::D2Game::Monster::AI::d2lua_ov_8256, "wpwwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_HighPriest", ::D2Game::Monster::AI::d2lua_ov_8257, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_DesertTurret", ::D2Game::Monster::AI::d2lua_ov_8258, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Megademon", ::D2Game::Monster::AI::d2lua_ov_8259, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_ArcaneTower", ::D2Game::Monster::AI::d2lua_ov_8260, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_PantherJavelin", ::D2Game::Monster::AI::d2lua_ov_8261, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_FetishBlowgun", ::D2Game::Monster::AI::d2lua_ov_8262, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_ReanimatedHorde", ::D2Game::Monster::AI::d2lua_ov_8263, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_FindUnassignedImpInRange", ::D2Game::Monster::AI::d2lua_ov_8264, "wpwwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_UpdateClosestTarget", ::D2Game::Monster::AI::d2lua_ov_8265, "vww");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_SiegeTower", ::D2Game::Monster::AI::d2lua_ov_8266, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_SiegeBeast", ::D2Game::Monster::AI::d2lua_ov_8267, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Minion", ::D2Game::Monster::AI::d2lua_ov_8268, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_SuicideMinion", ::D2Game::Monster::AI::d2lua_ov_8269, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Succubus", ::D2Game::Monster::AI::d2lua_ov_8270, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_SuccubusWitch", ::D2Game::Monster::AI::d2lua_ov_8271, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.HirelingRandomMoveCheck", ::D2Game::Monster::AI::d2lua_ov_8272, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Overseer_FindMinionCallback", ::D2Game::Monster::AI::d2lua_ov_8273, "wpwwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Overseer", ::D2Game::Monster::AI::d2lua_ov_8274, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_MinionSpawner_CountMinionsCallback", ::D2Game::Monster::AI::d2lua_ov_8275, "wpwwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_MinionSpawner", ::D2Game::Monster::AI::d2lua_ov_8276, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_SpecialMounting", ::D2Game::Monster::AI::d2lua_ov_8277, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialMounting", ::D2Game::Monster::AI::d2lua_ov_8278, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_Imp", ::D2Game::Monster::AI::d2lua_ov_8279, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Imp", ::D2Game::Monster::AI::d2lua_ov_8280, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Catapult", ::D2Game::Monster::AI::d2lua_ov_8281, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_FrozenHorror", ::D2Game::Monster::AI::d2lua_ov_8282, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BloodLord", ::D2Game::Monster::AI::d2lua_ov_8283, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Spirit", ::D2Game::Monster::AI::d2lua_ov_8284, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Smith", ::D2Game::Monster::AI::d2lua_ov_8285, "vpwp");
 #if defined(_WIN32) && defined(D2_ARCH_X86)
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CheckAdjacentUnit", ::D2Game::Monster::AI::d2lua_ov_8528, "vwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CheckAdjacentUnit", ::D2Game::Monster::AI::d2lua_ov_8286, "vwp");
 #endif
-D2LUA_OV_CHECK("D2Game.Monster.AI.HirelingFollowOwnerAction", ::D2Game::Monster::AI::d2lua_ov_8529, "npwwnnnn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Pet_ExecuteMovementBehavior", ::D2Game::Monster::AI::d2lua_ov_8530, "npwwnnnn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Pet_EvaluateMovementPriority", ::D2Game::Monster::AI::d2lua_ov_8531, "npwwwnpnn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Pet_ThinkCombatAndFollow", ::D2Game::Monster::AI::d2lua_ov_8532, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK4_PetThinkCastSkillAndFollow", ::D2Game::Monster::AI::d2lua_ov_8533, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_NecroPet", ::D2Game::Monster::AI::d2lua_ov_8534, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Hireling_SelectAndCastSkill", ::D2Game::Monster::AI::d2lua_ov_8535, "vpwnnwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.HirelingCombatThink", ::D2Game::Monster::AI::d2lua_ov_8536, "vpwnwwpp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.NihlathakMercAi_ClearInfernoState", ::D2Game::Monster::AI::d2lua_ov_8537, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Hireable", ::D2Game::Monster::AI::d2lua_ov_8538, "vpwp");
-D2LUA_OV_CHECK("D2Game.MONSTERAI_FlagIfDeadOrNull", ::D2Game::d2lua_ov_8539, "vwpn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Function0_AttachedCasterInit", ::D2Game::Monster::AI::d2lua_ov_8540, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Function1_SummonMaster", ::D2Game::Monster::AI::d2lua_ov_8541, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Griswold", ::D2Game::Monster::AI::d2lua_ov_8542, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_TryCastRateLimitedSkill", ::D2Game::Monster::AI::d2lua_ov_8543, "npwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialCountess", ::D2Game::Monster::AI::d2lua_ov_8544, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_GetRandomMonsterClassForLevel", ::D2Game::Monster::AI::d2lua_ov_8545, "bpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_GenericSpawner", ::D2Game::Monster::AI::d2lua_ov_8546, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_GenericSpawner", ::D2Game::Monster::AI::d2lua_ov_8547, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_BloodRaven", ::D2Game::Monster::AI::d2lua_ov_8548, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BloodRaven", ::D2Game::Monster::AI::d2lua_ov_8549, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_InitializeHomePosition", ::D2Game::Monster::AI::d2lua_ov_8550, "bpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_CheckReturnToHome", ::D2Game::Monster::AI::d2lua_ov_8551, "bpwpn");
-D2LUA_OV_CHECK("D2Game.Monster.AI._PlayerNpcInteraction", ::D2Game::Monster::AI::d2lua_ov_8552, "bpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_ExecuteAiCommands", ::D2Game::Monster::AI::d2lua_ov_8553, "bpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_WalkToStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8554, "bpwnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_WalkToStoredPositionSlow", ::D2Game::Monster::AI::d2lua_ov_8555, "bpwnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK4_MapAiHandler3_WalkToStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8556, "bpwnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_WalkToPositionAndFace", ::D2Game::Monster::AI::d2lua_ov_8557, "bpwnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK4_WalkToPositionAndFace_MonStatFlag9", ::D2Game::Monster::AI::d2lua_ov_8558, "bpwnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_ExecuteMapAiBehavior", ::D2Game::Monster::AI::d2lua_ov_8559, "bpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Npc", ::D2Game::Monster::AI::d2lua_ov_8560, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_TryDefaultIdleIfNoSub", ::D2Game::Monster::AI::d2lua_ov_8561, "npw");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_NpcStationary", ::D2Game::Monster::AI::d2lua_ov_8562, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Towner", ::D2Game::Monster::AI::d2lua_ov_8563, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_JarJar", ::D2Game::Monster::AI::d2lua_ov_8564, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_QuestNpc_InitializeQuestPhase", ::D2Game::Monster::AI::d2lua_ov_8565, "npwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_NpcOutOfTown", ::D2Game::Monster::AI::d2lua_ov_8566, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_GoodNpcRanged", ::D2Game::Monster::AI::d2lua_ov_8567, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialHireNoOwner", ::D2Game::Monster::AI::d2lua_ov_8568, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.Unreferenced_005e7d30", ::D2Game::Monster::AI::d2lua_ov_8569, "nw");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_TownRogue", ::D2Game::Monster::AI::d2lua_ov_8570, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialTownRogue", ::D2Game::Monster::AI::d2lua_ov_8571, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Navi", ::D2Game::Monster::AI::d2lua_ov_8572, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Buffy", ::D2Game::Monster::AI::d2lua_ov_8573, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_MinionReset", ::D2Game::Monster::AI::d2lua_ov_8574, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialDimVision", ::D2Game::Monster::AI::d2lua_ov_8575, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn0_SpecialTerror", ::D2Game::Monster::AI::d2lua_ov_8576, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialTerror", ::D2Game::Monster::AI::d2lua_ov_8577, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialTaunt", ::D2Game::Monster::AI::d2lua_ov_8578, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.DiabloAi_ResetInfernoAndReattach", ::D2Game::Monster::AI::d2lua_ov_8579, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.CalculateRiskAncientsAndDiablo", ::D2Game::Monster::AI::d2lua_ov_8580, "npwwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Diablo_DecideAction", ::D2Game::Monster::AI::d2lua_ov_8581, "npwwnnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_IsTargetWithinBossRange", ::D2Game::Monster::AI::d2lua_ov_8582, "nww");
-D2LUA_OV_CHECK("D2Game.Monster.AI.SelectTarget", ::D2Game::Monster::AI::d2lua_ov_8583, "wpwpppp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Diablo", ::D2Game::Monster::AI::d2lua_ov_8584, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_BAAL_ChooseCombatAction", ::D2Game::Monster::AI::d2lua_ov_8585, "npwwnnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_SpawnSpecificMinions", ::D2Game::Monster::AI::d2lua_ov_8586, "vpw");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_UberDiablo", ::D2Game::Monster::AI::d2lua_ov_8587, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Vendor", ::D2Game::Monster::AI::d2lua_ov_8588, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Hydra", ::D2Game::Monster::AI::d2lua_ov_8589, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_TrappedSoul", ::D2Game::Monster::AI::d2lua_ov_8590, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_7TIllusion", ::D2Game::Monster::AI::d2lua_ov_8591, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DarkWanderer", ::D2Game::Monster::AI::d2lua_ov_8592, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_SentryTimerInit", ::D2Game::Monster::AI::d2lua_ov_8593, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Summon_CheckSkillCooldownTimer", ::D2Game::Monster::AI::d2lua_ov_8594, "npwpn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_AssassinSentry", ::D2Game::Monster::AI::d2lua_ov_8595, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_BladeCreeper", ::D2Game::Monster::AI::d2lua_ov_8596, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BladeCreeper", ::D2Game::Monster::AI::d2lua_ov_8597, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_InvisoPet", ::D2Game::Monster::AI::d2lua_ov_8598, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DeathSentry", ::D2Game::Monster::AI::d2lua_ov_8599, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CanSummonPetType", ::D2Game::Monster::AI::d2lua_ov_8600, "npwwn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_ValidateSkillConditions", ::D2Game::Monster::AI::d2lua_ov_8601, "npwwnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_ShouldCastSkill", ::D2Game::Monster::AI::d2lua_ov_8602, "npwwpnnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CalculateSkillAuraRange", ::D2Game::Monster::AI::d2lua_ov_8603, "nwwpp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_ShadowWarrior", ::D2Game::Monster::AI::d2lua_ov_8604, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_ShadowWarrior", ::D2Game::Monster::AI::d2lua_ov_8605, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CalcEffectiveSkillLevel", ::D2Game::Monster::AI::d2lua_ov_8606, "npwwnn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_ShadowMaster", ::D2Game::Monster::AI::d2lua_ov_8607, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_ShadowMasterNoInit", ::D2Game::Monster::AI::d2lua_ov_8608, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_IsValidResurrectionTarget", ::D2Game::Monster::AI::d2lua_ov_8609, "nww");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_ShadowMaster_ScanCallback", ::D2Game::Monster::AI::d2lua_ov_8610, "wpwwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_HasConflictingStateInGroup", ::D2Game::Monster::AI::d2lua_ov_8611, "nwn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_CastSkillOnTarget", ::D2Game::Monster::AI::d2lua_ov_8612, "npwwnnwnnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_ShadowMaster", ::D2Game::Monster::AI::d2lua_ov_8613, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_VineInit", ::D2Game::Monster::AI::d2lua_ov_8614, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Vines", ::D2Game::Monster::AI::d2lua_ov_8615, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_CycleOfLife", ::D2Game::Monster::AI::d2lua_ov_8616, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_Raven", ::D2Game::Monster::AI::d2lua_ov_8617, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CommandWalkToUnitWithCombat", ::D2Game::Monster::AI::d2lua_ov_8618, "npwwnn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Raven", ::D2Game::Monster::AI::d2lua_ov_8619, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DruidWolf_SpiritWolf", ::D2Game::Monster::AI::d2lua_ov_8620, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DruidWolf_Fenris", ::D2Game::Monster::AI::d2lua_ov_8621, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DruidWolf", ::D2Game::Monster::AI::d2lua_ov_8622, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DruidBear", ::D2Game::Monster::AI::d2lua_ov_8623, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Totem", ::D2Game::Monster::AI::d2lua_ov_8624, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_SetStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8625, "vpnnn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_NpcBarb", ::D2Game::Monster::AI::d2lua_ov_8626, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_NpcBarb", ::D2Game::Monster::AI::d2lua_ov_8627, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_FindDeadMonsterNearby", ::D2Game::Monster::AI::d2lua_ov_8628, "npw");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_CatapultSpotter", ::D2Game::Monster::AI::d2lua_ov_8629, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DeathMauler", ::D2Game::Monster::AI::d2lua_ov_8630, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Wussie", ::D2Game::Monster::AI::d2lua_ov_8631, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_Nihlathak", ::D2Game::Monster::AI::d2lua_ov_8632, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Nihlathak", ::D2Game::Monster::AI::d2lua_ov_8633, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_AncientStatue", ::D2Game::Monster::AI::d2lua_ov_8634, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_SelectTarget_SameLevelFilter", ::D2Game::Monster::AI::d2lua_ov_8635, "nww");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_AncientKoric", ::D2Game::Monster::AI::d2lua_ov_8636, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_AncientTalic", ::D2Game::Monster::AI::d2lua_ov_8637, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_AncientMadawc", ::D2Game::Monster::AI::d2lua_ov_8638, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Ancient", ::D2Game::Monster::AI::d2lua_ov_8639, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.Unreferenced_005ef1e0", ::D2Game::Monster::AI::d2lua_ov_8640, "npn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_SetClearFlags", ::D2Game::Monster::AI::d2lua_ov_8641, "vpnn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.BaalThroneClearFunc", ::D2Game::Monster::AI::d2lua_ov_8642, "vwnp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_BaalThrone", ::D2Game::Monster::AI::d2lua_ov_8643, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_BaalThrone", ::D2Game::Monster::AI::d2lua_ov_8644, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.Baal.AI_Baal_IsPortalInRange", ::D2Game::Monster::AI::Baal::d2lua_ov_8645, "wpwwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BaalToStairs", ::D2Game::Monster::AI::d2lua_ov_8646, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BaalTaunt", ::D2Game::Monster::AI::d2lua_ov_8647, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BaalTentacle", ::D2Game::Monster::AI::d2lua_ov_8648, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BaalMinion", ::D2Game::Monster::AI::d2lua_ov_8649, "vpwp");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AI_PutridDefiler_FindHostCallback", ::D2Game::Monster::AI::d2lua_ov_8650, "wpwwn");
-D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_PutridDefiler", ::D2Game::Monster::AI::d2lua_ov_8651, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.HirelingFollowOwnerAction", ::D2Game::Monster::AI::d2lua_ov_8287, "npwwnnnn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Pet_ExecuteMovementBehavior", ::D2Game::Monster::AI::d2lua_ov_8288, "npwwnnnn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Pet_EvaluateMovementPriority", ::D2Game::Monster::AI::d2lua_ov_8289, "npwwwnpnn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Pet_ThinkCombatAndFollow", ::D2Game::Monster::AI::d2lua_ov_8290, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK4_PetThinkCastSkillAndFollow", ::D2Game::Monster::AI::d2lua_ov_8291, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_NecroPet", ::D2Game::Monster::AI::d2lua_ov_8292, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Hireling_SelectAndCastSkill", ::D2Game::Monster::AI::d2lua_ov_8293, "vpwnnwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.HirelingCombatThink", ::D2Game::Monster::AI::d2lua_ov_8294, "vpwnwwpp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.NihlathakMercAi_ClearInfernoState", ::D2Game::Monster::AI::d2lua_ov_8295, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Hireable", ::D2Game::Monster::AI::d2lua_ov_8296, "vpwp");
+D2LUA_OV_CHECK("D2Game.MONSTERAI_FlagIfDeadOrNull", ::D2Game::d2lua_ov_8297, "vwpn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Function0_AttachedCasterInit", ::D2Game::Monster::AI::d2lua_ov_8298, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Function1_SummonMaster", ::D2Game::Monster::AI::d2lua_ov_8299, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Griswold", ::D2Game::Monster::AI::d2lua_ov_8300, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_TryCastRateLimitedSkill", ::D2Game::Monster::AI::d2lua_ov_8301, "npwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialCountess", ::D2Game::Monster::AI::d2lua_ov_8302, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_GetRandomMonsterClassForLevel", ::D2Game::Monster::AI::d2lua_ov_8303, "bpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_GenericSpawner", ::D2Game::Monster::AI::d2lua_ov_8304, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_GenericSpawner", ::D2Game::Monster::AI::d2lua_ov_8305, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_BloodRaven", ::D2Game::Monster::AI::d2lua_ov_8306, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BloodRaven", ::D2Game::Monster::AI::d2lua_ov_8307, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_InitializeHomePosition", ::D2Game::Monster::AI::d2lua_ov_8308, "bpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_CheckReturnToHome", ::D2Game::Monster::AI::d2lua_ov_8309, "bpwpn");
+D2LUA_OV_CHECK("D2Game.Monster.AI._PlayerNpcInteraction", ::D2Game::Monster::AI::d2lua_ov_8310, "bpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_ExecuteAiCommands", ::D2Game::Monster::AI::d2lua_ov_8311, "bpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_WalkToStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8312, "bpwnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_WalkToStoredPositionSlow", ::D2Game::Monster::AI::d2lua_ov_8313, "bpwnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK4_MapAiHandler3_WalkToStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8314, "bpwnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_WalkToPositionAndFace", ::D2Game::Monster::AI::d2lua_ov_8315, "bpwnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK4_WalkToPositionAndFace_MonStatFlag9", ::D2Game::Monster::AI::d2lua_ov_8316, "bpwnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_ExecuteMapAiBehavior", ::D2Game::Monster::AI::d2lua_ov_8317, "bpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Npc", ::D2Game::Monster::AI::d2lua_ov_8318, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_TryDefaultIdleIfNoSub", ::D2Game::Monster::AI::d2lua_ov_8319, "npw");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_NpcStationary", ::D2Game::Monster::AI::d2lua_ov_8320, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_Towner", ::D2Game::Monster::AI::d2lua_ov_8321, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_JarJar", ::D2Game::Monster::AI::d2lua_ov_8322, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_QuestNpc_InitializeQuestPhase", ::D2Game::Monster::AI::d2lua_ov_8323, "npwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_NpcOutOfTown", ::D2Game::Monster::AI::d2lua_ov_8324, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_GoodNpcRanged", ::D2Game::Monster::AI::d2lua_ov_8325, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialHireNoOwner", ::D2Game::Monster::AI::d2lua_ov_8326, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.Unreferenced_005e7d30", ::D2Game::Monster::AI::d2lua_ov_8327, "nw");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_TownRogue", ::D2Game::Monster::AI::d2lua_ov_8328, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialTownRogue", ::D2Game::Monster::AI::d2lua_ov_8329, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Navi", ::D2Game::Monster::AI::d2lua_ov_8330, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Buffy", ::D2Game::Monster::AI::d2lua_ov_8331, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_MinionReset", ::D2Game::Monster::AI::d2lua_ov_8332, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialDimVision", ::D2Game::Monster::AI::d2lua_ov_8333, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn0_SpecialTerror", ::D2Game::Monster::AI::d2lua_ov_8334, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialTerror", ::D2Game::Monster::AI::d2lua_ov_8335, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_SpecialTaunt", ::D2Game::Monster::AI::d2lua_ov_8336, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.DiabloAi_ResetInfernoAndReattach", ::D2Game::Monster::AI::d2lua_ov_8337, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.CalculateRiskAncientsAndDiablo", ::D2Game::Monster::AI::d2lua_ov_8338, "npwwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Diablo_DecideAction", ::D2Game::Monster::AI::d2lua_ov_8339, "npwwnnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_IsTargetWithinBossRange", ::D2Game::Monster::AI::d2lua_ov_8340, "nww");
+D2LUA_OV_CHECK("D2Game.Monster.AI.SelectTarget", ::D2Game::Monster::AI::d2lua_ov_8341, "wpwpppp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Diablo", ::D2Game::Monster::AI::d2lua_ov_8342, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_BAAL_ChooseCombatAction", ::D2Game::Monster::AI::d2lua_ov_8343, "npwwnnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_SpawnSpecificMinions", ::D2Game::Monster::AI::d2lua_ov_8344, "vpw");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_UberDiablo", ::D2Game::Monster::AI::d2lua_ov_8345, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Vendor", ::D2Game::Monster::AI::d2lua_ov_8346, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Hydra", ::D2Game::Monster::AI::d2lua_ov_8347, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_TrappedSoul", ::D2Game::Monster::AI::d2lua_ov_8348, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_7TIllusion", ::D2Game::Monster::AI::d2lua_ov_8349, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DarkWanderer", ::D2Game::Monster::AI::d2lua_ov_8350, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_SentryTimerInit", ::D2Game::Monster::AI::d2lua_ov_8351, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Summon_CheckSkillCooldownTimer", ::D2Game::Monster::AI::d2lua_ov_8352, "npwpn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_AssassinSentry", ::D2Game::Monster::AI::d2lua_ov_8353, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_BladeCreeper", ::D2Game::Monster::AI::d2lua_ov_8354, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BladeCreeper", ::D2Game::Monster::AI::d2lua_ov_8355, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_InvisoPet", ::D2Game::Monster::AI::d2lua_ov_8356, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DeathSentry", ::D2Game::Monster::AI::d2lua_ov_8357, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CanSummonPetType", ::D2Game::Monster::AI::d2lua_ov_8358, "npwwn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_ValidateSkillConditions", ::D2Game::Monster::AI::d2lua_ov_8359, "npwwnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_ShouldCastSkill", ::D2Game::Monster::AI::d2lua_ov_8360, "npwwpnnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CalculateSkillAuraRange", ::D2Game::Monster::AI::d2lua_ov_8361, "nwwpp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_ShadowWarrior", ::D2Game::Monster::AI::d2lua_ov_8362, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_ShadowWarrior", ::D2Game::Monster::AI::d2lua_ov_8363, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CalcEffectiveSkillLevel", ::D2Game::Monster::AI::d2lua_ov_8364, "npwwnn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_ShadowMaster", ::D2Game::Monster::AI::d2lua_ov_8365, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_ShadowMasterNoInit", ::D2Game::Monster::AI::d2lua_ov_8366, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_IsValidResurrectionTarget", ::D2Game::Monster::AI::d2lua_ov_8367, "nww");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_ShadowMaster_ScanCallback", ::D2Game::Monster::AI::d2lua_ov_8368, "wpwwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_HasConflictingStateInGroup", ::D2Game::Monster::AI::d2lua_ov_8369, "nwn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_CastSkillOnTarget", ::D2Game::Monster::AI::d2lua_ov_8370, "npwwnnwnnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_ShadowMaster", ::D2Game::Monster::AI::d2lua_ov_8371, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_VineInit", ::D2Game::Monster::AI::d2lua_ov_8372, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Vines", ::D2Game::Monster::AI::d2lua_ov_8373, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_CycleOfLife", ::D2Game::Monster::AI::d2lua_ov_8374, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_Raven", ::D2Game::Monster::AI::d2lua_ov_8375, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.MONSTERAI_CommandWalkToUnitWithCombat", ::D2Game::Monster::AI::d2lua_ov_8376, "npwwnn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Raven", ::D2Game::Monster::AI::d2lua_ov_8377, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DruidWolf_SpiritWolf", ::D2Game::Monster::AI::d2lua_ov_8378, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DruidWolf_Fenris", ::D2Game::Monster::AI::d2lua_ov_8379, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DruidWolf", ::D2Game::Monster::AI::d2lua_ov_8380, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DruidBear", ::D2Game::Monster::AI::d2lua_ov_8381, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Totem", ::D2Game::Monster::AI::d2lua_ov_8382, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_SetStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8383, "vpnnn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_NpcBarb", ::D2Game::Monster::AI::d2lua_ov_8384, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_NpcBarb", ::D2Game::Monster::AI::d2lua_ov_8385, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Monster_FindDeadMonsterNearby", ::D2Game::Monster::AI::d2lua_ov_8386, "npw");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_CatapultSpotter", ::D2Game::Monster::AI::d2lua_ov_8387, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_DeathMauler", ::D2Game::Monster::AI::d2lua_ov_8388, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Wussie", ::D2Game::Monster::AI::d2lua_ov_8389, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_Nihlathak", ::D2Game::Monster::AI::d2lua_ov_8390, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Nihlathak", ::D2Game::Monster::AI::d2lua_ov_8391, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_AncientStatue", ::D2Game::Monster::AI::d2lua_ov_8392, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_SelectTarget_SameLevelFilter", ::D2Game::Monster::AI::d2lua_ov_8393, "nww");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_AncientKoric", ::D2Game::Monster::AI::d2lua_ov_8394, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_AncientTalic", ::D2Game::Monster::AI::d2lua_ov_8395, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_AncientMadawc", ::D2Game::Monster::AI::d2lua_ov_8396, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_Ancient", ::D2Game::Monster::AI::d2lua_ov_8397, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.Unreferenced_005ef1e0", ::D2Game::Monster::AI::d2lua_ov_8398, "npn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_SetClearFlags", ::D2Game::Monster::AI::d2lua_ov_8399, "vpnn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.BaalThroneClearFunc", ::D2Game::Monster::AI::d2lua_ov_8400, "vwnp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn0_BaalThrone", ::D2Game::Monster::AI::d2lua_ov_8401, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_Fn1_BaalThrone", ::D2Game::Monster::AI::d2lua_ov_8402, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.Baal.AI_Baal_IsPortalInRange", ::D2Game::Monster::AI::Baal::d2lua_ov_8403, "wpwwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BaalToStairs", ::D2Game::Monster::AI::d2lua_ov_8404, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BaalTaunt", ::D2Game::Monster::AI::d2lua_ov_8405, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BaalTentacle", ::D2Game::Monster::AI::d2lua_ov_8406, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_BaalMinion", ::D2Game::Monster::AI::d2lua_ov_8407, "vpwp");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AI_PutridDefiler_FindHostCallback", ::D2Game::Monster::AI::d2lua_ov_8408, "wpwwn");
+D2LUA_OV_CHECK("D2Game.Monster.AI.AITHINK_Fn1_PutridDefiler", ::D2Game::Monster::AI::d2lua_ov_8409, "vpwp");
 
 static const D2LuaOvEntry s_aEntries[] = {
-    D2LUA_OV(8494, "D2Game.Monster.AI.AI_Fn1_InvisoSpawner", ::D2Game::Monster::AI::d2lua_ov_8494, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8495, "D2Game.Monster.AI.AI_Fn1_MosquitoNest", ::D2Game::Monster::AI::d2lua_ov_8495, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8496, "D2Game.Monster.AI.AI_Fn0_BoneWall", ::D2Game::Monster::AI::d2lua_ov_8496, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8497, "D2Game.Monster.AI.AI_Fn1_BoneWall", ::D2Game::Monster::AI::d2lua_ov_8497, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8498, "D2Game.Monster.AI.MONSTERAI_FindAlliedMonsterToHeal", ::D2Game::Monster::AI::d2lua_ov_8498, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiAllyHealScanStrc"),
-    D2LUA_OV(8499, "D2Game.Monster.AI.AI_Fn1_HighPriest", ::D2Game::Monster::AI::d2lua_ov_8499, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8500, "D2Game.Monster.AI.AI_Fn1_DesertTurret", ::D2Game::Monster::AI::d2lua_ov_8500, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8501, "D2Game.Monster.AI.AI_Fn1_Megademon", ::D2Game::Monster::AI::d2lua_ov_8501, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8502, "D2Game.Monster.AI.AI_Fn1_ArcaneTower", ::D2Game::Monster::AI::d2lua_ov_8502, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8503, "D2Game.Monster.AI.AI_Fn1_PantherJavelin", ::D2Game::Monster::AI::d2lua_ov_8503, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8504, "D2Game.Monster.AI.AI_Fn1_FetishBlowgun", ::D2Game::Monster::AI::d2lua_ov_8504, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8505, "D2Game.Monster.AI.AI_Fn1_ReanimatedHorde", ::D2Game::Monster::AI::d2lua_ov_8505, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8506, "D2Game.Monster.AI.MONSTERAI_FindUnassignedImpInRange", ::D2Game::Monster::AI::d2lua_ov_8506, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiImpScanStrc"),
-    D2LUA_OV(8507, "D2Game.Monster.AI.MONSTERAI_UpdateClosestTarget", ::D2Game::Monster::AI::d2lua_ov_8507, 2, "vww", "D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8508, "D2Game.Monster.AI.AI_Fn1_SiegeTower", ::D2Game::Monster::AI::d2lua_ov_8508, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8509, "D2Game.Monster.AI.AI_Fn1_SiegeBeast", ::D2Game::Monster::AI::d2lua_ov_8509, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8510, "D2Game.Monster.AI.AI_Fn1_Minion", ::D2Game::Monster::AI::d2lua_ov_8510, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8511, "D2Game.Monster.AI.AI_Fn1_SuicideMinion", ::D2Game::Monster::AI::d2lua_ov_8511, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8512, "D2Game.Monster.AI.AI_Fn1_Succubus", ::D2Game::Monster::AI::d2lua_ov_8512, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8513, "D2Game.Monster.AI.AI_Fn1_SuccubusWitch", ::D2Game::Monster::AI::d2lua_ov_8513, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8514, "D2Game.Monster.AI.HirelingRandomMoveCheck", ::D2Game::Monster::AI::d2lua_ov_8514, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8515, "D2Game.Monster.AI.AI_Overseer_FindMinionCallback", ::D2Game::Monster::AI::d2lua_ov_8515, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiMinionHealScanStrc"),
-    D2LUA_OV(8516, "D2Game.Monster.AI.AI_Fn1_Overseer", ::D2Game::Monster::AI::d2lua_ov_8516, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8517, "D2Game.Monster.AI.AI_MinionSpawner_CountMinionsCallback", ::D2Game::Monster::AI::d2lua_ov_8517, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|int"),
-    D2LUA_OV(8518, "D2Game.Monster.AI.AITHINK_Fn1_MinionSpawner", ::D2Game::Monster::AI::d2lua_ov_8518, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8519, "D2Game.Monster.AI.AITHINK_Fn0_SpecialMounting", ::D2Game::Monster::AI::d2lua_ov_8519, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8520, "D2Game.Monster.AI.AITHINK_Fn1_SpecialMounting", ::D2Game::Monster::AI::d2lua_ov_8520, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8521, "D2Game.Monster.AI.AITHINK_Fn0_Imp", ::D2Game::Monster::AI::d2lua_ov_8521, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8522, "D2Game.Monster.AI.AITHINK_Fn1_Imp", ::D2Game::Monster::AI::d2lua_ov_8522, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8523, "D2Game.Monster.AI.AITHINK_Fn1_Catapult", ::D2Game::Monster::AI::d2lua_ov_8523, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8524, "D2Game.Monster.AI.AITHINK_Fn1_FrozenHorror", ::D2Game::Monster::AI::d2lua_ov_8524, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8525, "D2Game.Monster.AI.AITHINK_Fn1_BloodLord", ::D2Game::Monster::AI::d2lua_ov_8525, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8526, "D2Game.Monster.AI.AITHINK_Fn1_Spirit", ::D2Game::Monster::AI::d2lua_ov_8526, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8527, "D2Game.Monster.AI.AITHINK_Fn1_Smith", ::D2Game::Monster::AI::d2lua_ov_8527, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8252, "D2Game.Monster.AI.AI_Fn1_InvisoSpawner", ::D2Game::Monster::AI::d2lua_ov_8252, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8253, "D2Game.Monster.AI.AI_Fn1_MosquitoNest", ::D2Game::Monster::AI::d2lua_ov_8253, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8254, "D2Game.Monster.AI.AI_Fn0_BoneWall", ::D2Game::Monster::AI::d2lua_ov_8254, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8255, "D2Game.Monster.AI.AI_Fn1_BoneWall", ::D2Game::Monster::AI::d2lua_ov_8255, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8256, "D2Game.Monster.AI.MONSTERAI_FindAlliedMonsterToHeal", ::D2Game::Monster::AI::d2lua_ov_8256, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiAllyHealScanStrc"),
+    D2LUA_OV(8257, "D2Game.Monster.AI.AI_Fn1_HighPriest", ::D2Game::Monster::AI::d2lua_ov_8257, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8258, "D2Game.Monster.AI.AI_Fn1_DesertTurret", ::D2Game::Monster::AI::d2lua_ov_8258, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8259, "D2Game.Monster.AI.AI_Fn1_Megademon", ::D2Game::Monster::AI::d2lua_ov_8259, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8260, "D2Game.Monster.AI.AI_Fn1_ArcaneTower", ::D2Game::Monster::AI::d2lua_ov_8260, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8261, "D2Game.Monster.AI.AI_Fn1_PantherJavelin", ::D2Game::Monster::AI::d2lua_ov_8261, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8262, "D2Game.Monster.AI.AI_Fn1_FetishBlowgun", ::D2Game::Monster::AI::d2lua_ov_8262, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8263, "D2Game.Monster.AI.AI_Fn1_ReanimatedHorde", ::D2Game::Monster::AI::d2lua_ov_8263, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8264, "D2Game.Monster.AI.MONSTERAI_FindUnassignedImpInRange", ::D2Game::Monster::AI::d2lua_ov_8264, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiImpScanStrc"),
+    D2LUA_OV(8265, "D2Game.Monster.AI.MONSTERAI_UpdateClosestTarget", ::D2Game::Monster::AI::d2lua_ov_8265, 2, "vww", "D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8266, "D2Game.Monster.AI.AI_Fn1_SiegeTower", ::D2Game::Monster::AI::d2lua_ov_8266, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8267, "D2Game.Monster.AI.AI_Fn1_SiegeBeast", ::D2Game::Monster::AI::d2lua_ov_8267, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8268, "D2Game.Monster.AI.AI_Fn1_Minion", ::D2Game::Monster::AI::d2lua_ov_8268, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8269, "D2Game.Monster.AI.AI_Fn1_SuicideMinion", ::D2Game::Monster::AI::d2lua_ov_8269, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8270, "D2Game.Monster.AI.AI_Fn1_Succubus", ::D2Game::Monster::AI::d2lua_ov_8270, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8271, "D2Game.Monster.AI.AI_Fn1_SuccubusWitch", ::D2Game::Monster::AI::d2lua_ov_8271, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8272, "D2Game.Monster.AI.HirelingRandomMoveCheck", ::D2Game::Monster::AI::d2lua_ov_8272, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8273, "D2Game.Monster.AI.AI_Overseer_FindMinionCallback", ::D2Game::Monster::AI::d2lua_ov_8273, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiMinionHealScanStrc"),
+    D2LUA_OV(8274, "D2Game.Monster.AI.AI_Fn1_Overseer", ::D2Game::Monster::AI::d2lua_ov_8274, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8275, "D2Game.Monster.AI.AI_MinionSpawner_CountMinionsCallback", ::D2Game::Monster::AI::d2lua_ov_8275, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|int"),
+    D2LUA_OV(8276, "D2Game.Monster.AI.AITHINK_Fn1_MinionSpawner", ::D2Game::Monster::AI::d2lua_ov_8276, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8277, "D2Game.Monster.AI.AITHINK_Fn0_SpecialMounting", ::D2Game::Monster::AI::d2lua_ov_8277, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8278, "D2Game.Monster.AI.AITHINK_Fn1_SpecialMounting", ::D2Game::Monster::AI::d2lua_ov_8278, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8279, "D2Game.Monster.AI.AITHINK_Fn0_Imp", ::D2Game::Monster::AI::d2lua_ov_8279, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8280, "D2Game.Monster.AI.AITHINK_Fn1_Imp", ::D2Game::Monster::AI::d2lua_ov_8280, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8281, "D2Game.Monster.AI.AITHINK_Fn1_Catapult", ::D2Game::Monster::AI::d2lua_ov_8281, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8282, "D2Game.Monster.AI.AITHINK_Fn1_FrozenHorror", ::D2Game::Monster::AI::d2lua_ov_8282, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8283, "D2Game.Monster.AI.AITHINK_Fn1_BloodLord", ::D2Game::Monster::AI::d2lua_ov_8283, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8284, "D2Game.Monster.AI.AITHINK_Fn1_Spirit", ::D2Game::Monster::AI::d2lua_ov_8284, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8285, "D2Game.Monster.AI.AITHINK_Fn1_Smith", ::D2Game::Monster::AI::d2lua_ov_8285, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
 #if defined(_WIN32) && defined(D2_ARCH_X86)
-    D2LUA_OV(8528, "D2Game.Monster.AI.MONSTERAI_CheckAdjacentUnit", ::D2Game::Monster::AI::d2lua_ov_8528, 2, "vwp", "D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8286, "D2Game.Monster.AI.MONSTERAI_CheckAdjacentUnit", ::D2Game::Monster::AI::d2lua_ov_8286, 2, "vwp", "D2UnitStrc|D2UnitStrc"),
 #endif
-    D2LUA_OV(8529, "D2Game.Monster.AI.HirelingFollowOwnerAction", ::D2Game::Monster::AI::d2lua_ov_8529, 2, "npwwnnnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8530, "D2Game.Monster.AI.AI_Pet_ExecuteMovementBehavior", ::D2Game::Monster::AI::d2lua_ov_8530, 2, "npwwnnnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8531, "D2Game.Monster.AI.AI_Pet_EvaluateMovementPriority", ::D2Game::Monster::AI::d2lua_ov_8531, 2, "npwwwnpnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8532, "D2Game.Monster.AI.AI_Pet_ThinkCombatAndFollow", ::D2Game::Monster::AI::d2lua_ov_8532, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8533, "D2Game.Monster.AI.AITHINK4_PetThinkCastSkillAndFollow", ::D2Game::Monster::AI::d2lua_ov_8533, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8534, "D2Game.Monster.AI.AITHINK_Fn1_NecroPet", ::D2Game::Monster::AI::d2lua_ov_8534, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8535, "D2Game.Monster.AI.AI_Hireling_SelectAndCastSkill", ::D2Game::Monster::AI::d2lua_ov_8535, 2, "vpwnnwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2SeedStrc"),
-    D2LUA_OV(8536, "D2Game.Monster.AI.HirelingCombatThink", ::D2Game::Monster::AI::d2lua_ov_8536, 2, "vpwnwwpp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc|D2SeedStrc|D2AiParamStrc"),
-    D2LUA_OV(8537, "D2Game.Monster.AI.NihlathakMercAi_ClearInfernoState", ::D2Game::Monster::AI::d2lua_ov_8537, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8538, "D2Game.Monster.AI.AITHINK_Fn1_Hireable", ::D2Game::Monster::AI::d2lua_ov_8538, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8539, "D2Game.MONSTERAI_FlagIfDeadOrNull", ::D2Game::d2lua_ov_8539, 2, "vwpn", "D2UnitStrc|uint32_t"),
-    D2LUA_OV(8540, "D2Game.Monster.AI.AI_Function0_AttachedCasterInit", ::D2Game::Monster::AI::d2lua_ov_8540, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8541, "D2Game.Monster.AI.AI_Function1_SummonMaster", ::D2Game::Monster::AI::d2lua_ov_8541, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8542, "D2Game.Monster.AI.AITHINK_Fn1_Griswold", ::D2Game::Monster::AI::d2lua_ov_8542, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8543, "D2Game.Monster.AI.AI_Monster_TryCastRateLimitedSkill", ::D2Game::Monster::AI::d2lua_ov_8543, 2, "npwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8544, "D2Game.Monster.AI.AITHINK_Fn1_SpecialCountess", ::D2Game::Monster::AI::d2lua_ov_8544, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8545, "D2Game.Monster.AI.AI_GetRandomMonsterClassForLevel", ::D2Game::Monster::AI::d2lua_ov_8545, 2, "bpwp", "SGAMEDATA|D2UnitStrc|int"),
-    D2LUA_OV(8546, "D2Game.Monster.AI.AITHINK_Fn0_GenericSpawner", ::D2Game::Monster::AI::d2lua_ov_8546, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8547, "D2Game.Monster.AI.AI_Fn1_GenericSpawner", ::D2Game::Monster::AI::d2lua_ov_8547, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8548, "D2Game.Monster.AI.AITHINK_Fn0_BloodRaven", ::D2Game::Monster::AI::d2lua_ov_8548, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8549, "D2Game.Monster.AI.AITHINK_Fn1_BloodRaven", ::D2Game::Monster::AI::d2lua_ov_8549, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8550, "D2Game.Monster.AI.AI_Monster_InitializeHomePosition", ::D2Game::Monster::AI::d2lua_ov_8550, 2, "bpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8551, "D2Game.Monster.AI.AI_Monster_CheckReturnToHome", ::D2Game::Monster::AI::d2lua_ov_8551, 2, "bpwpn", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8552, "D2Game.Monster.AI._PlayerNpcInteraction", ::D2Game::Monster::AI::d2lua_ov_8552, 2, "bpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8553, "D2Game.Monster.AI.AI_Monster_ExecuteAiCommands", ::D2Game::Monster::AI::d2lua_ov_8553, 2, "bpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8554, "D2Game.Monster.AI.AI_Monster_WalkToStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8554, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
-    D2LUA_OV(8555, "D2Game.Monster.AI.AI_Monster_WalkToStoredPositionSlow", ::D2Game::Monster::AI::d2lua_ov_8555, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
-    D2LUA_OV(8556, "D2Game.Monster.AI.AITHINK4_MapAiHandler3_WalkToStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8556, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
-    D2LUA_OV(8557, "D2Game.Monster.AI.AI_Monster_WalkToPositionAndFace", ::D2Game::Monster::AI::d2lua_ov_8557, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
-    D2LUA_OV(8558, "D2Game.Monster.AI.AITHINK4_WalkToPositionAndFace_MonStatFlag9", ::D2Game::Monster::AI::d2lua_ov_8558, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
-    D2LUA_OV(8559, "D2Game.Monster.AI.AI_Monster_ExecuteMapAiBehavior", ::D2Game::Monster::AI::d2lua_ov_8559, 2, "bpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8560, "D2Game.Monster.AI.AI_Fn1_Npc", ::D2Game::Monster::AI::d2lua_ov_8560, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8561, "D2Game.Monster.AI.AI_Monster_TryDefaultIdleIfNoSub", ::D2Game::Monster::AI::d2lua_ov_8561, 2, "npw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8562, "D2Game.Monster.AI.AITHINK_Fn1_NpcStationary", ::D2Game::Monster::AI::d2lua_ov_8562, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8563, "D2Game.Monster.AI.AI_Fn1_Towner", ::D2Game::Monster::AI::d2lua_ov_8563, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8564, "D2Game.Monster.AI.AITHINK_Fn1_JarJar", ::D2Game::Monster::AI::d2lua_ov_8564, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8565, "D2Game.Monster.AI.AI_QuestNpc_InitializeQuestPhase", ::D2Game::Monster::AI::d2lua_ov_8565, 2, "npwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8566, "D2Game.Monster.AI.AITHINK_Fn1_NpcOutOfTown", ::D2Game::Monster::AI::d2lua_ov_8566, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8567, "D2Game.Monster.AI.AITHINK_Fn1_GoodNpcRanged", ::D2Game::Monster::AI::d2lua_ov_8567, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8568, "D2Game.Monster.AI.AITHINK_Fn1_SpecialHireNoOwner", ::D2Game::Monster::AI::d2lua_ov_8568, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8569, "D2Game.Monster.AI.Unreferenced_005e7d30", ::D2Game::Monster::AI::d2lua_ov_8569, 2, "nw", "D2UnitStrc"),
-    D2LUA_OV(8570, "D2Game.Monster.AI.AITHINK_Fn1_TownRogue", ::D2Game::Monster::AI::d2lua_ov_8570, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8571, "D2Game.Monster.AI.AITHINK_Fn1_SpecialTownRogue", ::D2Game::Monster::AI::d2lua_ov_8571, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8572, "D2Game.Monster.AI.AITHINK_Fn1_Navi", ::D2Game::Monster::AI::d2lua_ov_8572, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8573, "D2Game.Monster.AI.AITHINK_Fn1_Buffy", ::D2Game::Monster::AI::d2lua_ov_8573, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8574, "D2Game.Monster.AI.AITHINK_Fn1_MinionReset", ::D2Game::Monster::AI::d2lua_ov_8574, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8575, "D2Game.Monster.AI.AITHINK_Fn1_SpecialDimVision", ::D2Game::Monster::AI::d2lua_ov_8575, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8576, "D2Game.Monster.AI.AI_Fn0_SpecialTerror", ::D2Game::Monster::AI::d2lua_ov_8576, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8577, "D2Game.Monster.AI.AITHINK_Fn1_SpecialTerror", ::D2Game::Monster::AI::d2lua_ov_8577, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8578, "D2Game.Monster.AI.AITHINK_Fn1_SpecialTaunt", ::D2Game::Monster::AI::d2lua_ov_8578, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8579, "D2Game.Monster.AI.DiabloAi_ResetInfernoAndReattach", ::D2Game::Monster::AI::d2lua_ov_8579, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8580, "D2Game.Monster.AI.CalculateRiskAncientsAndDiablo", ::D2Game::Monster::AI::d2lua_ov_8580, 2, "npwwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2MonsterAiCmdStrc"),
-    D2LUA_OV(8581, "D2Game.Monster.AI.AI_Diablo_DecideAction", ::D2Game::Monster::AI::d2lua_ov_8581, 2, "npwwnnp", "D2AiGeneralStrc|D2UnitStrc|D2UnitStrc|D2MonsterAiCmdStrc"),
-    D2LUA_OV(8582, "D2Game.Monster.AI.AI_IsTargetWithinBossRange", ::D2Game::Monster::AI::d2lua_ov_8582, 2, "nww", "D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8583, "D2Game.Monster.AI.SelectTarget", ::D2Game::Monster::AI::d2lua_ov_8583, 2, "wpwpppp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|int|int|D2MonsterAiCmdStrc|fpAiTargetPredicate"),
-    D2LUA_OV(8584, "D2Game.Monster.AI.AITHINK_Fn1_Diablo", ::D2Game::Monster::AI::d2lua_ov_8584, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8585, "D2Game.Monster.AI.AI_BAAL_ChooseCombatAction", ::D2Game::Monster::AI::d2lua_ov_8585, 2, "npwwnnp", "D2AiGeneralStrc|D2UnitStrc|D2UnitStrc|D2MonsterAiCmdStrc"),
-    D2LUA_OV(8586, "D2Game.Monster.AI.MONSTERAI_SpawnSpecificMinions", ::D2Game::Monster::AI::d2lua_ov_8586, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8587, "D2Game.Monster.AI.AITHINK_Fn1_UberDiablo", ::D2Game::Monster::AI::d2lua_ov_8587, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8588, "D2Game.Monster.AI.AITHINK_Fn1_Vendor", ::D2Game::Monster::AI::d2lua_ov_8588, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8589, "D2Game.Monster.AI.AITHINK_Fn1_Hydra", ::D2Game::Monster::AI::d2lua_ov_8589, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8590, "D2Game.Monster.AI.AITHINK_Fn1_TrappedSoul", ::D2Game::Monster::AI::d2lua_ov_8590, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8591, "D2Game.Monster.AI.AITHINK_Fn1_7TIllusion", ::D2Game::Monster::AI::d2lua_ov_8591, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8592, "D2Game.Monster.AI.AITHINK_Fn1_DarkWanderer", ::D2Game::Monster::AI::d2lua_ov_8592, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8593, "D2Game.Monster.AI.AITHINK_Fn0_SentryTimerInit", ::D2Game::Monster::AI::d2lua_ov_8593, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8594, "D2Game.Monster.AI.AI_Summon_CheckSkillCooldownTimer", ::D2Game::Monster::AI::d2lua_ov_8594, 2, "npwpn", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8595, "D2Game.Monster.AI.AITHINK_Fn1_AssassinSentry", ::D2Game::Monster::AI::d2lua_ov_8595, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8596, "D2Game.Monster.AI.AITHINK_Fn0_BladeCreeper", ::D2Game::Monster::AI::d2lua_ov_8596, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8597, "D2Game.Monster.AI.AITHINK_Fn1_BladeCreeper", ::D2Game::Monster::AI::d2lua_ov_8597, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8598, "D2Game.Monster.AI.AITHINK_Fn1_InvisoPet", ::D2Game::Monster::AI::d2lua_ov_8598, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8599, "D2Game.Monster.AI.AITHINK_Fn1_DeathSentry", ::D2Game::Monster::AI::d2lua_ov_8599, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8600, "D2Game.Monster.AI.MONSTERAI_CanSummonPetType", ::D2Game::Monster::AI::d2lua_ov_8600, 2, "npwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8601, "D2Game.Monster.AI.MONSTERAI_ValidateSkillConditions", ::D2Game::Monster::AI::d2lua_ov_8601, 2, "npwwnp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8602, "D2Game.Monster.AI.MONSTERAI_ShouldCastSkill", ::D2Game::Monster::AI::d2lua_ov_8602, 2, "npwwpnnp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2SkillStrc|D2AiParamStrc"),
-    D2LUA_OV(8603, "D2Game.Monster.AI.MONSTERAI_CalculateSkillAuraRange", ::D2Game::Monster::AI::d2lua_ov_8603, 2, "nwwpp", "D2UnitStrc|D2UnitStrc|D2SkillStrc|D2AiParamStrc"),
-    D2LUA_OV(8604, "D2Game.Monster.AI.AITHINK_Fn0_ShadowWarrior", ::D2Game::Monster::AI::d2lua_ov_8604, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8605, "D2Game.Monster.AI.AITHINK_Fn1_ShadowWarrior", ::D2Game::Monster::AI::d2lua_ov_8605, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8606, "D2Game.Monster.AI.MONSTERAI_CalcEffectiveSkillLevel", ::D2Game::Monster::AI::d2lua_ov_8606, 2, "npwwnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8607, "D2Game.Monster.AI.AITHINK_Fn0_ShadowMaster", ::D2Game::Monster::AI::d2lua_ov_8607, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8608, "D2Game.Monster.AI.AITHINK_Fn0_ShadowMasterNoInit", ::D2Game::Monster::AI::d2lua_ov_8608, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8609, "D2Game.Monster.AI.MONSTERAI_IsValidResurrectionTarget", ::D2Game::Monster::AI::d2lua_ov_8609, 2, "nww", "D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8610, "D2Game.Monster.AI.AI_ShadowMaster_ScanCallback", ::D2Game::Monster::AI::d2lua_ov_8610, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiShadowMasterScanStrc"),
-    D2LUA_OV(8611, "D2Game.Monster.AI.MONSTERAI_HasConflictingStateInGroup", ::D2Game::Monster::AI::d2lua_ov_8611, 2, "nwn", "D2UnitStrc"),
-    D2LUA_OV(8612, "D2Game.Monster.AI.AI_Monster_CastSkillOnTarget", ::D2Game::Monster::AI::d2lua_ov_8612, 2, "npwwnnwnnp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8613, "D2Game.Monster.AI.AITHINK_Fn1_ShadowMaster", ::D2Game::Monster::AI::d2lua_ov_8613, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8614, "D2Game.Monster.AI.AITHINK_Fn0_VineInit", ::D2Game::Monster::AI::d2lua_ov_8614, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8615, "D2Game.Monster.AI.AITHINK_Fn1_Vines", ::D2Game::Monster::AI::d2lua_ov_8615, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8616, "D2Game.Monster.AI.AITHINK_Fn1_CycleOfLife", ::D2Game::Monster::AI::d2lua_ov_8616, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8617, "D2Game.Monster.AI.AITHINK_Fn0_Raven", ::D2Game::Monster::AI::d2lua_ov_8617, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8618, "D2Game.Monster.AI.MONSTERAI_CommandWalkToUnitWithCombat", ::D2Game::Monster::AI::d2lua_ov_8618, 2, "npwwnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8619, "D2Game.Monster.AI.AITHINK_Fn1_Raven", ::D2Game::Monster::AI::d2lua_ov_8619, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8620, "D2Game.Monster.AI.AITHINK_Fn1_DruidWolf_SpiritWolf", ::D2Game::Monster::AI::d2lua_ov_8620, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8621, "D2Game.Monster.AI.AITHINK_Fn1_DruidWolf_Fenris", ::D2Game::Monster::AI::d2lua_ov_8621, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8622, "D2Game.Monster.AI.AITHINK_Fn1_DruidWolf", ::D2Game::Monster::AI::d2lua_ov_8622, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8623, "D2Game.Monster.AI.AITHINK_Fn1_DruidBear", ::D2Game::Monster::AI::d2lua_ov_8623, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8624, "D2Game.Monster.AI.AITHINK_Fn1_Totem", ::D2Game::Monster::AI::d2lua_ov_8624, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8625, "D2Game.Monster.AI.AI_SetStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8625, 2, "vpnnn", "D2AiParamStrc"),
-    D2LUA_OV(8626, "D2Game.Monster.AI.AITHINK_Fn0_NpcBarb", ::D2Game::Monster::AI::d2lua_ov_8626, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8627, "D2Game.Monster.AI.AITHINK_Fn1_NpcBarb", ::D2Game::Monster::AI::d2lua_ov_8627, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8628, "D2Game.Monster.AI.AI_Monster_FindDeadMonsterNearby", ::D2Game::Monster::AI::d2lua_ov_8628, 2, "npw", "SGAMEDATA|D2UnitStrc"),
-    D2LUA_OV(8629, "D2Game.Monster.AI.AITHINK_Fn1_CatapultSpotter", ::D2Game::Monster::AI::d2lua_ov_8629, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8630, "D2Game.Monster.AI.AITHINK_Fn1_DeathMauler", ::D2Game::Monster::AI::d2lua_ov_8630, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8631, "D2Game.Monster.AI.AITHINK_Fn1_Wussie", ::D2Game::Monster::AI::d2lua_ov_8631, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8632, "D2Game.Monster.AI.AITHINK_Fn0_Nihlathak", ::D2Game::Monster::AI::d2lua_ov_8632, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8633, "D2Game.Monster.AI.AITHINK_Fn1_Nihlathak", ::D2Game::Monster::AI::d2lua_ov_8633, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8634, "D2Game.Monster.AI.AITHINK_Fn1_AncientStatue", ::D2Game::Monster::AI::d2lua_ov_8634, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8635, "D2Game.Monster.AI.AI_SelectTarget_SameLevelFilter", ::D2Game::Monster::AI::d2lua_ov_8635, 2, "nww", "D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8636, "D2Game.Monster.AI.AITHINK_AncientKoric", ::D2Game::Monster::AI::d2lua_ov_8636, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8637, "D2Game.Monster.AI.AITHINK_AncientTalic", ::D2Game::Monster::AI::d2lua_ov_8637, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8638, "D2Game.Monster.AI.AITHINK_AncientMadawc", ::D2Game::Monster::AI::d2lua_ov_8638, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8639, "D2Game.Monster.AI.AITHINK_Fn1_Ancient", ::D2Game::Monster::AI::d2lua_ov_8639, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8640, "D2Game.Monster.AI.Unreferenced_005ef1e0", ::D2Game::Monster::AI::d2lua_ov_8640, 2, "npn", "uint8_t"),
-    D2LUA_OV(8641, "D2Game.Monster.AI.AI_SetClearFlags", ::D2Game::Monster::AI::d2lua_ov_8641, 2, "vpnn", "D2AiParamStrc"),
-    D2LUA_OV(8642, "D2Game.Monster.AI.BaalThroneClearFunc", ::D2Game::Monster::AI::d2lua_ov_8642, 2, "vwnp", "D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8643, "D2Game.Monster.AI.AITHINK_Fn0_BaalThrone", ::D2Game::Monster::AI::d2lua_ov_8643, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8644, "D2Game.Monster.AI.AI_Fn1_BaalThrone", ::D2Game::Monster::AI::d2lua_ov_8644, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8645, "D2Game.Monster.AI.Baal.AI_Baal_IsPortalInRange", ::D2Game::Monster::AI::Baal::d2lua_ov_8645, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2MonsterAiParameterStruct"),
-    D2LUA_OV(8646, "D2Game.Monster.AI.AITHINK_Fn1_BaalToStairs", ::D2Game::Monster::AI::d2lua_ov_8646, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8647, "D2Game.Monster.AI.AITHINK_Fn1_BaalTaunt", ::D2Game::Monster::AI::d2lua_ov_8647, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8648, "D2Game.Monster.AI.AITHINK_Fn1_BaalTentacle", ::D2Game::Monster::AI::d2lua_ov_8648, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8649, "D2Game.Monster.AI.AITHINK_Fn1_BaalMinion", ::D2Game::Monster::AI::d2lua_ov_8649, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
-    D2LUA_OV(8650, "D2Game.Monster.AI.AI_PutridDefiler_FindHostCallback", ::D2Game::Monster::AI::d2lua_ov_8650, 2, "wpwwn", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc"),
-    D2LUA_OV(8651, "D2Game.Monster.AI.AITHINK_Fn1_PutridDefiler", ::D2Game::Monster::AI::d2lua_ov_8651, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8287, "D2Game.Monster.AI.HirelingFollowOwnerAction", ::D2Game::Monster::AI::d2lua_ov_8287, 2, "npwwnnnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8288, "D2Game.Monster.AI.AI_Pet_ExecuteMovementBehavior", ::D2Game::Monster::AI::d2lua_ov_8288, 2, "npwwnnnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8289, "D2Game.Monster.AI.AI_Pet_EvaluateMovementPriority", ::D2Game::Monster::AI::d2lua_ov_8289, 2, "npwwwnpnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8290, "D2Game.Monster.AI.AI_Pet_ThinkCombatAndFollow", ::D2Game::Monster::AI::d2lua_ov_8290, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8291, "D2Game.Monster.AI.AITHINK4_PetThinkCastSkillAndFollow", ::D2Game::Monster::AI::d2lua_ov_8291, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8292, "D2Game.Monster.AI.AITHINK_Fn1_NecroPet", ::D2Game::Monster::AI::d2lua_ov_8292, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8293, "D2Game.Monster.AI.AI_Hireling_SelectAndCastSkill", ::D2Game::Monster::AI::d2lua_ov_8293, 2, "vpwnnwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2SeedStrc"),
+    D2LUA_OV(8294, "D2Game.Monster.AI.HirelingCombatThink", ::D2Game::Monster::AI::d2lua_ov_8294, 2, "vpwnwwpp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc|D2SeedStrc|D2AiParamStrc"),
+    D2LUA_OV(8295, "D2Game.Monster.AI.NihlathakMercAi_ClearInfernoState", ::D2Game::Monster::AI::d2lua_ov_8295, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8296, "D2Game.Monster.AI.AITHINK_Fn1_Hireable", ::D2Game::Monster::AI::d2lua_ov_8296, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8297, "D2Game.MONSTERAI_FlagIfDeadOrNull", ::D2Game::d2lua_ov_8297, 2, "vwpn", "D2UnitStrc|uint32_t"),
+    D2LUA_OV(8298, "D2Game.Monster.AI.AI_Function0_AttachedCasterInit", ::D2Game::Monster::AI::d2lua_ov_8298, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8299, "D2Game.Monster.AI.AI_Function1_SummonMaster", ::D2Game::Monster::AI::d2lua_ov_8299, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8300, "D2Game.Monster.AI.AITHINK_Fn1_Griswold", ::D2Game::Monster::AI::d2lua_ov_8300, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8301, "D2Game.Monster.AI.AI_Monster_TryCastRateLimitedSkill", ::D2Game::Monster::AI::d2lua_ov_8301, 2, "npwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8302, "D2Game.Monster.AI.AITHINK_Fn1_SpecialCountess", ::D2Game::Monster::AI::d2lua_ov_8302, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8303, "D2Game.Monster.AI.AI_GetRandomMonsterClassForLevel", ::D2Game::Monster::AI::d2lua_ov_8303, 2, "bpwp", "SGAMEDATA|D2UnitStrc|int"),
+    D2LUA_OV(8304, "D2Game.Monster.AI.AITHINK_Fn0_GenericSpawner", ::D2Game::Monster::AI::d2lua_ov_8304, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8305, "D2Game.Monster.AI.AI_Fn1_GenericSpawner", ::D2Game::Monster::AI::d2lua_ov_8305, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8306, "D2Game.Monster.AI.AITHINK_Fn0_BloodRaven", ::D2Game::Monster::AI::d2lua_ov_8306, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8307, "D2Game.Monster.AI.AITHINK_Fn1_BloodRaven", ::D2Game::Monster::AI::d2lua_ov_8307, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8308, "D2Game.Monster.AI.AI_Monster_InitializeHomePosition", ::D2Game::Monster::AI::d2lua_ov_8308, 2, "bpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8309, "D2Game.Monster.AI.AI_Monster_CheckReturnToHome", ::D2Game::Monster::AI::d2lua_ov_8309, 2, "bpwpn", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8310, "D2Game.Monster.AI._PlayerNpcInteraction", ::D2Game::Monster::AI::d2lua_ov_8310, 2, "bpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8311, "D2Game.Monster.AI.AI_Monster_ExecuteAiCommands", ::D2Game::Monster::AI::d2lua_ov_8311, 2, "bpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8312, "D2Game.Monster.AI.AI_Monster_WalkToStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8312, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
+    D2LUA_OV(8313, "D2Game.Monster.AI.AI_Monster_WalkToStoredPositionSlow", ::D2Game::Monster::AI::d2lua_ov_8313, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
+    D2LUA_OV(8314, "D2Game.Monster.AI.AITHINK4_MapAiHandler3_WalkToStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8314, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
+    D2LUA_OV(8315, "D2Game.Monster.AI.AI_Monster_WalkToPositionAndFace", ::D2Game::Monster::AI::d2lua_ov_8315, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
+    D2LUA_OV(8316, "D2Game.Monster.AI.AITHINK4_WalkToPositionAndFace_MonStatFlag9", ::D2Game::Monster::AI::d2lua_ov_8316, 2, "bpwnp", "SGAMEDATA|D2UnitStrc|D2PathPosStrc"),
+    D2LUA_OV(8317, "D2Game.Monster.AI.AI_Monster_ExecuteMapAiBehavior", ::D2Game::Monster::AI::d2lua_ov_8317, 2, "bpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8318, "D2Game.Monster.AI.AI_Fn1_Npc", ::D2Game::Monster::AI::d2lua_ov_8318, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8319, "D2Game.Monster.AI.AI_Monster_TryDefaultIdleIfNoSub", ::D2Game::Monster::AI::d2lua_ov_8319, 2, "npw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(8320, "D2Game.Monster.AI.AITHINK_Fn1_NpcStationary", ::D2Game::Monster::AI::d2lua_ov_8320, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8321, "D2Game.Monster.AI.AI_Fn1_Towner", ::D2Game::Monster::AI::d2lua_ov_8321, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8322, "D2Game.Monster.AI.AITHINK_Fn1_JarJar", ::D2Game::Monster::AI::d2lua_ov_8322, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8323, "D2Game.Monster.AI.AI_QuestNpc_InitializeQuestPhase", ::D2Game::Monster::AI::d2lua_ov_8323, 2, "npwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8324, "D2Game.Monster.AI.AITHINK_Fn1_NpcOutOfTown", ::D2Game::Monster::AI::d2lua_ov_8324, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8325, "D2Game.Monster.AI.AITHINK_Fn1_GoodNpcRanged", ::D2Game::Monster::AI::d2lua_ov_8325, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8326, "D2Game.Monster.AI.AITHINK_Fn1_SpecialHireNoOwner", ::D2Game::Monster::AI::d2lua_ov_8326, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8327, "D2Game.Monster.AI.Unreferenced_005e7d30", ::D2Game::Monster::AI::d2lua_ov_8327, 2, "nw", "D2UnitStrc"),
+    D2LUA_OV(8328, "D2Game.Monster.AI.AITHINK_Fn1_TownRogue", ::D2Game::Monster::AI::d2lua_ov_8328, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8329, "D2Game.Monster.AI.AITHINK_Fn1_SpecialTownRogue", ::D2Game::Monster::AI::d2lua_ov_8329, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8330, "D2Game.Monster.AI.AITHINK_Fn1_Navi", ::D2Game::Monster::AI::d2lua_ov_8330, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8331, "D2Game.Monster.AI.AITHINK_Fn1_Buffy", ::D2Game::Monster::AI::d2lua_ov_8331, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8332, "D2Game.Monster.AI.AITHINK_Fn1_MinionReset", ::D2Game::Monster::AI::d2lua_ov_8332, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8333, "D2Game.Monster.AI.AITHINK_Fn1_SpecialDimVision", ::D2Game::Monster::AI::d2lua_ov_8333, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8334, "D2Game.Monster.AI.AI_Fn0_SpecialTerror", ::D2Game::Monster::AI::d2lua_ov_8334, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8335, "D2Game.Monster.AI.AITHINK_Fn1_SpecialTerror", ::D2Game::Monster::AI::d2lua_ov_8335, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8336, "D2Game.Monster.AI.AITHINK_Fn1_SpecialTaunt", ::D2Game::Monster::AI::d2lua_ov_8336, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8337, "D2Game.Monster.AI.DiabloAi_ResetInfernoAndReattach", ::D2Game::Monster::AI::d2lua_ov_8337, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8338, "D2Game.Monster.AI.CalculateRiskAncientsAndDiablo", ::D2Game::Monster::AI::d2lua_ov_8338, 2, "npwwp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2MonsterAiCmdStrc"),
+    D2LUA_OV(8339, "D2Game.Monster.AI.AI_Diablo_DecideAction", ::D2Game::Monster::AI::d2lua_ov_8339, 2, "npwwnnp", "D2AiGeneralStrc|D2UnitStrc|D2UnitStrc|D2MonsterAiCmdStrc"),
+    D2LUA_OV(8340, "D2Game.Monster.AI.AI_IsTargetWithinBossRange", ::D2Game::Monster::AI::d2lua_ov_8340, 2, "nww", "D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8341, "D2Game.Monster.AI.SelectTarget", ::D2Game::Monster::AI::d2lua_ov_8341, 2, "wpwpppp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|int|int|D2MonsterAiCmdStrc|fpAiTargetPredicate"),
+    D2LUA_OV(8342, "D2Game.Monster.AI.AITHINK_Fn1_Diablo", ::D2Game::Monster::AI::d2lua_ov_8342, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8343, "D2Game.Monster.AI.AI_BAAL_ChooseCombatAction", ::D2Game::Monster::AI::d2lua_ov_8343, 2, "npwwnnp", "D2AiGeneralStrc|D2UnitStrc|D2UnitStrc|D2MonsterAiCmdStrc"),
+    D2LUA_OV(8344, "D2Game.Monster.AI.MONSTERAI_SpawnSpecificMinions", ::D2Game::Monster::AI::d2lua_ov_8344, 2, "vpw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(8345, "D2Game.Monster.AI.AITHINK_Fn1_UberDiablo", ::D2Game::Monster::AI::d2lua_ov_8345, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8346, "D2Game.Monster.AI.AITHINK_Fn1_Vendor", ::D2Game::Monster::AI::d2lua_ov_8346, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8347, "D2Game.Monster.AI.AITHINK_Fn1_Hydra", ::D2Game::Monster::AI::d2lua_ov_8347, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8348, "D2Game.Monster.AI.AITHINK_Fn1_TrappedSoul", ::D2Game::Monster::AI::d2lua_ov_8348, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8349, "D2Game.Monster.AI.AITHINK_Fn1_7TIllusion", ::D2Game::Monster::AI::d2lua_ov_8349, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8350, "D2Game.Monster.AI.AITHINK_Fn1_DarkWanderer", ::D2Game::Monster::AI::d2lua_ov_8350, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8351, "D2Game.Monster.AI.AITHINK_Fn0_SentryTimerInit", ::D2Game::Monster::AI::d2lua_ov_8351, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8352, "D2Game.Monster.AI.AI_Summon_CheckSkillCooldownTimer", ::D2Game::Monster::AI::d2lua_ov_8352, 2, "npwpn", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8353, "D2Game.Monster.AI.AITHINK_Fn1_AssassinSentry", ::D2Game::Monster::AI::d2lua_ov_8353, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8354, "D2Game.Monster.AI.AITHINK_Fn0_BladeCreeper", ::D2Game::Monster::AI::d2lua_ov_8354, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8355, "D2Game.Monster.AI.AITHINK_Fn1_BladeCreeper", ::D2Game::Monster::AI::d2lua_ov_8355, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8356, "D2Game.Monster.AI.AITHINK_Fn1_InvisoPet", ::D2Game::Monster::AI::d2lua_ov_8356, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8357, "D2Game.Monster.AI.AITHINK_Fn1_DeathSentry", ::D2Game::Monster::AI::d2lua_ov_8357, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8358, "D2Game.Monster.AI.MONSTERAI_CanSummonPetType", ::D2Game::Monster::AI::d2lua_ov_8358, 2, "npwwn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8359, "D2Game.Monster.AI.MONSTERAI_ValidateSkillConditions", ::D2Game::Monster::AI::d2lua_ov_8359, 2, "npwwnp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8360, "D2Game.Monster.AI.MONSTERAI_ShouldCastSkill", ::D2Game::Monster::AI::d2lua_ov_8360, 2, "npwwpnnp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2SkillStrc|D2AiParamStrc"),
+    D2LUA_OV(8361, "D2Game.Monster.AI.MONSTERAI_CalculateSkillAuraRange", ::D2Game::Monster::AI::d2lua_ov_8361, 2, "nwwpp", "D2UnitStrc|D2UnitStrc|D2SkillStrc|D2AiParamStrc"),
+    D2LUA_OV(8362, "D2Game.Monster.AI.AITHINK_Fn0_ShadowWarrior", ::D2Game::Monster::AI::d2lua_ov_8362, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8363, "D2Game.Monster.AI.AITHINK_Fn1_ShadowWarrior", ::D2Game::Monster::AI::d2lua_ov_8363, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8364, "D2Game.Monster.AI.MONSTERAI_CalcEffectiveSkillLevel", ::D2Game::Monster::AI::d2lua_ov_8364, 2, "npwwnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8365, "D2Game.Monster.AI.AITHINK_Fn0_ShadowMaster", ::D2Game::Monster::AI::d2lua_ov_8365, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8366, "D2Game.Monster.AI.AITHINK_Fn0_ShadowMasterNoInit", ::D2Game::Monster::AI::d2lua_ov_8366, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8367, "D2Game.Monster.AI.MONSTERAI_IsValidResurrectionTarget", ::D2Game::Monster::AI::d2lua_ov_8367, 2, "nww", "D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8368, "D2Game.Monster.AI.AI_ShadowMaster_ScanCallback", ::D2Game::Monster::AI::d2lua_ov_8368, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2AiShadowMasterScanStrc"),
+    D2LUA_OV(8369, "D2Game.Monster.AI.MONSTERAI_HasConflictingStateInGroup", ::D2Game::Monster::AI::d2lua_ov_8369, 2, "nwn", "D2UnitStrc"),
+    D2LUA_OV(8370, "D2Game.Monster.AI.AI_Monster_CastSkillOnTarget", ::D2Game::Monster::AI::d2lua_ov_8370, 2, "npwwnnwnnp", "SGAMEDATA|D2UnitStrc|D2UnitStrc|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8371, "D2Game.Monster.AI.AITHINK_Fn1_ShadowMaster", ::D2Game::Monster::AI::d2lua_ov_8371, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8372, "D2Game.Monster.AI.AITHINK_Fn0_VineInit", ::D2Game::Monster::AI::d2lua_ov_8372, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8373, "D2Game.Monster.AI.AITHINK_Fn1_Vines", ::D2Game::Monster::AI::d2lua_ov_8373, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8374, "D2Game.Monster.AI.AITHINK_Fn1_CycleOfLife", ::D2Game::Monster::AI::d2lua_ov_8374, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8375, "D2Game.Monster.AI.AITHINK_Fn0_Raven", ::D2Game::Monster::AI::d2lua_ov_8375, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8376, "D2Game.Monster.AI.MONSTERAI_CommandWalkToUnitWithCombat", ::D2Game::Monster::AI::d2lua_ov_8376, 2, "npwwnn", "SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8377, "D2Game.Monster.AI.AITHINK_Fn1_Raven", ::D2Game::Monster::AI::d2lua_ov_8377, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8378, "D2Game.Monster.AI.AITHINK_Fn1_DruidWolf_SpiritWolf", ::D2Game::Monster::AI::d2lua_ov_8378, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8379, "D2Game.Monster.AI.AITHINK_Fn1_DruidWolf_Fenris", ::D2Game::Monster::AI::d2lua_ov_8379, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8380, "D2Game.Monster.AI.AITHINK_Fn1_DruidWolf", ::D2Game::Monster::AI::d2lua_ov_8380, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8381, "D2Game.Monster.AI.AITHINK_Fn1_DruidBear", ::D2Game::Monster::AI::d2lua_ov_8381, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8382, "D2Game.Monster.AI.AITHINK_Fn1_Totem", ::D2Game::Monster::AI::d2lua_ov_8382, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8383, "D2Game.Monster.AI.AI_SetStoredPosition", ::D2Game::Monster::AI::d2lua_ov_8383, 2, "vpnnn", "D2AiParamStrc"),
+    D2LUA_OV(8384, "D2Game.Monster.AI.AITHINK_Fn0_NpcBarb", ::D2Game::Monster::AI::d2lua_ov_8384, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8385, "D2Game.Monster.AI.AITHINK_Fn1_NpcBarb", ::D2Game::Monster::AI::d2lua_ov_8385, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8386, "D2Game.Monster.AI.AI_Monster_FindDeadMonsterNearby", ::D2Game::Monster::AI::d2lua_ov_8386, 2, "npw", "SGAMEDATA|D2UnitStrc"),
+    D2LUA_OV(8387, "D2Game.Monster.AI.AITHINK_Fn1_CatapultSpotter", ::D2Game::Monster::AI::d2lua_ov_8387, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8388, "D2Game.Monster.AI.AITHINK_Fn1_DeathMauler", ::D2Game::Monster::AI::d2lua_ov_8388, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8389, "D2Game.Monster.AI.AITHINK_Fn1_Wussie", ::D2Game::Monster::AI::d2lua_ov_8389, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8390, "D2Game.Monster.AI.AITHINK_Fn0_Nihlathak", ::D2Game::Monster::AI::d2lua_ov_8390, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8391, "D2Game.Monster.AI.AITHINK_Fn1_Nihlathak", ::D2Game::Monster::AI::d2lua_ov_8391, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8392, "D2Game.Monster.AI.AITHINK_Fn1_AncientStatue", ::D2Game::Monster::AI::d2lua_ov_8392, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8393, "D2Game.Monster.AI.AI_SelectTarget_SameLevelFilter", ::D2Game::Monster::AI::d2lua_ov_8393, 2, "nww", "D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8394, "D2Game.Monster.AI.AITHINK_AncientKoric", ::D2Game::Monster::AI::d2lua_ov_8394, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8395, "D2Game.Monster.AI.AITHINK_AncientTalic", ::D2Game::Monster::AI::d2lua_ov_8395, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8396, "D2Game.Monster.AI.AITHINK_AncientMadawc", ::D2Game::Monster::AI::d2lua_ov_8396, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8397, "D2Game.Monster.AI.AITHINK_Fn1_Ancient", ::D2Game::Monster::AI::d2lua_ov_8397, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8398, "D2Game.Monster.AI.Unreferenced_005ef1e0", ::D2Game::Monster::AI::d2lua_ov_8398, 2, "npn", "uint8_t"),
+    D2LUA_OV(8399, "D2Game.Monster.AI.AI_SetClearFlags", ::D2Game::Monster::AI::d2lua_ov_8399, 2, "vpnn", "D2AiParamStrc"),
+    D2LUA_OV(8400, "D2Game.Monster.AI.BaalThroneClearFunc", ::D2Game::Monster::AI::d2lua_ov_8400, 2, "vwnp", "D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8401, "D2Game.Monster.AI.AITHINK_Fn0_BaalThrone", ::D2Game::Monster::AI::d2lua_ov_8401, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8402, "D2Game.Monster.AI.AI_Fn1_BaalThrone", ::D2Game::Monster::AI::d2lua_ov_8402, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8403, "D2Game.Monster.AI.Baal.AI_Baal_IsPortalInRange", ::D2Game::Monster::AI::Baal::d2lua_ov_8403, 2, "wpwwp", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc|D2MonsterAiParameterStruct"),
+    D2LUA_OV(8404, "D2Game.Monster.AI.AITHINK_Fn1_BaalToStairs", ::D2Game::Monster::AI::d2lua_ov_8404, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8405, "D2Game.Monster.AI.AITHINK_Fn1_BaalTaunt", ::D2Game::Monster::AI::d2lua_ov_8405, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8406, "D2Game.Monster.AI.AITHINK_Fn1_BaalTentacle", ::D2Game::Monster::AI::d2lua_ov_8406, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8407, "D2Game.Monster.AI.AITHINK_Fn1_BaalMinion", ::D2Game::Monster::AI::d2lua_ov_8407, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
+    D2LUA_OV(8408, "D2Game.Monster.AI.AI_PutridDefiler_FindHostCallback", ::D2Game::Monster::AI::d2lua_ov_8408, 2, "wpwwn", "D2UnitStrc|SGAMEDATA|D2UnitStrc|D2UnitStrc"),
+    D2LUA_OV(8409, "D2Game.Monster.AI.AITHINK_Fn1_PutridDefiler", ::D2Game::Monster::AI::d2lua_ov_8409, 2, "vpwp", "SGAMEDATA|D2UnitStrc|D2AiParamStrc"),
     D2LUA_OV_REFUSED(-1, nullptr, nullptr, 0, nullptr, 0),
 };
 static D2LuaOvTable s_tD2LuaOv_D2Game_Monster_Ai_AiThink4 = { s_aEntries, (int)(sizeof(s_aEntries) / sizeof(s_aEntries[0])) - 1, nullptr };

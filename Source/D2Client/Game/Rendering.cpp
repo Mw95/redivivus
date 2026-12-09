@@ -5,11 +5,11 @@
 #include "Source/D2Client/Engine/Gfx.h"
 #include "Source/D2Client/Game/Game.h"
 #include "Source/D2Client/Sound/SoundHdr.h"
-#include "Source/D2Direct3D/Renderer/Direct3D.h"
 #include "Source/D2gfx/D2gfx.public.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/D2FloatIntUnion.h"
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 

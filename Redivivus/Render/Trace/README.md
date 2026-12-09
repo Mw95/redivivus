@@ -12,8 +12,8 @@ D2gfx does and makes the same calls again.
 
 ## Use
 
-Both are built into the game executable (`diablo2` on Linux, `Diablo II` on the Mac) when
-`D2_RENDER_TRACE=1` is defined, which the modern Linux and macOS builds do.
+Both are built into the game executable (`diablo2` on Linux, `Diablo II` on the Mac, `d2.exe` on
+Windows) when `D2_RENDER_TRACE=1` is defined, which every client build with SDL3 does.
 
 Record while playing:
 
@@ -34,7 +34,6 @@ Replay, inspect, compare:
 ./diablo2 --replay town.d2rt --compare golden/             # each frame against golden/frame_NNNNN.png
 ./diablo2 --replay town.d2rt --compare golden/ --tolerance 4 --max-bad 0.001
 ./diablo2 --replay town.d2rt --frames 100-120 --out frames/
-./diablo2 --replay town.d2rt --renderer gl                 # D2OpenGL instead of the software renderer
 ./diablo2 --replay town.d2rt --renderer gpu                # the GPU renderer (Redivivus/Render/Gpu)
 ./diablo2 --replay town.d2rt --live 40                     # in a window, 40 ms a frame
 ./diablo2 --trace-dump town.d2rt                           # the records by kind (D2_TRACE_DUMP_ALL=1: each)
@@ -139,5 +138,6 @@ differ.
 - the position queries (`AdjustPerspectivePosition`, `PerspectiveScalePosition`), which change
   nothing.
 
-**Windows:** the mingw and Visual Studio builds do not define `D2_RENDER_TRACE` yet. The code is
-portable C++ (only `mkdir` is POSIX); turning it on there comes with the GPU renderer (M1).
+**Windows:** `d2.exe` records and replays as the other builds do (`d2.exe --replay ...`); the GPU
+renderer runs on Direct3D 12 there. CI (`render-trace-windows` in build.yml) runs the test script on
+a Windows runner against the mingw build.

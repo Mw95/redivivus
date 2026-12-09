@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Syntax-check the classic Mac PowerPC renderers, Source/D2Rave and Source/D2Uni, against the
+# Syntax-check the classic Mac PowerPC renderer, Source/D2Uni, against the
 # stub headers in Redivivus/Platform/MacClassic. No build compiles them (CMakeLists.txt and
 # the VC8 oracle leave them out), so this is what keeps them checked.
 #
@@ -22,13 +22,13 @@ HOSTED=(-target i386-apple-macos10.13 -Wno-#warnings -I"$ROOT/Source/D2Headers")
 files=("$@")
 if [ ${#files[@]} -eq 0 ]; then
   while IFS= read -r f; do files+=("$f"); done \
-    < <(find "$ROOT/Source/D2Rave" "$ROOT/Source/D2Uni" -name '*.cpp' | LC_ALL=C sort)
+    < <(find "$ROOT/Source/D2Uni" -name '*.cpp' | LC_ALL=C sort)
 fi
 
 rc=0; total=0
 for f in "${files[@]}"; do
   # A unit that reaches past the stubs into the tree's own headers needs the hosted fallback:
-  # all of D2Uni (uniInternal.h includes Storm, D2CMP and D2Client), and D2Rave's table unit.
+  # all of D2Uni (uniInternal.h includes Storm, D2CMP and D2Client).
   if [[ "$f" == */Source/D2Uni/* ]] || grep -q '#include "Source/D2gfx/' "$f"; then
     mode=hosted; out=$("$CXX" "${AXES[@]}" "${HOSTED[@]}" "$f" 2>&1)
   else

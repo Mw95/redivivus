@@ -1,13 +1,13 @@
 // GpuRenderer.h - the GPU renderer (rendering plan M1, docs/rendering-plan.md): a D2gfx video
-// driver on SDL3's GPU API (Vulkan, Metal; Direct3D 12 once its shaders are built). It takes the
+// driver on SDL3's GPU API (Vulkan, Metal, Direct3D 12). It takes the
 // software renderer's row (mode 2) when the player asks for it, so the game prepares the same
 // inputs for it as for D2Uni (the 8x8 floor light grid, the gamma byte as a table index), and
 // draws them as D2gfx's software blitters do, in RGB.
 //
-// Win32Posix builds (D2_BACKEND_POSIX) only, for now.
+// Every client build (D2_BACKEND_SDL): Windows, the modern Mac, Linux.
 #pragma once
 
-#if !defined(_WIN32) && D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
 
 struct D2RendererFunctionsStrc;
 

@@ -8,10 +8,6 @@
 #include "Source/D2gfx/D2GfxHelperStrc.h"
 #include "Source/Fog/Fog.h"
 #include "Source/globals/globals.h"
-#include "Source/D2DDraw/D2DDraw.globals.h"
-#include "Source/D2Direct3D/D2Direct3D.globals.h"
-#include "Source/D2Gdi/D2Gdi.globals.h"
-#include "Source/D2Glide/D2Glide.globals.h"
 #include "Source/D2gfx/D2gfx.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/Help.data.h"
@@ -20,40 +16,24 @@
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Client/Game/Draw.h"
-#if D2_TARGET_CLIENT && D2_BACKEND_POSIX
+#if D2_TARGET_CLIENT && D2_BACKEND_SDL
+// Every client build renders through SDL3 (Windows, the modern Mac, Linux): D2Uni, the software
+// renderer, or the GPU renderer when -gpu asks for it. The Windows, Mac OpenGL and RAVE renderers
+// are gone (docs/rendering-plan.md, M2).
+#include "Source/D2Uni/D2Uni.h"
 #include "Redivivus/Render/Gpu/GpuRenderer.h"
+#if defined(_WIN32)
+#include "Redivivus/Render/Host/RenderHost.h"
+#endif
 #endif
 #if D2_RENDER_TRACE
 #include "Redivivus/Render/Trace/RenderTrace.h"
 #endif
-#if D2_OS_WIN
-#if D2_RENDERER_OPENGL
-#include "Source/D2OpenGL/Src/D2gfxRenderer.h"
-#endif
-#elif D2_BACKEND_POSIX
-// The Win32Posix builds (the modern Mac, Linux) render through D2Uni, the software renderer, on
-// SDL3; D2OpenGL, as the 1.14d Intel Mac renders, once it is linked in (D2_RENDERER_OPENGL).
+#if D2_OS_MAC && D2_MAC_CARBON && D2_ARCH_PPC
 #include "Source/D2Uni/D2Uni.h"
-#if D2_RENDERER_OPENGL
-#include "Source/D2OpenGL/Src/D2gfxRenderer.h"
-#endif
-#elif D2_OS_MAC
-#if D2_ARCH_PPC
-#if D2_MAC_CARBON
-#include "Source/D2Rave/D2Rave.h"
-#include "Source/D2Uni/D2Uni.h"
-#endif
-#elif D2_ARCH_X86
-#include "Source/D2OpenGL/Src/D2gfxRenderer.h"
-#if D2_MAC_CARBON
+#elif D2_OS_MAC && D2_MAC_CARBON && D2_ARCH_X86
 // defined in D2GFXMacForward.cpp, in the global namespace
 void FUN_002b6035(void);
-#endif
-#else
-#error "D2GFX.cpp: unsupported Mac architecture"
-#endif
-#else
-#error "D2GFX.cpp: define one of D2_OS_WIN, D2_OS_MAC or D2_BACKEND_POSIX"
 #endif
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
@@ -334,42 +314,18 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
     /* .nfpDrawRoofTile = */ &D2gfx::fpDrawRoofTile
 }; D2_STATIC_GUARD(D2GfxHelperStrc_0072da60, "D2gfx::D2GFX::D2GFX_Initialize::D2GfxHelperStrc_0072da60");
     // The video drivers, indexed by eD2RendererMode (the binaries' DISPLAYTYPE_*: SOFTWARE 2,
-    // GLIDE 4, OPENGL 5, RAVE 7 are attested). Each target lists the rows it ships.
+    // GLIDE 4, OPENGL 5, RAVE 7 are attested). Only the software row is left: D2Uni on SDL3, or
+    // D2Uni on the classic Mac PowerPC's DrawSprocket and QuickDraw. The 1.14d Intel Mac build,
+    // whose only renderer was D2OpenGL, has none.
 #if D2_TARGET_CLIENT
-#if D2_OS_WIN
-#if D2_RENDERER_OPENGL
-    // The shipped rows plus D2OpenGL in the OpenGL slot 1.14d leaves empty.
-    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[7] = { nullptr, (D2RendererFunctionsStrc*)&D2Gdi::Renderer::Windowed::WindowedFunctionTable, nullptr, (D2RendererFunctionsStrc*)&D2DDraw::Renderer::DirectDraw::DirectDrawFunctionTable, (D2RendererFunctionsStrc*)&D2Glide::Renderer::Glide::GlideFunctionTable, &D2OpenGL::Renderer::OpenGLFunctionTable, (D2RendererFunctionsStrc*)&D2Direct3D::Renderer::Direct3DFunctionTable }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
+#if D2_BACKEND_SDL || (D2_OS_MAC && D2_MAC_CARBON && D2_ARCH_PPC)
+    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[8] = { nullptr, nullptr, &UniFunctionTable, nullptr, nullptr, nullptr, nullptr, nullptr }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
 #else
-    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[7] = { nullptr, (D2RendererFunctionsStrc*)&D2Gdi::Renderer::Windowed::WindowedFunctionTable, nullptr, (D2RendererFunctionsStrc*)&D2DDraw::Renderer::DirectDraw::DirectDrawFunctionTable, (D2RendererFunctionsStrc*)&D2Glide::Renderer::Glide::GlideFunctionTable, nullptr, (D2RendererFunctionsStrc*)&D2Direct3D::Renderer::Direct3DFunctionTable }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
-#endif
-#elif D2_BACKEND_POSIX
-#if D2_RENDERER_OPENGL
-    // The Win32Posix builds (the modern Mac, Linux): software (D2Uni on SDL3) at 2, and OpenGL at
-    // 5 as on the 1.14d Intel Mac.
-    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[7] = { nullptr, nullptr, &UniFunctionTable, nullptr, nullptr, &D2OpenGL::Renderer::OpenGLFunctionTable, nullptr }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
-#else
-    // The Win32Posix builds: software (D2Uni on SDL3) at 2 is the only row.
-    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[7] = { nullptr, nullptr, &UniFunctionTable, nullptr, nullptr, nullptr, nullptr }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
-#endif
-#elif D2_OS_MAC
-#if D2_ARCH_PPC
-    // Classic Mac PowerPC (1.09d selector 103f3bc0, eight rows): 2 software (D2Uni, 103f367c),
-    // 4 Glide (103f1c20), 5 OpenGL (103f21b0), 7 RAVE (D2Rave, 103f26b0). The PPC Glide and PPC OpenGL renderers are not
-    // reconstructed, so their rows stay empty.
-    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[8] = { nullptr, nullptr, &UniFunctionTable, nullptr, nullptr /* PPC Glide renderer */, nullptr /* PPC OpenGL renderer */, nullptr, &D2Rave::Renderer::RaveFunctionTable }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
-#elif D2_ARCH_X86
-    // Mac 1.14d (002b4975, selector 003c817c): OpenGL at 5 is the only row.
-    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[7] = { nullptr, nullptr, nullptr, nullptr, nullptr, &D2OpenGL::Renderer::OpenGLFunctionTable, nullptr }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
-#else
-#error "D2GFX.cpp: no video driver rows for this Mac architecture"
-#endif
-#else
-#error "D2GFX.cpp: no video driver rows for this operating system"
+    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[8] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
 #endif
 #elif D2_TARGET_SERVER
     // The server renders nothing and does not link D2gfx.
-    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[7] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
+    static D2RendererFunctionsStrc * RENDERER_RenderedFunctionsSelector[8] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr }; D2_STATIC_GUARD(RENDERER_RenderedFunctionsSelector, "D2gfx::D2GFX::D2GFX_Initialize::RENDERER_RenderedFunctionsSelector");
 #else
 #error "D2GFX.cpp: define exactly one of D2_TARGET_CLIENT or D2_TARGET_SERVER"
 #endif
@@ -420,8 +376,8 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
 
     D2GFX_SetupRenderFunctions();
     atexit(thunk_D2GFX_ResetViewport);
-    D2RendererFunctionsStrc* pRendererFns = RENDERER_RenderedFunctionsSelector[eRenderedMode];
-#if D2_TARGET_CLIENT && D2_BACKEND_POSIX
+    D2RendererFunctionsStrc* pRendererFns = (uint32_t)eRenderedMode < 8 ? RENDERER_RenderedFunctionsSelector[eRenderedMode] : nullptr;
+#if D2_TARGET_CLIENT && D2_BACKEND_SDL
     // The GPU renderer (Redivivus/Render/Gpu) takes the software row when "-gpu" asks for it and a
     // GPU device can be made: the game then prepares the software renderer's inputs for it.
     if (eRenderedMode == 2 && Redivivus::Render::Gpu::IsRequested() && Redivivus::Render::Gpu::IsAvailable()) {
@@ -684,22 +640,14 @@ BOOL __stdcall D2GFX_CreateWindow(BOOL bWindowed, int32_t nResolution) {
       if (nWindowY < 0) {
         nWindowY = 0;
       }
-    } else if (eRendererMode == RENDERER_Glide) {
+    } else {
+      // Full screen covers the monitor at its own mode, as Glide's window did: the SDL3 renderers
+      // scale the picture into it (Redivivus/Render/Host), where DirectDraw switched the display to
+      // the game's resolution and 8 bits.
       nWindowX = 0;
       nWindowY = 0;
       nWindowWidth = GetSystemMetrics(0 /* SM_CXSCREEN */) > 800 ? GetSystemMetrics(0 /* SM_CXSCREEN */) : 800;
       nWindowHeight = GetSystemMetrics(1 /* SM_CYSCREEN */) > 600 ? GetSystemMetrics(1 /* SM_CYSCREEN */) : 600;
-    }
-
-    if (GetSystemMetrics(0 /* SM_CXSCREEN */) < 800) {
-      DEVMODEA sDevMode;
-      memset(&sDevMode, 0, sizeof(sDevMode));
-      sDevMode.dmSize = sizeof(sDevMode);
-      sDevMode.dmBitsPerPel = 8;
-      sDevMode.dmPelsWidth = 800;
-      sDevMode.dmPelsHeight = 600;
-      sDevMode.dmFields = 0x1c0000; // DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT
-      ChangeDisplaySettingsA(&sDevMode, 0);
     }
 
     hwndD2GFX_Window = CreateWindowExA(0x40008 /* WS_EX_APPWINDOW | WS_EX_TOPMOST */, szWindowClassName, gpszWindowTitle, dwStyle, nWindowX, nWindowY, nWindowWidth, nWindowHeight, nullptr, nullptr, ghD2GFXInstance, nullptr);
@@ -769,6 +717,17 @@ void __stdcall D2GFX_OnActivationChange(BOOL bActive) {
 
 HWND __stdcall GetHwnd() {
     return hwndD2GFX_Window;
+}
+
+void __stdcall D2GFX_SetCursorGamePos(int32_t nX, int32_t nY) {
+#if defined(_WIN32) && D2_TARGET_CLIENT && D2_BACKEND_SDL
+    int nScreenX;
+    int nScreenY;
+    RenderHost_GameToScreen(hwndD2GFX_Window, nX, nY, &nScreenX, &nScreenY);
+    SetCursorPos(nScreenX, nScreenY);
+#else
+    SetCursorPos(nX, nY);
+#endif
 }
 
 int32_t __stdcall D2GFX_GetScreenSize(int * pWidth, int * pHeight) {

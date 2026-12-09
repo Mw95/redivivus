@@ -11,8 +11,8 @@
 // functions below are in source order, highest address first. UniCloseSmacker's body is inlined
 // into the decoder and the player.
 //
-// Classic Mac PowerPC, and the Win32Posix build (D2_BACKEND_POSIX) over the SDL3 back end.
-#if !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+// Classic Mac PowerPC, and the SDL builds (D2_BACKEND_SDL: Windows, Linux, modern macOS) over the SDL3 back end.
+#if (!defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_SDL
 
 #include "Source/D2Uni/Src/uniInternal.h"
 #include "Source/D2Multi/D2Multi.h"
@@ -52,7 +52,7 @@ static BYTE UniSmackNearestColor(const BYTE * pRGB) {
 // 's' opens a Smacker movie (through its FSSpec) and decodes the first frame; 'p' loads a PCX
 // banner through Storm and remaps its palette. On any failure the context is closed again.
 void __fastcall UniDecodeSmacker(char * szFile, D2SmackerContextStrc * pContext, int nMode) {
-#if !D2_BACKEND_POSIX
+#if !D2_BACKEND_SDL
     FSSpec tSpec;
 #endif
     BYTE abPalette[1024];
@@ -67,7 +67,7 @@ void __fastcall UniDecodeSmacker(char * szFile, D2SmackerContextStrc * pContext,
         if (pContext->hSmack) {
             return;
         }
-#if D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
         {
             // SmackOpen takes the path, as on Windows.
             pContext->hSmack = SmackOpen(szFile, SMACKTRACKS, 0xFFFFFFFF);
@@ -201,4 +201,4 @@ static void sUniSmackBlit(D2SmackerContextStrc * pContext, uint32_t nWidth, int 
     }
 }
 
-#endif // !defined(_WIN32) && ((D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_POSIX)
+#endif // (!defined(_WIN32) && D2_MAC_CARBON && D2_ARCH_PPC) || D2_BACKEND_SDL

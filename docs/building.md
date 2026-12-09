@@ -19,7 +19,9 @@ flags, see [original-compilers.md](original-compilers.md).
 
   You still need your own CD keys to install.
 - To build: a mingw-w64 cross compiler for 32-bit Windows (`i686-w64-mingw32-g++`), CMake
-  and Ninja.
+  and Ninja, and SDL3 3.2 or later for mingw (the `SDL3-devel-<version>-mingw.tar.gz` of an
+  [SDL release](https://github.com/libsdl-org/SDL/releases); CI uses 3.4.12). The game's window,
+  video and renderer are SDL3's.
   - macOS: `brew install mingw-w64 cmake ninja`
   - Debian/Ubuntu: `apt install g++-mingw-w64-i686 cmake ninja-build`
   - Windows: see [Building on Windows](#building-on-windows)
@@ -27,11 +29,12 @@ flags, see [original-compilers.md](original-compilers.md).
 ## Build
 
 ```sh
-cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-i686.cmake
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-i686.cmake \
+      -DSDL3_DIR=<SDL3-x.y.z>/i686-w64-mingw32/lib/cmake/SDL3
 cmake --build build
 ```
 
-That produces `build/d2.exe`, a 32-bit Windows executable. `tools/check-build.sh` does
+That produces `build/d2.exe`, a 32-bit Windows executable, and copies `SDL3.dll` beside it. `tools/check-build.sh` does
 the same from a clean clone and checks the result; CI runs it on every push.
 
 ### Building on Windows
@@ -101,11 +104,15 @@ prints the summary, and CI uploads the report as the artifact `module-gates`.
 
 ## Run
 
-Copy `d2.exe` into your Diablo II folder, next to the original `Game.exe`, and
+Copy `d2.exe` and `SDL3.dll` into your Diablo II folder, next to the original `Game.exe`, and
 start it from there:
 
 ```
 d2.exe -w
 ```
 
-`-w` runs it in a window.
+`-w` runs it in a window. The game draws in software (D2Uni) by default; `-gpu` (or `D2_GPU=1`)
+draws through the GPU renderer (`Redivivus/Render/Gpu`, Direct3D 12 or Vulkan), and falls back to
+software where no device opens. `-scale sharp|integer|smooth` (or `D2_SCALE`) picks how the picture
+is scaled into a larger window; full screen is a borderless window over the monitor. The old video
+options (`-3dfx`, `-opengl`, `-d3d`, DirectDraw, GDI, Rave) are gone with their renderers.

@@ -1,4 +1,4 @@
-// sdlCore.cpp - D2Uni's SDL3 back end, the Win32Posix build's (D2_BACKEND_POSIX) only one: the
+// sdlCore.cpp - D2Uni's SDL3 back end, the SDL builds' (D2_BACKEND_SDL) only one: the
 // game draws into the shared 8-bit back buffer as it does under DrawSprocket and QuickDraw, and
 // SdlBlit converts it through the palette into an ARGB8888 streaming texture, which the SDL
 // renderer scales into the window's client area (Win32Posix_GetViewport: aspect kept, centred,
@@ -21,7 +21,7 @@
 // asserted below.
 //
 // Win32Posix build only.
-#if !defined(_WIN32) && D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
 
 #include <SDL3/SDL.h>
 #include <stdarg.h>
@@ -498,4 +498,4 @@ BOOL SdlInputPending() {
     return bPressed;
 }
 
-#endif // !defined(_WIN32) && D2_BACKEND_POSIX
+#endif // D2_BACKEND_SDL

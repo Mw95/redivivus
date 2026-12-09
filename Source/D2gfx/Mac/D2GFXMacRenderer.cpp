@@ -45,11 +45,6 @@ int g_nMacScreenSide;
 extern int D2GFXRenderedData[];
 // 1.14d mac: 003c8148
 int g_bMacHardware;
-namespace D2OpenGL {
-namespace Renderer {
-extern void* OpenGLFunctionTable[57];
-}
-}
 
 // The helper table's slots (D2GFXMacHelper.cpp and D2GFXMacTiles.cpp).
 void fpFillYBufferTable(void* pBits, int nPitch, int nHeight, int n0C);
@@ -71,8 +66,9 @@ void* g_apMacHelperTable[8] = {(void*)fpFillYBufferTable,
                                (void*)fpDrawRoofTile,
                                (void*)1};
 // 1.14d mac: 003c817c
-// Renderer function tables by renderer mode; mode 5 is the OpenGL one (003ce6ec).
-MacRendererFunctions* g_apMacRenderers[8] = {0, 0, 0, 0, 0, (MacRendererFunctions*)&D2OpenGL::Renderer::OpenGLFunctionTable, 0, 0};
+// Renderer function tables by renderer mode; mode 5 was the OpenGL one (003ce6ec), D2OpenGL,
+// which has been removed: no row is left.
+MacRendererFunctions* g_apMacRenderers[8] = {0, 0, 0, 0, 0, 0, 0, 0};
 
 // 1.14d mac: 002b4b72
 // Step 2 creates the window; step 1 releases the renderer and loads the one of the given mode.

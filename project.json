@@ -330,26 +330,6 @@
           "module": "Fog",
           "via": "import",
           "evidence": "1.13d D2gfx import table: 6 symbol(s) from Fog; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2Gdi",
-          "via": "load",
-          "evidence": "LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports"
-        },
-        {
-          "module": "D2DDraw",
-          "via": "load",
-          "evidence": "LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports"
-        },
-        {
-          "module": "D2Direct3D",
-          "via": "load",
-          "evidence": "LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports"
-        },
-        {
-          "module": "D2Glide",
-          "via": "load",
-          "evidence": "LoadLibrary + QueryInterface from D2gfx; the host sees the interface, not what it imports"
         }
       ],
       "exceptions": [],
@@ -393,72 +373,6 @@
           "module": "D2Sound",
           "via": "import",
           "evidence": "1.13d D2Win import table: 8 symbol(s) from D2Sound; also in 1.13c, 1.10f"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
-    "D2Glide": {
-      "kind": "dll-module",
-      "namespaces": [
-        "D2Glide"
-      ],
-      "dir": "Source/D2Glide",
-      "linkOrder": 10,
-      "unitOrder": "original-address",
-      "dependencies": [
-        {
-          "module": "Storm",
-          "via": "import",
-          "evidence": "1.13d D2Glide import table: 5 symbol(s) from Storm; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "Fog",
-          "via": "import",
-          "evidence": "1.13d D2Glide import table: 7 symbol(s) from Fog; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2CMP",
-          "via": "import",
-          "evidence": "1.13d D2Glide import table: 10 symbol(s) from D2CMP; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2Sound",
-          "via": "import",
-          "evidence": "1.13d D2Glide import table: 1 symbol(s) from D2Sound; also in 1.13c, 1.10f"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
-    "D2DDraw": {
-      "kind": "dll-module",
-      "namespaces": [
-        "D2DDraw"
-      ],
-      "dir": "Source/D2DDraw",
-      "linkOrder": 11,
-      "unitOrder": "original-address",
-      "dependencies": [
-        {
-          "module": "Storm",
-          "via": "import",
-          "evidence": "1.13d D2DDraw import table: 7 symbol(s) from Storm; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "Fog",
-          "via": "import",
-          "evidence": "1.13d D2DDraw import table: 9 symbol(s) from Fog; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2CMP",
-          "via": "import",
-          "evidence": "1.13d D2DDraw import table: 11 symbol(s) from D2CMP; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2Sound",
-          "via": "import",
-          "evidence": "1.13d D2DDraw import table: 1 symbol(s) from D2Sound; also in 1.13c, 1.10f"
         }
       ],
       "exceptions": [],
@@ -701,72 +615,6 @@
       "exceptions": [],
       "strict": false
     },
-    "D2Direct3D": {
-      "kind": "dll-module",
-      "namespaces": [
-        "D2Direct3D"
-      ],
-      "dir": "Source/D2Direct3D",
-      "linkOrder": 20,
-      "unitOrder": "original-address",
-      "dependencies": [
-        {
-          "module": "Storm",
-          "via": "import",
-          "evidence": "1.13d D2Direct3D import table: 7 symbol(s) from Storm; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "Fog",
-          "via": "import",
-          "evidence": "1.13d D2Direct3D import table: 9 symbol(s) from Fog; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2CMP",
-          "via": "import",
-          "evidence": "1.13d D2Direct3D import table: 10 symbol(s) from D2CMP; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2Sound",
-          "via": "import",
-          "evidence": "1.13d D2Direct3D import table: 1 symbol(s) from D2Sound; also in 1.13c, 1.10f"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
-    "D2Gdi": {
-      "kind": "dll-module",
-      "namespaces": [
-        "D2Gdi"
-      ],
-      "dir": "Source/D2Gdi",
-      "linkOrder": 21,
-      "unitOrder": "original-address",
-      "dependencies": [
-        {
-          "module": "Storm",
-          "via": "import",
-          "evidence": "1.13d D2Gdi import table: 3 symbol(s) from Storm; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "Fog",
-          "via": "import",
-          "evidence": "1.13d D2Gdi import table: 4 symbol(s) from Fog; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2CMP",
-          "via": "import",
-          "evidence": "1.13d D2Gdi import table: 11 symbol(s) from D2CMP; also in 1.13c, 1.10f"
-        },
-        {
-          "module": "D2gfx",
-          "via": "import",
-          "evidence": "1.13d D2Gdi import table: 1 symbol(s) from D2gfx; also in 1.13c"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
     "crashy": {
       "kind": "3rdparty",
       "namespaces": [
@@ -831,28 +679,6 @@
       "strict": false,
       "description": "GCC's libbacktrace, vendored as C; the crash report symbolises the stack with it."
     },
-    "D2OpenGL": {
-      "kind": "dll-module",
-      "target": "mac",
-      "namespaces": [
-        "D2OpenGL"
-      ],
-      "dir": "Source/D2OpenGL",
-      "dependencies": [
-        {
-          "module": "D2Common",
-          "via": "import",
-          "evidence": "Mac build (carried from the earlier modules section; not re-derived)"
-        },
-        {
-          "module": "D2Client",
-          "via": "import",
-          "evidence": "Mac build (carried from the earlier modules section; not re-derived)"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
     "StormMac": {
       "kind": "3rdparty",
       "target": "mac",
@@ -892,28 +718,6 @@
           "module": "Storm",
           "via": "import",
           "evidence": "Mac build (carried from the earlier modules section; not re-derived)"
-        }
-      ],
-      "exceptions": [],
-      "strict": false
-    },
-    "D2Rave": {
-      "kind": "dll-module",
-      "target": "mac",
-      "namespaces": [
-        "D2Rave"
-      ],
-      "dir": "Source/D2Rave",
-      "dependencies": [
-        {
-          "module": "D2gfx",
-          "via": "import",
-          "evidence": "classic Mac PowerPC build (the includes of Source/D2Rave)"
-        },
-        {
-          "module": "Redivivus",
-          "via": "import",
-          "evidence": "classic Mac PowerPC build (the includes of Source/D2Rave)"
         }
       ],
       "exceptions": [],

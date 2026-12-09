@@ -46,7 +46,7 @@ It can still crash, rarely. A crash writes a report with a stack trace next to t
 |Visual Studio 2022 / 2026|debugging in the IDE|builds, x86 and x64|
 |VC8 oracle (Visual C++ 2005 SP1)|byte-matching against `Game.exe`|97.28% of functions identical|
 |Original Mac i386 (clang 4.2.5)|instruction-matching the Mac-only code|compiles, does not link or run|
-|macOS arm64, `Diablo II.app`|running the game on a current Mac|reaches Act 1, SDL3, `-opengl` optional|
+|macOS arm64, `Diablo II.app`|running the game on a current Mac|reaches Act 1, SDL3, `-gpu` optional|
 
 Toolchains, commands and targets per build: [docs/build-targets.md](docs/build-targets.md).
 

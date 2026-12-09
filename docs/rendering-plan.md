@@ -40,12 +40,30 @@ renderer with golden-frame comparison, a synthetic trace and CI tests. See
 - The replay's `--compare` against D2Uni's golden frames is the acceptance test, in Linux CI on
   lavapipe.
 
-Still open from M1: D3D12 (DXIL shaders) and Windows, which belong with M2; running Metal on a
+Still open from M1: running Metal on a
 Mac; gamma and contrast in the shader; the sharp scale mode; and trying Bink, Smacker and a real game
 session, which need the game's data.
 
-**M2: drop the old renderers.** Delete the six modules, the original video setup tool's renderer
-choices and the switches that select them. Port D2Uni's SDL back end to Windows as the fallback.
+**M2: drop the old renderers (done; untested on real Windows hardware).**
+- D2DDraw, D2Direct3D, D2Gdi, D2Glide, D2OpenGL and D2Rave are deleted, with their globals, their
+  Lua override layouts, the Mac texture manager and the `-3dfx`/`-opengl`/`-d3d`/`-nogl` switches.
+  The renderer selector has one filled row, mode 2 (D2Uni), on every client; `-gpu` swaps in the GPU
+  renderer's table. The video setup tool (D2VidTst) was never reconstructed here, so it had nothing
+  to remove.
+- Every client build defines `D2_BACKEND_SDL` and links SDL3: Windows, Linux and the modern Mac.
+  D2Uni's SDL back end and the GPU renderer build on Windows from the same sources.
+- On Windows, `Redivivus/Render/Host/RenderHostWin32.cpp` wraps the game's own HWND in an SDL window,
+  scales the picture into it (`-scale`, `D2_SCALE`) and maps the mouse back to game pixels;
+  `D2GFX_SetCursorGamePos` maps the other way for the game's cursor warps. Full screen is a
+  borderless window over the monitor; the 8-bit display mode change is gone.
+- The GPU renderer's shaders are built for D3D12 too (DXIL, through DXC), so `-gpu` runs on
+  Direct3D 12 on Windows.
+- `d2.exe` records and replays render traces; CI runs the trace tests on a Windows runner against the
+  mingw build.
+
+Still open from M2: a session on real Windows (the trace tests only cover the renderer table);
+the Visual Studio presets with SDL3; the 1.14d Mac (Carbon) build, which has no video mode left;
+the byte-matching tooling, which still lists the deleted modules.
 
 **M3: widescreen and any resolution.**
 - A logical view size worked out from the window, replacing the three fixed resolution modes.

@@ -10,7 +10,6 @@
 #include "Source/D2Client/Unit/UnitSnd.h"
 #include "Source/D2Client/Utils.h"
 #include "Source/D2Common/D2Common.h"
-#include "Source/D2Direct3D/Renderer/Direct3D.h"
 #include "Source/D2Sound/D2Sound.h"
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Headers/d2_platform.h"

@@ -4,15 +4,18 @@
 #
 #   tools/check-build.sh [repo-url-or-path] [ref]
 #
-# Defaults to this checkout at HEAD. Needs only public tools: git, cmake and the
+# Defaults to this checkout at HEAD. Needs only public tools: git, cmake, the
 # mingw-w64 i686 cross compiler (Debian/Ubuntu: g++-mingw-w64-i686; Homebrew:
-# mingw-w64). Uses Ninja when it is installed and make otherwise. Exits 0 when
+# mingw-w64), and SDL3's mingw development release (SDL3-devel-<version>-mingw.tar.gz
+# from libsdl-org/SDL): SDL3_DIR names its i686-w64-mingw32/lib/cmake/SDL3. Uses Ninja when it is installed and make otherwise. Exits 0 when
 # build/d2.exe exists, links with no undefined symbol, and every translation unit
 # compiled without -fpermissive.
 #
 # The build also writes the module gate report (build/module-gates.tsv: every
 # include of a module the includer may not see, per module pair). It is printed
 # here and must exist; CHECK_BUILD_REPORTS=<dir> keeps a copy of it.
+#
+# CHECK_BUILD_ARTIFACTS=<dir> keeps d2.exe and the SDL3.dll beside it.
 #
 # CHECK_BUILD_WORK picks a fixed parent for an owned work directory instead of
 # a fresh temporary one, so the paths in every compile line stay the same
@@ -127,7 +130,8 @@ if [ -n "$CASE_BAD" ]; then
 fi
 
 cmake -S "$WORK/src" -B "$WORK/build" -G "$GENERATOR" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-  -DCMAKE_TOOLCHAIN_FILE="$WORK/src/cmake/mingw-i686.cmake" ${LAUNCHER[@]+"${LAUNCHER[@]}"} >"$WORK/configure.log" 2>&1 \
+  -DCMAKE_TOOLCHAIN_FILE="$WORK/src/cmake/mingw-i686.cmake" ${SDL3_DIR:+-DSDL3_DIR="$SDL3_DIR"} \
+  ${LAUNCHER[@]+"${LAUNCHER[@]}"} >"$WORK/configure.log" 2>&1 \
   || { cat "$WORK/configure.log"; exit 1; }
 
 if grep -q -- '-fpermissive' "$WORK/build/compile_commands.json"; then
@@ -162,5 +166,8 @@ column -t -s $'\t' "$GATE_SUMMARY" 2>/dev/null | sed 's/^/  /' || sed 's/^/  /' 
 awk -F'\t' 'NR>1 && $3=="violation" {p++; h+=$5} END {printf "module gates: %d module pair(s), %d header(s) included against the graph\n", p, h}' "$GATES"
 if [ -n "${CHECK_BUILD_REPORTS:-}" ]; then
   mkdir -p "$CHECK_BUILD_REPORTS" && cp "$GATES" "$GATE_SUMMARY" "$CHECK_BUILD_REPORTS/"
+fi
+if [ -n "${CHECK_BUILD_ARTIFACTS:-}" ]; then
+  mkdir -p "$CHECK_BUILD_ARTIFACTS" && cp "$WORK/build/d2.exe" "$WORK/build/SDL3.dll" "$CHECK_BUILD_ARTIFACTS/"
 fi
 echo "OK: d2.exe, $(stat -c %s "$WORK/build/d2.exe" 2>/dev/null || stat -f %z "$WORK/build/d2.exe") bytes"

@@ -3,7 +3,7 @@
 // the renderer's screenshot slot (GetBackBuffer), so every renderer is captured the same way, and
 // written as a PNG, compared with a golden PNG, or both.
 //
-//   diablo2 --replay <trace> [--renderer uni|gl|gpu] [--out <dir>] [--compare <dir>]
+//   diablo2 --replay <trace> [--renderer uni|gpu] [--out <dir>] [--compare <dir>]
 //           [--tolerance <0-255>] [--max-bad <fraction>] [--frames <first>-<last>] [--live [ms]]
 //   diablo2 --synth-trace <trace>      a trace of synthetic sprites, tiles and primitives (TraceSynth.cpp)
 //   diablo2 --trace-dump <trace>       the records, one a line
@@ -12,7 +12,7 @@
 // records what it replays (the recorder's own check: the two traces draw the same frames).
 #include "Redivivus/Render/Trace/RenderTrace.h"
 #include "Redivivus/Render/Trace/TraceFormat.h"
-#if !defined(_WIN32) && D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
 #include "Redivivus/Render/Gpu/GpuRenderer.h"
 #endif
 
@@ -24,6 +24,9 @@
 #include <memory>
 #include <string>
 #include <sys/stat.h>
+#if defined(_WIN32)
+#include <direct.h>
+#endif
 #include <unordered_map>
 
 #include "Source/D2Client/D2GfxDataStrc.h"
@@ -907,11 +910,25 @@ int Dump(const char * szPath) {
     return 0;
 }
 
+// setenv, which Windows spells _putenv_s.
+void SetEnv(const char * szName, const char * szValue) {
+#if defined(_WIN32)
+    _putenv_s(szName, szValue);
+#else
+    setenv(szName, szValue, 1);
+#endif
+}
+
 bool MakeDir(const std::string & dir) {
     if (dir.empty()) {
         return true;
     }
-    if (mkdir(dir.c_str(), 0755) == 0 || errno == EEXIST) {
+#if defined(_WIN32)
+    int nResult = _mkdir(dir.c_str());
+#else
+    int nResult = mkdir(dir.c_str(), 0755);
+#endif
+    if (nResult == 0 || errno == EEXIST) {
         return true;
     }
     fprintf(stderr, "replay: cannot create %s\n", dir.c_str());
@@ -925,9 +942,9 @@ int ReplayMain(int argc, char ** argv, const char * szTrace) {
         auto next = [&]() -> const char * { return i + 1 < argc ? argv[++i] : ""; };
         if (a == "--renderer") {
             std::string r = next();
-            replay.nRendererMode = r == "gl" ? 5 : 2;
+            replay.nRendererMode = 2;
             // The GPU renderer takes the software row (Redivivus/Render/Gpu); D2_GPU picks it.
-            setenv("D2_GPU", r == "gpu" ? "1" : "0", 1);
+            SetEnv("D2_GPU", r == "gpu" ? "1" : "0");
             replay.bGpu = r == "gpu";
         } else if (a == "--out") {
             replay.outDir = next();
@@ -963,12 +980,16 @@ int ReplayMain(int argc, char ** argv, const char * szTrace) {
         return 1;
     }
 
+#if !defined(_WIN32)
     if (!replay.bLive && !getenv("SDL_VIDEODRIVER")) {
         // The dummy driver has no GPU surface support: the GPU renderer runs on the offscreen one.
-        setenv("SDL_VIDEODRIVER", replay.bGpu ? "offscreen" : "dummy", 1);
+        SetEnv("SDL_VIDEODRIVER", replay.bGpu ? "offscreen" : "dummy");
     }
+#endif
+    // On Windows the renderers draw into the real window D2gfx makes (Redivivus/Render/Host), so
+    // the replay keeps SDL's own Windows driver and shows that window.
 
-#if !defined(_WIN32) && D2_BACKEND_POSIX
+#if D2_BACKEND_SDL
     // D2gfx falls back to D2Uni when no GPU device can be made: say so rather than compare D2Uni.
     if (replay.bGpu && !Redivivus::Render::Gpu::IsAvailable()) {
         fprintf(stderr, "replay: no GPU device for the GPU renderer\n");
