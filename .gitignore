@@ -7,3 +7,5 @@ sites2.tsv
 a.out
 /out/
 /build-linux/
+/build-win/
+/build-linux-mods/
