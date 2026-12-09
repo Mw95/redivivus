@@ -105,6 +105,11 @@ jobs:
             echo "== $t"; "build-linux/$t"
           done
 
+      # The render trace recorder and replay (Redivivus/Render/Trace): a synthetic trace through
+      # the software renderer against its golden frames, and the recorder's round trips.
+      - name: The render trace tests
+        run: sh Redivivus/Render/Trace/test/run-tests.sh build-linux/diablo2
+
       # The server is headless: d2host, the shared library, the static library and the tests
       # link no SDL (nor any display or audio library), only the C and C++ runtimes.
       - name: The server links no SDL

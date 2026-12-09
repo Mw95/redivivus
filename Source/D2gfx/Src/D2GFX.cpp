@@ -20,6 +20,9 @@
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Client/Game/Draw.h"
+#if D2_RENDER_TRACE
+#include "Redivivus/Render/Trace/RenderTrace.h"
+#endif
 #if D2_OS_WIN
 #if D2_RENDERER_OPENGL
 #include "Source/D2OpenGL/Src/D2gfxRenderer.h"
@@ -415,6 +418,11 @@ BOOL __stdcall D2GFX_Initialize(HINSTANCE hInstance, WNDPROC pfWndProc, eD2Rende
     D2GFX_SetupRenderFunctions();
     atexit(thunk_D2GFX_ResetViewport);
     D2RendererFunctionsStrc* pRendererFns = RENDERER_RenderedFunctionsSelector[eRenderedMode];
+#if D2_RENDER_TRACE
+    // The render trace recorder (Redivivus/Render/Trace): with D2_RENDER_TRACE set, the table
+    // that records each call and passes it on.
+    pRendererFns = Redivivus::Render::Trace::WrapRenderer(pRendererFns, (int)eRenderedMode, bWindowed);
+#endif
     eRendererMode = eRenderedMode;
     bD2GFX_Windowed = bWindowed;
     if (!pRendererFns) {

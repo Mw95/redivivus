@@ -205,6 +205,10 @@ jobs:
             ./build-modern/$t
             echo "::endgroup::"
           done
+          # The render trace recorder and replay (Redivivus/Render/Trace).
+          echo "::group::render trace tests"
+          sh Redivivus/Render/Trace/test/run-tests.sh "build-modern/Diablo II"
+          echo "::endgroup::"
 
       - name: Check the bundle
         run: |

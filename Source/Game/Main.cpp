@@ -28,6 +28,9 @@ static_assert(sizeof(void*) != 4 || sizeof(D2IniConfigStrc) == 0x3cd, "D2IniConf
 #error "Main.cpp: define exactly one of D2_TARGET_CLIENT or D2_TARGET_SERVER"
 #endif
 #include "Redivivus/Lua/d2_lua.h"
+#if D2_RENDER_TRACE && D2_TARGET_CLIENT
+#include "Redivivus/Render/Trace/RenderTrace.h"
+#endif
 #if !defined(_WIN32) && D2_BACKEND_POSIX && D2_OS_LINUX && D2_RENDERER_OPENGL && D2_TARGET_CLIENT
 #include "Source/D2OpenGL/Src/oglSdl.h"
 #endif
@@ -1913,6 +1916,13 @@ extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstanc
 // The POSIX process entry: WinMain's client path (the server's is Redivivus/Server/ServerMain.cpp). Windows hands WinMain the command line as one
 // string, and PreInitApplication reads it as its last argument, so the arguments are joined.
 int main(int argc, char** argv) {
+#if D2_RENDER_TRACE
+    // The render trace tools (--replay, --synth-trace, --trace-dump) need no game data.
+    int nToolStatus = Redivivus::Render::Trace::ToolMain(argc, argv);
+    if (nToolStatus >= 0) {
+      return nToolStatus;
+    }
+#endif
     static char szCommandLine[0x400];
     size_t nUsed = 0;
     for (int nArg = 1; nArg < argc; nArg++) {

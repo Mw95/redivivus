@@ -61,6 +61,10 @@ list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Source/globals/globals.cpp")
 # share the object with them, which every build needs.
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/3rdparty/crashy/crashyRoot.cpp")
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/d2_static_init.cpp")
+# The render trace recorder and its tools (Redivivus/Render/Trace/README.md), D2_RENDER_TRACE=1.
+file(GLOB _render_trace_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false
+    "${CMAKE_SOURCE_DIR}/Redivivus/Render/Trace/*.cpp")
+list(APPEND D2_MODERN_SOURCES ${_render_trace_sources})
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
 # The Windows LNG resource loader and the Warden client, left out as in the macOS builds.
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Core/Lng\\.cpp$")
@@ -104,7 +108,7 @@ list(REMOVE_DUPLICATES D2_MODERN_INCLUDE_DIRS)
 function(d2_modern_game_setup _target)
     set_target_properties(${_target} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON)
     target_include_directories(${_target} PRIVATE ${D2_MODERN_INCLUDE_DIRS})
-    target_compile_definitions(${_target} PRIVATE ${D2_LINUX_DEFS} D2_TARGET_CLIENT=1)
+    target_compile_definitions(${_target} PRIVATE ${D2_LINUX_DEFS} D2_TARGET_CLIENT=1 D2_RENDER_TRACE=1)
     if(REDIVIVUS_OPENGL)
         target_compile_definitions(${_target} PRIVATE D2_RENDERER_OPENGL=1)
     endif()

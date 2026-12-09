@@ -334,3 +334,15 @@ generator (`packages/drlg`, `zig-out/lib/libd2drlg`), and the POSIX builds then 
 size, and per room the rectangle, the two type fields and the picked file (or picked sub-theme).
 The map case above holds the tree to the engine's dump on those seeds, so a difference here is
 libd2's. It reports and does not fail the run. On arm64: 13,736 of 13,736 levels the same.
+
+## Render traces
+
+The modern Linux and macOS builds record what the game draws and replay it through any renderer,
+headless, writing or comparing PNG frames ([Redivivus/Render/Trace/README.md](../Redivivus/Render/Trace/README.md)).
+Their test needs no game data: a synthetic trace through the software renderer against
+`Redivivus/Render/Trace/test/golden/synth`, and the recorder's round trips.
+
+```sh
+ninja -C build-linux d2_modern
+sh Redivivus/Render/Trace/test/run-tests.sh build-linux/diablo2
+```
