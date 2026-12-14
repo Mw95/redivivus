@@ -262,6 +262,15 @@ int Win32Posix_WideWidth(int nHeight);
 // 25 updates a second (D2Client Game/Smooth.cpp). [Video] HighFrameRate=1 in the settings file,
 // or D2_HIGH_FPS=1 (D2_HIGH_FPS=0 turns it off).
 bool Win32Posix_HighFrameRate();
+// HD text (D2Gpu gpuText.cpp, with D2_GPU_DRAW=on): the TrueType or OpenType font D2Win's font
+// slot nFontSlot (0 Font8 ... 13 FontInGameChat) is drawn with, as a POSIX path; false when that
+// slot keeps D2's own font. D2_FONT=<file> names one font for every slot; else [Text] Font<slot>=
+// and then [Text] Font= in the settings file. A relative path is relative to the install directory
+// (the app's Documents folder on iOS); "0" turns a slot off.
+bool Win32Posix_TextFont(int nFontSlot, char* szPath, int nSize);
+// The size of HD text against D2's own letters (1: the same cap height): [Text] Scale= or
+// D2_FONT_SCALE=, 0.25 to 4.
+float Win32Posix_TextScale();
 // The SDL_WindowFlags every later CreateWindowExA adds (SDL_WINDOW_OPENGL by default).
 void Win32Posix_SetWindowCreateFlags(uint64_t nFlags);
 // Relative mouse mode: the OS cursor is hidden and held, and WM_MOUSEMOVE carries a cursor

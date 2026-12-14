@@ -381,6 +381,46 @@ bool Win32Posix_HighFrameRate() {
     return s_bOn;
 }
 
+bool Win32Posix_TextFont(int nFontSlot, char* szPath, int nSize) {
+    if (!szPath || nSize <= 1) {
+        return false;
+    }
+    szPath[0] = 0;
+    char szValue[1024] = "";
+    const char* szEnv = getenv("D2_FONT");
+    if (szEnv && *szEnv) {
+        snprintf(szValue, sizeof(szValue), "%s", szEnv);
+    } else {
+        char szKey[16];
+        snprintf(szKey, sizeof(szKey), "Font%d", nFontSlot);
+        GetPrivateProfileStringA("Text", szKey, "", szValue, sizeof(szValue), POSIX_SettingsFile());
+        if (!szValue[0]) {
+            GetPrivateProfileStringA("Text", "Font", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+        }
+    }
+    if (!szValue[0] || strcmp(szValue, "0") == 0) {
+        return false;
+    }
+    if (szValue[0] == '/') {
+        snprintf(szPath, (size_t)nSize, "%s", szValue);
+    } else {
+        snprintf(szPath, (size_t)nSize, "%s/%s", POSIX_InstallDir(), szValue);
+    }
+    return true;
+}
+
+float Win32Posix_TextScale() {
+    char szValue[32] = "";
+    const char* szEnv = getenv("D2_FONT_SCALE");
+    if (szEnv && *szEnv) {
+        snprintf(szValue, sizeof(szValue), "%s", szEnv);
+    } else {
+        GetPrivateProfileStringA("Text", "Scale", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+    }
+    float f = szValue[0] ? (float)atof(szValue) : 1.0f;
+    return f >= 0.25f && f <= 4.0f ? f : 1.0f;
+}
+
 int Win32Posix_WideWidth(int nHeight) {
     if (!WideOn() || nHeight <= 0 || !EnsureSdl()) {
         return 0;

@@ -28,6 +28,7 @@ struct State {
     SDL_GPUDevice * pDevice = nullptr;
     SDL_GPUComputePipeline * pPipeline = nullptr;
     Buffer tCommands, tBins, tPixels, tTables, tFrame;
+    Buffer tWriter;  // per pixel, the last command that changed it, + 1 (composite.comp)
     SDL_GPUTransferBuffer * pUpload = nullptr;
     Uint32 nUploadSize = 0;
     int nWidth = 0, nHeight = 0;
@@ -177,7 +178,7 @@ bool GpuCompositeCreate(SDL_GPUDevice * pDevice) {
         return false;
     }
     tInfo.num_readonly_storage_buffers = 4;
-    tInfo.num_readwrite_storage_buffers = 1;
+    tInfo.num_readwrite_storage_buffers = 2;
     tInfo.num_uniform_buffers = 1;
     tInfo.threadcount_x = kTile;
     tInfo.threadcount_y = kTile;
@@ -195,7 +196,7 @@ void GpuCompositeDestroy() {
     if (!g.pDevice) {
         return;
     }
-    for (Buffer * p : {&g.tCommands, &g.tBins, &g.tPixels, &g.tTables, &g.tFrame}) {
+    for (Buffer * p : {&g.tCommands, &g.tBins, &g.tPixels, &g.tTables, &g.tFrame, &g.tWriter}) {
         DropBuffer(*p);
     }
     if (g.pUpload) {
@@ -257,9 +258,11 @@ bool GpuCompositeFrame(int nWidth, int nHeight, const GpuCommand * pCommands, in
     const SDL_GPUBufferUsageFlags nRead = SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ;
     if (nWidth != g.nWidth || nHeight != g.nHeight || !g.tFrame.pBuffer) {
         DropBuffer(g.tFrame);
-        if (!EnsureBuffer(g.tFrame, nPixels * 4,
-                          SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ | SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_WRITE |
-                              SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ)) {
+        DropBuffer(g.tWriter);
+        const SDL_GPUBufferUsageFlags nFrameUsage = SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ |
+                                                    SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_WRITE |
+                                                    SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ;
+        if (!EnsureBuffer(g.tFrame, nPixels * 4, nFrameUsage) || !EnsureBuffer(g.tWriter, nPixels * 4, nFrameUsage)) {
             Fail("no frame buffer");
             return false;
         }
@@ -346,10 +349,11 @@ bool GpuCompositeFrame(int nWidth, int nHeight, const GpuCommand * pCommands, in
     UploadRange(pCopy, nFillAt, g.tFrame, 0, nFillBytes);
     SDL_EndGPUCopyPass(pCopy);
 
-    SDL_GPUStorageBufferReadWriteBinding tFrame;
-    SDL_zero(tFrame);
-    tFrame.buffer = g.tFrame.pBuffer;
-    SDL_GPUComputePass * pPass = SDL_BeginGPUComputePass(pCommandBuffer, nullptr, 0, &tFrame, 1);
+    SDL_GPUStorageBufferReadWriteBinding atWrite[2];
+    SDL_zero(atWrite);
+    atWrite[0].buffer = g.tFrame.pBuffer;
+    atWrite[1].buffer = g.tWriter.pBuffer;
+    SDL_GPUComputePass * pPass = SDL_BeginGPUComputePass(pCommandBuffer, nullptr, 0, atWrite, 2);
     SDL_BindGPUComputePipeline(pPass, g.pPipeline);
     SDL_GPUBuffer * apRead[4] = {g.tCommands.pBuffer, g.tBins.pBuffer, g.tPixels.pBuffer, g.tTables.pBuffer};
     SDL_BindGPUComputeStorageBuffers(pPass, 0, apRead, 4);
@@ -406,6 +410,10 @@ bool GpuCompositeRead(uint8_t * pOut) {
     }
     SDL_ReleaseGPUTransferBuffer(g.pDevice, pDownload);
     return bOk;
+}
+
+SDL_GPUBuffer * GpuCompositeWriterBuffer() {
+    return g.tWriter.pBuffer;
 }
 
 SDL_GPUBuffer * GpuCompositeFrameBuffer(int * pnWidth, int * pnHeight) {

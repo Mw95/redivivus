@@ -23,7 +23,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <vector>
+
 #include "Source/D2Gpu/Src/gpuPresent.h"
+#include "Source/D2Gpu/Src/gpuText.h"
+#include "Source/D2gfx/D2GfxTextGlyphStrc.h"
+#include "Source/D2gfx/D2gfx.public.h"
 #include "Source/D2Uni/Src/uniInternal.h"
 #include "Source/D2CMP/Src/CelCmp.h"
 #include "Source/D2CMP/Src/SpriteCache.h"
@@ -601,6 +606,259 @@ static uint32_t Argb(BYTE nIndex) {
            s_aPalette[nIndex].peBlue;
 }
 
+// ---- HD text (--gpu-draw, "on"; gpuText.h) ----
+
+static ::D2GfxHelperStrc * s_tHelpersForText;
+
+// A font image: frame 0 an "H" (10 rows tall on the cel's bottom row, two stems and a bar), frame 1
+// an "o", frame 2 a block (a character the TrueType font lacks); each 8 x 12, colour kTextMain.
+constexpr BYTE kTextMain = 0x60;
+constexpr int kGlyphW = 8, kGlyphH = 12;
+
+static bool GlyphPixel(int nFrame, int x, int nRow) {  // nRow 0 is the bottom row
+    switch (nFrame) {
+        case 0:
+            return nRow < 10 && (x == 1 || x == 2 || x == 5 || x == 6 || (nRow == 5 && x >= 1 && x <= 6));
+        case 1:
+            return nRow < 7 && x >= 1 && x <= 6 && (nRow == 0 || nRow == 6 || x == 1 || x == 6);
+        default:
+            return nRow < 8 && x >= 1 && x <= 6;
+    }
+}
+
+static uint8_t * BuildFontDc6(size_t * pnSize) {
+    const int nFrames = 3;
+    std::vector<uint8_t> aBlocks[nFrames];
+    for (int f = 0; f < nFrames; f++) {
+        std::vector<uint8_t> & r = aBlocks[f];
+        for (int nRow = 0; nRow < kGlyphH; nRow++) {
+            int x = 0;
+            while (x < kGlyphW) {
+                int n = 0;
+                if (!GlyphPixel(f, x, nRow)) {
+                    while (x + n < kGlyphW && !GlyphPixel(f, x + n, nRow)) {
+                        n++;
+                    }
+                    if (x + n < kGlyphW) {
+                        r.push_back((uint8_t)(0x80 | n));
+                    }
+                } else {
+                    while (x + n < kGlyphW && GlyphPixel(f, x + n, nRow)) {
+                        n++;
+                    }
+                    r.push_back((uint8_t)n);
+                    for (int i = 0; i < n; i++) {
+                        r.push_back(kTextMain);
+                    }
+                }
+                x += n;
+            }
+            r.push_back(0x80);
+        }
+    }
+    size_t nSize = kDc6FileHeader + 4 * nFrames;
+    for (int f = 0; f < nFrames; f++) {
+        nSize += kDc6FileBlockHeader + aBlocks[f].size() + kDc6FileTerminator;
+    }
+    uint8_t * pFile = (uint8_t *)calloc(1, nSize);
+    WriteLe32(pFile + 0x00, 6);
+    WriteLe32(pFile + 0x04, 1);
+    WriteLe32(pFile + 0x0c, 0xEEEEEEEE);
+    WriteLe32(pFile + 0x10, 1);
+    WriteLe32(pFile + 0x14, nFrames);
+    size_t nAt = kDc6FileHeader + 4 * nFrames;
+    for (int f = 0; f < nFrames; f++) {
+        WriteLe32(pFile + kDc6FileHeader + 4 * f, (uint32_t)nAt);
+        uint8_t * pBlock = pFile + nAt;
+        WriteLe32(pBlock + 0x04, kGlyphW);
+        WriteLe32(pBlock + 0x08, kGlyphH);
+        WriteLe32(pBlock + 0x1c, (uint32_t)aBlocks[f].size());
+        memcpy(pBlock + kDc6FileBlockHeader, aBlocks[f].data(), aBlocks[f].size());
+        memset(pBlock + kDc6FileBlockHeader + aBlocks[f].size(), 0xEE, kDc6FileTerminator);
+        nAt += kDc6FileBlockHeader + aBlocks[f].size() + kDc6FileTerminator;
+    }
+    *pnSize = nSize;
+    return pFile;
+}
+
+// One character as D2Win draws it: the hint, then the frame through DrawShiftedImage.
+static void DrawGlyph(D2RendererFunctionsStrc * pTable, DC6 * pFont, int nFrame, uint16_t wChar, int x, int y,
+                      int nShift, bool bHint, DRAWMODE eMode = 5) {
+    D2GfxDataStrc tGlyph = {};
+    tGlyph.pDC6 = pFont;
+    tGlyph.nFrameNumber = nFrame;
+    D2GfxTextGlyphStrc tHint = {};
+    tHint.pDC6 = pFont;
+    tHint.nFrame = nFrame;
+    tHint.nRefFrame = 0;
+    tHint.wChar = wChar;
+    tHint.nAdvance = 10;
+    tHint.nFontSlot = 1;
+    tHint.nLineHeight = 14;
+    D2gfx::SetTextGlyph(bHint ? &tHint : nullptr);
+    pTable->nfpDrawShiftedImage(&tGlyph, x, y, 0xFF, eMode, (GLOBALPALLETE)nShift);
+}
+
+constexpr BYTE kTextBack = 3, kTextCover = 5;
+
+static void DrawTextScene(D2RendererFunctionsStrc * pTable, DC6 * pFont) {
+    pTable->nfpBeginScene(1, 0, 0, 0);
+    pTable->nfpClearScreen(0);
+    RECT tAll = {0, 0, 640, 480};
+    pTable->nfpDrawSolidRect(&tAll, kTextBack);
+    DrawGlyph(pTable, pFont, 0, 'H', 100, 100, 0, true);    // HD
+    DrawGlyph(pTable, pFont, 1, 'o', 110, 100, 2, true);    // HD, palette shift 2
+    DrawGlyph(pTable, pFont, 0, 'H', 200, 100, 0, true);    // HD, half covered by the rect below
+    RECT tCover = {204, 80, 230, 110};
+    pTable->nfpDrawSolidRect(&tCover, kTextCover);
+    DrawGlyph(pTable, pFont, 2, 0xFFFF, 300, 100, 0, true); // not in the font: D2's glyph
+    DrawGlyph(pTable, pFont, 0, 'H', 400, 100, 0, false);   // no hint: D2's glyph
+    DrawGlyph(pTable, pFont, 0, 'H', 500, 100, 0, true, 1); // HD at 50%
+    D2gfx::SetTextGlyph(nullptr);
+    pTable->fpEndScene1();
+    pTable->fpEndScene2();
+}
+
+// Pixels in the rectangle (the shot's pixels) not of the background colour and their rows' span;
+// how many are not a blend of the background and nArgb (nOff), and the strongest blend (fMax, 1:
+// nArgb itself).
+struct TextInk {
+    int nPixels = 0, nTop = -1, nBottom = -1, nOff = 0;
+    float fMax = 0;
+};
+static TextInk Ink(SDL_Surface * pShot, int x0, int y0, int x1, int y1, uint32_t nBack, uint32_t nArgb) {
+    TextInk t;
+    for (int y = y0; y < y1 && y < pShot->h; y++) {
+        for (int x = x0; x < x1 && x < pShot->w; x++) {
+            uint32_t n = *(const uint32_t *)((const uint8_t *)pShot->pixels + (size_t)y * pShot->pitch + (size_t)x * 4);
+            if (n != nBack) {
+                t.nPixels++;
+                t.nTop = t.nTop < 0 ? y : t.nTop;
+                t.nBottom = y;
+                // n = back + a * (colour - back), channel by channel, within rounding.
+                float fNum = 0, fDen = 0, afD[3], afP[3];
+                for (int c = 0; c < 3; c++) {
+                    afD[c] = (float)((nArgb >> (c * 8)) & 0xFF) - (float)((nBack >> (c * 8)) & 0xFF);
+                    afP[c] = (float)((n >> (c * 8)) & 0xFF) - (float)((nBack >> (c * 8)) & 0xFF);
+                    fNum += afD[c] * afP[c];
+                    fDen += afD[c] * afD[c];
+                }
+                float a = fDen > 0 ? fNum / fDen : 0;
+                bool bOff = false;
+                for (int c = 0; c < 3; c++) {
+                    bOff |= afP[c] - a * afD[c] > 2.5f || a * afD[c] - afP[c] > 2.5f;
+                }
+                t.nOff += bOff;
+                t.fMax = a > t.fMax ? a : t.fMax;
+            }
+        }
+    }
+    return t;
+}
+
+static void CheckHdText(D2RendererFunctionsStrc * pTable, SDL_Window * pWindow, HWND hWnd) {
+    const char * szFont = getenv("D2UNI_TEST_FONT");
+    if (!szFont) {
+        szFont = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+    }
+    FILE * f = fopen(szFont, "rb");
+    if (!f) {
+        printf("SKIP: HD text: no font at %s (D2UNI_TEST_FONT)\n", szFont);
+        return;
+    }
+    fclose(f);
+    setenv("D2_FONT", szFont, 1);
+    GpuTextReset();
+    CHECK(GpuTextHasGlyph(1, 'H') && !GpuTextHasGlyph(1, 0xFFFF), "the font has H and not U+FFFF");
+    s_tHelpersForText->nfpGetTextGlyph = &D2gfx::GetTextGlyph;
+
+    size_t nSize = 0;
+    uint8_t * pFile = BuildFontDc6(&nSize);
+    DC6 * pFont = WidenDc6(pFile, nSize);
+    free(pFile);
+    DrawTextScene(pTable, pFont);
+
+    // The frame: D2's glyph is drawn only where no TrueType one replaced it.
+    static BYTE s_abRgbText[640 * 480 * 3];
+    CHECK(pTable->nfpGetBackBuffer(s_abRgbText), "GetBackBuffer, HD text");
+    auto Count = [&](int x0, int x1, BYTE n) {
+        int c = 0;
+        for (int y = 80; y < 110; y++) {
+            for (int x = x0; x < x1; x++) {
+                c += gpUniBackBuffer[y * 640 + x] == n;
+            }
+        }
+        return c;
+    };
+    CHECK(Count(95, 125, kTextMain) == 0 && Count(195, 215, kTextMain) == 0 && Count(495, 515, kTextMain) == 0,
+          "HD glyphs are not drawn into the frame");
+    CHECK(Count(295, 315, kTextMain) > 30 && Count(395, 415, kTextMain) > 30,
+          "D2's glyph for a character the font lacks, and without a hint (%d, %d)", Count(295, 315, kTextMain),
+          Count(395, 415, kTextMain));
+
+    // The picture at 1:1.
+    SDL_Surface * pShot = nullptr;
+    bool bShot = ReadPresented(pWindow, &pShot);
+    CHECK(bShot, "the HD text shot");
+    if (bShot) {
+        const uint32_t nBack = Argb(kTextBack);
+        TextInk tH = Ink(pShot, 95, 80, 110, 106, nBack, Argb(kTextMain));
+        printf("HD text 1x: H %d pixels, rows %d-%d, strongest %.2f\n", tH.nPixels, tH.nTop, tH.nBottom, tH.fMax);
+        CHECK(tH.nPixels > 20 && tH.nOff == 0 && tH.fMax > 0.9f,
+              "the H is drawn in the font's colour (%d pixels, %d off it, strongest %.2f)", tH.nPixels, tH.nOff,
+              tH.fMax);
+        CHECK(tH.nBottom >= 99 && tH.nBottom <= 101 && tH.nBottom - tH.nTop + 1 >= 9 && tH.nBottom - tH.nTop + 1 <= 12,
+              "the H stands on D2's baseline, as tall as D2's (rows %d-%d)", tH.nTop, tH.nBottom);
+        TextInk tO = Ink(pShot, 110, 80, 122, 106, nBack, Argb(s_apGpuTables[0x34 + 2][kTextMain]));
+        CHECK(tO.nPixels > 10 && tO.nOff == 0 && tO.fMax > 0.9f,
+              "the o in the shifted colour (%d pixels, %d off it, strongest %.2f)", tO.nPixels, tO.nOff, tO.fMax);
+        // Covered: right of x 204 only the rect shows.
+        TextInk tLeft = Ink(pShot, 195, 80, 204, 106, nBack, Argb(kTextMain));
+        TextInk tRight = Ink(pShot, 204, 80, 230, 110, Argb(kTextCover), Argb(kTextMain));
+        CHECK(tLeft.nPixels > 5 && tRight.nPixels == 0,
+              "a rect drawn after the text covers it (%d left, %d under the rect)", tLeft.nPixels, tRight.nPixels);
+        TextInk tHalf = Ink(pShot, 495, 80, 510, 106, nBack, Argb(kTextMain));
+        CHECK(tHalf.nPixels > 20 && tHalf.nOff == 0 && tHalf.fMax > 0.4f && tHalf.fMax < 0.56f,
+              "the 50%% H is half blended (%d pixels, %d off, strongest %.2f)", tHalf.nPixels, tHalf.nOff, tHalf.fMax);
+        SDL_DestroySurface(pShot);
+    }
+
+    // At 2x: drawn at the window's resolution, twice as tall, not a scaled 1x glyph.
+    SDL_SetWindowSize(pWindow, 1280, 960);
+    MSG tMsg;
+    while (PeekMessageA(&tMsg, nullptr, 0, 0, PM_REMOVE)) {
+        DispatchMessageA(&tMsg);
+    }
+    int nVx = 0, nVy = 0, nVw = 0, nVh = 0;
+    Win32Posix_GetViewport(hWnd, &nVx, &nVy, &nVw, &nVh);
+    DrawTextScene(pTable, pFont);
+    bShot = nVw == 1280 && nVh == 960 && ReadPresented(pWindow, &pShot);
+    CHECK(bShot, "the 2x HD text shot (%dx%d)", nVw, nVh);
+    if (bShot) {
+        TextInk tH = Ink(pShot, 190, 160, 220, 212, Argb(kTextBack), Argb(kTextMain));
+        printf("HD text 2x: H %d pixels, rows %d-%d\n", tH.nPixels, tH.nTop, tH.nBottom);
+        CHECK(tH.nBottom >= 199 && tH.nBottom <= 202 && tH.nBottom - tH.nTop + 1 >= 18 &&
+                  tH.nBottom - tH.nTop + 1 <= 23,
+              "the 2x H is twice as tall on the baseline (rows %d-%d)", tH.nTop, tH.nBottom);
+        // Odd rows differ from the even ones above them somewhere: not a doubled 1x picture.
+        int nDiffer = 0;
+        for (int y = 161; y < 212; y += 2) {
+            for (int x = 190; x < 220; x++) {
+                nDiffer += PixelAt(pShot, x, y) != PixelAt(pShot, x, y - 1);
+            }
+        }
+        CHECK(nDiffer > 0, "the 2x text is rasterised at 2x");
+        SDL_DestroySurface(pShot);
+    }
+    SDL_SetWindowSize(pWindow, 640, 480);
+    while (PeekMessageA(&tMsg, nullptr, 0, 0, PM_REMOVE)) {
+        DispatchMessageA(&tMsg);
+    }
+    unsetenv("D2_FONT");
+    GpuTextReset();
+    free(pFont);
+}
+
 static LRESULT __stdcall TestWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     return DefWindowProcA(hWnd, uMsg, wParam, lParam);
 }
@@ -668,6 +926,7 @@ int main(int argc, char ** argv) {
     D2GfxSettingsStrc & s_tSettings = D2GFXRenderedData;
     s_tSettings.bVSync = bLive ? 1 : 0;
     static ::D2GfxHelperStrc s_tHelpers = {};
+    s_tHelpersForText = &s_tHelpers;
     s_tHelpers.nfpFillYBufferTable = (::fpFillYBufferTable)TestFillYBufferTable;
     // D2gfx's own tile blitters (D2GFXTiles.cpp), as D2gfx hands them to a renderer.
     s_tHelpers.nfpDrawVisTile = &D2gfx::DrawVisTile;
@@ -876,6 +1135,7 @@ int main(int argc, char ** argv) {
                 CHECK(pShot->w == 640 && nBad == 0, "\"on\": %d presented pixels differ", nBad);
                 SDL_DestroySurface(pShot);
             }
+            CheckHdText(pTable, pWindow, hWnd);
             UniGpuSetMode(1);
             TileFrame(0);
             D2GFXRenderedData.bLowQuality = 0;

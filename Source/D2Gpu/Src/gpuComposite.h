@@ -76,6 +76,9 @@ bool GpuCompositeFrame(int nWidth, int nHeight, const GpuCommand * pCommands, in
 bool GpuCompositeRead(uint8_t * pOut);
 // The frame's buffer (one index a word) and size, for the presenter.
 SDL_GPUBuffer * GpuCompositeFrameBuffer(int * pnWidth, int * pnHeight);
+// Per pixel of that frame, one word: the number of the last command of its frame that changed the
+// pixel, plus 1; 0 when none did (HD text, gpuText.cpp, is hidden under what was drawn after it).
+SDL_GPUBuffer * GpuCompositeWriterBuffer();
 
 // Made and dropped with the presenter's device (gpuPresent.cpp).
 bool GpuCompositeCreate(SDL_GPUDevice * pDevice);

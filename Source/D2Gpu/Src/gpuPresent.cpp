@@ -27,6 +27,7 @@
 
 #include "Source/D2Gpu/Src/gpuComposite.h"
 #include "Source/D2Gpu/Src/gpuShaders.h"
+#include "Source/D2Gpu/Src/gpuText.h"
 #include "Source/D2Uni/Src/uniInternal.h"
 
 namespace {
@@ -334,6 +335,8 @@ bool GpuPresentCreate(SDL_Window * pWindow, bool bVSync) {
     LogPrintf("D2Gpu: presenting on %s.", SDL_GetGPUDeviceDriver(g.pDevice));
     if (g.pFramePipeline && !GpuCompositeCreate(g.pDevice)) {
         LogPrintf("D2Gpu: no compositor; the software renderer draws.");
+    } else if (g.pFramePipeline) {
+        GpuTextCreate(g.pDevice, kColorFormat);  // HD text; without it D2's own fonts draw
     }
     return true;
 }
@@ -343,6 +346,7 @@ void GpuPresentDestroy() {
         return;
     }
     SDL_WaitForGPUIdle(g.pDevice);
+    GpuTextDestroy();
     GpuCompositeDestroy();
     for (Texture * p : {&g.tIndex, &g.tDirect, &g.tPalette, &g.tPicture, &g.tComposite, &g.tOverlay.tTexture}) {
         DropTexture(*p);
@@ -476,6 +480,9 @@ bool GpuPresentFrame(const GpuFrame & f) {
     } else {
         Upload(pCopy, 0, g.tDirect, nWidth, nHeight);
     }
+    // HD text over a composited frame (gpuText.h): new glyphs into its atlas, the frame's quads.
+    SDL_Rect rcView = f.bViewport ? f.rcViewport : SDL_Rect{0, 0, (int)nDrawableW, (int)nDrawableH};
+    const bool bText = pComposited && GpuTextPrepare(pCopy, rcView, f.nWidth, f.nHeight, nDrawableW, nDrawableH);
     // The buttons' picture, when it is drawn again, after the frame in the same buffer (cycled:
     // the frame's bytes above were already handed to the copy pass).
     Uint32 nOverlayOffset = 0;
@@ -520,8 +527,10 @@ bool GpuPresentFrame(const GpuFrame & f) {
         tTarget.store_op = SDL_GPU_STOREOP_STORE;
         SDL_EndGPURenderPass(SDL_BeginGPURenderPass(pCommands, &tTarget, 1, nullptr));
     }
-    SDL_Rect rcView = f.bViewport ? f.rcViewport : SDL_Rect{0, 0, (int)nDrawableW, (int)nDrawableH};
     Blit(pCommands, bIndexed ? g.tPicture : g.tDirect, g.tComposite.pTexture, rcView, nFilter);
+    if (bText) {
+        GpuTextRender(pCommands, g.tComposite.pTexture, g.tPalette.pTexture);
+    }
     if (bOverlay) {
         SDL_GPUColorTargetInfo tTarget;
         SDL_zero(tTarget);

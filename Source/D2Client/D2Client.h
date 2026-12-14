@@ -1064,6 +1064,7 @@ struct D2GfxHelperStrc {
     /* 0x14 */ void (__fastcall *nfpDrawBlendedVisTile)(uint8_t *, int, int, uint8_t);
     /* 0x18 */ void (__fastcall *nfpDrawRoofTile)(uint8_t *, int, int, int *, uint8_t);
     /* 0x1C */ void (__fastcall *nfpGetTileState)(struct D2GfxTileStateStrc *);  // Redivivus
+    /* 0x20 */ BOOL (__fastcall *nfpGetTextGlyph)(struct D2GfxTextGlyphStrc *);  // Redivivus
 };
 #endif // D2_DEFINED_D2GfxHelperStrc
 #ifndef D2_DEFINED_D2GfxInfoUnkStrc

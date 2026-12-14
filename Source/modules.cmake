@@ -395,6 +395,7 @@ set(D2_MODULE_D2gfx_UNIT_ORDER "original-address")
 set(D2_MODULE_D2gfx_UNITS
     Source/D2gfx/Src/D2GFX.cpp  # 004f5030, 6 runs
     Source/D2gfx/Src/D2GFXTiles.cpp  # Redivivus: the tile blitters, split out of D2GFX.cpp
+    Source/D2gfx/Src/D2GFXText.cpp  # Redivivus: the text glyph hint (D2GfxTextGlyphStrc.h)
 )
 
 # D2Win -> Storm (import): 1.13d D2Win import table: 18 symbol(s) from Storm; also in 1.13c, 1.10f

@@ -2,6 +2,10 @@
 // D2's drawing, done on the GPU in palette indices with D2's own tables, so the frame matches the
 // software renderer's pixel for pixel (docs/ios-port-plan.md, stage 4.1b).
 //
+// Each pixel also gets, in uWriter, the number of the last command that changed it, plus 1 (0: none
+// this frame). HD text (gpuText.cpp) is drawn after the frame and hidden where a command recorded
+// after the text drew.
+//
 // The screen is cut into 8x8 tiles. The CPU sorts the frame's commands into the tiles they touch
 // (in drawing order); here each thread is one pixel and applies its tile's commands in turn to the
 // pixel's index, which it keeps in a register, then stores. The frame persists between frames, as
@@ -31,6 +35,7 @@ layout(std430, set = 0, binding = 1) readonly buffer Bins { uint uBins[]; };    
 layout(std430, set = 0, binding = 2) readonly buffer Pixels { uint uPixels[]; };   // 16 bits a pixel: index, 0x100 = covered
 layout(std430, set = 0, binding = 3) readonly buffer Tables { uint uTables[]; };   // bytes
 layout(std430, set = 1, binding = 0) buffer Frame { uint uFrame[]; };              // one index a word
+layout(std430, set = 1, binding = 1) buffer Writer { uint uWriter[]; };            // the last command, + 1
 
 const uint kNone = 0xFFFFFFFFu;
 
@@ -52,9 +57,11 @@ void main() {
     uint nFirst = uBins[nTile * 2u], nCount = uBins[nTile * 2u + 1u];
     uint nFrameIndex = tPixel.y * uSize.x + tPixel.x;
     uint nDst = uFrame[nFrameIndex];
+    uint nLast = 0u;
 
     for (uint i = 0u; i < nCount; i++) {
-        uint c = uBins[nFirst + i] * 16u;
+        uint nCommand = uBins[nFirst + i];
+        uint c = nCommand * 16u;
         if (x < int(uCommands[c + 1u]) || y < int(uCommands[c + 2u]) || x >= int(uCommands[c + 3u]) ||
             y >= int(uCommands[c + 4u])) {
             continue;
@@ -64,14 +71,17 @@ void main() {
         uint nBlend = uCommands[c + 15u];
         if (nKind == 0u) {
             nDst = nColor;
+            nLast = nCommand + 1u;
             continue;
         }
         if (nKind == 1u) {
             nDst = TableByte(nBlend + nDst);
+            nLast = nCommand + 1u;
             continue;
         }
         if (nKind == 2u) {
             nDst = TableByte(nBlend + nDst * 256u + nColor);
+            nLast = nCommand + 1u;
             continue;
         }
         if (nKind == 5u) {
@@ -108,8 +118,10 @@ void main() {
             }
             if (nBlend != kNone) {
                 nDst = (nFlags & 0x100u) != 0u ? TableByte(nBlend + s * 256u + nDst) : TableByte(nBlend + nDst * 256u + s);
+                nLast = nCommand + 1u;
             } else {
                 nDst = s;
+                nLast = nCommand + 1u;
             }
             continue;
         }
@@ -134,6 +146,7 @@ void main() {
         }
         if (nKind == 4u) {
             nDst = nBlend != kNone ? TableByte(nBlend + nDst * 256u + nColor) : nColor;
+            nLast = nCommand + 1u;
             continue;
         }
         // The software blitter's order (D2CMP FastCmp DecompressRLEDispatcher): the shift, then
@@ -151,6 +164,8 @@ void main() {
             s = TableByte(nShift + s);
         }
         nDst = nBlend != kNone ? TableByte(nBlend + nDst * 256u + s) : s;
+        nLast = nCommand + 1u;
     }
     uFrame[nFrameIndex] = nDst;
+    uWriter[nFrameIndex] = nLast;
 }

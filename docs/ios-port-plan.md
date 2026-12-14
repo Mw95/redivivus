@@ -456,6 +456,52 @@ game data.**
   the transition into a new room; how the mouse feels (clicks map against the real positions, the
   picture is up to 40 ms behind); and the frame rate an iPhone and an iPad hold.
 
+**Status of step 4, HD text (2026-12-14): built and tested in `d2_uni_test`, not yet seen with game
+data. UI scaling is not done.**
+- Turning it on: it needs `D2_GPU_DRAW=on` (the GPU compositor) and a font: `[Text] Font=<file>`
+  in `Win32Posix.ini` for every slot, or `[Text] Font<slot>=` for one (0 Font8 ... 13
+  FontInGameChat; `0` keeps D2's font for that slot), or `D2_FONT=<file>`. A relative path is
+  relative to the install folder (Documents on iOS). `[Text] Scale=` (or `D2_FONT_SCALE`) sizes the
+  letters against D2's. No font is shipped: the player brings their own TrueType or OpenType file.
+- How it works:
+  - D2Win still lays text out (where each character goes, widths, wrapping, centring). Just
+    before drawing each character's DC6 frame, it names the character to D2gfx
+    (`D2gfx::SetTextGlyph`, `D2GfxTextGlyphStrc.h`). The renderer reads that through a new helper
+    slot, `D2GfxHelperStrc::nfpGetTextGlyph`, and uses it only for a draw of the same DC6 and
+    frame.
+  - D2Uni's recorder (`uniGpu.cpp`) turns such a draw into a text glyph instead of a sprite. That
+    needs: the font has the character, no light, and a solid draw or one of the 25, 50 and 75%
+    modes. Otherwise D2's glyph is drawn as before.
+  - Each font is measured once from its own "H": the baseline, the cap height, and its main
+    colour index, which the glyph's palette shift recolours.
+  - `composite.comp` also writes, per pixel, the last command that changed it.
+  - The presenter draws the glyphs after the frame, at the window's own resolution
+    (`gpuText.cpp`, `text.vert`, `text.frag`). They come from an atlas that stb_truetype
+    (`3rdparty/stb`) rasterises at the current scale, in the palette's colour. A glyph is hidden
+    where a later command drew, so the cursor, an item on it, or a panel still covers text.
+- Changes from the plan above: stb_truetype instead of SDL_ttf (one header, no FreeType to build
+  for iOS). The fonts are picked per D2 font slot rather than mapped to sizes: the size comes from
+  D2's own glyphs.
+- Checked: `d2_uni_test --gpu-draw` (ctest `d2_uni_test_gpu_draw`) with DejaVu Sans:
+  - an HD glyph is not drawn into the 8-bit frame;
+  - it stands on D2's baseline, as tall as D2's "H";
+  - it is in the font's colour, and in the shifted colour under a palette shift;
+  - it is half blended at 50%;
+  - a rectangle drawn after it covers it;
+  - at 2x it is drawn at 2x, not scaled up.
+
+  A character the font lacks, or a glyph with no hint, keeps D2's DC6 glyph. Breaking the
+  covering or the palette shift on purpose fails the test.
+- Known limits, to check with game data:
+  - Text exists only in the presented picture: screenshots through `GetBackBuffer` and the
+    shadow comparison do not see it.
+  - A frame that does not redraw some text (if the game ever leaves part of the screen as it
+    was) loses it, since the list is rebuilt every frame.
+  - Glyphs that are not letters (the monster indicators, D2's coloured "image" characters) stay
+    D2's.
+  - The look: fonts per slot, sizes, and centring a TrueType letter in D2's advance.
+- Still to do for this point: UI scaling (larger panels and HUD on a phone) is not started.
+
 **Done when:** `D2Gpu` is the default on macOS, Linux and iOS. It matches D2Uni pixel for pixel on a
 set of reference frames at 800x600 (palette mode, no extras). It runs Act 1 at the native
 resolution and refresh rate of an iPhone and an iPad.

@@ -27,6 +27,7 @@ struct D2RendererFunctionsStrc;
 struct D2SmackerContextStrc;
 struct D2TileLibraryEntryStrc;
 struct D2GfxTileStateStrc;
+struct D2GfxTextGlyphStrc;
 
 #ifndef RECON_FPTD_fnBinkFrameCallback
 #define RECON_FPTD_fnBinkFrameCallback
@@ -145,6 +146,9 @@ void __fastcall DrawGroundTile(struct D2TileLibraryEntryStrc * nTileBlockPtr, in
 void __fastcall FillYBufferTable(void * ppvBits, int32_t nWidth, int32_t nHeight, int32_t a4);
 // Redivivus: the state the tile blitters draw with (D2GfxTileStateStrc.h).
 void __fastcall GetTileState(struct D2GfxTileStateStrc * pState);
+// Redivivus: the text glyph D2Win draws next, for renderers that draw text themselves (D2GfxTextGlyphStrc.h).
+void __fastcall SetTextGlyph(const struct D2GfxTextGlyphStrc * pGlyph);
+BOOL __fastcall GetTextGlyph(struct D2GfxTextGlyphStrc * pGlyph);
 } // namespace D2gfx
 namespace D2gfx::D2GFX {
 BOOL __stdcall GetPerspectiveCapableForPerspectiveItem();

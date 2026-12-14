@@ -389,6 +389,7 @@ if(SDL3_FOUND)
     add_executable(d2_uni_test EXCLUDE_FROM_ALL
         "${CMAKE_SOURCE_DIR}/Source/D2Uni/Tests/UniSdlTest.cpp"
         "${CMAKE_SOURCE_DIR}/Source/D2gfx/Src/D2GFXTiles.cpp"
+        "${CMAKE_SOURCE_DIR}/Source/D2gfx/Src/D2GFXText.cpp"
         "${CMAKE_SOURCE_DIR}/Source/globals/D2gfx.cpp"
         "${CMAKE_SOURCE_DIR}/Source/D2CMP/Src/CelCmp.cpp"
         "${CMAKE_SOURCE_DIR}/Source/D2CMP/Src/FastCmp.cpp"

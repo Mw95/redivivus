@@ -59,8 +59,9 @@ jobs:
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev \
             libwayland-dev libxkbcommon-dev wayland-protocols libegl-dev libgl-dev libglu1-mesa-dev \
             libdrm-dev libgbm-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev \
-            libvulkan1 mesa-vulkan-drivers
+            libvulkan1 mesa-vulkan-drivers fonts-dejavu-core
           # libvulkan1 and Mesa's lavapipe (software Vulkan): d2_uni_test_gpu runs D2Gpu headless.
+          # fonts-dejavu-core: the TrueType font d2_uni_test_gpu_draw's HD text checks draw with.
 
       - name: Restore SDL3
         id: sdl3

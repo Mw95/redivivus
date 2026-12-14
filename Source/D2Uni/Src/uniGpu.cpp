@@ -26,6 +26,8 @@
 #include <vector>
 
 #include "Source/D2Gpu/Src/gpuComposite.h"
+#include "Source/D2Gpu/Src/gpuText.h"
+#include "Source/D2gfx/D2GfxTextGlyphStrc.h"
 #include "Source/D2Win/DC6Block.h"
 #include "Source/D2Client/Game/Draw.h"
 #include "Source/D2gfx/D2GfxTileStateStrc.h"
@@ -62,6 +64,17 @@ struct Recorder {
     D2GfxTileStateStrc tTiles = {};
     bool bTiles = false;
     uint32_t nLightTables = kGpuNone, nLineBuffer = kGpuNone;
+
+    // HD text (gpuText.h): this frame's glyphs, and each font's measurements from its "H".
+    struct TextFont {
+        bool bOk = false;
+        int nBaseline = 0;   // the bottom edge of "H", from the draw's y
+        int nCapHeight = 0;
+        uint8_t nMain = 0;   // the font's most used colour index
+    };
+    std::vector<GpuTextGlyph> aText;
+    std::unordered_map<uint64_t, TextFont> tTextFonts;
+    std::vector<uint16_t> aTextDecode;
 
     // Shadow mode's counts.
     UniGpuShadowStats tStats;
@@ -160,15 +173,10 @@ uint32_t TableOffset(const BYTE * p, uint32_t nSize) {
 
 // The cel's pixels on the GPU: decoded once (row by row as stored, index | 0x100 where drawn),
 // found again by the hash of its header and data.
-uint32_t CelSource(DC6Block * pCel) {
-    uint64_t nKey = Hash(pCel, offsetof(DC6Block, nAllocSize));
-    nKey = Hash(pCel->data, (size_t)(pCel->nLength > 0 ? pCel->nLength : 0), nKey);
-    uint32_t nSource = GpuSourceFind(nKey);
-    if (nSource != kGpuNone) {
-        return nSource;
-    }
+// A cel's pixels, row by row as stored (bottom up unless flipped), index | 0x100 where drawn.
+void DecodeCel(const DC6Block * pCel, std::vector<uint16_t> & aOut) {
     const int nWidth = pCel->nWidth, nHeight = pCel->nHeight;
-    r.aDecode.assign((size_t)nWidth * (size_t)nHeight, 0);
+    aOut.assign((size_t)(nWidth > 0 ? nWidth : 0) * (size_t)(nHeight > 0 ? nHeight : 0), 0);
     const uint8_t * p = (const uint8_t *)pCel->data;
     const uint8_t * pEnd = pCel->nLength > 0 ? p + pCel->nLength : nullptr;
     int nRow = 0, nX = 0;
@@ -186,12 +194,123 @@ uint32_t CelSource(DC6Block * pCel) {
         }
         for (int i = 0; i < nToken; i++, nX++) {
             if (nX >= 0 && nX < nWidth) {
-                r.aDecode[(size_t)nRow * nWidth + nX] = (uint16_t)(0x100 | p[i]);
+                aOut[(size_t)nRow * nWidth + nX] = (uint16_t)(0x100 | p[i]);
             }
         }
         p += nToken;
     }
+}
+
+uint32_t CelSource(DC6Block * pCel) {
+    uint64_t nKey = Hash(pCel, offsetof(DC6Block, nAllocSize));
+    nKey = Hash(pCel->data, (size_t)(pCel->nLength > 0 ? pCel->nLength : 0), nKey);
+    uint32_t nSource = GpuSourceFind(nKey);
+    if (nSource != kGpuNone) {
+        return nSource;
+    }
+    DecodeCel(pCel, r.aDecode);
     return GpuSourceAdd(nKey, r.aDecode.data(), (uint32_t)r.aDecode.size());
+}
+
+// A font's measurements, from its "H" (the frame D2Win names in its hint): where the letters stand
+// and how tall they are, and the colour most of its pixels have (the one a palette shift colours).
+const Recorder::TextFont & TextFontFor(const D2GfxDataStrc * pData, const D2GfxTextGlyphStrc & tHint) {
+    const uint64_t nKey = (uint64_t)(uintptr_t)pData->pDC6 ^ ((uint64_t)(uint32_t)tHint.nRefFrame << 40) ^
+                          ((uint64_t)tHint.nFontSlot << 56);
+    auto it = r.tTextFonts.find(nKey);
+    if (it != r.tTextFonts.end()) {
+        return it->second;
+    }
+    Recorder::TextFont & f = r.tTextFonts[nKey];
+    if (tHint.nRefFrame < 0) {
+        return f;
+    }
+    D2GfxDataStrc tRef;
+    memset(&tRef, 0, sizeof(tRef));
+    tRef.pDC6 = pData->pDC6;
+    tRef.nFrameNumber = tHint.nRefFrame;
+    DC6Block * pCel = D2CMP::SRC::CelCmp::GetDC6BlockFromGfxData(&tRef);
+    if (!pCel || pCel->nWidth <= 0 || pCel->nHeight <= 0) {
+        return f;
+    }
+    DecodeCel(pCel, r.aTextDecode);
+    int nLow = -1, nHigh = -1;
+    uint32_t anCount[256] = {};
+    for (int nRow = 0; nRow < pCel->nHeight; nRow++) {
+        for (int x = 0; x < pCel->nWidth; x++) {
+            uint16_t nPixel = r.aTextDecode[(size_t)nRow * pCel->nWidth + x];
+            if (nPixel & 0x100) {
+                nLow = nLow < 0 ? nRow : nLow;
+                nHigh = nRow;
+                anCount[nPixel & 0xFF]++;
+            }
+        }
+    }
+    if (nLow < 0) {
+        return f;
+    }
+    // Stored rows go up from the draw's y (down when flipped).
+    f.nBaseline = (pCel->nFlip & 1) ? pCel->nOffsetY + nHigh + 1 : pCel->nOffsetY - nLow + 1;
+    f.nCapHeight = nHigh - nLow + 1;
+    int nMain = 0;
+    for (int i = 1; i < 256; i++) {
+        nMain = anCount[i] > anCount[nMain] ? i : nMain;
+    }
+    f.nMain = (uint8_t)nMain;
+    f.bOk = true;
+    return f;
+}
+
+// A glyph of D2Win's text drawn from a TrueType font instead (gpuText.h): when only the GPU draws,
+// D2Win named this draw's character, the font has it, and the draw is plain or one of the three
+// transparent modes, without a light. Returns whether it was taken; the rows nY0 to nY1 (end
+// exclusive) are the ones the cel may show.
+bool RecordText(const D2GfxDataStrc * pData, int nAnchorX, int nAnchorY, int nClipLeft, int nClipRight, int nY0,
+                int nY1, const BYTE * pLight, const BYTE * pBlend, const BYTE * pShift) {
+    if (r.nMode != 2 || pLight || !gpUniHelpers || !gpUniHelpers->nfpGetTextGlyph) {
+        return false;
+    }
+    D2GfxTextGlyphStrc tHint;
+    if (!gpUniHelpers->nfpGetTextGlyph(&tHint) || tHint.pDC6 != (void *)pData->pDC6 ||
+        tHint.nFrame != pData->nFrameNumber) {
+        return false;
+    }
+    float fAlpha = 1.0f;
+    if (pBlend) {
+        fAlpha = pBlend == gapUniPaletteTables[2] ? 0.25f
+                 : pBlend == gapUniPaletteTables[1] ? 0.5f
+                 : pBlend == gapUniPaletteTables[0] ? 0.75f
+                                                    : 0.0f;
+        if (fAlpha == 0.0f) {
+            return false;
+        }
+    }
+    if (!GpuTextHasGlyph(tHint.nFontSlot, tHint.wChar)) {
+        return false;
+    }
+    const Recorder::TextFont & f = TextFontFor(pData, tHint);
+    if (!f.bOk) {
+        return false;
+    }
+    GpuTextGlyph t;
+    memset(&t, 0, sizeof(t));
+    t.nSeq = (uint32_t)r.aCommands.size();
+    t.wChar = tHint.wChar;
+    t.nFontSlot = tHint.nFontSlot;
+    t.nColor = pShift ? pShift[f.nMain] : f.nMain;
+    t.fAlpha = fAlpha;
+    t.fCellX = (float)nAnchorX;
+    t.fAdvance = (float)tHint.nAdvance;
+    t.fBaseline = (float)(nAnchorY + f.nBaseline);
+    t.fCapHeight = (float)f.nCapHeight;
+    t.nClipX0 = (nClipLeft || nClipRight) && nClipLeft > 0 ? nClipLeft : 0;
+    t.nClipX1 = (nClipLeft || nClipRight) && nClipRight < gnUniBackBufferWidth ? nClipRight : gnUniBackBufferWidth;
+    t.nClipY0 = nY0 > 0 ? nY0 : 0;
+    t.nClipY1 = nY1 < gnUniBackBufferHeight ? nY1 : gnUniBackBufferHeight;
+    if (t.nClipX0 < t.nClipX1 && t.nClipY0 < t.nClipY1) {
+        r.aText.push_back(t);
+    }
+    return true;
 }
 
 // The rows' and columns' rectangle of a sprite command, inside the frame and the clip.
@@ -226,6 +345,7 @@ void Push(const GpuCommand & c) {
 void UniGpuSetMode(int nMode) {
     r.nMode = nMode;
     r.aCommands.clear();
+    r.aText.clear();
     r.bSeeded = false;
     r.bUnsupported = false;
 }
@@ -270,6 +390,7 @@ void UniGpuBeginFrame() {
 bool UniGpuEndFrame() {
     if (!UniGpuRecording()) {
         r.aCommands.clear();
+        r.aText.clear();
         return false;
     }
     const int nWidth = gnUniBackBufferWidth, nHeight = gnUniBackBufferHeight;
@@ -318,6 +439,10 @@ bool UniGpuEndFrame() {
         }
     }
     r.tStats.nLastCommands = (int)r.aCommands.size();
+    if (r.nMode == 2) {
+        GpuTextSetFrame(r.aText.data(), bOk ? (int)r.aText.size() : 0);
+    }
+    r.aText.clear();
     r.aCommands.clear();
     r.tInline.clear();
     r.bSeeded = false;
@@ -376,6 +501,9 @@ void UniGpuRecordCel(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nClipLef
                      const BYTE * pBlend, const BYTE * pShift) {
     DC6Block * pCel = (DC6Block *)pData->pDC6Block;
     if (!pCel) {
+        return;
+    }
+    if (RecordText(pData, nDrawX, nDrawY, nClipLeft, nClipRight, 0, gnUniBackBufferHeight, pLight, pBlend, pShift)) {
         return;
     }
     nDrawY += pCel->nOffsetY;
@@ -442,6 +570,10 @@ void UniGpuRecordCelCrop(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nCli
     }
     int nRows = nBottom - nTop;
     if (!nRows) {
+        return;
+    }
+    if (RecordText(pData, nDrawX - pCel->nOffsetX, nDrawY - pCel->nOffsetY, nClipLeft, nClipRight, nBottom - nRows + 1,
+                   nBottom + 1, pLight, pBlend, pShift)) {
         return;
     }
     UniGpuPrepare();

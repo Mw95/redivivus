@@ -373,7 +373,8 @@ BOOL __stdcall Init(HINSTANCE hInstance, WNDPROC pfWndProc, eD2RendererMode eRen
     /* .nfpDrawWallTile = */ &D2gfx::DrawWallTile,
     /* .nfpDrawBlendedVisTile = */ &D2gfx::DrawBlendedVisTile,
     /* .nfpDrawRoofTile = */ &D2gfx::DrawRoofTile,
-    /* .nfpGetTileState = */ &D2gfx::GetTileState
+    /* .nfpGetTileState = */ &D2gfx::GetTileState,
+    /* .nfpGetTextGlyph = */ &D2gfx::GetTextGlyph
 }; D2_STATIC_GUARD(D2GfxHelperStrc_0072da60, "D2gfx::D2GFX::Init::D2GfxHelperStrc_0072da60");
     static WNDPROC gpfnWndProc; D2_STATIC_GUARD_BSS(gpfnWndProc, "D2gfx::D2GFX::Init::gpfnWndProc");
 

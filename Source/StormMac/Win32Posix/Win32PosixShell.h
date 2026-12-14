@@ -58,6 +58,9 @@ int POSIX_LocateGameData(void);
 // Display, X, Y (where the game's window was last, on which display) and Fullscreen (the
 // player's last Cmd-F choice; absent until there is one).
 const char* POSIX_SettingsFile(void);
+// The install directory as a POSIX path, without the trailing slash (Win32PosixKernelPriv.h
+// InstallDir), for the layers that do not see the kernel's own headers.
+const char* POSIX_InstallDir(void);
 
 // The process entry is Game/Main.cpp's main(), which hands the command line to
 // PreInitApplication as WinMain does. The taskbar has no POSIX counterpart: D2gfx keeps

@@ -402,6 +402,10 @@ DWORD CopyPathOut(const std::string& s, LPSTR lpBuffer, DWORD nBufferLength) {
 
 }  // namespace
 
+const char* POSIX_InstallDir(void) {
+    return InstallDir().c_str();
+}
+
 const char* POSIX_SettingsFile(void) {
     static const std::string s_sIni = Path_ToWindows(InstallDir() + "/Win32Posix.ini");
     return s_sIni.c_str();
