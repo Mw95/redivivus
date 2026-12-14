@@ -77,6 +77,8 @@ foreach(_crashy_unit inspectorreport win/BlizzardError BlizzardError win/DebugHe
 endforeach()
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/d2_static_init.cpp")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
+# Unit tests next to the code they test (Source/<module>/.../Tests/) build as their own executables.
+list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Tests/")
 # The Windows LNG resource loader and the Warden client, left out as in the macOS builds.
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Core/Lng\\.cpp$")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Warden/(WardenClient\\.cpp|NWardenClient/.*)$")
@@ -248,6 +250,15 @@ if(SDL3_FOUND AND TARGET OpenGL::GL AND TARGET OpenGL::GLU)
         $<TARGET_OBJECTS:d2_uni_objs> $<TARGET_OBJECTS:d2_win32posix_kernel> ${_posix_rest_objs})
     d2_modern_game_setup(d2_uni_test)
     target_link_libraries(d2_uni_test PRIVATE SDL3::SDL3 Threads::Threads ${CMAKE_DL_LIBS})
+
+    # d2_smooth_test  the high frame rate interpolation (Source/D2Client/Game/Smooth.cpp) on fake
+    #                 units; the user layer supplies the setting.
+    add_executable(d2_smooth_test EXCLUDE_FROM_ALL
+        "${CMAKE_SOURCE_DIR}/Source/D2Client/Game/Tests/SmoothTest.cpp"
+        "${CMAKE_SOURCE_DIR}/Source/D2Client/Game/Smooth.cpp"
+        $<TARGET_OBJECTS:d2_win32posix_kernel> ${_posix_rest_objs})
+    d2_modern_game_setup(d2_smooth_test)
+    target_link_libraries(d2_smooth_test PRIVATE SDL3::SDL3 Threads::Threads ${CMAKE_DL_LIBS})
 
     # The user layer's test, as on the Mac (Source/StormMac/Win32Posix/Tests/UserTest.cpp): SDL
     # events through the pump into WM_* messages, on SDL's dummy video driver.

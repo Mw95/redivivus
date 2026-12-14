@@ -35,6 +35,7 @@ foreach(m IN LISTS D2_LINUX_SERVER_MODULES)
     file(GLOB_RECURSE _srv_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false
         "${CMAKE_SOURCE_DIR}/Source/${m}/*.cpp")
     list(FILTER _srv_sources EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
+    list(FILTER _srv_sources EXCLUDE REGEX "/Tests/")
     if(EXISTS "${CMAKE_SOURCE_DIR}/Source/globals/${m}.cpp")
         list(APPEND _srv_sources "${CMAKE_SOURCE_DIR}/Source/globals/${m}.cpp")
     endif()

@@ -188,6 +188,8 @@ foreach(list D2_SOURCES D2_HEADERS)
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/3rdparty/(zlib|blast|MoreFiles|macstubs|modernstubs)/")
     # Node packages hold no game code.
     list(FILTER ${list} EXCLUDE REGEX "/node_modules/")
+    # Unit tests next to the code they test, built by the modern presets as their own executables.
+    list(FILTER ${list} EXCLUDE REGEX "/Source/.*/Tests/")
     list(FILTER ${list} EXCLUDE REGEX "^${CMAKE_BINARY_DIR}/")
     # The 64-bit shims are their own target below, never part of the Redivivus module.
     list(FILTER ${list} EXCLUDE REGEX "^${D2_ROOT}/Redivivus/x64/")

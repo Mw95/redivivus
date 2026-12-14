@@ -11,6 +11,7 @@
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Game.data.h"
+#include "Source/D2Client/Game/Smooth.h"
 #if !defined(_WIN32) && D2_MAC_CARBON
 #include "Source/MacSpecific/Source/MacShell/MacShell.h"
 #endif
@@ -130,7 +131,8 @@ int32_t __fastcall MessageGameLoop(::fpGameLoopFunction nfpGameLoopFunction) {
           }
         }
         if (!gnLastMouseButtonEventType && geGameType != GAMETYPE_OBNET_HOST && geGameType != GAMETYPE_LAN_HOST) {
-          /* DWORD dwMilliseconds for Sleep */ Sleep(10);
+          // Redivivus, high frame rate: the display's vsync paces the loop, so only a short yield.
+          /* DWORD dwMilliseconds for Sleep */ Sleep(GAME::Smooth::Enabled() ? 1 : 10);
         }
       }
     } while (getMessageResult);

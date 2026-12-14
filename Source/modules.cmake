@@ -195,6 +195,7 @@ set(D2_MODULE_D2Client_UNITS
     Source/D2Client/Core/WINMAIN.cpp  # 0044b440, 1 run
     Source/D2Client/D2ClientRoot.cpp  # 0044b550, 39 runs
     Source/D2Client/Game/Game.cpp  # 0044b870, 26 runs
+    Source/D2Client/Game/Smooth.cpp
     Source/D2Client/Game/Server.cpp  # 0044cf20, 1 run
     Source/D2Client/Game/stpl_SGAMEDATA.cpp  # 0044dd90, 7 runs
     Source/D2Client/Game/Game/SGAMEDATA.cpp  # 0044fbb0, 2 runs

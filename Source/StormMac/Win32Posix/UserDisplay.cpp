@@ -366,6 +366,21 @@ static bool WideOn() {
     return s_bWide;
 }
 
+// ---- high frame rate (D2Client Game/Smooth.cpp) ----
+
+bool Win32Posix_HighFrameRate() {
+    static const bool s_bOn = [] {
+        const char* szEnv = getenv("D2_HIGH_FPS");
+        if (szEnv && *szEnv) {
+            return strcmp(szEnv, "0") != 0;
+        }
+        char szValue[16] = "";
+        GetPrivateProfileStringA("Video", "HighFrameRate", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+        return strcmp(szValue, "1") == 0;
+    }();
+    return s_bOn;
+}
+
 int Win32Posix_WideWidth(int nHeight) {
     if (!WideOn() || nHeight <= 0 || !EnsureSdl()) {
         return 0;

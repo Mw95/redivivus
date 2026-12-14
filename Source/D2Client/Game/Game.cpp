@@ -55,6 +55,7 @@
 #include "Source/D2Client/Game/Game.data.h"
 #include "Source/D2Client/Game/Server.h"
 #include "Source/D2Headers/D2UnitAccess.h"
+#include "Source/D2Client/Game/Smooth.h"
 #if !defined(_WIN32) && D2_MAC_CARBON
 #include "Source/MacSpecific/Source/MacShell/MacShell.h"
 #endif
@@ -2634,6 +2635,9 @@ uint32_t __stdcall GameLoopFrame(uint32_t dwUnused) {
           ClientSideGameLoop();
           gClientGameData.uGlobalElapsed += uGlobalTickCountB - frameElapsed;
           didClientLoop = 1;
+          if (Smooth::Enabled()) {
+            Smooth::AfterUpdate(UNIT::CUnit::ClientSideUnitHashTables, GetTickCount());
+          }
           int nFpsDrawn = gClientGameData.fps_drawn;
           int nFrameSkipLevel = CalcFrameSkipLevel(frameElapsed / uGlobalTickCountB, nFpsDrawn);
           if (nFpsDrawn > 0x1c) {
@@ -2649,6 +2653,9 @@ uint32_t __stdcall GameLoopFrame(uint32_t dwUnused) {
       } else if (serverTickResult) {
         ClientSideGameLoop();
         didClientLoop = 1;
+        if (Smooth::Enabled()) {
+          Smooth::AfterUpdate(UNIT::CUnit::ClientSideUnitHashTables, GetTickCount());
+        }
         if (frameElapsed <= uGlobalTickCountB) {
           gnFrameSkipCounter = 0;
         } else if (frameElapsed < uGlobalTickCountB * 2) {
@@ -2670,9 +2677,20 @@ uint32_t __stdcall GameLoopFrame(uint32_t dwUnused) {
         D2Sound::Src::D2SoundSmp::SetGlobalVolume(0xff);
       }
 
+      // Redivivus, high frame rate (Smooth.h): a frame every pass, paced by the display, while
+      // drawing keeps up (the rule the original applies between updates in a network game);
+      // below that, the original's frame skipping.
+      if (Smooth::Enabled() && (int)gClientGameData.fps_drawn > 0x16) {
+        gnFrameSkipCounter = 0;
+      }
+
       if (!gnFrameSkipCounter) {
         if (UNIT::CUnit::GetCurrentRoom()) {
+          if (Smooth::Enabled()) {
+            Smooth::BeginDraw(UNIT::CUnit::ClientSideUnitHashTables, GetTickCount());
+          }
           gClientGameData.CurrentDrawFunction(0);
+          Smooth::EndDraw();
           gClientGameData.gnFramesDrawnCounter++;
           gClientGameData.framesDrawn++;
         }
@@ -2694,6 +2712,7 @@ uint32_t __stdcall GameLoopFrame(uint32_t dwUnused) {
     }
 
     Warden::Shutdown();
+    Smooth::Reset();
     D2Win::Src::D2WinPalette::LoadActPalette(0);
     UI::ui::CloseActivePanels(1, 0);
     if (geGameType == GAMETYPE_SINGLEPLAYER || geGameType == GAMETYPE_SINGLEPLAYER_UNCAPPED) {

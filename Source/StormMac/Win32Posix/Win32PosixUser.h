@@ -258,6 +258,10 @@ int Win32Posix_ScaleMultiple(int nWidth, int nHeight, int nViewWidth, int nViewH
 // off whatever the file says; D2_WIDE=16:9 uses that shape in place of the display's). The size
 // is read once: a window that is resized keeps it and is letterboxed as before.
 int Win32Posix_WideWidth(int nHeight);
+// High frame rate: the game draws at the display's rate and moves units smoothly between its
+// 25 updates a second (D2Client Game/Smooth.cpp). [Video] HighFrameRate=1 in the settings file,
+// or D2_HIGH_FPS=1 (D2_HIGH_FPS=0 turns it off).
+bool Win32Posix_HighFrameRate();
 // The SDL_WindowFlags every later CreateWindowExA adds (SDL_WINDOW_OPENGL by default).
 void Win32Posix_SetWindowCreateFlags(uint64_t nFlags);
 // Relative mouse mode: the OS cursor is hidden and held, and WM_MOUSEMOVE carries a cursor

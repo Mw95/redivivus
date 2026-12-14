@@ -76,6 +76,8 @@ endforeach()
 # Storm's lists ...), run from a constructor before main, as in the Windows build.
 list(APPEND D2_MODERN_SOURCES "${CMAKE_SOURCE_DIR}/Redivivus/d2_static_init.cpp")
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/(D2gfx|D2Hell)/Mac/")
+# Unit tests next to the code they test (Source/<module>/.../Tests/) build as their own executables.
+list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Tests/")
 # As in the 1.14d Mac build: the Windows LNG resource loader and the Warden client are not
 # Mac code (cmake/mac.cmake); WardenMac.cpp carries the Mac's stubs.
 list(FILTER D2_MODERN_SOURCES EXCLUDE REGEX "/Source/D2Client/Core/Lng\\.cpp$")
@@ -398,6 +400,15 @@ if(SDL3_FOUND)
         $<TARGET_OBJECTS:d2_uni_objs> $<TARGET_OBJECTS:d2_win32posix_kernel> ${_posix_rest_objs})
     d2_modern_game_setup(d2_uni_test)
     target_link_libraries(d2_uni_test PRIVATE SDL3::SDL3 ${_posix_frameworks})
+
+    # d2_smooth_test  the high frame rate interpolation (Source/D2Client/Game/Smooth.cpp) on fake
+    #                 units; the user layer supplies the setting.
+    add_executable(d2_smooth_test EXCLUDE_FROM_ALL
+        "${CMAKE_SOURCE_DIR}/Source/D2Client/Game/Tests/SmoothTest.cpp"
+        "${CMAKE_SOURCE_DIR}/Source/D2Client/Game/Smooth.cpp"
+        $<TARGET_OBJECTS:d2_win32posix_kernel> ${_posix_rest_objs})
+    d2_modern_game_setup(d2_smooth_test)
+    target_link_libraries(d2_smooth_test PRIVATE SDL3::SDL3 ${_posix_frameworks})
 
     # d2_user_test  the user layer (Source/StormMac/Win32Posix/User*.cpp) on SDL3's dummy video
     #               driver: SDL events through the pump into WM_* messages packed as Windows packs

@@ -428,6 +428,34 @@ The approach that follows from this:
 - Not checked here: the safe-area fit needs a device or the simulator (SDL's dummy and offscreen
   drivers report none).
 
+**Status of step 3, high frame rate (2026-12-14): built, behind the setting, not yet seen with
+game data.**
+- Setting: `[Video] HighFrameRate=1` in `Win32Posix.ini`, or `D2_HIGH_FPS=1`. Off by default.
+- Loop (`D2Client/Game/Game.cpp` `GameLoopFrame`): the game still updates at 25 Hz. With the
+  setting on, the client draws on every pass of the loop, not only after an update, as long as it
+  keeps up (the same rule, above 22 frames per second, that the original already uses between
+  updates in a network game). Below that, the original frame skipping takes over. The loop yields
+  1 ms instead of 10, and the display's vsync paces it. `CADisableMinimumFrameDurationOnPhone` in
+  the iOS Info.plist lets ProMotion iPhones go above 60 Hz.
+- Interpolation (`D2Client/Game/Smooth.cpp`): after each client update it notes the screen
+  position (`pDynamicPath->ScreenPos`) of every player, monster and missile. Just before a frame
+  is drawn it moves each one to the point between its last two positions that matches the time
+  since the update, and it puts the real positions back right after the draw. Game logic never
+  sees the drawn positions. The camera follows the player's drawn position, so it is smooth too.
+- What it leaves alone:
+  - jumps of more than 96 pixels (teleports, town portals, a unit placed anew);
+  - units new since the last update, or out of sight for one;
+  - units moved since the update (by a packet);
+  - memory reused by another unit;
+  - frames drawn 40 ms or more after the update (a late update shows the real position, never
+    beyond it).
+- The cost: what is drawn is up to one update (40 ms) behind the game, as with any interpolation
+  between two known positions. Animation frames still step with the 25 Hz update.
+- Checked: `d2_smooth_test` (ctest) on fake units, covering each case above.
+- To check with game data: that walking, running and missiles look smooth; that nothing jitters at
+  the transition into a new room; how the mouse feels (clicks map against the real positions, the
+  picture is up to 40 ms behind); and the frame rate an iPhone and an iPad hold.
+
 **Done when:** `D2Gpu` is the default on macOS, Linux and iOS. It matches D2Uni pixel for pixel on a
 set of reference frames at 800x600 (palette mode, no extras). It runs Act 1 at the native
 resolution and refresh rate of an iPhone and an iPad.

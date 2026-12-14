@@ -69,6 +69,8 @@ foreach(m IN LISTS D2_MAC_SHARED_MODULES)
     endif()
 endforeach()
 list(APPEND D2_MAC_SHARED_SOURCES "${CMAKE_SOURCE_DIR}/Source/globals/globals.cpp")
+# Unit tests next to the code they test (Source/<module>/.../Tests/) build as their own executables.
+list(FILTER D2_MAC_SHARED_SOURCES EXCLUDE REGEX "/Tests/")
 # crashy's source files (3rdparty/crashy/src): its report file and process calls (Windows only;
 # 3rdparty/modernstubs stands in) and the Fog crash, symbol and file helpers that sit among them,
 # which every build needs.

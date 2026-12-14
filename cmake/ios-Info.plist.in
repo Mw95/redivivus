@@ -36,6 +36,10 @@
 	<dict/>
 	<key>UIRequiresFullScreen</key>
 	<true/>
+	<!-- High frame rate ([Video] HighFrameRate): lets iPhones with ProMotion present above 60 Hz
+	     (iPads allow it without this key). -->
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>UIStatusBarHidden</key>
 	<true/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
