@@ -115,6 +115,25 @@ endforeach()
 # The target axes reach every C++ and Objective-C++ unit, the ones that are not given d2_platform.h
 # too (the Win32Posix layer reads only its own host headers): D2Arch.h detects them.
 add_compile_options("$<$<COMPILE_LANGUAGE:CXX,OBJCXX>:SHELL:-include ${CMAKE_SOURCE_DIR}/Source/D2Headers/D2Arch.h>")
+# iOS, by choice: the game's and the layer's C++ at -O2, with -fno-strict-aliasing (the decompiled
+# code reads one record through another's type, see cmake/linux-modern.cmake), in every
+# configuration. A RelWithDebInfo Linux build passes the same tests as the unoptimised one, but the
+# game has not yet been played optimised: off by default, for comparing speed and behaviour on a
+# device.
+set(D2_OPTIMIZE_FLAGS)
+if(D2_IOS)
+    option(REDIVIVUS_OPTIMIZE "iOS: compile the game's C++ at -O2 (default: unoptimised, as link.sh)" OFF)
+    if(REDIVIVUS_OPTIMIZE)
+        set(D2_OPTIMIZE_FLAGS -O2 -fno-strict-aliasing)
+        message(STATUS "REDIVIVUS_OPTIMIZE: the game's C++ at -O2")
+    endif()
+endif()
+# Xcode's own optimisation level, which it passes ahead of the target's flags, set to match.
+function(d2_optimize_setup _target)
+    if(D2_OPTIMIZE_FLAGS AND CMAKE_GENERATOR STREQUAL "Xcode")
+        set_target_properties(${_target} PROPERTIES XCODE_ATTRIBUTE_GCC_OPTIMIZATION_LEVEL 2)
+    endif()
+endfunction()
 # -g and no -O, as the Windows build (link.sh); -fwrapv for the same reason (CMakeLists.txt).
 # d2_platform.h is forced ahead of every unit, as in every other build.
 # Warnings stay on (no -w): this is the build where 64-bit narrowing shows, so
@@ -128,8 +147,9 @@ function(d2_modern_game_setup _target)
     if(REDIVIVUS_OPENGL)
         target_compile_definitions(${_target} PRIVATE D2_RENDERER_OPENGL=1)
     endif()
+    d2_optimize_setup(${_target})
     target_compile_options(${_target} PRIVATE
-        -g -fwrapv -fpascal-strings
+        -g ${D2_OPTIMIZE_FLAGS} -fwrapv -fpascal-strings
         -Wshorten-64-to-32 -Wno-ignored-attributes -Wno-writable-strings -Wno-deprecated-declarations
         "SHELL:-include ${CMAKE_SOURCE_DIR}/Source/D2Headers/d2_platform.h"
         -Werror=implicit-function-declaration -ferror-limit=0)
@@ -225,8 +245,9 @@ function(d2_win32posix_setup _target)
     set_target_properties(${_target} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON)
     target_include_directories(${_target} PRIVATE "${CMAKE_SOURCE_DIR}")
     target_compile_definitions(${_target} PRIVATE D2_TARGET_CLIENT=1)
+    d2_optimize_setup(${_target})
     target_compile_options(${_target} PRIVATE
-        -g -fwrapv -fpascal-strings -Wshorten-64-to-32 -Wno-ignored-attributes -Wno-writable-strings
+        -g ${D2_OPTIMIZE_FLAGS} -fwrapv -fpascal-strings -Wshorten-64-to-32 -Wno-ignored-attributes -Wno-writable-strings
         -Wno-deprecated-declarations -Werror=implicit-function-declaration)
 endfunction()
 

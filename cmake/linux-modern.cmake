@@ -36,6 +36,16 @@ if(ANDROID)
     foreach(_cfg RELEASE RELWITHDEBINFO MINSIZEREL)
         set(CMAKE_CXX_FLAGS_${_cfg} "-g")
     endforeach()
+    # The exception, by choice: the game's and the layer's C++ at -O2 in every build type. A
+    # RelWithDebInfo Linux build passes the same tests as the unoptimised one (the engine test's
+    # same 3 failures), but the game has not yet been played optimised: off by default, for
+    # comparing speed and behaviour on a device. Gradle: d2.optimize=true.
+    option(REDIVIVUS_OPTIMIZE "Android: compile the game's C++ at -O2 (default: unoptimised, as link.sh)" OFF)
+endif()
+set(D2_OPTIMIZE_FLAGS)
+if(ANDROID AND REDIVIVUS_OPTIMIZE)
+    set(D2_OPTIMIZE_FLAGS -O2)
+    message(STATUS "REDIVIVUS_OPTIMIZE: the game's C++ at -O2")
 endif()
 option(REDIVIVUS_OPENGL
     "Link the D2OpenGL renderer into d2_modern as video mode 5 (the default; -nogl for D2Uni), defining D2_RENDERER_OPENGL=1." ON)
@@ -128,7 +138,7 @@ function(d2_modern_game_setup _target)
         target_compile_definitions(${_target} PRIVATE D2_RENDERER_OPENGL=1)
     endif()
     target_compile_options(${_target} PRIVATE
-        -g -fwrapv ${D2_LINUX_CC_FLAGS}
+        -g ${D2_OPTIMIZE_FLAGS} -fwrapv ${D2_LINUX_CC_FLAGS}
         ${D2_LINUX_SHORTEN_FLAGS} -Wno-ignored-attributes -Wno-deprecated-declarations
         "SHELL:-include ${CMAKE_SOURCE_DIR}/Source/D2Headers/d2_platform.h"
         -Werror=implicit-function-declaration)
@@ -171,7 +181,7 @@ function(d2_win32posix_setup _target)
     target_include_directories(${_target} PRIVATE "${CMAKE_SOURCE_DIR}")
     target_compile_definitions(${_target} PRIVATE D2_TARGET_CLIENT=1)
     target_compile_options(${_target} PRIVATE
-        -g -fwrapv ${D2_LINUX_CC_FLAGS} ${D2_LINUX_SHORTEN_FLAGS} -Wno-ignored-attributes
+        -g ${D2_OPTIMIZE_FLAGS} -fwrapv ${D2_LINUX_CC_FLAGS} ${D2_LINUX_SHORTEN_FLAGS} -Wno-ignored-attributes
         -Wno-deprecated-declarations -Werror=implicit-function-declaration)
 endfunction()
 

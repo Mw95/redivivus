@@ -7,6 +7,8 @@
 //   ffmpeg.dir   optional: the prefix cmake/ffmpeg-static.sh android installed FFmpeg into (videos)
 //   d2.abis      optional: the ABIs to build, comma-separated (default arm64-v8a; x86_64 for the
 //                emulator)
+//   d2.optimize  optional: true compiles the game's C++ at -O2 (REDIVIVUS_OPTIMIZE; default
+//                unoptimised, docs/building-android.md)
 plugins {
     id 'com.android.application'
 }
@@ -28,6 +30,8 @@ def abis = (prop('d2.abis') ?: 'arm64-v8a').toString().split(',')*.trim()
 
 def cmakeArgs = ["-DANDROID_PLATFORM=android-28", "-DANDROID_STL=c++_static",
                  "-DD2_SDL3_SOURCE_DIR=${sdl3Dir}"]
+// Always given, ON or OFF: CMake keeps an option's last value in its cache.
+cmakeArgs += "-DREDIVIVUS_OPTIMIZE=" + ((prop('d2.optimize') ?: 'false').toString().toBoolean() ? "ON" : "OFF")
 if (ffmpegDir != null) {
     cmakeArgs += "-DREDIVIVUS_ANDROID_FFMPEG=${new File(ffmpegDir.toString()).absolutePath}"
 }

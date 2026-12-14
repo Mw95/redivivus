@@ -53,6 +53,16 @@ cmake -S . -B build-android -G Ninja \
 ninja -C build-android d2_modern
 ```
 
+## Optimised build
+
+By default the game's code is built without optimisation, as on every other platform. To try it
+optimised (`-O2`), add `d2.optimize=true` to `local.properties`, or build with
+`./gradlew assembleRelease -Pd2.optimize=true`. Without Gradle, pass `-DREDIVIVUS_OPTIMIZE=ON`.
+
+An optimised Linux build passes the same tests as the unoptimised one, but the game hasn't been
+played optimised yet. If something behaves differently, compare with a build without the option.
+SDL3 and FFmpeg are optimised either way.
+
 ## Install
 
 Turn on USB debugging (Settings, About phone: tap Build number seven times, then Developer

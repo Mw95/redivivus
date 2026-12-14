@@ -60,6 +60,15 @@ simulator build is arm64 only.
 `D2_XCODE` selects another Xcode, as it does for the macOS build. Its default is
 `/Applications/Xcode.app/Contents/Developer`.
 
+## Optimised build
+
+By default the game's code is built without optimisation, as on every other platform. To try it
+optimised (`-O2`), add `-DREDIVIVUS_OPTIMIZE=ON` to the first `cmake` line. This applies in every
+Xcode configuration, Debug included.
+
+An optimised Linux build passes the same tests as the unoptimised one, but the game hasn't been
+played optimised yet. If something behaves differently, compare with a build without the option.
+
 ## Game data
 
 On first start, the game checks its folder for the 11 archives:
