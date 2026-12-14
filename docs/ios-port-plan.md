@@ -127,6 +127,28 @@ behind the new axis.
 **Done when:** on an iPhone and an iPad (free signing), the app imports MPQs, reaches the main menu,
 creates a character and enters Act 1, and survives going to the background and coming back.
 
+**Status (2026-12-14):** written and checked on Linux; nothing has been built for iOS yet.
+- Toolchain: done as `cmake/ios-appleclang.cmake`. `mac-modern.cmake` takes `D2_IOS`, and
+  `D2_IOS_SIMULATOR` targets the simulator.
+- SDL3: done as `cmake/ios-sdl3.cmake`, which pins 3.4.12 as a static FetchContent build.
+- App bundle: done as `cmake/ios-Info.plist.in`. The icon is still to come.
+- Game data import: done, with one change from the plan.
+  - `MissingGameArchives` checks all 11 archives. The 1.14 patch-version check is not done yet.
+  - `IosImport.mm` runs the document picker and copies the files with a progress alert.
+  - The MPQs are excluded from backups.
+  - The change: the copies go to `Documents/` (the install directory), not `Application Support`.
+    That way one folder holds them, whether they came through the picker or through Files.
+- Lifecycle: done.
+  - Presenting stops while the app is in the background.
+  - `SrvSaveAllGamesNow` saves every player on Background and Terminating.
+  - `LowMemory` clears the renderer caches.
+  - Opening the game menu in single player is moved to phase 3.
+- Text input: done. SDL text input runs only while an edit box or chat has focus.
+- To check on a Mac:
+  - the build in Xcode;
+  - that `IosImport.mm` compiles;
+  - that `mach_vm.h`, `spawn.h` and `-no_fixup_chains` work with the iOS SDK.
+
 ### Phase 3: hybrid touch input
 
 The touch layer lives in Win32Posix (`UserTouch.cpp`). It turns `SDL_EVENT_FINGER_*` into the same

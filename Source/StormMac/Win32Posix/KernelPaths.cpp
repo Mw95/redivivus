@@ -259,6 +259,26 @@ bool HasGameData(const std::string& sDir) {
     return !FindNoCase(StripTrailingSlash(sDir), "d2data.mpq").empty();
 }
 
+// The archives of a 1.14d Lord of Destruction install. The game opens the first three and d2exp
+// itself and refuses to start without them (D2Win's MPQLoadAllDataMpqFiles); it asks for a disc
+// for the others when they are missing (GetArchiveHandle, MPQLoadVideoMpqFiles and the media
+// loader), which a phone cannot answer; patch_d2 holds 1.14's own data and strings.
+const char* const kGameArchives[] = {
+    "d2data.mpq", "d2exp.mpq", "d2sfx.mpq", "d2speech.mpq", "d2char.mpq", "d2music.mpq",
+    "d2xmusic.mpq", "d2xtalk.mpq", "d2video.mpq", "d2xvideo.mpq", "patch_d2.mpq",
+};
+
+std::vector<std::string> MissingGameArchives(const std::string& sDir) {
+    std::vector<std::string> aMissing;
+    std::string s = StripTrailingSlash(sDir);
+    for (const char* szName : kGameArchives) {
+        if (FindNoCase(s, szName).empty()) {
+            aMissing.push_back(szName);
+        }
+    }
+    return aMissing;
+}
+
 const std::string& MpqDir() {
     return MpqDirSlot();
 }

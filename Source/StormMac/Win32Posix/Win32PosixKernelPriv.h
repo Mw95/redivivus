@@ -83,6 +83,10 @@ const std::string& InstallDir();
 const std::string& MpqDir();
 // Whether a directory holds the game data (d2data.mpq, matched without case).
 bool HasGameData(const std::string& sDir);
+// The archives of a 1.14d Lord of Destruction install that a directory lacks (matched without
+// case), in the install's order: d2data, d2exp, d2sfx, d2speech, d2char, d2music, d2xmusic,
+// d2xtalk, d2video, d2xvideo, patch_d2. Empty when it has them all.
+std::vector<std::string> MissingGameArchives(const std::string& sDir);
 // Makes sDir the MPQ directory, now and on the next launch (MpqDir in Win32Posix.ini); false
 // when the .ini could not be written (the directory is used for this run all the same).
 bool MpqDir_Store(const std::string& sDir);

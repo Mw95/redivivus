@@ -208,6 +208,20 @@ int main(int argc, char** argv) {
     CHECK(ReadAll(g_sResult + ".game") == WinDir(sBeside) + "|" + WinDir(sInstall) + "Game.exe");
     CHECK(ReadAll(g_sRoot + "/Registry.ini").find("InstallPath=sz:" + WinDir(sBeside)) != std::string::npos);
 
+    // The archives of a full 1.14d install, named in the install's order, matched without case.
+    const std::string sFull = g_sRoot + "/full";
+    mkdir(sFull.c_str(), 0755);
+    std::vector<std::string> aMissing = Win32Posix::MissingGameArchives(sFull);
+    CHECK(aMissing.size() == 11 && aMissing.front() == "d2data.mpq" && aMissing.back() == "patch_d2.mpq");
+    for (const char* szName : {"D2DATA.MPQ", "d2exp.mpq", "d2sfx.mpq", "d2speech.mpq", "d2char.mpq", "d2music.mpq",
+                               "d2xmusic.mpq", "D2XTalk.mpq", "d2video.mpq", "d2xvideo.mpq"}) {
+        Touch(sFull + "/" + szName);
+    }
+    aMissing = Win32Posix::MissingGameArchives(sFull + "/");
+    CHECK(aMissing.size() == 1 && aMissing[0] == "patch_d2.mpq");
+    Touch(sFull + "/Patch_D2.mpq");
+    CHECK(Win32Posix::MissingGameArchives(sFull).empty());
+
     printf("mpqdir: %d checks, %d failed (%s)\n", g_nChecks, g_nFailures, g_sRoot.c_str());
     if (g_nFailures == 0) {
         std::string sCommand = "rm -rf '" + g_sRoot + "'";
