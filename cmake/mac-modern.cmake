@@ -41,6 +41,15 @@
 
 option(REDIVIVUS_OPENGL
     "Link the D2OpenGL renderer into d2_modern as video mode 5 (-opengl), defining D2_RENDERER_OPENGL=1." ON)
+# iOS and iPadOS (cmake/ios-appleclang.cmake sets D2_IOS): the same sources, as an app. What differs
+# is in the D2_IOS branches below: no OpenGL (iOS has OpenGL ES, not OpenGL 2.1: D2Uni renders until
+# the GPU renderer of docs/ios-port-plan.md), no AppKit, no FFmpeg yet (the videos are skipped),
+# SDL3 built from source (cmake/ios-sdl3.cmake), "Diablo II.app" made and signed by Xcode, and no
+# test programs (they run on the Mac and Linux builds).
+if(D2_IOS)
+    set(REDIVIVUS_OPENGL OFF CACHE BOOL "No OpenGL 2.1 on iOS" FORCE)
+    set(REDIVIVUS_SERVER OFF CACHE BOOL "No dedicated server on iOS" FORCE)
+endif()
 option(REDIVIVUS_SERVER
     "Also build the dedicated server: the server library (redivivus_server) and d2host, every unit of it compiled with D2_TARGET_SERVER=1 (cmake/mac-server.cmake)." OFF)
 
@@ -94,6 +103,9 @@ endforeach()
 list(REMOVE_DUPLICATES D2_MODERN_INCLUDE_DIRS)
 
 foreach(_arch IN LISTS CMAKE_OSX_ARCHITECTURES)
+    if(D2_IOS AND NOT _arch STREQUAL "arm64")
+        message(FATAL_ERROR "mac-modern: the iOS build is arm64 only, not ${_arch}")
+    endif()
     if(NOT _arch MATCHES "^(arm64|x86_64)$")
         message(FATAL_ERROR "mac-modern: unsupported architecture ${_arch} (arm64 or x86_64)")
     endif()
@@ -123,13 +135,15 @@ endfunction()
 
 add_library(d2_modern_objs OBJECT EXCLUDE_FROM_ALL ${D2_MODERN_SOURCES})
 d2_modern_game_setup(d2_modern_objs)
-add_library(d2_modern_opengl_objs OBJECT EXCLUDE_FROM_ALL ${_ogl_sources})
-d2_modern_game_setup(d2_modern_opengl_objs)
-# OpenGL.framework is deprecated on macOS but present; its headers' notes are silenced here only.
-target_compile_definitions(d2_modern_opengl_objs PRIVATE GL_SILENCE_DEPRECATION=1)
-# Built with d2_modern_objs, so `ninja d2_modern_objs` still compiles the renderer.
-add_custom_target(d2_modern_opengl_built DEPENDS $<TARGET_OBJECTS:d2_modern_opengl_objs>)
-add_dependencies(d2_modern_objs d2_modern_opengl_built)
+if(NOT D2_IOS)
+    add_library(d2_modern_opengl_objs OBJECT EXCLUDE_FROM_ALL ${_ogl_sources})
+    d2_modern_game_setup(d2_modern_opengl_objs)
+    # OpenGL.framework is deprecated on macOS but present; its headers' notes are silenced here only.
+    target_compile_definitions(d2_modern_opengl_objs PRIVATE GL_SILENCE_DEPRECATION=1)
+    # Built with d2_modern_objs, so `ninja d2_modern_objs` still compiles the renderer.
+    add_custom_target(d2_modern_opengl_built DEPENDS $<TARGET_OBJECTS:d2_modern_opengl_objs>)
+    add_dependencies(d2_modern_objs d2_modern_opengl_built)
+endif()
 
 # D2Uni: every unit but the PowerPC back ends (dspCore.cpp, qdCore.cpp compile to nothing here
 # anyway). Its tree headers are found from the root, as the PowerPC check finds them.
@@ -187,7 +201,11 @@ if(_posix_objc)
     enable_language(OBJCXX)
     list(APPEND _posix_system_only ${_posix_objc})
     set_source_files_properties(${_posix_objc} PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
-    set(_posix_frameworks "-framework AppKit")
+    if(D2_IOS)
+        set(_posix_frameworks "-framework UIKit" "-framework Foundation" "-framework UniformTypeIdentifiers")
+    else()
+        set(_posix_frameworks "-framework AppKit")
+    endif()
 endif()
 
 foreach(_src IN LISTS _posix_all)
@@ -210,10 +228,14 @@ endfunction()
 add_library(d2_win32posix_kernel OBJECT EXCLUDE_FROM_ALL ${_posix_kernel})
 d2_win32posix_setup(d2_win32posix_kernel)
 
-find_path(REDIVIVUS_FFMPEG_INCLUDE libavformat/avformat.h
-    PATHS ENV REDIVIVUS_FFMPEG_INCLUDE /opt/homebrew/include /usr/local/include NO_DEFAULT_PATH
-    DOC "include/ of FFmpeg (libavformat/avformat.h ...): the Bink and Smacker videos")
-if(EXISTS "${REDIVIVUS_FFMPEG_INCLUDE}/libavformat/avformat.h")
+if(NOT D2_IOS)
+    # Not on iOS: Homebrew's headers are the Mac's, and an iOS app loads no dylib from outside
+    # itself. FFmpeg for iOS comes in phase 6 of docs/ios-port-plan.md.
+    find_path(REDIVIVUS_FFMPEG_INCLUDE libavformat/avformat.h
+        PATHS ENV REDIVIVUS_FFMPEG_INCLUDE /opt/homebrew/include /usr/local/include NO_DEFAULT_PATH
+        DOC "include/ of FFmpeg (libavformat/avformat.h ...): the Bink and Smacker videos")
+endif()
+if(NOT D2_IOS AND EXISTS "${REDIVIVUS_FFMPEG_INCLUDE}/libavformat/avformat.h")
     set(_d2_ffmpeg ON)
     message(STATUS "Bink and Smacker on FFmpeg, headers from ${REDIVIVUS_FFMPEG_INCLUDE} (dylibs loaded at run time)")
     set(_media_stubs)
@@ -234,12 +256,18 @@ target_include_directories(d2_modern_link_deps SYSTEM PRIVATE "${CMAKE_SOURCE_DI
 # stb_image_write.h is static and only part of it is called.
 set_source_files_properties("${CMAKE_SOURCE_DIR}/Redivivus/x64/d2_ijl.cpp" PROPERTIES COMPILE_OPTIONS -Wno-unused-function)
 
-find_package(SDL3 CONFIG QUIET PATHS /opt/homebrew /usr/local)
+if(D2_IOS)
+    include("${CMAKE_SOURCE_DIR}/cmake/ios-sdl3.cmake")
+else()
+    find_package(SDL3 CONFIG QUIET PATHS /opt/homebrew /usr/local)
+endif()
 if(SDL3_FOUND)
     add_library(d2_uni_objs OBJECT EXCLUDE_FROM_ALL ${_uni_sources})
     d2_modern_game_setup(d2_uni_objs)
     target_link_libraries(d2_uni_objs PRIVATE SDL3::SDL3)
-    target_link_libraries(d2_modern_opengl_objs PRIVATE SDL3::SDL3)
+    if(TARGET d2_modern_opengl_objs)
+        target_link_libraries(d2_modern_opengl_objs PRIVATE SDL3::SDL3)
+    endif()
     if(REDIVIVUS_OPENGL)
         set(_ogl_objs $<TARGET_OBJECTS:d2_modern_opengl_objs>)
     endif()
@@ -265,14 +293,45 @@ if(SDL3_FOUND)
         $<TARGET_OBJECTS:d2_modern_objs> $<TARGET_OBJECTS:d2_uni_objs> $<TARGET_OBJECTS:d2_win32posix_kernel>
         ${_posix_rest_objs} $<TARGET_OBJECTS:d2_modern_link_deps> ${_media_objs} ${_ogl_objs})
     set_target_properties(d2_modern PROPERTIES OUTPUT_NAME "Diablo II")
-    target_link_libraries(d2_modern PRIVATE SDL3::SDL3 "-framework OpenGL" ${_posix_frameworks})
+    if(D2_IOS)
+        target_link_libraries(d2_modern PRIVATE SDL3::SDL3 ${_posix_frameworks})
+    else()
+        target_link_libraries(d2_modern PRIVATE SDL3::SDL3 "-framework OpenGL" ${_posix_frameworks})
+    endif()
     # The tree's packed records keep 1.14d's offsets, and on a 64-bit target the pointers in
     # their static tables (the Txt field definitions, the DRLG level data, the chat forms)
     # fall on 4-byte boundaries. Chained fixups cannot rebase a pointer that is not 8-byte
     # aligned, so ld refuses them; the classic rebase opcodes can, as PE base relocations do
     # for the same records in the 64-bit Windows build. ld still warns at each such pointer.
     target_link_options(d2_modern PRIVATE "LINKER:-no_fixup_chains")
+    set(D2_BUNDLE_ID "app.redivivus.diablo2" CACHE STRING "CFBundleIdentifier of Diablo II.app")
 
+  if(D2_IOS)
+    # The iOS app: d2_modern is "Diablo II.app" itself, with cmake/ios-Info.plist.in (landscape,
+    # full screen, the Documents folder shared with the Files app), built and signed by Xcode.
+    # A free Apple ID's Personal Team signs it for 7 days (docs/building-ios.md); no team, no
+    # signature (the simulator runs it all the same). The test programs are the Mac's and Linux's.
+    set(D2_BUNDLE_VERSION 1.14.3)
+    set(D2_BUNDLE_BUILD 1.14.3.71)
+    set(D2_IOS_TEAM "" CACHE STRING "The Apple development team that signs the iOS app (empty: unsigned)")
+    set_target_properties(d2_modern PROPERTIES
+        MACOSX_BUNDLE ON
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/cmake/ios-Info.plist.in"
+        EXCLUDE_FROM_ALL OFF
+        XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "${D2_BUNDLE_ID}"
+        XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
+        XCODE_ATTRIBUTE_IPHONEOS_DEPLOYMENT_TARGET "${CMAKE_OSX_DEPLOYMENT_TARGET}")
+    if(D2_IOS_TEAM)
+        set_target_properties(d2_modern PROPERTIES
+            XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "${D2_IOS_TEAM}"
+            XCODE_ATTRIBUTE_CODE_SIGN_STYLE Automatic
+            XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development")
+    else()
+        set_target_properties(d2_modern PROPERTIES
+            XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED NO
+            XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "")
+    endif()
+  else()
     # d2_modern_app  "Diablo II.app" in the build directory (cmake/mac-modern-bundle.cmake): the
     #                executable, an Info.plist (macOS 12, high-DPI, the game category), SDL3 in
     #                Contents/Frameworks reached through @executable_path/../Frameworks, and an
@@ -280,7 +339,6 @@ if(SDL3_FOUND)
     #                copies: Homebrew's is arm64 only, so a universal bundle needs SDL3 built
     #                universal. No icon (the game's art is in the player's MPQs, not the tree),
     #                and no MPQs: the game finds the player's own at run time (GameData.cpp).
-    set(D2_BUNDLE_ID "app.redivivus.diablo2" CACHE STRING "CFBundleIdentifier of Diablo II.app")
     add_custom_target(d2_modern_app
         COMMAND "${CMAKE_COMMAND}"
             "-DD2_EXE=$<TARGET_FILE:d2_modern>"
@@ -347,8 +405,13 @@ if(SDL3_FOUND)
     target_link_libraries(d2_user_test PRIVATE SDL3::SDL3 ${_posix_frameworks})
     set_source_files_properties("${CMAKE_SOURCE_DIR}/Source/StormMac/Win32Posix/Tests/UserTest.cpp" PROPERTIES
         COMPILE_OPTIONS "-include;${CMAKE_SOURCE_DIR}/Source/D2Headers/d2_platform.h")
+  endif()  # D2_IOS
 else()
     message(STATUS "mac-modern: no SDL3 (brew install sdl3); d2_modern and d2_directsound_test are not defined")
+endif()
+
+if(D2_IOS)
+    return()  # no test programs and no server on iOS
 endif()
 
 add_executable(d2_sockets_test EXCLUDE_FROM_ALL
