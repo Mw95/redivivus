@@ -12,6 +12,15 @@
 # keeps the Mac build's behaviour where the tree has one. The layer is headless: no SDL3 and no
 # AppKit, so the library and d2host need only the system's libraries.
 
+# By choice: the server's C++ (the modules, its Win32Posix layer, the library and the engine test)
+# at -O2 in every build type, as on Linux (cmake/linux-server.cmake). Off by default.
+option(REDIVIVUS_OPTIMIZE_SERVER "Compile the dedicated server's C++ at -O2 (default: unoptimised, as link.sh)" OFF)
+set(D2_SERVER_OPTIMIZE_FLAGS)
+if(REDIVIVUS_OPTIMIZE_SERVER)
+    set(D2_SERVER_OPTIMIZE_FLAGS -O2)
+    message(STATUS "REDIVIVUS_OPTIMIZE_SERVER: the server's C++ at -O2")
+endif()
+
 set(D2_MAC_SERVER_MODULES Fog Game Storm D2Hell D2Lang D2Net D2Game D2CMP D2Common)
 
 function(d2_mac_server_setup _target)
@@ -20,7 +29,7 @@ function(d2_mac_server_setup _target)
     target_include_directories(${_target} PRIVATE ${D2_MODERN_INCLUDE_DIRS})
     target_compile_definitions(${_target} PRIVATE D2_TARGET_SERVER=1)
     target_compile_options(${_target} PRIVATE
-        -g -fwrapv -fpascal-strings
+        -g ${D2_SERVER_OPTIMIZE_FLAGS} -fwrapv -fno-strict-aliasing -fpascal-strings
         -Wno-ignored-attributes -Wno-writable-strings -Wno-deprecated-declarations
         "SHELL:-include ${CMAKE_SOURCE_DIR}/Source/D2Headers/d2_platform.h"
         -Werror=implicit-function-declaration -ferror-limit=0)
@@ -62,6 +71,7 @@ add_library(d2srv_win32posix STATIC EXCLUDE_FROM_ALL ${_srv_posix}
 d2_win32posix_setup(d2srv_win32posix)
 set_target_properties(d2srv_win32posix PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_definitions(d2srv_win32posix PRIVATE D2_WIN32POSIX_HEADLESS=1)
+target_compile_options(d2srv_win32posix PRIVATE ${D2_SERVER_OPTIMIZE_FLAGS})
 
 find_package(Threads REQUIRED)
 set(D2_SERVER_LIB_PLATFORM_SOURCES "${CMAKE_SOURCE_DIR}/Source/globals/globals.cpp")

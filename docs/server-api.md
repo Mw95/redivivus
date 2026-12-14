@@ -104,6 +104,14 @@ Build it from source in a server build directory (see [building.md](building.md)
 ninja redivivus_server redivivus_server_static redivivus_server_test
 ```
 
+On Linux and macOS the server is compiled like every other build, `-g` and no `-O`, unless you
+configure with `-DREDIVIVUS_OPTIMIZE_SERVER=ON`: then the engine modules, the Win32Posix layer
+under them, the library and the engine test are compiled at `-O2` in every build type. The engine
+test passes the same at `-O2` as unoptimised. Both builds keep `-fwrapv` and
+`-fno-strict-aliasing`, the original compiler's semantics for overflow and for reading one record
+through another's type. The option is off by default until an optimised server has hosted real
+games.
+
 `redivivus_server_test` is a C host with a fake realm. With the 1.14d MPQs
 (`RD_TEST_DATA_DIR` or `D2_MPQ_DIR`) it runs the server, creates and closes games, and with a
 character (`RD_TEST_D2S=<file.d2s>`) plays a client's join over TCP so the engine drives the

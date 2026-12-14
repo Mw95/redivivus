@@ -16,6 +16,17 @@
 # reaches comes along. It needs no SDL3 to build: a machine with only clang, CMake and Ninja
 # builds it.
 
+# By choice: the server's C++ (the modules, its Win32Posix layer, the library and the engine test)
+# at -O2 in every build type. The engine test passes the same at -O2 as unoptimised (its same 3
+# known failures); off by default, as every other build is -g and no -O (link.sh).
+# -fno-strict-aliasing and -fwrapv keep the original's semantics either way (cmake/linux-modern.cmake).
+option(REDIVIVUS_OPTIMIZE_SERVER "Compile the dedicated server's C++ at -O2 (default: unoptimised, as link.sh)" OFF)
+set(D2_SERVER_OPTIMIZE_FLAGS)
+if(REDIVIVUS_OPTIMIZE_SERVER)
+    set(D2_SERVER_OPTIMIZE_FLAGS -O2)
+    message(STATUS "REDIVIVUS_OPTIMIZE_SERVER: the server's C++ at -O2")
+endif()
+
 set(D2_LINUX_SERVER_MODULES Fog Game Storm D2Hell D2Lang D2Net D2Game D2CMP D2Common)
 
 function(d2_linux_server_setup _target)
@@ -24,7 +35,7 @@ function(d2_linux_server_setup _target)
     target_include_directories(${_target} PRIVATE ${D2_MODERN_INCLUDE_DIRS})
     target_compile_definitions(${_target} PRIVATE D2_TARGET_SERVER=1)
     target_compile_options(${_target} PRIVATE
-        -g -fwrapv ${D2_LINUX_CC_FLAGS}
+        -g ${D2_SERVER_OPTIMIZE_FLAGS} -fwrapv ${D2_LINUX_CC_FLAGS}
         -Wno-ignored-attributes -Wno-deprecated-declarations
         "SHELL:-include ${CMAKE_SOURCE_DIR}/Source/D2Headers/d2_platform.h"
         -Werror=implicit-function-declaration)
@@ -68,6 +79,7 @@ add_library(d2srv_win32posix STATIC EXCLUDE_FROM_ALL ${_srv_posix})
 d2_win32posix_setup(d2srv_win32posix)
 set_target_properties(d2srv_win32posix PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_definitions(d2srv_win32posix PRIVATE D2_WIN32POSIX_HEADLESS=1)
+target_compile_options(d2srv_win32posix PRIVATE ${D2_SERVER_OPTIMIZE_FLAGS})
 
 set(D2_SERVER_LIB_PLATFORM_SOURCES
     "${CMAKE_SOURCE_DIR}/Source/globals/globals.cpp"
