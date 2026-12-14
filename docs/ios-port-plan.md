@@ -144,6 +144,11 @@ creates a character and enters Act 1, and survives going to the background and c
   - `LowMemory` clears the renderer caches.
   - Opening the game menu in single player is moved to phase 3.
 - Text input: done. SDL text input runs only while an edit box or chat has focus.
+- Audio: done. The session is "ambient", so the silent switch mutes the game. The
+  `SDL_AUDIO_CATEGORY` environment variable overrides it.
+- Build doc: done, in [building-ios.md](building-ios.md).
+- CI: the `ios-simulator` job in `.github/workflows/build.yml` builds the app for the simulator.
+  It may fail without failing the workflow until it has passed once.
 - To check on a Mac:
   - the build in Xcode;
   - that `IosImport.mm` compiles;

@@ -248,6 +248,34 @@ jobs:
           retention-days: 7
           compression-level: 0
 
+  # The iOS app for the simulator (cmake/ios-appleclang.cmake, docs/building-ios.md): the Xcode
+  # generator, unsigned, with SDL3 built from source. Build only: nothing runs, and nothing is
+  # kept. Not yet required: the job has not been run before, so a failure here is reported but
+  # does not fail the workflow. Remove continue-on-error once it is green.
+  ios-simulator:
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: |
+          xcode="$(xcode-select -p)"
+          echo "Xcode: $xcode"; xcodebuild -version
+          cmake -G Xcode -S . -B build-ios \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/ios-appleclang.cmake -DD2_XCODE="$xcode" -DD2_IOS_SIMULATOR=ON
+
+      - name: Build the app
+        run: cmake --build build-ios --config Debug --target d2_modern -- -quiet
+
+      - name: Check the bundle
+        run: |
+          app="build-ios/Debug-iphonesimulator/Diablo II.app"
+          plutil -lint "$app/Info.plist"
+          plutil -p "$app/Info.plist" | grep -E 'CFBundleIdentifier|UIFileSharingEnabled|UILaunchScreen'
+          lipo -archs "$app/Diablo II" | grep -qw arm64
+          otool -L "$app/Diablo II"
+
   # Visual Studio 2026 (cl 19.5x): the CMakePresets.json debugging build, x86 and x64.
   # Build only, nothing runs and nothing is published. The 64-bit game executable reads
   # FFmpeg's struct layouts at compile time (Redivivus/x64/), so the headers of a Windows

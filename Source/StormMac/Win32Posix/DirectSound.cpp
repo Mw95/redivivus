@@ -1559,6 +1559,12 @@ extern "C" int32_t DirectSoundCreate(const GUID* pcGuidDevice, struct IDirectSou
     if (pcGuidDevice && !SameGuid(pcGuidDevice, kDefaultPlayback) && !SameGuid(pcGuidDevice, kDefaultVoicePlayback)) {
         return kNoDriver;
     }
+#if D2_OS_IOS
+    // The audio session: "ambient" follows the silent switch and mixes with the player's music,
+    // as games usually do. The SDL_AUDIO_CATEGORY environment variable overrides it (e.g.
+    // "playback" to keep the sound with the switch on).
+    SDL_SetHint(SDL_HINT_AUDIO_CATEGORY, "ambient");
+#endif
     if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
         return kNoDriver;
     }
