@@ -125,7 +125,7 @@ compilable under VC8; see that branch's `asm_matching/msvc8/README.md`.
   |`d2_modern`|the `Diablo II` executable|
   |`d2_modern_app`|`Diablo II.app`: Info.plist, SDL3 bundled, ad-hoc signature, verified|
   |`d2_modern_objs`|compile only: `ninja -k 0 d2_modern_objs` measures how much compiles|
-  |`d2_win32posix_test`, `d2_win32posix_crt_test`, `d2_mpqdir_test`, `d2_smem_test`, `d2_scomp_test`, `d2_sockets_test`, `d2_directsound_test`, `d2_uni_test`|headless tests (`SDL_AUDIO_DRIVER=dummy SDL_VIDEO_DRIVER=dummy`)|
+  |`d2_win32posix_test`, `d2_win32posix_crt_test`, `d2_mpqdir_test`, `d2_smem_test`, `d2_scomp_test`, `d2_sockets_test`, `d2_directsound_test`, `d2_uni_test`, `d2_user_test` (also run with `--text-on-demand`, the iOS text input)|headless tests (`SDL_AUDIO_DRIVER=dummy SDL_VIDEO_DRIVER=dummy`)|
 
   `-DREDIVIVUS_OPENGL=OFF` leaves D2OpenGL out. `-DCMAKE_OSX_ARCHITECTURES=x86_64` builds the
   objects for Intel, but the bundle takes the architectures of the SDL3 it copies.

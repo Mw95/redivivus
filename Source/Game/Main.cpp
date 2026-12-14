@@ -1909,6 +1909,20 @@ extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstanc
 #endif
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX && D2_TARGET_CLIENT
+#include "Source/D2Client/D2Client.globals.h"
+#include "Source/D2Win/D2Win.globals.h"
+
+// Win32Posix's text-input query (Win32Posix_SetTextInputQuery): a text field has focus. Out of
+// the game that is D2Win's focused control when it is an edit box (a character's name, a game's
+// name or IP, the chat line); in the game, the chat line Enter opens.
+static BOOL POSIX_TextFieldFocused(void) {
+    const D2ControlStrc* pFocused = D2Win::Src::D2WinMain::pFormSecond;
+    if (pFocused && pFocused->neD2FormType == FORM_EditBox) {
+      return TRUE;
+    }
+    return D2Client::UI::Draw::GFX_bShowUIFlag.ChatInput ? TRUE : FALSE;
+}
+
 // The POSIX process entry: WinMain's client path (the server's is Redivivus/Server/ServerMain.cpp). Windows hands WinMain the command line as one
 // string, and PreInitApplication reads it as its last argument, so the arguments are joined.
 int main(int argc, char** argv) {
@@ -1929,6 +1943,7 @@ int main(int argc, char** argv) {
     if (!POSIX_LocateGameData()) {
       return 0;
     }
+    Win32Posix_SetTextInputQuery(POSIX_TextFieldFocused);
     char* aszArgv[2] = {argv[0], szCommandLine};
     Game::Main::PreInitApplication(2, aszArgv);
     return 0;

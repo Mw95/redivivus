@@ -10,6 +10,7 @@
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 namespace Win32Posix {
@@ -169,7 +170,7 @@ void TranslateSdlEvent(const SDL_Event& tEvent) {
             Post(hWnd, kWmSetFocus, (WPARAM)hOld, 0);
         }
         if (Wnd* pWnd = WndFromHandle(hWnd)) {
-            SDL_StartTextInput(pWnd->pSdlWindow);
+            StartTextInputFor(pWnd->pSdlWindow);
         }
         ApplyCursor();
         break;
@@ -227,6 +228,67 @@ void PumpSdl() {
         TranslateSdlEvent(tEvent);
     }
     RunScript();
+    UpdateTextInput();
+}
+
+// ---- text input ----
+//
+// SDL sends text (WM_CHAR) only while text input is on for a window. On a desktop it stays on:
+// the game reads its characters from the keyboard at any time. On iOS and iPadOS turning it on
+// raises the on-screen keyboard, which would then cover the game for good, so there it is on
+// only while the game has a text field in focus (a name, chat, a game's name or IP), as the
+// query the game names (Win32Posix_SetTextInputQuery) says. D2_POSIX_TEXT_INPUT=demand asks
+// for the iOS behaviour on a desktop, to try it there; =always for the desktop's.
+
+bool TextInputOnDemand() {
+    State& g = G();
+    if (g.nTextInputOnDemand < 0) {
+        const char* szMode = getenv("D2_POSIX_TEXT_INPUT");
+#if D2_OS_IOS
+        g.nTextInputOnDemand = !(szMode && !strcmp(szMode, "always"));
+#else
+        g.nTextInputOnDemand = szMode && !strcmp(szMode, "demand");
+#endif
+        if (g.nTextInputOnDemand) {
+            fprintf(stderr, "Win32Posix: text input on demand: only while a text field has focus\n");
+        }
+    }
+    return g.nTextInputOnDemand != 0;
+}
+
+void StartTextInputFor(SDL_Window* pWindow) {
+    if (!pWindow) {
+        return;
+    }
+    if (!TextInputOnDemand()) {
+        SDL_StartTextInput(pWindow);
+        return;
+    }
+    // On demand: a window shown or focused gets what the game wants now.
+    G().bTextInputOn = false;
+    UpdateTextInput();
+}
+
+void UpdateTextInput() {
+    State& g = G();
+    if (!g.bSdlReady || !TextInputOnDemand()) {
+        return;
+    }
+    Wnd* pWnd = WndFromHandle(g.hActive);
+    if (!pWnd || !pWnd->pSdlWindow) {
+        return;
+    }
+    bool bWant = g.pfnTextInputQuery && g.pfnTextInputQuery();
+    bool bOn = SDL_TextInputActive(pWnd->pSdlWindow);
+    if (bWant == bOn && bWant == g.bTextInputOn) {
+        return;
+    }
+    g.bTextInputOn = bWant;
+    if (bWant) {
+        SDL_StartTextInput(pWnd->pSdlWindow);
+    } else {
+        SDL_StopTextInput(pWnd->pSdlWindow);
+    }
 }
 
 // ---- taking a message ----
@@ -380,6 +442,10 @@ BOOL PeekMessageA(LPMSG lpMsg, HWND hWnd, UINT wMsgFilterMin, UINT wMsgFilterMax
 
 // TakeMessage hands out a posted WM_QUIT whatever the filter, as Windows does, so one peek
 // for WM_CLOSE sees both.
+void Win32Posix_SetTextInputQuery(BOOL (*pfnQuery)(void)) {
+    G().pfnTextInputQuery = pfnQuery;
+}
+
 BOOL Win32Posix_QuitPending(void) {
     MSG tMsg;
     return PeekMessageA(&tMsg, nullptr, kWmClose, kWmClose, PM_NOREMOVE);

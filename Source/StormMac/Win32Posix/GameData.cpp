@@ -19,6 +19,7 @@ namespace {
 
 constexpr const char* kTitle = "Diablo II";
 
+#if !D2_OS_IOS
 struct FolderChoice {
     bool bDone = false;
     bool bFailed = false;
@@ -55,6 +56,7 @@ FolderChoice AskForFolder() {
     SDL_DestroyProperties(hProps);
     return tChoice;
 }
+#endif  // !D2_OS_IOS
 
 }  // namespace
 
@@ -65,6 +67,21 @@ int POSIX_LocateGameData(void) {
         }
         return 1;
     }
+#if D2_OS_IOS
+    // No folder picker yet (docs/ios-port-plan.md, phase 2: a document picker that copies the
+    // MPQs in). Until then the player copies them into the app's Documents folder, the install
+    // directory, through the Files app or the Finder.
+    fprintf(stderr, "Win32Posix: no d2data.mpq in %s\n", MpqDir().c_str());
+    if (SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, kTitle,
+                                 "Diablo II needs the game files from your own Diablo II install "
+                                 "(d2data.mpq, d2exp.mpq and the other .mpq files).\n\n"
+                                 "Copy them into this app's folder in the Files app, or with the Finder "
+                                 "on a Mac (the device's Files tab), then start the game again.",
+                                 nullptr);
+    }
+    return 0;
+#else
     fprintf(stderr, "Win32Posix: no d2data.mpq in %s; asking for the game folder\n", MpqDir().c_str());
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
         fprintf(stderr, "Win32Posix: no folder picker (%s)\n", SDL_GetError());
@@ -108,6 +125,7 @@ int POSIX_LocateGameData(void) {
         }
         return 1;
     }
+#endif  // D2_OS_IOS
 }
 
 #endif  // !defined(_WIN32) && D2_BACKEND_POSIX

@@ -293,6 +293,13 @@ struct State {
     bool abCmdDown[2];      // left, right
     bool abShortcutKeys[SDL_SCANCODE_COUNT];
     Uint32 nCommandEvent;
+
+    // Text input (UserMessages.cpp, UpdateTextInput). On demand (iOS, where it raises the
+    // on-screen keyboard, or D2_POSIX_TEXT_INPUT=demand), it is on only while the game's query
+    // says a text field has focus; otherwise it is on whenever a window is shown or focused.
+    BOOL (*pfnTextInputQuery)(void);
+    int nTextInputOnDemand;  // -1 not read yet, else 0 or 1
+    bool bTextInputOn;       // on demand: what the active window was last given
 };
 
 State& G();
@@ -327,6 +334,9 @@ void Post(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 void RemoveWindowMessages(HWND hWnd);
 void TranslateSdlEvent(const SDL_Event& tEvent);
 void PumpSdl();
+bool TextInputOnDemand();
+void StartTextInputFor(SDL_Window* pWindow);  // a window shown or focused
+void UpdateTextInput();                      // on demand: follows the game's query, each pump
 
 // ---- UserScript.cpp ----
 void RunScript();  // the due steps of D2_POSIX_SCRIPT, from each pump

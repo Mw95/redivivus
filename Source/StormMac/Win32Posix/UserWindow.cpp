@@ -20,6 +20,7 @@ State& G() {
         State* p = (State*)SDL_calloc(1, sizeof(State));
         p->pLock = SDL_CreateMutex();
         p->pSentDone = SDL_CreateCondition();
+        p->nTextInputOnDemand = -1;
         return p;
     }();
     return *pState;
@@ -674,7 +675,7 @@ BOOL ShowWindow(HWND hWnd, int nCmdShow) {
         }
         if (bShow && nCmdShow != 4 && nCmdShow != 7 && nCmdShow != 8 && nCmdShow != 2 && nCmdShow != 6) {
             SDL_RaiseWindow(pWindow);
-            SDL_StartTextInput(pWindow);
+            StartTextInputFor(pWindow);
         }
     }
     if (bShow && !(pWnd->dwStyle & kWsChild) && nCmdShow != 4 && nCmdShow != 7 && nCmdShow != 8) {

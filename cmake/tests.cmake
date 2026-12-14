@@ -71,6 +71,11 @@ function(d2_add_layer_tests)
             d2_add_test(${_t} ${_t})
         endif()
     endforeach()
+    # Text input on demand, the iOS behaviour (Win32Posix_SetTextInputQuery): a run of its own,
+    # since the mode is read once per process.
+    if(TARGET d2_user_test)
+        d2_add_test(d2_user_test_text_on_demand d2_user_test ARGS --text-on-demand)
+    endif()
     if(TARGET d2_bink_test)
         d2_add_test(d2_bink_test d2_bink_test SKIP_REGULAR_EXPRESSION "SKIP: no \\.bik movies"
             ENV "REDIVIVUS_TEST_BIK_DIR=$ENV{REDIVIVUS_TEST_BIK_DIR}")

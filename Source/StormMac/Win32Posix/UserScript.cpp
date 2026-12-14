@@ -235,7 +235,7 @@ void RunScript() {
             SDL_zero(tEvent);
             tEvent.type = SDL_EVENT_QUIT;
             TranslateSdlEvent(tEvent);
-#if D2_OS_MAC
+#if D2_OS_MAC && !D2_OS_IOS
         } else if (!strcmp(t.szVerb, "cocoa")) {
             if (!Win32Posix_MacPostKey(t.szArg)) {
                 fprintf(stderr, "Win32Posix: script: no key \"%s\"\n", t.szArg);

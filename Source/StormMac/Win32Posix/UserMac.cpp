@@ -153,8 +153,11 @@ void RunMacCommand(int nCommand) {
         break;
     }
     case kMacCommandHide:
+#if !D2_OS_IOS
+        // iOS has no Hide: only the system sends an app to the background.
         fprintf(stderr, "Win32Posix: Hide\n");
         Win32Posix_MacHideApp();
+#endif
         break;
     case kMacCommandMinimise:
         fprintf(stderr, "Win32Posix: Minimise\n");
@@ -182,7 +185,7 @@ void RunMacCommand(int nCommand) {
 }  // namespace
 
 void ShowSettings() {
-#if D2_OS_MAC
+#if D2_OS_MAC && !D2_OS_IOS
     State& g = G();
     if (!g.bMacSettingsRead) {
         return;
@@ -217,7 +220,7 @@ void ReadMacSettings() {
                 g.nFullscreenChoice ? "full screen" : "as a window");
     }
     g.nCommandEvent = SDL_RegisterEvents(1);
-#if D2_OS_MAC
+#if D2_OS_MAC && !D2_OS_IOS
     Win32Posix_MacInstallMenus();
 #endif
     ShowSettings();

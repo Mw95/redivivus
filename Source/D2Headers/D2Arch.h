@@ -9,6 +9,13 @@
 //   D2_OS_LINUX   Linux (clang; the native build, cmake/linux-modern.cmake). It takes the 1.14d
 //                 Windows game's behaviour where the Mac build differs, on the Win32Posix layer.
 //
+// Apple's touch systems, defined to 0 or 1 on every target:
+//   D2_OS_IOS     iOS and iPadOS (docs/ios-port-plan.md). Set with D2_OS_MAC, not in its place:
+//                 the game keeps the Mac build's behaviour (data quirks, the Mac Storm paths), and
+//                 only the desktop parts test it (the menu bar, AppKit, the folder picker, spawning
+//                 a process). Read from TargetConditionals.h's TARGET_OS_IOS, which the SDK sets
+//                 from the compiler's target (arm64-apple-ios, the simulator, Mac Catalyst).
+//
 // The layer beneath the game off Windows, defined to 0 or 1 there (Source/StormMac/README.md):
 //   D2_MAC_CARBON     the 1.14d build's Carbon, Win32Mac and StormMac layer: a 32-bit Mac
 //                     (i386 or PowerPC, cmake/mac.cmake)
@@ -44,6 +51,20 @@
 #define D2_OS_LINUX 1
 #else
 #error "D2Arch.h: unsupported target operating system (expected Windows, Mac OS X or Linux)"
+#endif
+
+#ifndef D2_OS_IOS
+#  if defined(__APPLE__) && defined(__MACH__) && defined(__has_include)
+#    if __has_include(<TargetConditionals.h>)
+#      include <TargetConditionals.h>
+#    endif
+#  endif
+// TARGET_OS_IOS came with the iOS 9 SDK: the older SDKs (the i386 Mac compiler's 10.7) lack it.
+#  if defined(TARGET_OS_IOS) && TARGET_OS_IOS
+#    define D2_OS_IOS 1
+#  else
+#    define D2_OS_IOS 0
+#  endif
 #endif
 
 #if defined(D2_ARCH_X86) || defined(D2_ARCH_X64) || defined(D2_ARCH_ARM64) || defined(D2_ARCH_PPC)

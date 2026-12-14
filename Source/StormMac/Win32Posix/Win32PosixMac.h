@@ -1,6 +1,10 @@
 // Win32Posix: what the Cocoa unit (MacMenu.mm) and the C++ units say to each other. Plain C
 // types only: the Objective-C side reads no Win32 surface (its BOOL is not Windows'), and the
 // C++ side reads no AppKit.
+//
+// On iOS and iPadOS (D2_OS_IOS) there is no AppKit and no menu bar: MacMenu.mm builds to nothing
+// and its functions are not declared. The commands stay, for a hardware keyboard's Command key
+// (Command as Control, and Cmd-Q).
 #pragma once
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX && D2_OS_MAC
@@ -18,6 +22,7 @@ enum {
 extern "C" {
 #endif
 
+#if !D2_OS_IOS
 // MacMenu.mm: the application menu (About, Command as Control, Hide, Quit) and the Window menu
 // (Minimise, Full Screen) in place of SDL's own; called once SDL's video is up.
 void Win32Posix_MacInstallMenus(void);
@@ -32,6 +37,7 @@ int Win32Posix_MacChooseMenuItem(const char* szTitle);
 // application's own event queue, so it takes the path a key from the keyboard takes (SDL's key
 // events and the menu bar's key equivalents both); false when the text names no key.
 int Win32Posix_MacPostKey(const char* szSpec);
+#endif  // !D2_OS_IOS
 
 // UserMac.cpp: a menu item was chosen. Queued as an SDL event and run on the next pump.
 void Win32Posix_MacMenuCommand(int nCommand);

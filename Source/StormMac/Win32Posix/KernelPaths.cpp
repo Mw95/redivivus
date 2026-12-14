@@ -175,11 +175,17 @@ std::string Path_ToWindows(const std::string& sPosixPath) {
     return s;
 }
 
+// On iOS and iPadOS the install directory is the app's Documents folder: the one the Files app
+// and the Finder show, so the player puts the MPQs there and can copy the saves out.
 const std::string& InstallDir() {
     static const std::string sDir = [] {
         const char* szEnv = getenv("D2_INSTALL_DIR");
+#if D2_OS_IOS
+        std::string s = szEnv && *szEnv ? StripTrailingSlash(szEnv) : HomeDir() + "/Documents";
+#else
         std::string s = szEnv && *szEnv ? StripTrailingSlash(szEnv)
                                         : AppSupportDir() + "/Diablo II";
+#endif
         MakeDirs(s);
         char szReal[PATH_MAX];
         return std::string(realpath(s.c_str(), szReal) ? szReal : s.c_str());

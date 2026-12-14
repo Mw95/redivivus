@@ -259,6 +259,11 @@ BOOL Win32Posix_SetRelativeMouse(HWND hWnd, BOOL bRelative);
 // that takes no messages, as the video players' do, ends on it and leaves the message for
 // the game's own loop, as Windows' does on WM_QUIT.
 BOOL Win32Posix_QuitPending(void);
+// The game's answer to "does a text field have focus?", asked on each pump. Where text input is
+// on demand (iOS and iPadOS, where it raises the on-screen keyboard; D2_POSIX_TEXT_INPUT=demand
+// elsewhere) it is on only while the answer is true; elsewhere the query is not asked. Null
+// (the default) answers false.
+void Win32Posix_SetTextInputQuery(BOOL (*pfnQuery)(void));
 // A screenshot the run's script (D2_POSIX_SCRIPT, UserScript.cpp) asks of the renderer: true,
 // with the path, once for each "shot" step; the renderer saves the next frame it presents.
 bool Win32Posix_TakeShotRequest(char* szPath, size_t nSize);

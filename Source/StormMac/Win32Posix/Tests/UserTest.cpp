@@ -4,6 +4,7 @@
 // Every message the window procedure sees is logged.
 //
 // Headless: SDL_VIDEODRIVER=dummy ./d2_user_test (offscreen needs EGL for any window)
+//           SDL_VIDEODRIVER=dummy ./d2_user_test --text-on-demand   (iOS's text input)
 // Live:     ./d2_user_test --live   (a real window; type, click, resize, close it)
 //
 // Built as d2_user_test (cmake/mac-modern.cmake), on the kernel and the rest of the layer.
@@ -687,6 +688,73 @@ static int RunTests() {
     return s_nFailures ? 1 : 0;
 }
 
+// ---- text input on demand (D2_POSIX_TEXT_INPUT=demand, iOS's behaviour) ----
+
+static BOOL s_bTextField;
+static BOOL TextFieldFocused(void) {
+    return s_bTextField;
+}
+
+// Run as `d2_user_test --text-on-demand`, in a process of its own: the mode is read once.
+static int RunTextOnDemandTests() {
+    setenv("D2_POSIX_TEXT_INPUT", "demand", 1);
+    Win32Posix_SetTextInputQuery(TextFieldFocused);
+    WNDCLASSA tClass;
+    memset(&tClass, 0, sizeof(tClass));
+    tClass.lpfnWndProc = TestWndProc;
+    tClass.lpszClassName = "Diablo II";
+    Check(RegisterClassA(&tClass) != 0, "RegisterClassA");
+    HWND hWnd = CreateWindowExA(0x40000, "Diablo II", "Diablo II", 0xCF0000, 0, 0, (int)kClientWidth,
+                                (int)kClientHeight, nullptr, nullptr, nullptr, nullptr);
+    Check(hWnd != nullptr, "CreateWindowExA");
+    if (!hWnd) {
+        return 1;
+    }
+    ShowWindow(hWnd, 1);
+    SetFocus(hWnd);
+    SDL_Window* pWindow = Win32Posix_GetSdlWindow(hWnd);
+    s_nWindowId = pWindow ? SDL_GetWindowID(pWindow) : 0;
+    Drain();
+
+    Begin("text on demand: off while no text field has focus");
+    Check(pWindow && !SDL_TextInputActive(pWindow), "a shown window starts without text input");
+
+    Begin("text on demand: on while a text field has focus");
+    s_bTextField = TRUE;
+    Drain();
+    Check(pWindow && SDL_TextInputActive(pWindow), "text input follows the query on the next pump");
+    PushKey(SDL_SCANCODE_A, SDLK_A, true);
+    PushText("a");
+    PushKey(SDL_SCANCODE_A, SDLK_A, false);
+    Drain();
+    ExpectMsg(0x0102, 'a', 0x001E0001, "the character reaches the window");
+
+    Begin("text on demand: focus lost and gained keeps it on");
+    PushWindowEvent(SDL_EVENT_WINDOW_FOCUS_LOST);
+    PushWindowEvent(SDL_EVENT_WINDOW_FOCUS_GAINED);
+    Drain();
+    Check(pWindow && SDL_TextInputActive(pWindow), "still on while the text field has focus");
+
+    Begin("text on demand: off when the text field loses focus");
+    s_bTextField = FALSE;
+    Drain();
+    Check(pWindow && !SDL_TextInputActive(pWindow), "text input is off on the next pump");
+    PushWindowEvent(SDL_EVENT_WINDOW_FOCUS_LOST);
+    PushWindowEvent(SDL_EVENT_WINDOW_FOCUS_GAINED);
+    Drain();
+    Check(pWindow && !SDL_TextInputActive(pWindow), "focus gained does not turn it back on");
+    PushKey(SDL_SCANCODE_I, SDLK_I, true);
+    PushKey(SDL_SCANCODE_I, SDLK_I, false);
+    Drain();
+    ExpectMsg(0x0100, 'I', 0x00170001, "keys still arrive as WM_KEYDOWN (the game's hotkeys)");
+
+    Win32Posix_SetTextInputQuery(nullptr);
+    DestroyWindow(hWnd);
+    Drain();
+    printf("%d checks, %d failed\n", s_nChecks, s_nFailures);
+    return s_nFailures ? 1 : 0;
+}
+
 // A real window: every message logged until it is closed.
 static int RunLive() {
     WNDCLASSA tClass;
@@ -722,6 +790,7 @@ int main(int argc, char** argv) {
         return RunLive();
     }
     s_bQuiet = argc > 1 && strcmp(argv[1], "--quiet") == 0;
+    bool bTextOnDemand = argc > 1 && strcmp(argv[1], "--text-on-demand") == 0;
     // The settings (Win32Posix.ini: Command as Ctrl, the window's place) in a directory of the
     // run's own, so the run neither reads nor writes the player's.
     char szInstall[] = "/tmp/d2_user_test.XXXXXX";
@@ -730,7 +799,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     setenv("D2_INSTALL_DIR", szInstall, 1);
-    int nResult = RunTests();
+    int nResult = bTextOnDemand ? RunTextOnDemandTests() : RunTests();
     char szIni[sizeof(szInstall) + 32];
     snprintf(szIni, sizeof(szIni), "%s/Win32Posix.ini", szInstall);
     remove(szIni);

@@ -65,6 +65,25 @@ parallel with phases 1 to 3.
 **Done when:** the macOS build plays through Act 1 and Act 2 on arm64, and the iOS-forbidden code is
 behind the new axis.
 
+**Status (2026-12-14):**
+
+- Done:
+  - Items 2 to 5.
+  - `D2_OS_IOS` is in `D2Arch.h`.
+  - The menu bar, Hide, the folder picker and `posix_spawn` are fenced off.
+  - On iOS the install directory is the app's `Documents` folder (saves, `Win32Posix.ini`, and the
+    MPQs the player copies in).
+  - `d2_patch.cpp` builds only on Windows, and the POSIX layer maps nothing executable.
+  - Text input is on demand through `Win32Posix_SetTextInputQuery`. The query (in `Game/Main.cpp`)
+    returns true while D2Win's focused control is an edit box, or while the in-game chat line is
+    open.
+  - `D2_POSIX_TEXT_INPUT=demand` turns the iOS behaviour on for a desktop build.
+  - `d2_user_test --text-on-demand` tests it. `d2_user_test` now also builds and runs on Linux.
+- Open:
+  - Item 1, the 64-bit playthrough. It needs the game data and a Mac.
+  - Still to check on the first iOS build: whether `<mach/mach_vm.h>` (`KernelMemory.cpp`) and
+    `posix_spawn`'s header compile against the iOS SDK.
+
 ### Phase 2: iOS bring-up (simulator first, then a device)
 
 1. **Toolchain:** add `cmake/ios.cmake` (`CMAKE_SYSTEM_NAME=iOS`, arm64, deployment target iOS 16,
