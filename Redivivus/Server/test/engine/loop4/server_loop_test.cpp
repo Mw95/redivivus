@@ -31,6 +31,7 @@
 #include <algorithm>
 
 #include <string>
+#include <thread>
 #include <vector>
 
 using D2GamePlayersTest::TestPlayer;
@@ -203,6 +204,31 @@ TEST_CASE("loop4 server: SaveAllPlayers stores every player's save and reports e
     CHECK(gtCalls.nLadderClass == 1u);
     CHECK(gtCalls.nLadderLevel == 1u);
     CHECK(gtCalls.nLadderExp == 0u);
+}
+
+TEST_CASE("loop4 server: SrvSaveAllGamesNow saves the players of every game and leaves each unlocked") {
+    ENGINE_TEST_REQUIRE_DATA();
+    ::SGAMEDATA * pGame = EngineTest::SharedGame();
+    REQUIRE(pGame != nullptr);
+    const bool bBuffer = pGame->nGameType == SGAMETYPE_OBNET_HOST || pGame->nGameType == SGAMETYPE_LAN_HOST;
+    if (!bBuffer && !BattleNetServerService) {
+        MESSAGE("this server would write the save to disk; skipped");
+        return;
+    }
+    TestPlayer tA(2, "l4nowA");
+    REQUIRE(tA.Ok());
+    RealmScope tRealm;
+    // The save an iOS app makes on going to the background (Game/Main.cpp): every game in the token
+    // table, each under its lock, through SaveAllPlayers.
+    const int32_t nSaved = Server::SrvSaveAllGamesNow();
+    CHECK(nSaved >= 1);
+    REQUIRE(Clients::GetSaveGame(tA.pClient) != nullptr);
+    CHECK(Clients::GetSaveGameSize(tA.pClient) == tA.Save().size());
+    // Each game's lock is let go: another thread takes them all again and does not wait forever.
+    int32_t nAgain = -1;
+    std::thread tOther([&nAgain] { nAgain = Server::SrvSaveAllGamesNow(); });
+    tOther.join();
+    CHECK(nAgain == nSaved);
 }
 
 TEST_CASE("loop4 server: the packet flush sends the vital stats and keeps the list when the send fails") {

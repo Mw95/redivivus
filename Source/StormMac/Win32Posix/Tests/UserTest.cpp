@@ -219,6 +219,22 @@ static void PushWindowEvent(SDL_EventType nType, Sint32 nData1 = 0, Sint32 nData
     SDL_PushEvent(&e);
 }
 
+static int s_aLifecycle[8];
+static int s_nLifecycleCount;
+static void OnLifecycle(int nEvent) {
+    if (s_nLifecycleCount < 8) {
+        s_aLifecycle[s_nLifecycleCount++] = nEvent;
+    }
+}
+
+// An application event (iOS's lifecycle) as SDL's UIKit back end pushes it.
+static void PushAppEvent(SDL_EventType nType) {
+    SDL_Event tEvent;
+    SDL_zero(tEvent);
+    tEvent.type = nType;
+    SDL_PushEvent(&tEvent);
+}
+
 static HWND s_hSendTarget;
 static LRESULT s_lSendResult;
 static int SendFromThread(void* pArg) {
@@ -655,6 +671,26 @@ static int RunTests() {
     Check(PtInRect(&a, POINT{0, 0}) && !PtInRect(&a, POINT{10, 5}), "PtInRect: right edge outside");
     SetRect(&c, 1, 2, 3, 4);
     Check(c.left == 1 && c.bottom == 4, "SetRect");
+
+    Begin("lifecycle: background, foreground, low memory");
+    Win32Posix_SetLifecycleCallback(OnLifecycle);
+    Check(!Win32Posix_InBackground(), "in front at the start");
+    PushAppEvent(SDL_EVENT_WILL_ENTER_BACKGROUND);
+    Check(s_nLifecycleCount == 1 && s_aLifecycle[0] == kWin32PosixLifecycleBackground,
+          "the callback hears of the background when the event is pushed, before any pump");
+    Check(Win32Posix_InBackground(), "drawing stops in the background");
+    Drain();
+    PushAppEvent(SDL_EVENT_DID_ENTER_FOREGROUND);
+    Check(s_nLifecycleCount == 2 && s_aLifecycle[1] == kWin32PosixLifecycleForeground, "back in front");
+    Check(!Win32Posix_InBackground(), "drawing goes on in front");
+    PushAppEvent(SDL_EVENT_LOW_MEMORY);
+    PushAppEvent(SDL_EVENT_TERMINATING);
+    Check(s_nLifecycleCount == 4 && s_aLifecycle[2] == kWin32PosixLifecycleLowMemory &&
+              s_aLifecycle[3] == kWin32PosixLifecycleTerminating,
+          "low memory, then the end");
+    Drain();
+    Check(s_nLog == 0, "the lifecycle events post no window message");
+    Win32Posix_SetLifecycleCallback(nullptr);
 
     Begin("quit: Win32Posix_QuitPending");
     while (PeekMessageA(&tMsg, nullptr, 0, 0, 1)) {

@@ -50,6 +50,7 @@ bool EnsureSdl() {
     g.bSdlReady = true;
     g.nPumpThread = SDL_GetCurrentThreadID();
     g.nWakeEvent = SDL_RegisterEvents(1);
+    SDL_AddEventWatch(LifecycleWatch, nullptr);
     ReadMacSettings();
     if (!g.bCreateFlagsSet) {
         g.nCreateFlags = SDL_WINDOW_OPENGL;

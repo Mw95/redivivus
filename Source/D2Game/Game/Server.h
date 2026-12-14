@@ -284,6 +284,9 @@ int32_t __stdcall GetUnitCountByServerId(uint16_t nServerId);
 // established by the 1.14d __FILE__ anchors. Blizzard's own prefix here is Srv.
 // Ticks all active games at 25 FPS (40ms target frame time). Calculates elapsed time since LastUpdateTick, skips frame if insufficient time passed. Iterates DATA_LastGameToken array (1024 slots), locks each game, calculates dwStatsTick based on frame delta (clamped 10-2048), calls ServerGameLoop, unlocks. Returns QueryPerformanceCounter delta if any game ticked, zero otherwise.
 int32_t __stdcall SrvProcessAllGames(int32_t bLimitFrameSkip);
+// Redivivus, not in 1.14d: saves every player of every running game now, each game under its lock
+// (SaveAllPlayers); the number of games saved. For a process that may be ended without warning.
+int32_t __stdcall SrvSaveAllGamesNow();
 // Server main-loop dispatcher: iterates the global game-token table, locks each active game, flushes all client packets via FlushClientPackets, and destroys games that have been empty for &gt;300 seconds or whose frame counter falls in the 0x5dc–0x1d4c cleanup window. Throttled to run at most every 40 ms unless pTokenCursor or bForceDispatch overrides. Returns elapsed QPC ticks if any game was dispatched, else 0.
 int32_t __stdcall QServerDispatchAndCleanup(uint32_t * pTokenCursor, int32_t bForceDispatch);
 int __stdcall QServerInitServerState();

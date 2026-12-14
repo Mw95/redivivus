@@ -737,8 +737,8 @@ void OGL_MacCloseWindow() {
 }
 
 void OGL_MacSwapBuffers() {
-    if (!ghSdlGlContext) {
-        return;
+    if (!ghSdlGlContext || Win32Posix_InBackground()) {
+        return;  // in the background (an iOS app) nothing may be drawn
     }
     sSdlGlTakeShot();
     if (gtSdlGlScene.hFramebuffer) {

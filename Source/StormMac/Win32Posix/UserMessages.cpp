@@ -129,6 +129,13 @@ void TranslateSdlEvent(const SDL_Event& tEvent) {
     case SDL_EVENT_MOUSE_WHEEL:
         OnSdlMouseWheel(tEvent.wheel);
         return;
+    case SDL_EVENT_DID_ENTER_FOREGROUND:
+        // Back from the background (LifecycleWatch has let drawing go on): the whole window
+        // is drawn again.
+        if (HWND hMain = MainWindow()) {
+            InvalidateRect(hMain, nullptr, TRUE);
+        }
+        return;
     case SDL_EVENT_QUIT: {
         // Cmd-Q, the Dock's Quit, a logout: the main window is asked to close.
         HWND hMain = MainWindow();
@@ -442,6 +449,55 @@ BOOL PeekMessageA(LPMSG lpMsg, HWND hWnd, UINT wMsgFilterMin, UINT wMsgFilterMax
 
 // TakeMessage hands out a posted WM_QUIT whatever the filter, as Windows does, so one peek
 // for WM_CLOSE sees both.
+// ---- the application's lifecycle ----
+//
+// iOS and iPadOS tell the app it is going to the background, coming back, low on memory or being
+// ended. SDL delivers these to an event watch, on the thread that runs the system's callback (the
+// main thread, which pumps), before the callback returns: once it has, the app may be suspended
+// and, later, ended without another word. So the game's callback runs here and now, and drawing
+// stops from this moment (Win32Posix_InBackground), since an app in the background may not use
+// the GPU. No desktop sends these but low memory, and that rarely.
+
+bool SDLCALL Win32Posix::LifecycleWatch(void* pUser, SDL_Event* pEvent) {
+    (void)pUser;
+    State& g = G();
+    int nEvent = 0;
+    switch (pEvent->type) {
+    case SDL_EVENT_WILL_ENTER_BACKGROUND:
+        SDL_SetAtomicInt(&g.nInBackground, 1);
+        nEvent = kWin32PosixLifecycleBackground;
+        fprintf(stderr, "Win32Posix: going to the background: drawing stops\n");
+        break;
+    case SDL_EVENT_DID_ENTER_FOREGROUND:
+        SDL_SetAtomicInt(&g.nInBackground, 0);
+        nEvent = kWin32PosixLifecycleForeground;
+        fprintf(stderr, "Win32Posix: back from the background\n");
+        break;
+    case SDL_EVENT_LOW_MEMORY:
+        nEvent = kWin32PosixLifecycleLowMemory;
+        fprintf(stderr, "Win32Posix: the system is low on memory\n");
+        break;
+    case SDL_EVENT_TERMINATING:
+        nEvent = kWin32PosixLifecycleTerminating;
+        fprintf(stderr, "Win32Posix: the system is ending the app\n");
+        break;
+    default:
+        return true;
+    }
+    if (g.pfnLifecycle) {
+        g.pfnLifecycle(nEvent);
+    }
+    return true;
+}
+
+void Win32Posix_SetLifecycleCallback(void (*pfnCallback)(int nEvent)) {
+    G().pfnLifecycle = pfnCallback;
+}
+
+BOOL Win32Posix_InBackground(void) {
+    return SDL_GetAtomicInt(&G().nInBackground) != 0;
+}
+
 void Win32Posix_SetTextInputQuery(BOOL (*pfnQuery)(void)) {
     G().pfnTextInputQuery = pfnQuery;
 }

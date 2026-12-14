@@ -266,6 +266,10 @@ static BOOL sSdlPresent() {
     if (!gpSdlRenderer || !gpSdlTexture || !gpUniBackBuffer) {
         return 0;
     }
+    if (Win32Posix_InBackground()) {
+        // An iOS app in the background may not draw: the frame is dropped, not failed.
+        return 1;
+    }
     sSdlConvertFrame();
     SDL_UpdateTexture(gpSdlTexture, nullptr, gpSdlFrame, gnUniScreenWidth * (int)sizeof(uint32_t));
     char szShot[1024];

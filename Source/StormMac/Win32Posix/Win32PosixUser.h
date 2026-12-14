@@ -264,6 +264,19 @@ BOOL Win32Posix_QuitPending(void);
 // elsewhere) it is on only while the answer is true; elsewhere the query is not asked. Null
 // (the default) answers false.
 void Win32Posix_SetTextInputQuery(BOOL (*pfnQuery)(void));
+// The application's lifecycle, as iOS and iPadOS report it (a desktop sends at most the low-memory
+// warning). The callback runs at once, on the thread the system reports on (the pumping one),
+// before the system goes on: in the background the app may be ended without warning, so what
+// must be kept is saved there.
+enum {
+    kWin32PosixLifecycleBackground = 1,   // going to the background (or covered: Control Centre)
+    kWin32PosixLifecycleForeground = 2,   // back in front
+    kWin32PosixLifecycleLowMemory = 3,    // free what can be loaded again
+    kWin32PosixLifecycleTerminating = 4,  // the system is ending the app
+};
+void Win32Posix_SetLifecycleCallback(void (*pfnCallback)(int nEvent));
+// In the background: a renderer presents nothing (an app in the background may not use the GPU).
+BOOL Win32Posix_InBackground(void);
 // A screenshot the run's script (D2_POSIX_SCRIPT, UserScript.cpp) asks of the renderer: true,
 // with the path, once for each "shot" step; the renderer saves the next frame it presents.
 bool Win32Posix_TakeShotRequest(char* szPath, size_t nSize);

@@ -1910,6 +1910,7 @@ extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstanc
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX && D2_TARGET_CLIENT
 #include "Source/D2Client/D2Client.globals.h"
+#include "Source/D2Game/Game/Server.h"
 #include "Source/D2Win/D2Win.globals.h"
 
 // Win32Posix's text-input query (Win32Posix_SetTextInputQuery): a text field has focus. Out of
@@ -1921,6 +1922,31 @@ static BOOL POSIX_TextFieldFocused(void) {
       return TRUE;
     }
     return D2Client::UI::Draw::GFX_bShowUIFlag.ChatInput ? TRUE : FALSE;
+}
+
+// Win32Posix's lifecycle callback (Win32Posix_SetLifecycleCallback). An iOS app sent to the
+// background may be ended later without a word, so the characters of every game this process
+// hosts (single player, an open or LAN game it hosts) are saved there and then, as the server's
+// own save every 8192 frames saves them. It runs on the pumping thread, between the game's
+// frames. Low on memory, the renderer's caches go: they are loaded again as they are needed.
+static void POSIX_OnLifecycle(int nEvent) {
+    switch (nEvent) {
+    case kWin32PosixLifecycleBackground:
+    case kWin32PosixLifecycleTerminating: {
+      int32_t nSaved = D2Game::GAME::Server::SrvSaveAllGamesNow();
+      if (nSaved) {
+        fprintf(stderr, "Game: saved the characters of %d game(s)\n", (int)nSaved);
+      }
+      break;
+    }
+    case kWin32PosixLifecycleLowMemory:
+      if (RENDERER_CurrentRenderedFunctions) {
+        D2gfx::D2GFX::ClearCaches();
+      }
+      break;
+    default:
+      break;
+    }
 }
 
 // The POSIX process entry: WinMain's client path (the server's is Redivivus/Server/ServerMain.cpp). Windows hands WinMain the command line as one
@@ -1944,6 +1970,7 @@ int main(int argc, char** argv) {
       return 0;
     }
     Win32Posix_SetTextInputQuery(POSIX_TextFieldFocused);
+    Win32Posix_SetLifecycleCallback(POSIX_OnLifecycle);
     char* aszArgv[2] = {argv[0], szCommandLine};
     Game::Main::PreInitApplication(2, aszArgv);
     return 0;

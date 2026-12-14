@@ -2768,6 +2768,27 @@ int32_t __stdcall SrvProcessAllGames(int32_t bLimitFrameSkip) {
     return qpcCounter[0].u.LowPart;
 }
 
+// Redivivus, not in 1.14d: saves every player of every running game now, each game under its own
+// lock as SrvProcessAllGames takes it, through the save the server makes every 8192 frames
+// (SaveAllPlayers). For a platform that may end the process without warning: an iOS app sent to
+// the background (Game/Main.cpp). The game goes on as it was; no one is removed. Returns the
+// number of games saved: none when the client only joined a game hosted elsewhere.
+int32_t __stdcall SrvSaveAllGamesNow() {
+    int32_t nSaved = 0;
+    for (int i = 0; i < (int)_countof(gaQServerGameTokens); ++i) {
+      uint32_t nToken = gaQServerGameTokens[i];
+      if (nToken && nToken != 0xffffffff) {
+        ::SGAMEDATA* pGame = QServerFindAndLockGame(nToken);
+        if (pGame) {
+          SaveAllPlayers(pGame);
+          UnlockInline(pGame);
+          ++nSaved;
+        }
+      }
+    }
+    return nSaved;
+}
+
 // Server main-loop dispatcher: iterates the global game-token table, locks each active game, flushes all client packets via FlushClientPackets, and destroys games that have been empty for &gt;300 seconds or whose frame counter falls in the 0x5dc–0x1d4c cleanup window. Throttled to run at most every 40 ms unless pTokenCursor or bForceDispatch overrides. Returns elapsed QPC ticks if any game was dispatched, else 0.
 // 1.14d mac: 001ae82b
 int32_t __stdcall QServerDispatchAndCleanup(uint32_t * pTokenCursor, int32_t bForceDispatch) {

@@ -300,6 +300,11 @@ struct State {
     BOOL (*pfnTextInputQuery)(void);
     int nTextInputOnDemand;  // -1 not read yet, else 0 or 1
     bool bTextInputOn;       // on demand: what the active window was last given
+
+    // The application's lifecycle (UserMessages.cpp, LifecycleWatch): iOS and iPadOS send the app
+    // to the background and back, and warn of low memory. In the background nothing may be drawn.
+    void (*pfnLifecycle)(int nEvent);
+    SDL_AtomicInt nInBackground;
 };
 
 State& G();
@@ -337,6 +342,7 @@ void PumpSdl();
 bool TextInputOnDemand();
 void StartTextInputFor(SDL_Window* pWindow);  // a window shown or focused
 void UpdateTextInput();                      // on demand: follows the game's query, each pump
+bool SDLCALL LifecycleWatch(void* pUser, SDL_Event* pEvent);  // SDL_AddEventWatch, from EnsureSdl
 
 // ---- UserScript.cpp ----
 void RunScript();  // the due steps of D2_POSIX_SCRIPT, from each pump
