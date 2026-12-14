@@ -38,6 +38,9 @@ const char * GpuPresentDriver();  // "metal", "vulkan" ...
 void GpuPresentSetVSync(bool bVSync);
 // Draws the frame, the buttons over it, and shows it. False when it could not.
 bool GpuPresentFrame(const GpuFrame & tFrame);
+// The post-processing effects from now on (Win32PosixUser.h, post.frag); null turns them off.
+// GpuPresentCreate sets them from the settings.
+void GpuPresentSetPost(const struct Win32PosixPost * pPost);
 // The last picture presented, as the window shows it (ARGB8888), or null. The caller frees it.
 SDL_Surface * GpuReadPresented();
 

@@ -504,6 +504,26 @@ data. UI scaling is not done.**
   - The look: fonts per slot, sizes, and centring a TrueType letter in D2's advance.
 - Still to do for this point: UI scaling (larger panels and HUD on a phone) is not started.
 
+**Status of step 5a, post-processing (2026-12-14): built and tested in `d2_uni_test --gpu`.**
+- Turning it on: `[Post]` in `Win32Posix.ini` with `Preset=` (`none`, `sharp`, `crt`, `vivid`) and
+  any of `Sharpen=`, `Scanlines=`, `Mask=`, `Vignette=`, `Brightness=`, `Contrast=`, `Saturation=`,
+  `Gamma=` over it; or `D2_POST=` with the same as a list, e.g. `D2_POST=crt,vignette=0`.
+  `D2_POST=0` turns it off whatever the file says. Neutral values skip the pass.
+- How it works: `post.frag` is one pass after the frame and the HD text and before the touch
+  buttons, so the buttons stay sharp. It reads the window-sized picture and writes a second
+  texture, which is what is shown and read back.
+  - Sharpen: an unsharp mask over the four neighbours one game pixel away.
+  - Grading: gamma, then contrast about mid grey, brightness, then saturation.
+  - Scanlines: each game row is darker toward its edges (a sine across the row).
+  - Mask: an aperture grille, by window pixel column.
+  - Vignette: darker toward the picture's corners.
+  - The black bars around the picture are left alone.
+- Checked: grading, sharpening and scanlines at 2x, each sampled pixel against the same maths on
+  the CPU (within 2 of 255); off again gives the game's picture back; the settings list (presets,
+  values over them, clamping, unknown names). Swapping two parameters fails the test.
+- To check by eye: the presets with game data on a phone and on a large screen. The mask is meant
+  for a window at 3x or more.
+
 **Done when:** `D2Gpu` is the default on macOS, Linux and iOS. It matches D2Uni pixel for pixel on a
 set of reference frames at 800x600 (palette mode, no extras). It runs Act 1 at the native
 resolution and refresh rate of an iPhone and an iPad.

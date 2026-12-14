@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include "Source/StormMac/Win32Posix/Win32PosixShell.h"
 
@@ -419,6 +420,108 @@ float Win32Posix_TextScale() {
     }
     float f = szValue[0] ? (float)atof(szValue) : 1.0f;
     return f >= 0.25f && f <= 4.0f ? f : 1.0f;
+}
+
+namespace {
+
+void PostNeutral(Win32PosixPost* p) {
+    *p = Win32PosixPost{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
+}
+
+bool PostPreset(const char* szName, Win32PosixPost* p) {
+    if (!strcasecmp(szName, "none") || !strcmp(szName, "0")) {
+        PostNeutral(p);
+    } else if (!strcasecmp(szName, "sharp")) {
+        p->fSharpen = 0.5f;
+    } else if (!strcasecmp(szName, "crt")) {
+        p->fSharpen = 0.25f;
+        p->fScanlines = 0.35f;
+        p->fMask = 0.25f;
+        p->fVignette = 0.3f;
+        p->fContrast = 1.1f;
+        p->fGamma = 1.1f;
+    } else if (!strcasecmp(szName, "vivid")) {
+        p->fContrast = 1.1f;
+        p->fSaturation = 1.25f;
+    } else {
+        return false;
+    }
+    return true;
+}
+
+struct PostKey {
+    const char* szName;
+    float Win32PosixPost::*pField;
+    float fMin, fMax;
+};
+
+const PostKey kPostKeys[] = {
+    {"Sharpen", &Win32PosixPost::fSharpen, 0.0f, 2.0f},
+    {"Scanlines", &Win32PosixPost::fScanlines, 0.0f, 1.0f},
+    {"Mask", &Win32PosixPost::fMask, 0.0f, 1.0f},
+    {"Vignette", &Win32PosixPost::fVignette, 0.0f, 1.0f},
+    {"Brightness", &Win32PosixPost::fBrightness, -0.5f, 0.5f},
+    {"Contrast", &Win32PosixPost::fContrast, 0.0f, 3.0f},
+    {"Saturation", &Win32PosixPost::fSaturation, 0.0f, 3.0f},
+    {"Gamma", &Win32PosixPost::fGamma, 0.2f, 5.0f},
+};
+
+void PostSet(const PostKey& k, float f, Win32PosixPost* p) {
+    p->*k.pField = f < k.fMin ? k.fMin : f > k.fMax ? k.fMax : f;
+}
+
+bool PostIsOn(const Win32PosixPost& p) {
+    return p.fSharpen != 0.0f || p.fScanlines != 0.0f || p.fMask != 0.0f || p.fVignette != 0.0f ||
+           p.fBrightness != 0.0f || p.fContrast != 1.0f || p.fSaturation != 1.0f || p.fGamma != 1.0f;
+}
+
+}  // namespace
+
+bool Win32Posix_ParsePost(const char* szList, Win32PosixPost* pPost) {
+    char szCopy[256];
+    snprintf(szCopy, sizeof(szCopy), "%s", szList ? szList : "");
+    bool bOk = true;
+    for (char* szItem = strtok(szCopy, ", "); szItem; szItem = strtok(nullptr, ", ")) {
+        char* szValue = strchr(szItem, '=');
+        if (!szValue) {
+            bOk = PostPreset(szItem, pPost) && bOk;
+            continue;
+        }
+        *szValue++ = 0;
+        bool bKnown = false;
+        for (const PostKey& k : kPostKeys) {
+            if (!strcasecmp(szItem, k.szName)) {
+                PostSet(k, (float)atof(szValue), pPost);
+                bKnown = true;
+            }
+        }
+        bOk = bOk && bKnown;
+    }
+    return bOk;
+}
+
+bool Win32Posix_Post(Win32PosixPost* pPost) {
+    PostNeutral(pPost);
+    const char* szEnv = getenv("D2_POST");
+    if (szEnv && *szEnv) {
+        if (!Win32Posix_ParsePost(szEnv, pPost)) {
+            fprintf(stderr, "Win32Posix: D2_POST=%s has a name it does not know\n", szEnv);
+        }
+        return PostIsOn(*pPost);
+    }
+    char szValue[64] = "";
+    GetPrivateProfileStringA("Post", "Preset", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+    if (szValue[0] && !PostPreset(szValue, pPost)) {
+        fprintf(stderr, "Win32Posix: [Post] Preset=%s is not none, sharp, crt or vivid\n", szValue);
+    }
+    for (const PostKey& k : kPostKeys) {
+        szValue[0] = 0;
+        GetPrivateProfileStringA("Post", k.szName, "", szValue, sizeof(szValue), POSIX_SettingsFile());
+        if (szValue[0]) {
+            PostSet(k, (float)atof(szValue), pPost);
+        }
+    }
+    return PostIsOn(*pPost);
 }
 
 int Win32Posix_WideWidth(int nHeight) {

@@ -271,6 +271,25 @@ bool Win32Posix_TextFont(int nFontSlot, char* szPath, int nSize);
 // The size of HD text against D2's own letters (1: the same cap height): [Text] Scale= or
 // D2_FONT_SCALE=, 0.25 to 4.
 float Win32Posix_TextScale();
+// Post-processing on the GPU presenter (D2Gpu, post.frag): effects over the window's picture.
+// Neutral values leave the picture as it is and skip the pass.
+struct Win32PosixPost {
+    float fSharpen;     // 0 to 2
+    float fScanlines;   // 0 to 1
+    float fMask;        // 0 to 1, the aperture grille
+    float fVignette;    // 0 to 1
+    float fBrightness;  // -0.5 to 0.5, added
+    float fContrast;    // 0 to 3, 1 neutral
+    float fSaturation;  // 0 to 3, 1 neutral
+    float fGamma;       // 0.2 to 5, 1 neutral; above 1 brightens the darks
+};
+// The effects from D2_POST= or else the [Post] section of the settings file: Preset= (none, sharp,
+// crt, vivid), then Sharpen=, Scanlines=, Mask=, Vignette=, Brightness=, Contrast=, Saturation=,
+// Gamma= over it. D2_POST is the same as a comma list: "crt,vignette=0" or "sharpen=0.4"; "0" is
+// none. Returns whether any effect is on.
+bool Win32Posix_Post(Win32PosixPost* pPost);
+// Parses one such list over *pPost (the D2_POST form); false on an unknown name.
+bool Win32Posix_ParsePost(const char* szList, Win32PosixPost* pPost);
 // The SDL_WindowFlags every later CreateWindowExA adds (SDL_WINDOW_OPENGL by default).
 void Win32Posix_SetWindowCreateFlags(uint64_t nFlags);
 // Relative mouse mode: the OS cursor is hidden and held, and WM_MOUSEMOVE carries a cursor

@@ -53,6 +53,7 @@ struct State {
     SDL_GPUGraphicsPipeline * pIndexPipeline = nullptr;
     SDL_GPUGraphicsPipeline * pFramePipeline = nullptr;  // the indices from the compositor's frame
     SDL_GPUGraphicsPipeline * pOverlayPipeline = nullptr;
+    SDL_GPUGraphicsPipeline * pPostPipeline = nullptr;  // post.frag: effects over the picture
     SDL_GPUSampler * pNearest = nullptr;
     SDL_GPUSampler * pLinear = nullptr;
     Texture tIndex;      // R8, the frame's size
@@ -60,6 +61,10 @@ struct State {
     Texture tPalette;    // colour, 256 x 1
     Texture tPicture;    // colour, the frame's size times the multiple
     Texture tComposite;  // colour, the drawable's size
+    Texture tPost;       // colour, the drawable's size: the composite with the effects
+    Texture * pShown = nullptr;  // the one put on screen last
+    Win32PosixPost tPost_;
+    bool bPostOn = false;
     SDL_GPUTransferBuffer * pUpload = nullptr;
     Uint32 nUploadSize = 0;
     Overlay tOverlay;
@@ -173,6 +178,8 @@ bool MakePipelines() {
                                         kMsl_index_frag, sizeof(kMsl_index_frag), 2, 1);
     SDL_GPUShader * pOverlay = MakeShader(SDL_GPU_SHADERSTAGE_FRAGMENT, kSpirv_overlay_frag, sizeof(kSpirv_overlay_frag),
                                           kMsl_overlay_frag, sizeof(kMsl_overlay_frag), 1, 0);
+    SDL_GPUShader * pPost = MakeShader(SDL_GPU_SHADERSTAGE_FRAGMENT, kSpirv_post_frag, sizeof(kSpirv_post_frag),
+                                       kMsl_post_frag, sizeof(kMsl_post_frag), 1, 1);
     SDL_GPUShader * pFrame = MakeShader(SDL_GPU_SHADERSTAGE_FRAGMENT, kSpirv_index_frame_frag, sizeof(kSpirv_index_frame_frag),
                                         kMsl_index_frame_frag, sizeof(kMsl_index_frame_frag), 1, 1, 1);
     if (pVertex && pIndex && pOverlay) {
@@ -182,7 +189,10 @@ bool MakePipelines() {
     if (pVertex && pFrame) {
         g.pFramePipeline = MakePipeline(pVertex, pFrame, false);  // optional: the compositor needs it
     }
-    for (SDL_GPUShader * p : {pVertex, pIndex, pOverlay, pFrame}) {
+    if (pVertex && pPost) {
+        g.pPostPipeline = MakePipeline(pVertex, pPost, false);  // optional: no effects without it
+    }
+    for (SDL_GPUShader * p : {pVertex, pIndex, pOverlay, pFrame, pPost}) {
         if (p) {
             SDL_ReleaseGPUShader(g.pDevice, p);
         }
@@ -333,6 +343,14 @@ bool GpuPresentCreate(SDL_Window * pWindow, bool bVSync) {
     }
     GpuPresentSetVSync(bVSync);
     LogPrintf("D2Gpu: presenting on %s.", SDL_GetGPUDeviceDriver(g.pDevice));
+    Win32PosixPost tPost;
+    if (Win32Posix_Post(&tPost)) {
+        GpuPresentSetPost(&tPost);
+        LogPrintf("D2Gpu: post-processing: sharpen %.2f, scanlines %.2f, mask %.2f, vignette %.2f, brightness %.2f, "
+                  "contrast %.2f, saturation %.2f, gamma %.2f.",
+                  tPost.fSharpen, tPost.fScanlines, tPost.fMask, tPost.fVignette, tPost.fBrightness, tPost.fContrast,
+                  tPost.fSaturation, tPost.fGamma);
+    }
     if (g.pFramePipeline && !GpuCompositeCreate(g.pDevice)) {
         LogPrintf("D2Gpu: no compositor; the software renderer draws.");
     } else if (g.pFramePipeline) {
@@ -348,7 +366,7 @@ void GpuPresentDestroy() {
     SDL_WaitForGPUIdle(g.pDevice);
     GpuTextDestroy();
     GpuCompositeDestroy();
-    for (Texture * p : {&g.tIndex, &g.tDirect, &g.tPalette, &g.tPicture, &g.tComposite, &g.tOverlay.tTexture}) {
+    for (Texture * p : {&g.tIndex, &g.tDirect, &g.tPalette, &g.tPicture, &g.tComposite, &g.tPost, &g.tOverlay.tTexture}) {
         DropTexture(*p);
     }
     if (g.pUpload) {
@@ -359,6 +377,9 @@ void GpuPresentDestroy() {
     }
     if (g.pOverlayPipeline) {
         SDL_ReleaseGPUGraphicsPipeline(g.pDevice, g.pOverlayPipeline);
+    }
+    if (g.pPostPipeline) {
+        SDL_ReleaseGPUGraphicsPipeline(g.pDevice, g.pPostPipeline);
     }
     if (g.pFramePipeline) {
         SDL_ReleaseGPUGraphicsPipeline(g.pDevice, g.pFramePipeline);
@@ -445,6 +466,8 @@ bool GpuPresentFrame(const GpuFrame & f) {
 
     const SDL_GPUTextureUsageFlags nTarget = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
     bool bOk = EnsureTexture(g.tComposite, nDrawableW, nDrawableH, kColorFormat, nTarget);
+    const bool bPost = g.bPostOn && g.pPostPipeline && EnsureTexture(g.tPost, nDrawableW, nDrawableH, kColorFormat, nTarget);
+    Texture & tShown = bPost ? g.tPost : g.tComposite;
     if (bIndexed) {
         bOk = bOk && EnsureTexture(g.tIndex, nWidth, nHeight, SDL_GPU_TEXTUREFORMAT_R8_UNORM, SDL_GPU_TEXTUREUSAGE_SAMPLER) &&
               EnsureTexture(g.tPalette, 256, 1, kColorFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER) &&
@@ -531,10 +554,30 @@ bool GpuPresentFrame(const GpuFrame & f) {
     if (bText) {
         GpuTextRender(pCommands, g.tComposite.pTexture, g.tPalette.pTexture);
     }
+    // The effects, into their own texture (a pass cannot read its target); the buttons go over them.
+    if (bPost) {
+        SDL_GPUColorTargetInfo tTarget;
+        SDL_zero(tTarget);
+        tTarget.texture = g.tPost.pTexture;
+        tTarget.load_op = SDL_GPU_LOADOP_DONT_CARE;
+        tTarget.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_GPURenderPass * pPass = SDL_BeginGPURenderPass(pCommands, &tTarget, 1, nullptr);
+        SDL_BindGPUGraphicsPipeline(pPass, g.pPostPipeline);
+        SDL_GPUTextureSamplerBinding tBinding = {g.tComposite.pTexture, g.pNearest};
+        SDL_BindGPUFragmentSamplers(pPass, 0, &tBinding, 1);
+        const Win32PosixPost & p = g.tPost_;
+        float afParams[16] = {(float)rcView.x, (float)rcView.y, (float)rcView.w, (float)rcView.h,
+                              (float)nWidth, (float)nHeight, (float)nDrawableW, (float)nDrawableH,
+                              p.fSharpen, p.fScanlines, p.fMask, p.fVignette,
+                              p.fBrightness, p.fContrast, p.fSaturation, p.fGamma};
+        SDL_PushGPUFragmentUniformData(pCommands, 0, afParams, sizeof(afParams));
+        SDL_DrawGPUPrimitives(pPass, 3, 1, 0, 0);
+        SDL_EndGPURenderPass(pPass);
+    }
     if (bOverlay) {
         SDL_GPUColorTargetInfo tTarget;
         SDL_zero(tTarget);
-        tTarget.texture = g.tComposite.pTexture;
+        tTarget.texture = tShown.pTexture;
         tTarget.load_op = SDL_GPU_LOADOP_LOAD;
         tTarget.store_op = SDL_GPU_STOREOP_STORE;
         SDL_GPURenderPass * pPass = SDL_BeginGPURenderPass(pCommands, &tTarget, 1, nullptr);
@@ -546,7 +589,8 @@ bool GpuPresentFrame(const GpuFrame & f) {
     }
 
     // 4. On screen.
-    Blit(pCommands, g.tComposite, pSwapchain, SDL_Rect{0, 0, (int)nDrawableW, (int)nDrawableH}, SDL_GPU_FILTER_NEAREST);
+    Blit(pCommands, tShown, pSwapchain, SDL_Rect{0, 0, (int)nDrawableW, (int)nDrawableH}, SDL_GPU_FILTER_NEAREST);
+    g.pShown = &tShown;
     if (!SDL_SubmitGPUCommandBuffer(pCommands)) {
         Fail("submit");
         return false;
@@ -555,11 +599,19 @@ bool GpuPresentFrame(const GpuFrame & f) {
     return true;
 }
 
+void GpuPresentSetPost(const Win32PosixPost * pPost) {
+    if (pPost) {
+        g.tPost_ = *pPost;
+    }
+    g.bPostOn = pPost != nullptr;
+}
+
 SDL_Surface * GpuReadPresented() {
-    if (!g.pDevice || !g.bPresented || !g.tComposite.pTexture) {
+    if (!g.pDevice || !g.bPresented || !g.pShown || !g.pShown->pTexture) {
         return nullptr;
     }
-    const Uint32 nWidth = g.tComposite.nWidth, nHeight = g.tComposite.nHeight;
+    const Texture & tShown = *g.pShown;
+    const Uint32 nWidth = tShown.nWidth, nHeight = tShown.nHeight;
     SDL_GPUTransferBufferCreateInfo tInfo;
     SDL_zero(tInfo);
     tInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
@@ -572,7 +624,7 @@ SDL_Surface * GpuReadPresented() {
     SDL_GPUCopyPass * pCopy = SDL_BeginGPUCopyPass(pCommands);
     SDL_GPUTextureRegion tSource;
     SDL_zero(tSource);
-    tSource.texture = g.tComposite.pTexture;
+    tSource.texture = tShown.pTexture;
     tSource.w = nWidth;
     tSource.h = nHeight;
     tSource.d = 1;

@@ -19,6 +19,7 @@
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #include <SDL3/SDL.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -606,6 +607,139 @@ static uint32_t Argb(BYTE nIndex) {
            s_aPalette[nIndex].peBlue;
 }
 
+// ---- Post-processing (--gpu; post.frag, Win32Posix_Post) ----
+
+struct PostRgb {
+    float r, g, b;
+};
+
+static PostRgb PostOf(uint32_t n) {
+    return PostRgb{(float)((n >> 16) & 0xFF) / 255.0f, (float)((n >> 8) & 0xFF) / 255.0f, (float)(n & 0xFF) / 255.0f};
+}
+
+static float PostClamp(float f) {
+    return f < 0.0f ? 0.0f : f > 1.0f ? 1.0f : f;
+}
+
+// post.frag's grading, on the CPU.
+static PostRgb PostGrade(PostRgb c, const Win32PosixPost & p) {
+    float * a[3] = {&c.r, &c.g, &c.b};
+    for (float * f : a) {
+        *f = powf(PostClamp(*f), 1.0f / p.fGamma);
+        *f = (*f - 0.5f) * p.fContrast + 0.5f + p.fBrightness;
+    }
+    float l = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+    for (float * f : a) {
+        *f = l + (*f - l) * p.fSaturation;
+    }
+    return c;
+}
+
+static bool PostNear(uint32_t nGot, PostRgb tWant, int * pnWorst) {
+    int nWorst = 0;
+    const float af[3] = {tWant.r, tWant.g, tWant.b};
+    for (int i = 0; i < 3; i++) {
+        int nGot8 = (int)((nGot >> (16 - 8 * i)) & 0xFF);
+        int nWant8 = (int)(PostClamp(af[i]) * 255.0f + 0.5f);
+        nWorst = abs(nGot8 - nWant8) > nWorst ? abs(nGot8 - nWant8) : nWorst;
+    }
+    *pnWorst = nWorst > *pnWorst ? nWorst : *pnWorst;
+    return nWorst <= 2;
+}
+
+template <typename AtFn>
+static void CheckPost(D2RendererFunctionsStrc * pTable, SDL_Window * pWindow, D2GfxDataStrc * pSprite, int nVx, int nVy,
+                      int nVw, int nVh, AtFn At) {
+    Win32PosixPost tPost;
+    CHECK(Win32Posix_ParsePost("crt,vignette=0,sharpen=9", &tPost) && tPost.fScanlines == 0.35f &&
+              tPost.fVignette == 0.0f && tPost.fSharpen == 2.0f && tPost.fGamma == 1.1f,
+          "D2_POST's list: a preset, then values over it, clamped");
+    CHECK(!Win32Posix_ParsePost("glow=1", &tPost) && !Win32Posix_ParsePost("bogus", &tPost), "unknown names refused");
+    if (nVw != 1280 || nVh != 960) {
+        printf("SKIP: post-processing needs the 2x viewport (%dx%d)\n", nVw, nVh);
+        return;
+    }
+    SDL_Surface * pShot = nullptr;
+    // A pixel's block on screen at 2x: its top left.
+    auto Sx = [&](int x) { return nVx + 2 * x; };
+    auto Sy = [&](int y) { return nVy + 2 * y; };
+
+    // Grading: every sampled pixel as the CPU grades it; the bars stay black.
+    Win32PosixPost tGrade = {0.0f, 0.0f, 0.0f, 0.0f, 0.1f, 1.5f, 0.5f, 1.4f};
+    GpuPresentSetPost(&tGrade);
+    DrawScene(pTable, pSprite, 0);
+    if (ReadPresented(pWindow, &pShot)) {
+        int nBad = 0, nWorst = 0, nChanged = 0;
+        for (int y = 1; y < 479; y += 7) {
+            for (int x = 1; x < 639; x += 5) {
+                uint32_t nGot = PixelAt(pShot, Sx(x) + 1, Sy(y) + 1);
+                nBad += !PostNear(nGot, PostGrade(PostOf(Argb(At(x, y))), tGrade), &nWorst);
+                nChanged += nGot != Argb(At(x, y));
+            }
+        }
+        CHECK(nBad == 0 && nChanged > 100, "graded: %d sampled pixels off (worst by %d), %d changed", nBad, nWorst,
+              nChanged);
+        CHECK(nVx == 0 || PixelAt(pShot, nVx / 2, 480) == 0xFF000000u, "graded: the bar stays black");
+        SDL_DestroySurface(pShot);
+    }
+
+    // Sharpen: each pixel against its four neighbours, one game pixel away.
+    Win32PosixPost tSharp = {0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
+    GpuPresentSetPost(&tSharp);
+    DrawScene(pTable, pSprite, 0);
+    if (ReadPresented(pWindow, &pShot)) {
+        int nBad = 0, nWorst = 0, nChanged = 0;
+        for (int y = 1; y < 479; y += 3) {
+            for (int x = 1; x < 639; x += 3) {
+                PostRgb c = PostOf(Argb(At(x, y)));
+                PostRgb n[4] = {PostOf(Argb(At(x + 1, y))), PostOf(Argb(At(x - 1, y))), PostOf(Argb(At(x, y + 1))),
+                                PostOf(Argb(At(x, y - 1)))};
+                PostRgb w = {c.r + 0.5f * (c.r - 0.25f * (n[0].r + n[1].r + n[2].r + n[3].r)),
+                             c.g + 0.5f * (c.g - 0.25f * (n[0].g + n[1].g + n[2].g + n[3].g)),
+                             c.b + 0.5f * (c.b - 0.25f * (n[0].b + n[1].b + n[2].b + n[3].b))};
+                uint32_t nGot = PixelAt(pShot, Sx(x), Sy(y));
+                nBad += !PostNear(nGot, w, &nWorst);
+                nChanged += nGot != Argb(At(x, y));
+            }
+        }
+        CHECK(nBad == 0 && nChanged > 20, "sharpened: %d sampled pixels off (worst by %d), %d changed", nBad, nWorst,
+              nChanged);
+        SDL_DestroySurface(pShot);
+    }
+
+    // Scanlines at 1: both screen rows of a game row sit a quarter from its middle, sin(pi/4) bright.
+    Win32PosixPost tLines = {0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
+    GpuPresentSetPost(&tLines);
+    DrawScene(pTable, pSprite, 0);
+    if (ReadPresented(pWindow, &pShot)) {
+        int nBad = 0, nWorst = 0;
+        for (int y = 0; y < 480; y += 7) {
+            for (int x = 0; x < 640; x += 5) {
+                PostRgb c = PostOf(Argb(At(x, y)));
+                PostRgb w = {c.r * 0.7071f, c.g * 0.7071f, c.b * 0.7071f};
+                nBad += !PostNear(PixelAt(pShot, Sx(x), Sy(y)), w, &nWorst);
+                nBad += !PostNear(PixelAt(pShot, Sx(x) + 1, Sy(y) + 1), w, &nWorst);
+            }
+        }
+        CHECK(nBad == 0, "scanlines: %d sampled pixels off (worst by %d)", nBad, nWorst);
+        SDL_DestroySurface(pShot);
+    }
+
+    // Off again: the picture as the game drew it.
+    GpuPresentSetPost(nullptr);
+    DrawScene(pTable, pSprite, 0);
+    if (ReadPresented(pWindow, &pShot)) {
+        int nBad = 0;
+        for (int y = 0; y < 480; y += 7) {
+            for (int x = 0; x < 640; x += 5) {
+                nBad += PixelAt(pShot, Sx(x), Sy(y)) != Argb(At(x, y));
+            }
+        }
+        CHECK(nBad == 0, "post-processing off: %d sampled pixels differ", nBad);
+        SDL_DestroySurface(pShot);
+    }
+}
+
 // ---- HD text (--gpu-draw, "on"; gpuText.h) ----
 
 static ::D2GfxHelperStrc * s_tHelpersForText;
@@ -1173,6 +1307,9 @@ int main(int argc, char ** argv) {
                 }
             }
             SDL_DestroySurface(pShot);
+        }
+        if (GpuPresentActive()) {
+            CheckPost(pTable, pWindow, &tSprite, nVx, nVy, nVw, nVh, At);
         }
 
         // Touch mode's buttons (UserOverlay.cpp) over the picture: a phone-shaped window (844 x 390
