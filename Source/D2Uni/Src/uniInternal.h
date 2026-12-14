@@ -264,6 +264,7 @@ struct UniGpuShadowStats {
     int nLastDiffering;  // pixels that differed in the last frame compared
     int nLastCommands;   // commands in the last frame
 };
+const uint32_t * UniSdlPalette();  // sdlCore.cpp: the colour table as ARGB words
 bool UniGpuRecording();  // draws are being recorded
 bool UniGpuOnly();       // ... and the software renderer draws nothing
 void UniGpuUnsupported(const char * szWhat);

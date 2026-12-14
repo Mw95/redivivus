@@ -81,6 +81,10 @@ static uint32_t gaSdlPalette[256];     // the colour table as ARGB words
 static BOOL gbSdlInCutscene;
 static bool gbSdlGpu;                  // D2Gpu presents (gpuPresent.h); else the SDL renderer
 
+const uint32_t * UniSdlPalette() {
+    return gaSdlPalette;
+}
+
 // ---- the log and the halt (the Mac platform's LogPrintf and MacFatal) ----
 
 void LogPrintf(const char * szFormat, ...) {

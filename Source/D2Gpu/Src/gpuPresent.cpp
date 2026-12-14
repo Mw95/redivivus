@@ -27,6 +27,7 @@
 
 #include "Source/D2Gpu/Src/gpuComposite.h"
 #include "Source/D2Gpu/Src/gpuShaders.h"
+#include "Source/D2Gpu/Src/gpuHd.h"
 #include "Source/D2Gpu/Src/gpuText.h"
 #include "Source/D2Uni/Src/uniInternal.h"
 
@@ -355,6 +356,7 @@ bool GpuPresentCreate(SDL_Window * pWindow, bool bVSync) {
         LogPrintf("D2Gpu: no compositor; the software renderer draws.");
     } else if (g.pFramePipeline) {
         GpuTextCreate(g.pDevice, kColorFormat);  // HD text; without it D2's own fonts draw
+        GpuHdCreate(g.pDevice, kColorFormat);    // HD pictures; without it D2's own frames draw
     }
     return true;
 }
@@ -365,6 +367,7 @@ void GpuPresentDestroy() {
     }
     SDL_WaitForGPUIdle(g.pDevice);
     GpuTextDestroy();
+    GpuHdDestroy();
     GpuCompositeDestroy();
     for (Texture * p : {&g.tIndex, &g.tDirect, &g.tPalette, &g.tPicture, &g.tComposite, &g.tPost, &g.tOverlay.tTexture}) {
         DropTexture(*p);
@@ -506,6 +509,7 @@ bool GpuPresentFrame(const GpuFrame & f) {
     // HD text over a composited frame (gpuText.h): new glyphs into its atlas, the frame's quads.
     SDL_Rect rcView = f.bViewport ? f.rcViewport : SDL_Rect{0, 0, (int)nDrawableW, (int)nDrawableH};
     const bool bText = pComposited && GpuTextPrepare(pCopy, rcView, f.nWidth, f.nHeight, nDrawableW, nDrawableH);
+    const bool bHd = pComposited && GpuHdPrepare(pCopy, rcView, f.nWidth, f.nHeight, nDrawableW, nDrawableH);
     // The buttons' picture, when it is drawn again, after the frame in the same buffer (cycled:
     // the frame's bytes above were already handed to the copy pass).
     Uint32 nOverlayOffset = 0;
@@ -551,6 +555,9 @@ bool GpuPresentFrame(const GpuFrame & f) {
         SDL_EndGPURenderPass(SDL_BeginGPURenderPass(pCommands, &tTarget, 1, nullptr));
     }
     Blit(pCommands, bIndexed ? g.tPicture : g.tDirect, g.tComposite.pTexture, rcView, nFilter);
+    if (bHd) {
+        GpuHdRender(pCommands, g.tComposite.pTexture);  // under the text: text is drawn over pictures
+    }
     if (bText) {
         GpuTextRender(pCommands, g.tComposite.pTexture, g.tPalette.pTexture);
     }

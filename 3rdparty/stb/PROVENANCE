@@ -9,3 +9,9 @@
 # Dual-licensed MIT / public domain (see the end of the file); its license text stays in the header.
 # Source: https://github.com/nothings/stb, commit 6b5799bae8a1fe3792691ef4b72ae26434c3e799, v1.28, unmodified.
 428cfe93520f2aed5e413a220b0db5bba5b17e2ebe5a64e4a8efa9eeeb67ec5f  stb_truetype.h
+
+# stb_image.h - Sean Barrett's single-file image loader.
+# Used by Source/D2Gpu/Src/gpuHd.cpp, HD asset packs (docs/ios-port-plan.md, step 4.5): PNG only.
+# Dual-licensed MIT / public domain (see the end of the file); its license text stays in the header.
+# Source: https://github.com/nothings/stb, commit 6b5799bae8a1fe3792691ef4b72ae26434c3e799, v2.34, unmodified.
+dfc2aadda6295f67f677587773f25e5bf8c8ad427ed0db7c518525c91e72e020  stb_image.h

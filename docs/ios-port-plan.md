@@ -524,6 +524,42 @@ data. UI scaling is not done.**
 - To check by eye: the presets with game data on a phone and on a large screen. The mask is meant
   for a window at 3x or more.
 
+**Status of step 5b, HD asset packs (2026-12-14): built and tested in `d2_uni_test --gpu-draw`.
+No pictures are shipped.**
+- A pack is a folder of PNGs, each named after the sprite frame (DC6 cel) it replaces: the 16 hex
+  digits of the hash of the frame's header and pixel data, e.g. `0123456789abcdef.png`. That is the
+  key the source cache already computes, so finding a replacement costs nothing extra. A picture
+  may be any size; it is stretched over the frame's rectangle (4x is the natural choice).
+- Making one: `D2_HD_DUMP=<folder>` (or `[HD] Dump=`) writes every frame the game draws, the first
+  time it is drawn, as such a PNG in the palette of the moment, with clear pixels where D2 draws
+  none. Upscale or repaint the ones you want and put them in the pack. Dumping needs the recorder:
+  `D2_GPU_DRAW=shadow` or `on`.
+- Using one: `[HD] Pack=` or `D2_HD=` (default `HD`, relative to the install folder: `Documents/HD`
+  on iOS; `0` for none), with `D2_GPU_DRAW=on`.
+- How it works (`gpuHd.cpp`, `hd.frag`, reusing `text.vert`): the recorder turns the draw of a
+  frame the pack has into a picture over the frame instead of a sprite command, as HD text does.
+  It is drawn at the window's resolution, hidden where a later command drew (the writer buffer),
+  in an RGBA atlas of 2048x2048. A light table becomes a tint: each channel's average through the
+  table against the palette's own. D2's 25, 50 and 75% modes become alpha.
+- Changes from the plan above: keyed by content hash, not by archive path and frame index. The
+  renderer never sees archive paths (a cel arrives as pixels), the hash needs no new plumbing
+  through D2CMP, and the dump gives artists the names. A frame that changes between patches gets
+  a new name, which is what a replacement for it should do too.
+- Checked: the dump is one PNG per frame, the right way up, in the palette's colours, clear around
+  the drawn pixels; a 2x picture replaces its frame texel for texel at 2x; the frame is not drawn
+  into the 8-bit frame; a rectangle drawn after it covers it; 50% blends it; a light table tints
+  it; a draw with a palette shift keeps D2's frame. Leaving the dump bottom-up, or never hiding the
+  picture under later draws, fails the test.
+- Known limits:
+  - Draws with a palette shift (unit colours, item colours) and the other blend modes (additive,
+    multiply, the shadow tables) keep D2's frames.
+  - Tiles (floors, walls, roofs) are not replaced: only frames drawn as cels. That covers the UI,
+    items, the cursor and objects. DCC animations (monsters, players) are decoded into cels in
+    the sprite cache before they are drawn, so their frames should dump and replace the same way;
+    not yet seen with game data.
+  - HD pictures are drawn before HD text, so a picture drawn over text in game order still shows the
+    text on top.
+
 **Done when:** `D2Gpu` is the default on macOS, Linux and iOS. It matches D2Uni pixel for pixel on a
 set of reference frames at 800x600 (palette mode, no extras). It runs Act 1 at the native
 resolution and refresh rate of an iPhone and an iPad.

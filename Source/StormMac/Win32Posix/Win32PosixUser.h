@@ -271,6 +271,10 @@ bool Win32Posix_TextFont(int nFontSlot, char* szPath, int nSize);
 // The size of HD text against D2's own letters (1: the same cap height): [Text] Scale= or
 // D2_FONT_SCALE=, 0.25 to 4.
 float Win32Posix_TextScale();
+// HD asset packs (D2Gpu gpuHd.h): the folder of replacement pictures, D2_HD= or [HD] Pack= (HD
+// by default; "0" none), and the folder D2_HD_DUMP= or [HD] Dump= writes the frames drawn to (none
+// by default). Relative paths are relative to the install folder. An empty string: none.
+void Win32Posix_HdFolders(char* szPack, int nPackSize, char* szDump, int nDumpSize);
 // Post-processing on the GPU presenter (D2Gpu, post.frag): effects over the window's picture.
 // Neutral values leave the picture as it is and skip the pass.
 struct Win32PosixPost {

@@ -424,6 +424,34 @@ float Win32Posix_TextScale() {
 
 namespace {
 
+// A folder setting: the environment's, else the settings file's, else szDefault; relative to the
+// install folder; "0" or empty: none.
+void HdFolder(const char* szEnvName, const char* szKey, const char* szDefault, char* szOut, int nSize) {
+    char szValue[1024] = "";
+    const char* szEnv = getenv(szEnvName);
+    if (szEnv) {
+        snprintf(szValue, sizeof(szValue), "%s", szEnv);
+    } else {
+        GetPrivateProfileStringA("HD", szKey, szDefault, szValue, sizeof(szValue), POSIX_SettingsFile());
+    }
+    if (!szValue[0] || strcmp(szValue, "0") == 0) {
+        szOut[0] = 0;
+    } else if (szValue[0] == '/') {
+        snprintf(szOut, (size_t)nSize, "%s", szValue);
+    } else {
+        snprintf(szOut, (size_t)nSize, "%s/%s", POSIX_InstallDir(), szValue);
+    }
+}
+
+}  // namespace
+
+void Win32Posix_HdFolders(char* szPack, int nPackSize, char* szDump, int nDumpSize) {
+    HdFolder("D2_HD", "Pack", "HD", szPack, nPackSize);
+    HdFolder("D2_HD_DUMP", "Dump", "", szDump, nDumpSize);
+}
+
+namespace {
+
 void PostNeutral(Win32PosixPost* p) {
     *p = Win32PosixPost{0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
 }

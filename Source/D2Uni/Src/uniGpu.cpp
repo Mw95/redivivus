@@ -22,10 +22,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
 #include <unordered_map>
 #include <vector>
 
 #include "Source/D2Gpu/Src/gpuComposite.h"
+#include "Source/D2Gpu/Src/gpuHd.h"
 #include "Source/D2Gpu/Src/gpuText.h"
 #include "Source/D2gfx/D2GfxTextGlyphStrc.h"
 #include "Source/D2Win/DC6Block.h"
@@ -73,6 +75,7 @@ struct Recorder {
         uint8_t nMain = 0;   // the font's most used colour index
     };
     std::vector<GpuTextGlyph> aText;
+    std::vector<GpuHdSprite> aHd;
     std::unordered_map<uint64_t, TextFont> tTextFonts;
     std::vector<uint16_t> aTextDecode;
 
@@ -229,15 +232,101 @@ void DecodeCel(const DC6Block * pCel, std::vector<uint16_t> & aOut) {
     }
 }
 
-uint32_t CelSource(DC6Block * pCel) {
+// A cel's key: the hash of its header and data (the source cache's, and an HD picture's name).
+uint64_t CelKey(const DC6Block * pCel) {
     uint64_t nKey = Hash(pCel, offsetof(DC6Block, nAllocSize));
-    nKey = Hash(pCel->data, (size_t)(pCel->nLength > 0 ? pCel->nLength : 0), nKey);
+    return Hash(pCel->data, (size_t)(pCel->nLength > 0 ? pCel->nLength : 0), nKey);
+}
+
+// D2_HD_DUMP: the cel as a picture, rows top down, the first time it is drawn.
+void DumpCel(const DC6Block * pCel, uint64_t nKey) {
+    if (!GpuHdShouldDump(nKey) || pCel->nWidth <= 0 || pCel->nHeight <= 0) {
+        return;
+    }
+    DecodeCel(pCel, r.aDecode);
+    const size_t nWidth = (size_t)pCel->nWidth, nHeight = (size_t)pCel->nHeight;
+    if (!(pCel->nFlip & 1)) {
+        for (size_t y = 0; y < nHeight / 2; y++) {
+            std::swap_ranges(r.aDecode.begin() + (ptrdiff_t)(y * nWidth), r.aDecode.begin() + (ptrdiff_t)((y + 1) * nWidth),
+                             r.aDecode.begin() + (ptrdiff_t)((nHeight - 1 - y) * nWidth));
+        }
+    }
+    GpuHdDump(nKey, r.aDecode.data(), pCel->nWidth, pCel->nHeight, UniSdlPalette());
+}
+
+uint32_t CelSource(DC6Block * pCel, uint64_t nKey) {
     uint32_t nSource = GpuSourceFind(nKey);
     if (nSource != kGpuNone) {
         return nSource;
     }
     DecodeCel(pCel, r.aDecode);
     return GpuSourceAdd(nKey, r.aDecode.data(), (uint32_t)r.aDecode.size());
+}
+
+// The colour a light table gives on average, per channel, as a tint (0x00BBGGRR): each palette
+// colour's channel through the table against the colour's own.
+uint32_t LightTint(const BYTE * pLight) {
+    if (!pLight) {
+        return 0x00FFFFFFu;
+    }
+    const uint32_t * pPalette = UniSdlPalette();
+    uint32_t anLit[3] = {}, anBase[3] = {};
+    for (int i = 1; i < 256; i++) {
+        for (int c = 0; c < 3; c++) {
+            anBase[c] += (pPalette[i] >> (16 - 8 * c)) & 0xFF;
+            anLit[c] += (pPalette[pLight[i]] >> (16 - 8 * c)) & 0xFF;
+        }
+    }
+    uint32_t nTint = 0;
+    for (int c = 0; c < 3; c++) {
+        uint32_t n = anBase[c] ? (anLit[c] * 255u + anBase[c] / 2) / anBase[c] : 255u;
+        nTint |= (n > 255u ? 255u : n) << (8 * c);
+    }
+    return nTint;
+}
+
+// The alpha of D2's 25, 50 and 75% tables (1 for none); 0 for any other blend.
+float BlendAlpha(const BYTE * pBlend) {
+    return !pBlend                              ? 1.0f
+           : pBlend == gapUniPaletteTables[2] ? 0.25f
+           : pBlend == gapUniPaletteTables[1] ? 0.5f
+           : pBlend == gapUniPaletteTables[0] ? 0.75f
+                                              : 0.0f;
+}
+
+// "on": a cel the HD pack has, as a picture over the frame instead of a sprite command. nX and nTop
+// are its top left; the clip is in the frame's pixels.
+bool RecordHd(const DC6Block * pCel, uint64_t nKey, int nX, int nTop, int nClipX0, int nClipX1, int nClipY0,
+              int nClipY1, const BYTE * pLight, const BYTE * pBlend, const BYTE * pShift) {
+    if (r.nMode != 2 || pShift || !GpuHdHas(nKey)) {
+        return false;
+    }
+    const float fAlpha = BlendAlpha(pBlend);
+    if (fAlpha == 0.0f) {
+        return false;
+    }
+    GpuHdSprite s;
+    memset(&s, 0, sizeof(s));
+    s.nKey = nKey;
+    s.nSeq = (uint32_t)r.aCommands.size();
+    s.nTint = LightTint(pLight);
+    s.fAlpha = fAlpha;
+    s.nX = nX;
+    s.nY = nTop;
+    s.nW = pCel->nWidth;
+    s.nH = pCel->nHeight;
+    s.nClipX0 = nClipX0 > nX ? nClipX0 : nX;
+    s.nClipX1 = nClipX1 < nX + s.nW ? nClipX1 : nX + s.nW;
+    s.nClipY0 = nClipY0 > nTop ? nClipY0 : nTop;
+    s.nClipY1 = nClipY1 < nTop + s.nH ? nClipY1 : nTop + s.nH;
+    s.nClipX0 = s.nClipX0 > 0 ? s.nClipX0 : 0;
+    s.nClipY0 = s.nClipY0 > 0 ? s.nClipY0 : 0;
+    s.nClipX1 = s.nClipX1 < gnUniBackBufferWidth ? s.nClipX1 : gnUniBackBufferWidth;
+    s.nClipY1 = s.nClipY1 < gnUniBackBufferHeight ? s.nClipY1 : gnUniBackBufferHeight;
+    if (s.nClipX0 < s.nClipX1 && s.nClipY0 < s.nClipY1) {
+        r.aHd.push_back(s);
+    }
+    return true;
 }
 
 // A font's measurements, from its "H" (the frame D2Win names in its hint): where the letters stand
@@ -303,15 +392,9 @@ bool RecordText(const D2GfxDataStrc * pData, int nAnchorX, int nAnchorY, int nCl
         tHint.nFrame != pData->nFrameNumber) {
         return false;
     }
-    float fAlpha = 1.0f;
-    if (pBlend) {
-        fAlpha = pBlend == gapUniPaletteTables[2] ? 0.25f
-                 : pBlend == gapUniPaletteTables[1] ? 0.5f
-                 : pBlend == gapUniPaletteTables[0] ? 0.75f
-                                                    : 0.0f;
-        if (fAlpha == 0.0f) {
-            return false;
-        }
+    const float fAlpha = BlendAlpha(pBlend);
+    if (fAlpha == 0.0f) {
+        return false;
     }
     if (!GpuTextHasGlyph(tHint.nFontSlot, tHint.wChar)) {
         return false;
@@ -374,6 +457,7 @@ void UniGpuSetMode(int nMode) {
     r.nMode = nMode;
     r.aCommands.clear();
     r.aText.clear();
+    r.aHd.clear();
     r.bSeeded = false;
     r.bUnsupported = false;
 }
@@ -419,6 +503,7 @@ bool UniGpuEndFrame() {
     if (!UniGpuRecording()) {
         r.aCommands.clear();
         r.aText.clear();
+        r.aHd.clear();
         return false;
     }
     const int nWidth = gnUniBackBufferWidth, nHeight = gnUniBackBufferHeight;
@@ -469,8 +554,10 @@ bool UniGpuEndFrame() {
     r.tStats.nLastCommands = (int)r.aCommands.size();
     if (r.nMode == 2) {
         GpuTextSetFrame(r.aText.data(), bOk ? (int)r.aText.size() : 0);
+        GpuHdSetFrame(r.aHd.data(), bOk ? (int)r.aHd.size() : 0);
     }
     r.aText.clear();
+    r.aHd.clear();
     r.aCommands.clear();
     r.tInline.clear();
     r.bSeeded = false;
@@ -568,7 +655,14 @@ void UniGpuRecordCel(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nClipLef
     if (!Bound(c, nDrawX, pCel->nWidth, nClipLeft, nClipRight)) {
         return;
     }
-    c.nSource = CelSource(pCel);
+    const uint64_t nKey = CelKey(pCel);
+    DumpCel(pCel, nKey);
+    // Its top left: stored rows go up from the draw's y, or down when flipped.
+    const int nTop = c.nDirY < 0 ? nDrawY + nSkipped - pCel->nHeight + 1 : nDrawY + nSkipped;
+    if (RecordHd(pCel, nKey, nDrawX, nTop, c.nX0, c.nX1, c.nY0, c.nY1, pLight, pBlend, pShift)) {
+        return;
+    }
+    c.nSource = CelSource(pCel, nKey);
     c.nLight = TableOffset(pLight, 0x100);
     c.nBlend = TableOffset(pBlend, 0x10000);
     c.nShift = TableOffset(pShift, 0x100);
@@ -618,7 +712,13 @@ void UniGpuRecordCelCrop(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nCli
         !Bound(c, nDrawX, pCel->nWidth, nClipLeft, nClipRight)) {
         return;
     }
-    c.nSource = CelSource(pCel);
+    const uint64_t nKey = CelKey(pCel);
+    DumpCel(pCel, nKey);
+    const int nCelTop = c.nDirY < 0 ? nDrawY - pCel->nHeight + 1 : nDrawY;
+    if (RecordHd(pCel, nKey, nDrawX, nCelTop, c.nX0, c.nX1, c.nY0, c.nY1, pLight, pBlend, pShift)) {
+        return;
+    }
+    c.nSource = CelSource(pCel, nKey);
     c.nLight = TableOffset(pLight, 0x100);
     c.nBlend = TableOffset(pBlend, 0x10000);
     c.nShift = TableOffset(pShift, 0x100);
@@ -667,7 +767,7 @@ void UniGpuRecordShadow(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nClip
     if (!Bound(c, nDrawX - (nRows - 1), pCel->nWidth + nRows - 1, nClipLeft, nClipRight)) {
         return;
     }
-    c.nSource = CelSource(pCel);
+    c.nSource = CelSource(pCel, CelKey(pCel));
     c.nShift = c.nLight = kGpuNone;
     c.nBlend = TableOffset(pBlend, 0x10000);
     Push(c);

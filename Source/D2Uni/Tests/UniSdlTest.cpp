@@ -24,8 +24,19 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <string>
+#include <unistd.h>
 #include <vector>
 
+#define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_STATIC
+#define STBI_ONLY_PNG
+#include "3rdparty/stb/stb_image.h"
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#define STB_IMAGE_WRITE_STATIC
+#include "3rdparty/stb/stb_image_write.h"
+
+#include "Source/D2Gpu/Src/gpuHd.h"
 #include "Source/D2Gpu/Src/gpuPresent.h"
 #include "Source/D2Gpu/Src/gpuText.h"
 #include "Source/D2gfx/D2GfxTextGlyphStrc.h"
@@ -993,6 +1004,178 @@ static void CheckHdText(D2RendererFunctionsStrc * pTable, SDL_Window * pWindow, 
     free(pFont);
 }
 
+// ---- HD asset packs (--gpu-draw, "on"; gpuHd.h) ----
+
+// bLit: a fourth draw at light level 0x40 (palette table 11, which the caller sets).
+static void DrawHdScene(D2RendererFunctionsStrc * pTable, D2GfxDataStrc * pSprite, bool bLit) {
+    pTable->nfpBeginScene(1, 0, 0, 0);
+    pTable->nfpClearScreen(0);
+    RECT tAll = {0, 0, 640, 480};
+    pTable->nfpDrawSolidRect(&tAll, kTextBack);
+    // The 24x20 frame at offset (2, -1): x 102-125, rows 80-99, and so on.
+    pTable->nfpDrawImage(pSprite, 100, 100, 0xFF, 5, nullptr);
+    pTable->nfpDrawImage(pSprite, 200, 100, 0xFF, 5, nullptr);
+    RECT tCover = {214, 70, 240, 110};
+    pTable->nfpDrawSolidRect(&tCover, kTextCover);
+    pTable->nfpDrawImage(pSprite, 300, 100, 0xFF, 1, nullptr);  // 50%
+    if (bLit) {
+        pTable->nfpDrawImage(pSprite, 400, 100, 0x40, 5, nullptr);
+        pTable->nfpDrawImage(pSprite, 500, 100, 0xFF, 5, s_apGpuTables[0x10]);  // a palette shift: D2's own
+    }
+    pTable->fpEndScene1();
+    pTable->fpEndScene2();
+}
+
+static std::vector<std::string> PngsIn(const char * szDir) {
+    std::vector<std::string> a;
+    int nCount = 0;
+    char ** apNames = SDL_GlobDirectory(szDir, "*.png", 0, &nCount);
+    for (int i = 0; apNames && i < nCount; i++) {
+        a.push_back(std::string(szDir) + "/" + apNames[i]);
+    }
+    SDL_free(apNames);
+    return a;
+}
+
+// The pack's picture of the test frame at 2x: magenta and cyan by texel.
+static uint32_t HdChecker(int x, int y) {
+    return ((x + y) & 1) ? 0xFF00FFFFu : 0xFFFF00FFu;
+}
+
+static void CheckHdPack(D2RendererFunctionsStrc * pTable, SDL_Window * pWindow, D2GfxDataStrc * pSprite) {
+    const char * szTmp = getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp";
+    char szRoot[512];
+    snprintf(szRoot, sizeof(szRoot), "%s/d2uni_hd_XXXXXX", szTmp);
+    if (!mkdtemp(szRoot)) {
+        printf("SKIP: HD packs: no temporary folder in %s\n", szTmp);
+        return;
+    }
+    std::string sDump = std::string(szRoot) + "/dump", sPack = std::string(szRoot) + "/pack";
+    SDL_CreateDirectory(sPack.c_str());
+
+    // The dump: the one frame drawn, the right way up, in the palette's colours.
+    setenv("D2_HD", "0", 1);
+    setenv("D2_HD_DUMP", sDump.c_str(), 1);
+    GpuHdReset();
+    DrawHdScene(pTable, pSprite, false);
+    std::vector<std::string> aDumped = PngsIn(sDump.c_str());
+    CHECK(aDumped.size() == 1, "one frame dumped (%d)", (int)aDumped.size());
+    if (aDumped.size() != 1) {
+        return;
+    }
+    std::string sName = aDumped[0].substr(aDumped[0].rfind('/') + 1);
+    int nW = 0, nH = 0, nChannels = 0;
+    stbi_uc * pDumped = stbi_load(aDumped[0].c_str(), &nW, &nH, &nChannels, 4);
+    CHECK(pDumped && nW == 24 && nH == 20 && sName.size() == 20, "the dump %s is 24x20 (%dx%d)", sName.c_str(), nW, nH);
+    if (pDumped && nW == 24 && nH == 20) {
+        // Top row: the diamond's tip, stored last (row 19: colours 0x33 and 0x73 at x 11, 12).
+        const stbi_uc * p = pDumped + (0 * 24 + 12) * 4;
+        uint32_t nTip = 0xFF000000u | (uint32_t)p[0] << 16 | (uint32_t)p[1] << 8 | p[2];
+        CHECK(p[3] == 0xFF && nTip == Argb(0x73) && pDumped[3] == 0,
+              "the dump: the tip on top in colour 0x73 (%08x, alpha %d), the corner clear", nTip, p[3]);
+        const stbi_uc * q = pDumped + (19 * 24 + 11) * 4;
+        uint32_t nBase = 0xFF000000u | (uint32_t)q[0] << 16 | (uint32_t)q[1] << 8 | q[2];
+        CHECK(q[3] == 0xFF && nBase == Argb(0x20), "the dump: the bottom row in colour 0x20 (%08x)", nBase);
+    }
+    stbi_image_free(pDumped);
+
+    // The pack: a 48x40 picture under that name.
+    std::vector<uint8_t> aPicture(48 * 40 * 4);
+    for (int y = 0; y < 40; y++) {
+        for (int x = 0; x < 48; x++) {
+            uint32_t n = HdChecker(x, y);
+            uint8_t * p = &aPicture[(size_t)(y * 48 + x) * 4];
+            p[0] = (uint8_t)(n >> 16);
+            p[1] = (uint8_t)(n >> 8);
+            p[2] = (uint8_t)n;
+            p[3] = 0xFF;
+        }
+    }
+    CHECK(stbi_write_png((sPack + "/" + sName).c_str(), 48, 40, 4, aPicture.data(), 48 * 4) != 0, "the pack's picture");
+    unsetenv("D2_HD_DUMP");
+    setenv("D2_HD", sPack.c_str(), 1);
+    GpuHdReset();
+
+    SDL_SetWindowSize(pWindow, 1280, 960);
+    MSG tMsg;
+    while (PeekMessageA(&tMsg, nullptr, 0, 0, PM_REMOVE)) {
+        DispatchMessageA(&tMsg);
+    }
+    // A light table that halves each index: the tint is each channel's average through it
+    // against the palette's own (gpuHd.h).
+    static BYTE s_abLight[256];
+    uint32_t anLit[3] = {}, anBase[3] = {}, anTint[3];
+    for (int i = 0; i < 256; i++) {
+        s_abLight[i] = (BYTE)(i >> 1);
+        for (int c = 0; c < 3 && i > 0; c++) {
+            anBase[c] += (Argb((BYTE)i) >> (8 * c)) & 0xFF;
+            anLit[c] += (Argb((BYTE)(i >> 1)) >> (8 * c)) & 0xFF;
+        }
+    }
+    for (int c = 0; c < 3; c++) {
+        anTint[c] = anBase[c] ? (anLit[c] * 255u + anBase[c] / 2) / anBase[c] : 255u;
+        anTint[c] = anTint[c] > 255u ? 255u : anTint[c];
+    }
+    printf("HD packs: the light table's tint %u %u %u (blue, green, red)\n", anTint[0], anTint[1], anTint[2]);
+    BYTE * pSavedLight = gapUniPaletteTables[11];
+    gapUniPaletteTables[11] = s_abLight;
+    DrawHdScene(pTable, pSprite, true);
+    gapUniPaletteTables[11] = pSavedLight;
+    static BYTE s_abRgbHd[640 * 480 * 3];
+    CHECK(pTable->nfpGetBackBuffer(s_abRgbHd), "GetBackBuffer, HD packs");
+    CHECK(gpUniBackBuffer[90 * 640 + 112] == kTextBack && gpUniBackBuffer[99 * 640 + 113] == kTextBack,
+          "the replaced frame is not drawn into the 8-bit frame");
+    CHECK(gpUniBackBuffer[90 * 640 + 513] != kTextBack, "a draw with a palette shift keeps D2's frame");
+    SDL_Surface * pShot = nullptr;
+    if (ReadPresented(pWindow, &pShot)) {
+        CHECK(pShot->w == 1280 && pShot->h == 960, "HD shot %dx%d", pShot->w, pShot->h);
+        int nBad = 0, nCovered = 0, nHalf = 0, nLit = 0;
+        const uint32_t nBack = Argb(kTextBack);
+        for (int y = 0; y < 40; y++) {
+            for (int x = 0; x < 48; x++) {
+                // Solid, texel for texel at 2x, corners too (the picture is opaque there).
+                nBad += PixelAt(pShot, 204 + x, 160 + y) != HdChecker(x, y);
+                // The second: the rect drawn after it covers its right part (x 214 on).
+                uint32_t nSecond = PixelAt(pShot, 404 + x, 160 + y);
+                nCovered += 404 + x < 428 ? nSecond != HdChecker(x, y) : nSecond != Argb(kTextCover);
+                // 50%: half of it over the background.
+                uint32_t nThird = PixelAt(pShot, 604 + x, 160 + y), nWant = HdChecker(x, y);
+                for (int c = 0; c < 3; c++) {
+                    int nGot = (int)((nThird >> (8 * c)) & 0xFF);
+                    int nMix = (int)(((nWant >> (8 * c)) & 0xFF) + ((nBack >> (8 * c)) & 0xFF)) / 2;
+                    nHalf += abs(nGot - nMix) > 2;
+                }
+                // Lit: the picture times the light table's tint.
+                uint32_t nFourth = PixelAt(pShot, 804 + x, 160 + y);
+                for (int c = 0; c < 3; c++) {
+                    int nGot = (int)((nFourth >> (8 * c)) & 0xFF);
+                    int nTinted = (int)(((nWant >> (8 * c)) & 0xFF) * anTint[c] / 255u);
+                    nLit += abs(nGot - nTinted) > 2;
+                }
+            }
+        }
+        CHECK(nBad == 0, "the HD picture replaces the frame at 2x: %d pixels off", nBad);
+        CHECK(nCovered == 0, "a rect drawn after it covers it: %d pixels off", nCovered);
+        CHECK(nHalf == 0, "the 50%% draw is half blended: %d channels off", nHalf);
+        CHECK(nLit == 0, "the lit draw is tinted by its light table: %d channels off", nLit);
+        if (const char * szShot = getenv("D2UNI_TEST_HD_SHOT")) {
+            SDL_SaveBMP(pShot, szShot);
+        }
+        SDL_DestroySurface(pShot);
+    }
+    SDL_SetWindowSize(pWindow, 640, 480);
+    while (PeekMessageA(&tMsg, nullptr, 0, 0, PM_REMOVE)) {
+        DispatchMessageA(&tMsg);
+    }
+    unsetenv("D2_HD");
+    GpuHdReset();
+    remove((sPack + "/" + sName).c_str());
+    remove(aDumped[0].c_str());
+    rmdir(sPack.c_str());
+    rmdir(sDump.c_str());
+    rmdir(szRoot);
+}
+
 static LRESULT __stdcall TestWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     return DefWindowProcA(hWnd, uMsg, wParam, lParam);
 }
@@ -1270,6 +1453,7 @@ int main(int argc, char ** argv) {
                 SDL_DestroySurface(pShot);
             }
             CheckHdText(pTable, pWindow, hWnd);
+            CheckHdPack(pTable, pWindow, &tSprite);
             UniGpuSetMode(1);
             TileFrame(0);
             D2GFXRenderedData.bLowQuality = 0;
