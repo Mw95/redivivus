@@ -554,7 +554,7 @@ static void sDrawBackgroundAncients(D2UnitStrc * pPlayerUnit) {
         D2gfx::D2GFX::DrawImage(&sGfxData, nScrollOffset - 0x100, 0x200, -1, DRAW_SOLID, nullptr);
       }
 
-      dwResMode = D2gfx::D2GFX::GetResolutionMode();
+      dwResMode = D2gfx::D2GFX::GetLayoutResolutionMode();
       if (dwResMode == 2) {
         sGfxData.nFrameNumber = nCloudFrame + 8;
         D2gfx::D2GFX::DrawImage(&sGfxData, nScrollOffset, 0x300, -1, DRAW_SOLID, nullptr);

@@ -639,7 +639,7 @@ int __fastcall AppendColorCodeToString(uint16_t * pWszString, uint16_t * * pNext
 
 // 1.14d mac: 0009e6ff
 static int sInputHighResLeftPanelClick(D2UIMouseMsgStrc * pMsg) {
-    DWORD dwResMode = D2gfx::D2GFX::GetResolutionMode();
+    DWORD dwResMode = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (dwResMode != 2) {
       return 0;
     }

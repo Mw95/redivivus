@@ -785,7 +785,7 @@ ListBoxImplementationClass::ListBoxImplementationClass(int nPosX, int nPosY, int
     }
 
     nVisibleRows = 1;
-    DWORD dwResMode = D2gfx::D2GFX::GetResolutionMode();
+    DWORD dwResMode = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (dwResMode == 2) {
       nScrollTrackSegments = bTallRows ? 0x1c : 0x12;
     } else {

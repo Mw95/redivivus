@@ -3739,7 +3739,7 @@ void __stdcall DrawPlayerStateOverlays() {
 
     int32_t nScreenY = Inv::ScreenSizeY - gaAutoMapRenderingLayerVisibilityArray1;
     int nScreenX = ScreenSizeX - gaAutoMapRenderingLayerVisibilityArray2;
-    DWORD eResolution = D2gfx::D2GFX::GetResolutionMode();
+    DWORD eResolution = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (eResolution == 2) {
       nScreenY = Inv::ScreenSizeY - gaAutoMapRenderingLayerVisibilityArray3;
     }
@@ -6183,9 +6183,10 @@ void __fastcall DrawUI(D2GameViewStrc * pGameView) {
     }
 
     DWORD dwResolutionMode;
-    dwResolutionMode = D2gfx::D2GFX::GetResolutionMode();
+    dwResolutionMode = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (dwResolutionMode == 2) {
-      Inv::gnPanelOffsetX = 80;
+      // Redivivus: the 640 panels sit against the centre line, as at 800x600 (80), on any width.
+      Inv::gnPanelOffsetX = (ui::ScreenSizeX - 640) / 2;
       Inv::gnPanelOffsetY = -60;
     } else {
       Inv::gnPanelOffsetX = 0;

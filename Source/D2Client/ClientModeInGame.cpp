@@ -97,6 +97,13 @@ void __fastcall SetScreenResolution(DWORD RequestedScreenModeMaybe) {
     // Static local variables (originally global data)
     static int gbScreenResolutionChangeInitInProgress = 0x280; D2_STATIC_GUARD(gbScreenResolutionChangeInitInProgress, "D2Client::ClientModeInGame::SetScreenResolution::gbScreenResolutionChangeInitInProgress");
 
+#if !defined(_WIN32) && D2_BACKEND_POSIX
+    // Redivivus: widescreen (Win32Posix_WideWidth) in place of 800x600 in a game: mode 3, at
+    // D2gfx's size for it, laid out as 800x600 (nScreenMode 1, its Inventory.txt rows).
+    if (RequestedScreenModeMaybe == 2 && Win32Posix_WideWidth(600)) {
+      RequestedScreenModeMaybe = 3;
+    }
+#endif
     DWORD dwScreenSize = D2gfx::D2GFX::GetResolutionMode();
     if (RequestedScreenModeMaybe == dwScreenSize) {
       return;
@@ -114,6 +121,15 @@ void __fastcall SetScreenResolution(DWORD RequestedScreenModeMaybe) {
         {
           UI::ui::ScreenSizeX = 800;
           UI::Inv::ScreenSizeY = 600;
+          UI::Inv::nScreenMode = 1;
+          break;
+        }
+      case 3:
+        {
+          int nWidth = 800, nHeight = 600;
+          D2gfx::D2GFX::GetWindowSizeByResolutionMode(3, &nWidth, &nHeight);
+          UI::ui::ScreenSizeX = nWidth;
+          UI::Inv::ScreenSizeY = nHeight;
           UI::Inv::nScreenMode = 1;
           break;
         }

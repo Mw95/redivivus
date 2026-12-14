@@ -250,6 +250,13 @@ BOOL Win32Posix_SetScaleMode(int nMode);
 // The largest whole multiple of a nWidth x nHeight picture that fits nViewWidth x
 // nViewHeight, at least 1: the prescale of the sharp mode.
 int Win32Posix_ScaleMultiple(int nWidth, int nHeight, int nViewWidth, int nViewHeight);
+
+// Widescreen (docs/ios-port-plan.md, phase 4): the game's width at nHeight rows for the display's
+// shape (its longer side over its shorter, the game being landscape), even, 800 to 1600; 0 while
+// widescreen is off. On with [Video] Wide=1 in Win32Posix.ini or D2_WIDE=1 (D2_WIDE=0 turns it
+// off whatever the file says; D2_WIDE=16:9 uses that shape in place of the display's). The size
+// is read once: a window that is resized keeps it and is letterboxed as before.
+int Win32Posix_WideWidth(int nHeight);
 // The SDL_WindowFlags every later CreateWindowExA adds (SDL_WINDOW_OPENGL by default).
 void Win32Posix_SetWindowCreateFlags(uint64_t nFlags);
 // Relative mouse mode: the OS cursor is hidden and held, and WM_MOUSEMOVE carries a cursor

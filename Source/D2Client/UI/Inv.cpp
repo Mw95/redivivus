@@ -2858,7 +2858,7 @@ static BOOL __fastcall IsMouseOverCloseButton(int32_t nMouseX, int32_t nMouseY) 
 
 // 1.14d mac: 000b5172
 static void __stdcall sHandleHighResDropClick(int32_t nMouseY, D2UIMouseMsgStrc * pMsg, int32_t nMouseX) {
-    DWORD eResMode = D2gfx::D2GFX::GetResolutionMode();
+    DWORD eResMode = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (eResMode != 2) {
       return;
     }

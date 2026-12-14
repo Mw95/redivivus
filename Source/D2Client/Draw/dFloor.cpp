@@ -31,7 +31,7 @@ BOOL __stdcall DrawShouldDrawEdges(int32_t nParam) {
       eLevel = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
       pLevelTxt = D2Common::DATATBLS::LvlTbls::LevelsGetLine(eLevel);
       if (pLevelTxt->DrawEdges != '\0' && !nParam) {
-        dwResMode = D2gfx::D2GFX::GetResolutionMode();
+        dwResMode = D2gfx::D2GFX::GetLayoutResolutionMode();
         if (dwResMode == 2) {
           return 1;
         }
@@ -394,7 +394,7 @@ void __thiscall DrawFloorByViewAndFloor(D2DrawFloorStrc * pDrawFloor, D2GameView
     pDrawFloor->pGameView = pGameView;
 
     D2RoomStrc* pRoom = UNIT::CUnit::GetCurrentRoom();
-    pDrawFloor->bPerspectiveHasEffectOnSprite = pRoom && D2Common::DATATBLS::LvlTbls::LevelsGetLine(D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom))->DrawEdges && !nBorderType && D2gfx::D2GFX::GetResolutionMode() == 2;
+    pDrawFloor->bPerspectiveHasEffectOnSprite = pRoom && D2Common::DATATBLS::LvlTbls::LevelsGetLine(D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom))->DrawEdges && !nBorderType && D2gfx::D2GFX::GetLayoutResolutionMode() == 2;
 
     pDrawFloor->nMinTileX = 0x7fffffff;
     pDrawFloor->nMaxTileX = -0x80000000;

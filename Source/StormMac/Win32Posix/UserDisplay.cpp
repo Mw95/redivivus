@@ -11,8 +11,12 @@
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 
+#include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+#include "Source/StormMac/Win32Posix/Win32PosixShell.h"
 
 // The record's layout (winuser.h), as Source/D2Win/Src/D2WinMain.h declares it for the game.
 struct tagMONITORINFO {
@@ -345,6 +349,49 @@ extern "C" int MessageBoxA(HWND hWnd, LPCSTR lpText, LPCSTR lpCaption, UINT uTyp
         return nDefaultId;
     }
     return nPressed;
+}
+
+// ---- widescreen ----
+
+static bool WideOn() {
+    static const bool s_bWide = [] {
+        const char* szEnv = getenv("D2_WIDE");
+        if (szEnv && *szEnv) {
+            return strcmp(szEnv, "0") != 0;
+        }
+        char szValue[16] = "";
+        GetPrivateProfileStringA("Video", "Wide", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+        return strcmp(szValue, "1") == 0;
+    }();
+    return s_bWide;
+}
+
+int Win32Posix_WideWidth(int nHeight) {
+    if (!WideOn() || nHeight <= 0 || !EnsureSdl()) {
+        return 0;
+    }
+    static float s_fAspect = 0.0f;
+    if (s_fAspect <= 0.0f) {
+        // D2_WIDE=<w>:<h> names the shape instead of the display's (tests, trying a phone's).
+        const char* szEnv = getenv("D2_WIDE");
+        int nAw = 0, nAh = 0;
+        if (szEnv && sscanf(szEnv, "%d:%d", &nAw, &nAh) == 2 && nAw > 0 && nAh > 0) {
+            s_fAspect = nAw > nAh ? (float)nAw / (float)nAh : (float)nAh / (float)nAw;
+        }
+    }
+    if (s_fAspect <= 0.0f) {
+        SDL_Rect rcDisplay = {0, 0, 0, 0};
+        SDL_DisplayID nDisplay = SDL_GetPrimaryDisplay();
+        if (!nDisplay || !SDL_GetDisplayBounds(nDisplay, &rcDisplay) || rcDisplay.w <= 0 || rcDisplay.h <= 0) {
+            rcDisplay = {0, 0, 16, 9};  // no display (a headless run): the common shape
+        }
+        int nLong = rcDisplay.w > rcDisplay.h ? rcDisplay.w : rcDisplay.h;
+        int nShort = rcDisplay.w > rcDisplay.h ? rcDisplay.h : rcDisplay.w;
+        s_fAspect = (float)nLong / (float)nShort;
+        fprintf(stderr, "Win32Posix: widescreen for a %dx%d display\n", nLong, nShort);
+    }
+    int nWidth = 2 * (int)lroundf((float)nHeight * s_fAspect / 2.0f);
+    return nWidth < 800 ? 800 : nWidth > 1600 ? 1600 : nWidth;
 }
 
 #endif  // !defined(_WIN32) && D2_BACKEND_POSIX

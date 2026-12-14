@@ -49,9 +49,28 @@ enum : UINT {
     kSdlWmMButtonDown = 0x0207,
 };
 
-// Window and back buffer sizes by resolution (0 = 640x480, 1 = 800x600), as QuickDraw's.
-static const int gaSdlScreenWidths[2] = {640, 800};
-static const int gaSdlScreenHeights[2] = {480, 600};
+// The back buffer's size by resolution: 0 = 640x480 and 1 = 800x600, as QuickDraw's, and 3 =
+// widescreen (Win32Posix_WideWidth x 600; D2gfx's own size for it, as uniCore.cpp passes it
+// through; 1.14d's unused 1344x700 while widescreen is off). False for any other.
+static bool sSdlScreenSize(int nResolution, int * pnWidth, int * pnHeight) {
+    switch (nResolution) {
+    case 0:
+        *pnWidth = 640, *pnHeight = 480;
+        return true;
+    case 1:
+        *pnWidth = 800, *pnHeight = 600;
+        return true;
+    case 3:
+        *pnWidth = Win32Posix_WideWidth(600);
+        *pnHeight = 600;
+        if (!*pnWidth) {
+            *pnWidth = 0x540, *pnHeight = 700;
+        }
+        return true;
+    default:
+        return false;
+    }
+}
 
 static HWND ghSdlWindow;               // the game window the surface was made for
 static SDL_Renderer * gpSdlRenderer;
@@ -140,15 +159,17 @@ static bool sSdlWantGpu() {
 // Builds the back buffer (8 bits, or 32 for a cutscene) at the resolution, the texture it is
 // converted into, and the renderer on the game window when there is none yet.
 static BOOL sSdlCreateSurface(int nResolution, int nDepth) {
-    if (nResolution < 0 || nResolution > 1) {
+    int nWidth, nHeight;
+    if (!sSdlScreenSize(nResolution, &nWidth, &nHeight)) {
         LogPrintf("SDLCreateSurface: *** No %d resolution.", nResolution);
         return 0;
     }
 
     UniEngineSetResolution();
-    UniSpriteSetResolution(nResolution);
-    gnUniScreenWidth = gaSdlScreenWidths[nResolution];
-    gnUniScreenHeight = gaSdlScreenHeights[nResolution];
+    UniSpriteSetResolution(nResolution != 0);
+    UniSpriteSetClipRight(nWidth);  // the sprites' right edge is the frame's, at any width
+    gnUniScreenWidth = nWidth;
+    gnUniScreenHeight = nHeight;
 
     SDL_Window * pWindow = Win32Posix_GetSdlWindow(ghSdlWindow);
     if (!pWindow) {

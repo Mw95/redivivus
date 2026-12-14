@@ -1234,7 +1234,7 @@ void __stdcall DrawLife() {
 static void sDrawCharacterInfo(int32_t nPanelOffsetY) {
     D2GfxDataStrc sGfxData;
     memset(&sGfxData, 0, sizeof(sGfxData));
-    DWORD eResolutionMode = D2gfx::D2GFX::GetResolutionMode();
+    DWORD eResolutionMode = D2gfx::D2GFX::GetLayoutResolutionMode();
     switch (eResolutionMode) {
       case 2:
         {
@@ -1300,18 +1300,20 @@ void __stdcall DrawBorderLeft() {
       _00BorderFrame = ui::ArchiveLoadOverlayImageUsedInGame("Panel\\800BorderFrame");
     }
 
+    // Redivivus: the frame is drawn for panels at x 80 (800x600); wider screens move it with them.
+    const int nShift = Inv::gnPanelOffsetX - 80;
     sGfxData.pDC6 = _00BorderFrame;
     sGfxData.nDirection = 0;
     sGfxData.nFrameNumber = 0;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 0, 0xfd, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 0, 0xfd, -1, DRAW_SOLID, nullptr);
     sGfxData.nFrameNumber = 1;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 0x100, 0x3f, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 0x100, 0x3f, -1, DRAW_SOLID, nullptr);
     sGfxData.nFrameNumber = 2;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 0, 0x1e4, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 0, 0x1e4, -1, DRAW_SOLID, nullptr);
     sGfxData.nFrameNumber = 3;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 0, 0x229, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 0, 0x229, -1, DRAW_SOLID, nullptr);
     sGfxData.nFrameNumber = 4;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 0x100, 0x229, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 0x100, 0x229, -1, DRAW_SOLID, nullptr);
 }
 
 void __stdcall DrawBorderRight() {
@@ -1321,19 +1323,20 @@ void __stdcall DrawBorderRight() {
     }
 
     DC6* pBorderFrame = _00BorderFrame;
+    const int nShift = Inv::gnPanelOffsetX - 80;
     memset(&sGfxData, 0, sizeof(sGfxData));
     sGfxData.pDC6 = pBorderFrame;
     sGfxData.nDirection = 0;
     sGfxData.nFrameNumber = 5;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 400, 0x3f, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 400, 0x3f, -1, DRAW_SOLID, nullptr);
     sGfxData.nFrameNumber = 6;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 0x220, 0xfd, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 0x220, 0xfd, -1, DRAW_SOLID, nullptr);
     sGfxData.nFrameNumber = 7;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 0x2c9, 0x1e4, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 0x2c9, 0x1e4, -1, DRAW_SOLID, nullptr);
     sGfxData.nFrameNumber = 8;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 0x220, 0x229, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 0x220, 0x229, -1, DRAW_SOLID, nullptr);
     sGfxData.nFrameNumber = 9;
-    D2gfx::D2GFX::DrawImage(&sGfxData, 400, 0x229, -1, DRAW_SOLID, nullptr);
+    D2gfx::D2GFX::DrawImage(&sGfxData, nShift + 400, 0x229, -1, DRAW_SOLID, nullptr);
 }
 
 // 1.14d mac: 000d2aed
@@ -1865,7 +1868,7 @@ void __stdcall DrawBordersAndOrbsAndFillers() {
       bDirectDraw = TRUE;
     }
 
-    DWORD eResolutionMode = D2gfx::D2GFX::GetResolutionMode();
+    DWORD eResolutionMode = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (eResolutionMode == 2) {
       uint32_t eBorderType;
       eBorderType = Path::DrawGetTypeOfBorder();

@@ -326,6 +326,29 @@ The approach that follows from this:
    once game data is available.
 5. **Still open:** the server's visibility range at about 1300 pixels wide.
 
+**Status of step 2 (2026-12-14): built, behind the setting, not yet seen with game data.**
+- Size: `Win32Posix_WideWidth(600)` gives the width from the primary display's shape (even, 800
+  to 1600; `D2_WIDE=16:9` names a shape). D2gfx's `GetWindowSizeByResolutionMode(3)` returns it,
+  and D2Uni builds its surface at it, with the sprite clip at its right edge.
+- Mode: D2Client's `SetScreenResolution` asks for mode 3 wherever it would ask for 2 (in a game),
+  with `nScreenMode` 1. `D2gfx::GetLayoutResolutionMode()` reports 3 as 2, and the D2Client
+  layout tests use it; window sizing and the cutscene restore keep the real mode.
+- Panels: one change from step 3 above. They stay against the centre line, as at 800x600, at
+  `gnPanelOffsetX = (width - 640) / 2`. The game already draws no world in an open panel's half
+  of the screen, so anchoring them to the edges would have moved the split as well. The
+  `800BorderFrame` art moves with them, and D2Uni's floor and roof culling follows the centre
+  line when wider than 800.
+- Window: on POSIX, D2gfx's `ResizeWindow` sets the client to the mode's size every time, in
+  full screen too: the client is the game's logical size, scaled into the real window.
+- Touch: an open panel's half of the screen counts as UI.
+- Checked: `d2_uni_test` and `d2_uni_test --gpu` draw and present a 1066x600 frame, with a
+  sprite right of x 800.
+- Known gaps, to look at with game data:
+  - the control panel's art covers 800, so there are gaps beside its centre pieces;
+  - the Ancients' sky, the loading screens and the end-game art are 800 or 1024 wide;
+  - anything else that assumed 800, once a scripted run gives reference screenshots;
+  - the server's visibility range (point 5).
+
 **Done when:** `D2Gpu` is the default on macOS, Linux and iOS. It matches D2Uni pixel for pixel on a
 set of reference frames at 800x600 (palette mode, no extras). It runs Act 1 at the native
 resolution and refresh rate of an iPhone and an iPad.

@@ -1928,12 +1928,13 @@ static BOOL POSIX_TouchOverUi(int nX, int nY, int nWidth, int nHeight) {
         tUi.TradePrompt) {
       return TRUE;
     }
-    const int kPanelWidth = 320;  // a side panel, at 800 and at 640 wide
+    // A side panel takes its half of the screen: the game draws no world there (at 640 the panel
+    // fills it; at 800 and wider the panel sits against the centre line, framed).
     if ((tUi.CharStat || tUi.Quest || tUi.PartyPane || tUi.MercMenu || tUi.StashMenu ||
-         tUi.CubeMenu || tUi.NpcShop || tUi.WaypointMenu) && nX < kPanelWidth) {
+         tUi.CubeMenu || tUi.NpcShop || tUi.WaypointMenu) && nX < nWidth / 2) {
       return TRUE;
     }
-    if ((tUi.Inventory || tUi.Skill || tUi.EquipmentPane) && nX >= nWidth - kPanelWidth) {
+    if ((tUi.Inventory || tUi.Skill || tUi.EquipmentPane) && nX >= nWidth / 2) {
       return TRUE;
     }
     const int kBarHeight = 48, kOrbWidth = 120, kOrbHeight = 100;

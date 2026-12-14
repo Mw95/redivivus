@@ -225,6 +225,13 @@ DWORD __stdcall GetResolutionMode() {
     return gnD2GFXResolutionMode;
 }
 
+// Mode 3 (widescreen) lays out like mode 2: an 800-or-wider by 600 screen.
+// Layout code asks this; window sizing and the cut-scene restore keep the
+// real mode.
+DWORD __stdcall GetLayoutResolutionMode() {
+    return gnD2GFXResolutionMode == 3 ? 2 : gnD2GFXResolutionMode;
+}
+
 // 1.14d mac: 002b4d82
 BOOL __stdcall GetPerspectiveCapable() {
     return D2GFXRenderedData.bPerspectiveCapable;
@@ -535,6 +542,15 @@ void __stdcall GetWindowSizeByResolutionMode(int32_t nResolutionMode, int * nWid
       *nHeight = 600;
       return;
       case 3:
+#if !defined(_WIN32) && D2_BACKEND_POSIX
+        // Redivivus: widescreen (Win32Posix_WideWidth): 600 rows, as wide as the display's shape.
+        // 1.14d's unused 1344x700 when widescreen is off.
+        if (int nWide = Win32Posix_WideWidth(600)) {
+          *nWidth = nWide;
+          *nHeight = 600;
+          return;
+        }
+#endif
         *nWidth = 0x540;
       *nHeight = 700;
       return;
@@ -868,10 +884,18 @@ BOOL __stdcall ResizeWindow(int32_t nResolution, BOOL bForceResize) {
     }
 
     gnD2GFXResolutionMode = nResolution;
+#if !defined(_WIN32) && D2_BACKEND_POSIX
+    // Redivivus: Win32Posix's client is the game's logical size, scaled into the real window, so
+    // it follows every mode, full screen too (widescreen's is up to 1600 wide, and must shrink
+    // back to 640 or 800 after a game).
+    if (true) {
+      {
+#else
     if (bD2GFX_Windowed == 1) {
       tagRECT rcCurrentClient = {0};
       GetClientRect(hwndD2GFX_Window, &rcCurrentClient);
       if (rcCurrentClient.right - rcCurrentClient.left <= 0x320 && rcCurrentClient.bottom - rcCurrentClient.top <= 0x258) {
+#endif
         rcNewWindow.left = 0;
         rcNewWindow.top = 0;
         GetWindowSizeByResolutionMode(nResolution, (int*)&rcNewWindow.right, (int*)&rcNewWindow.bottom);

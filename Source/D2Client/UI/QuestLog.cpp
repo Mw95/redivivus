@@ -1703,7 +1703,7 @@ static uint32_t sGetDrawPosition(int32_t nBorderType) {
     if (bUIFlag) {
       bUIFlag = ui::GetUIFlag(UI_STATSCREEN);
       if (!bUIFlag) {
-        nResolutionMode_lcl = D2gfx::D2GFX::GetResolutionMode();
+        nResolutionMode_lcl = D2gfx::D2GFX::GetLayoutResolutionMode();
         if (nBorderType != 2) {
           return nResolutionMode_lcl != 2 ? 2 : 0;
         }
@@ -1712,7 +1712,7 @@ static uint32_t sGetDrawPosition(int32_t nBorderType) {
       }
     }
 
-    nResolutionMode_lcl = D2gfx::D2GFX::GetResolutionMode();
+    nResolutionMode_lcl = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (nBorderType == 2) {
       if (nResolutionMode_lcl != 2) {
         bUIFlag = ui::GetUIFlag(UI_STATSCREEN);
@@ -2615,7 +2615,7 @@ void __stdcall OnMouseDown(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    if (D2gfx::D2GFX::GetResolutionMode() == 2) {
+    if (D2gfx::D2GFX::GetLayoutResolutionMode() == 2) {
       if (nY > Inv::ScreenSizeY - 0x2f) {
         return;
       }
@@ -2824,7 +2824,7 @@ void __stdcall OnMouseUp(D2UIMouseMsgStrc * pMsg) {
       return;
     }
 
-    if (D2gfx::D2GFX::GetResolutionMode() == 2) {
+    if (D2gfx::D2GFX::GetLayoutResolutionMode() == 2) {
       if (HIWORD(pMsg->uLParam.nLParam) > Inv::ScreenSizeY - 0x2f) { // steer-ok: windef.h HIWORD
         return;
       }

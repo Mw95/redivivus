@@ -55,7 +55,7 @@ static void __stdcall SetSeenHelpMenu(BOOL bSeenHelpMenu) {
 void __stdcall LoadBorder() {
     char* pFilename;
     DWORD dwResolutionMode;
-    dwResolutionMode = D2gfx::D2GFX::GetResolutionMode();
+    dwResolutionMode = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (dwResolutionMode == 2) {
       if (!pHelpBorder) {
         pFilename = "Menu\\800helpborder";
@@ -239,7 +239,7 @@ void __stdcall DrawSellBtn() {
     sGfxData.pDC6 = ui::GetBuySellBtnDC6();
     sGfxData.nDirection = 0;
     sGfxData.nFrameNumber = gpHelpCloseButton != 0 ? 11 : 10;
-    DWORD eResMode = D2gfx::D2GFX::GetResolutionMode();
+    DWORD eResMode = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (eResMode == 2) {
       D2gfx::D2GFX::DrawImage(&sGfxData, 0x2ad, 0x38, -1, DRAW_SOLID, nullptr);
       return;
@@ -275,7 +275,7 @@ void __stdcall FreeHelpBorder() {
 void __stdcall InputHelpCloseButtonDown(D2UIMouseMsgStrc * pMsg) {
     int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
     int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
-    if (D2gfx::D2GFX::GetResolutionMode() == 2) {
+    if (D2gfx::D2GFX::GetLayoutResolutionMode() == 2) {
       if (nMouseX >= 0x2ad && nMouseX <= 0x2cd && nMouseY >= 0x18 && nMouseY <= 0x38) {
         gpHelpCloseButton = 1;
         pMsg->bHandled = 1;
@@ -882,7 +882,7 @@ void __stdcall DrawBackgroundHelpMenu() {
       gbMiniPanel = 1;
     }
 
-    DWORD eResMode = D2gfx::D2GFX::GetResolutionMode();
+    DWORD eResMode = D2gfx::D2GFX::GetLayoutResolutionMode();
     if (eResMode == 2) {
       DrawBorderXpac();
       DrawSellBtn();
@@ -904,7 +904,7 @@ void __stdcall InputHelpCloseButtonUp(D2UIMouseMsgStrc * pMsg) {
     int nMouseX = pMsg->uLParam.sMousePos.nMouseX;
     int nMouseY = pMsg->uLParam.sMousePos.nMouseY;
     if (gpHelpCloseButton) {
-      if (D2gfx::D2GFX::GetResolutionMode() == 2) {
+      if (D2gfx::D2GFX::GetLayoutResolutionMode() == 2) {
         if (nMouseX >= 0x2ad && nMouseX <= 0x2cd && nMouseY >= 0x18 && nMouseY <= 0x38) {
           ui::SetUIFlag(UI_HELPSCREEN, UI_TOGGLE, 0);
           HideMiniPanel();

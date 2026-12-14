@@ -146,6 +146,7 @@ void __fastcall UniDebugFillBackBuffer(int nPosX, int nPosY);
 
 // uniSprite.cpp
 void UniSpriteSetResolution(BOOL bLarge);
+void UniSpriteSetClipRight(int nRight);
 BYTE * UniGetPaletteTable(int nDrawMode, int * pnTableKind);
 
 // uniCore.cpp

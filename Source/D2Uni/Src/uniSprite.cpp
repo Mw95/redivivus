@@ -65,7 +65,15 @@ BOOL __fastcall UniDrawShadowTile(D2TileLibraryEntryStrc * pTile, int nPosX, int
     int nClipBottom = gnUniBackBufferHeight;
     int nClipLeft = -0x20;
     int nClipRight = gnUniBackBufferWidth;
-    if (nScreenPanels == 1) {
+    if (gnUniBackBufferWidth > 800) {
+        // Redivivus widescreen: the panels sit against the centre line, so the cull follows it
+        // (the same edges as at 800: 480 and 288).
+        if (nScreenPanels == 1) {
+            nClipRight = gnUniBackBufferWidth / 2 + 80;
+        } else if (nScreenPanels == 2) {
+            nClipLeft = gnUniBackBufferWidth / 2 - 112;
+        }
+    } else if (nScreenPanels == 1) {
         nClipRight -= 0x140;
     } else if (nScreenPanels == 2) {
         nClipLeft = 0x120;
@@ -100,7 +108,15 @@ BOOL __fastcall UniDrawTransWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, 
     int nClipBottom = gnUniBackBufferHeight;
     int nClipLeft = -0x20;
     int nClipRight = gnUniBackBufferWidth;
-    if (nScreenPanels == 1) {
+    if (gnUniBackBufferWidth > 800) {
+        // Redivivus widescreen: the panels sit against the centre line, so the cull follows it
+        // (the same edges as at 800: 480 and 288).
+        if (nScreenPanels == 1) {
+            nClipRight = gnUniBackBufferWidth / 2 + 80;
+        } else if (nScreenPanels == 2) {
+            nClipLeft = gnUniBackBufferWidth / 2 - 112;
+        }
+    } else if (nScreenPanels == 1) {
         nClipRight -= 0x140;
     } else if (nScreenPanels == 2) {
         nClipLeft = 0x120;
@@ -192,6 +208,11 @@ void UniSpriteSetResolution(BOOL bLarge) {
     }
     gnUniSpriteClipLeft = 0;
     gnUniSpriteClipRight = 800;
+}
+
+// Redivivus: a large frame wider than 800 (widescreen) clips sprites at its own right edge.
+void UniSpriteSetClipRight(int nRight) {
+    gnUniSpriteClipRight = nRight;
 }
 
 // ppc 1.10b: 10055c00 (1.13d 1005bd10, carbon 1.10b 103a4bb0, carbon 1.13d 103d43f0)

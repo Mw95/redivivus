@@ -149,6 +149,7 @@ BOOL __stdcall CheckGammaForGammaItem();
 BOOL __stdcall Release();
 eD2RendererMode __stdcall GetRendererMode();
 DWORD __stdcall GetResolutionMode();
+DWORD __stdcall GetLayoutResolutionMode();
 BOOL __stdcall GetPerspectiveCapable();
 BOOL __stdcall GetFixAspect();
 void __stdcall SetPerspectiveCapable(BOOL bResult);
