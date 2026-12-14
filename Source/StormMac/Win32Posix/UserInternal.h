@@ -226,6 +226,26 @@ struct TouchState {
     bool bLastTapRight;
 };
 
+// The on-screen buttons (UserOverlay.cpp), laid out for the window's size and safe area.
+constexpr int kOverlayMaxButtons = 24;
+struct OverlayState {
+    BOOL (*pfnInGameQuery)(void);
+    bool bLeftHanded, bLaidOutLeftHanded;
+    int nWidth, nHeight;
+    SDL_Rect rcSafe;
+    int nCount;
+    Win32PosixTouchButton aButtons[kOverlayMaxButtons];
+    SDL_Scancode aKeys[kOverlayMaxButtons];
+    SDL_FingerID anFinger[kOverlayMaxButtons];  // the finger on it, or 0
+    float afDownY[kOverlayMaxButtons];
+    bool abOn[kOverlayMaxButtons];  // a toggle that is on
+    SDL_WindowID nWindow;
+    bool bWasVisible;
+    // The right-skill button's press: armed before it, the right-button uses then, swiped up.
+    bool bWasArmed, bSwiped;
+    uint32_t nRightUsesAtDown;
+};
+
 struct State {
     bool bSdlReady;
     SDL_ThreadID nPumpThread;
@@ -329,6 +349,8 @@ struct State {
     bool bTouchRightArmed;  // the next finger is the right button (the right-skill button)
     BOOL (*pfnTouchUiQuery)(int nX, int nY, int nWidth, int nHeight);
     TouchState tTouch;
+    uint32_t nTouchRightUses;  // gestures that took the armed right button
+    OverlayState tOverlay;
 };
 
 State& G();
@@ -395,6 +417,14 @@ void LeaveTouchMode();   // a real mouse or key: the desktop's behaviour until t
 void UpdateTouch();      // each pump: a finger held long enough presses or hovers
 Sint32 TouchWait();      // ms until UpdateTouch has something to do, or -1
 void ArmTouchRight(bool bArmed);  // the next finger is the right button
+
+// ---- UserOverlay.cpp ----
+bool OverlayVisible();
+// A finger on a button is the overlay's until it lifts: true when it took it.
+bool OverlayFingerDown(const SDL_TouchFingerEvent& tFinger, float fX, float fY);
+bool OverlayFingerMotion(const SDL_TouchFingerEvent& tFinger, float fY);
+bool OverlayFingerUp(const SDL_TouchFingerEvent& tFinger);
+void UpdateOverlay();  // each pump: hidden, it lets its keys go
 
 // ---- UserMac.cpp ----
 void ReadMacSettings();  // once SDL's video is up: the settings, and the menu bar

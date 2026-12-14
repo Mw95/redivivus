@@ -812,6 +812,20 @@ static void PushFinger(SDL_EventType nType, SDL_FingerID nFinger, float fX, floa
     SDL_PushEvent(&e);
 }
 
+static BOOL s_bInGame;
+static BOOL InGame(void) {
+    return s_bInGame;
+}
+
+static const Win32PosixTouchButton* FindButton(const Win32PosixTouchButton* p, int n, const char* szLabel) {
+    for (int i = 0; i < n; i++) {
+        if (strcmp(p[i].szLabel, szLabel) == 0) {
+            return &p[i];
+        }
+    }
+    return nullptr;
+}
+
 static int Count(UINT uMsg) {
     int n = 0;
     for (int i = 0; i < s_nLog; i++) {
@@ -963,6 +977,113 @@ static int RunTouchTests() {
     PushKey(SDL_SCANCODE_I, SDLK_I, false);
     Drain();
     Check(!Win32Posix_TouchMode(), "a hardware key leaves it");
+
+    // ---- the on-screen buttons ----
+    Begin("overlay: the layout on a phone keeps to the safe area, 44 points and up, no overlaps");
+    Win32PosixTouchButton aLaid[32];
+    for (int nHand = 0; nHand < 2; nHand++) {
+        for (int nLarge = 0; nLarge < 2; nLarge++) {
+            float fW = nLarge ? 1180 : 844, fH = nLarge ? 820 : 390, fInset = nLarge ? 0 : 47;
+            int n = Win32Posix_TouchOverlayLayout(fW, fH, fInset, 0, fInset, nLarge ? 20 : 21, nLarge, nHand, aLaid, 32);
+            Check(n == 22, "22 buttons: right skill, 8 hotbar, 4 belt, 5 panels, 4 menus");
+            bool bInside = true, bBig = true, bApart = true;
+            for (int i = 0; i < n; i++) {
+                const Win32PosixTouchButton& b = aLaid[i];
+                bInside &= b.fX >= fInset && b.fY >= 0 && b.fX + b.fW <= fW - fInset && b.fY + b.fH <= fH - (nLarge ? 20 : 21);
+                bBig &= b.fW >= 44 && b.fH >= 44;
+                for (int j = 0; j < i; j++) {
+                    const Win32PosixTouchButton& c = aLaid[j];
+                    bApart &= b.fX >= c.fX + c.fW || c.fX >= b.fX + b.fW || b.fY >= c.fY + c.fH || c.fY >= b.fY + b.fH;
+                }
+            }
+            Check(bInside, "every button inside the safe area");
+            Check(bBig, "every button at least 44 points");
+            Check(bApart, "no two buttons overlap");
+            Check((aLaid[0].nKind == kWin32PosixTouchRightSkill) && (nHand ? aLaid[0].fX < fW / 2 : aLaid[0].fX > fW / 2),
+                  "the right-skill button sits on the hand's side");
+        }
+    }
+
+    s_bInGame = TRUE;
+    Win32Posix_SetTouchInGameQuery(InGame);
+    BeginTouch("overlay: shown in a game in touch mode");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 20, 320, 240);
+    PushFinger(SDL_EVENT_FINGER_CANCELED, 20, 320, 240);
+    Drain();
+    Win32PosixTouchButton aButtons[32];
+    int nButtons = Win32Posix_TouchOverlayButtons(aButtons, 32);
+    Check(nButtons == 22, "22 buttons to draw");
+    const Win32PosixTouchButton* pF1 = FindButton(aButtons, nButtons, "F1");
+    const Win32PosixTouchButton* pStand = FindButton(aButtons, nButtons, "Stand");
+    const Win32PosixTouchButton* pRight = FindButton(aButtons, nButtons, "Right");
+    Check(pF1 && pStand && pRight, "F1, Stand and Right are there");
+    if (pF1 && pStand && pRight) {
+        BeginTouch("overlay: a key button is the key, held while the finger is");
+        PushFinger(SDL_EVENT_FINGER_DOWN, 21, pF1->fX + 5, pF1->fY + 5);
+        Drain();
+        ExpectMsg(0x0100, 0x70, 0x003B0001, "WM_KEYDOWN VK_F1");
+        Check(Count(0x0201) == 0, "and no click on the game");
+        PushFinger(SDL_EVENT_FINGER_UP, 21, pF1->fX + 5, pF1->fY + 5);
+        Drain();
+        ExpectMsg(0x0101, 0x70, 0xC03B0001, "WM_KEYUP VK_F1 when it lifts");
+
+        BeginTouch("overlay: Stand toggles Shift");
+        PushFinger(SDL_EVENT_FINGER_DOWN, 22, pStand->fX + 5, pStand->fY + 5);
+        PushFinger(SDL_EVENT_FINGER_UP, 22, pStand->fX + 5, pStand->fY + 5);
+        Drain();
+        Check(GetKeyState(0x10) < 0, "Shift is down after a tap");
+        PushFinger(SDL_EVENT_FINGER_DOWN, 23, pStand->fX + 5, pStand->fY + 5);
+        PushFinger(SDL_EVENT_FINGER_UP, 23, pStand->fX + 5, pStand->fY + 5);
+        Drain();
+        Check(GetKeyState(0x10) >= 0, "and up after the next");
+
+        BeginTouch("overlay: Right tapped arms the next touch as the right button");
+        PushFinger(SDL_EVENT_FINGER_DOWN, 24, pRight->fX + 5, pRight->fY + 5);
+        PushFinger(SDL_EVENT_FINGER_UP, 24, pRight->fX + 5, pRight->fY + 5);
+        Drain();
+        nButtons = Win32Posix_TouchOverlayButtons(aButtons, 32);
+        Check(nButtons && (FindButton(aButtons, nButtons, "Right")->nKind & kWin32PosixTouchOn), "Right shows armed");
+        PushFinger(SDL_EVENT_FINGER_DOWN, 25, 320, 240);
+        PushFinger(SDL_EVENT_FINGER_UP, 25, 320, 240);
+        Drain();
+        ExpectMsg(0x0204, 0x0002, 0x00F00140, "WM_RBUTTONDOWN (320,240)");
+        Check(Count(0x0201) == 0, "no left click");
+        nButtons = Win32Posix_TouchOverlayButtons(aButtons, 32);
+        Check(nButtons && !(FindButton(aButtons, nButtons, "Right")->nKind & kWin32PosixTouchOn), "used once, disarmed");
+
+        BeginTouch("overlay: Right held while another finger taps");
+        PushFinger(SDL_EVENT_FINGER_DOWN, 26, pRight->fX + 5, pRight->fY + 5);
+        PushFinger(SDL_EVENT_FINGER_DOWN, 27, 200, 200);
+        PushFinger(SDL_EVENT_FINGER_UP, 27, 200, 200);
+        PushFinger(SDL_EVENT_FINGER_DOWN, 28, 260, 200);
+        PushFinger(SDL_EVENT_FINGER_UP, 28, 260, 200);
+        PushFinger(SDL_EVENT_FINGER_UP, 26, pRight->fX + 5, pRight->fY + 5);
+        Drain();
+        Check(Count(0x0204) == 1 && Count(0x0201) == 1, "the first tap is right, the next left");
+        nButtons = Win32Posix_TouchOverlayButtons(aButtons, 32);
+        Check(nButtons && !(FindButton(aButtons, nButtons, "Right")->nKind & kWin32PosixTouchOn), "not armed after");
+
+        BeginTouch("overlay: a swipe up from Right is S");
+        PushFinger(SDL_EVENT_FINGER_DOWN, 29, pRight->fX + 5, pRight->fY + 60);
+        PushFinger(SDL_EVENT_FINGER_MOTION, 29, pRight->fX + 5, pRight->fY + 5);
+        PushFinger(SDL_EVENT_FINGER_UP, 29, pRight->fX + 5, pRight->fY + 5);
+        Drain();
+        ExpectMsg(0x0100, 'S', 0x001F0001, "WM_KEYDOWN S");
+        nButtons = Win32Posix_TouchOverlayButtons(aButtons, 32);
+        Check(nButtons && !(FindButton(aButtons, nButtons, "Right")->nKind & kWin32PosixTouchOn), "and not armed");
+
+        BeginTouch("overlay: hidden, it lets its toggles go");
+        PushFinger(SDL_EVENT_FINGER_DOWN, 30, pStand->fX + 5, pStand->fY + 5);
+        PushFinger(SDL_EVENT_FINGER_UP, 30, pStand->fX + 5, pStand->fY + 5);
+        Drain();
+        Check(GetKeyState(0x10) < 0, "Shift on");
+        PushMotion(10, 10);
+        Drain();
+        Check(Win32Posix_TouchOverlayButtons(aButtons, 32) == 0, "a real mouse hides the buttons");
+        Check(GetKeyState(0x10) >= 0, "and Shift is let go");
+    }
+    s_bInGame = FALSE;
+    Win32Posix_SetTouchInGameQuery(nullptr);
 
     Win32Posix_SetTouchUiQuery(nullptr);
     DestroyWindow(hWnd);

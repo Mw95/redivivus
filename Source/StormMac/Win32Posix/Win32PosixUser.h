@@ -288,6 +288,29 @@ BOOL Win32Posix_TouchEnabled(void);
 // The last input was a finger (not a mouse, trackpad or hardware key): the cursor may be hidden
 // and the on-screen buttons shown.
 BOOL Win32Posix_TouchMode(void);
+
+// The on-screen buttons of touch mode (UserOverlay.cpp): they show while touch mode is on and the
+// query says a game is running (null, the default: never). Laid out in the window's points.
+void Win32Posix_SetTouchInGameQuery(BOOL (*pfnQuery)(void));
+void Win32Posix_SetTouchLeftHanded(BOOL bLeftHanded);  // the layout mirrored
+enum {
+    kWin32PosixTouchKey = 1,         // a key, held while the finger is
+    kWin32PosixTouchToggle = 2,      // a key held down and let go on alternate taps (Shift, Alt)
+    kWin32PosixTouchRightSkill = 3,  // the next finger is the right button; swipe up for S
+    kWin32PosixTouchKindMask = 0xFF,
+    kWin32PosixTouchOn = 0x100,      // pressed, toggled on or armed (Win32Posix_TouchOverlayButtons)
+};
+typedef struct Win32PosixTouchButton {
+    float fX, fY, fW, fH;  // points, from the window's top left
+    const char* szLabel;
+    int nKind;
+} Win32PosixTouchButton;
+// The buttons to draw now (none while hidden), with kWin32PosixTouchOn where it applies.
+int Win32Posix_TouchOverlayButtons(Win32PosixTouchButton* pOut, int nMax);
+// The layout for a window and safe area (insets, in points), for the tests.
+int Win32Posix_TouchOverlayLayout(float fWidth, float fHeight, float fSafeLeft, float fSafeTop, float fSafeRight,
+                                  float fSafeBottom, BOOL bLarge, BOOL bLeftHanded, Win32PosixTouchButton* pOut,
+                                  int nMax);
 // A screenshot the run's script (D2_POSIX_SCRIPT, UserScript.cpp) asks of the renderer: true,
 // with the path, once for each "shot" step; the renderer saves the next frame it presents.
 bool Win32Posix_TakeShotRequest(char* szPath, size_t nSize);

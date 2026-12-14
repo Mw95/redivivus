@@ -134,7 +134,10 @@ void FingerDown(const SDL_TouchFingerEvent& tFinger) {
         t.fY = t.fStartY = fY;
         t.nDownAt = SDL_GetTicks();
         t.bRight = g.bTouchRightArmed;
-        g.bTouchRightArmed = false;
+        if (t.bRight) {
+            g.bTouchRightArmed = false;
+            g.nTouchRightUses++;
+        }
         MoveTo(t.nWindow, fX, fY);
         t.bOverUi = CursorOverUi(t.nWindow);
         t.nPhase = TouchState::kPending;
@@ -250,19 +253,30 @@ void OnSdlFinger(const SDL_TouchFingerEvent& tFinger) {
     if (!TouchEnabled()) {
         return;
     }
+    // The on-screen buttons first: a finger that lands on one is theirs until it lifts.
+    float fX, fY;
+    FingerPoint(tFinger, &fX, &fY);
     switch (tFinger.type) {
     case SDL_EVENT_FINGER_DOWN:
         g.bTouchMode = true;
-        FingerDown(tFinger);
+        if (!OverlayFingerDown(tFinger, fX, fY)) {
+            FingerDown(tFinger);
+        }
         break;
     case SDL_EVENT_FINGER_MOTION:
-        FingerMotion(tFinger);
+        if (!OverlayFingerMotion(tFinger, fY)) {
+            FingerMotion(tFinger);
+        }
         break;
     case SDL_EVENT_FINGER_UP:
-        FingerUp(tFinger, false);
+        if (!OverlayFingerUp(tFinger)) {
+            FingerUp(tFinger, false);
+        }
         break;
     case SDL_EVENT_FINGER_CANCELED:
-        FingerUp(tFinger, true);
+        if (!OverlayFingerUp(tFinger)) {
+            FingerUp(tFinger, true);
+        }
         break;
     default:
         break;
@@ -275,6 +289,7 @@ void LeaveTouchMode() {
 }
 
 void UpdateTouch() {
+    UpdateOverlay();
     TouchState& t = G().tTouch;
     if (t.nPhase != TouchState::kPending) {
         return;

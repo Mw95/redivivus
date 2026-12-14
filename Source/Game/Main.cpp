@@ -1943,6 +1943,11 @@ static BOOL POSIX_TouchOverUi(int nX, int nY, int nWidth, int nHeight) {
     return FALSE;
 }
 
+// Touch's on-screen buttons (Win32Posix_SetTouchInGameQuery) show only in a game.
+static BOOL POSIX_TouchInGame(void) {
+    return D2Client::UNIT::CUnit::pPlayerUnit != nullptr ? TRUE : FALSE;
+}
+
 // Win32Posix's text-input query (Win32Posix_SetTextInputQuery): a text field has focus. Out of
 // the game that is D2Win's focused control when it is an edit box (a character's name, a game's
 // name or IP, the chat line); in the game, the chat line Enter opens.
@@ -2008,6 +2013,7 @@ int main(int argc, char** argv) {
     }
     Win32Posix_SetTextInputQuery(POSIX_TextFieldFocused);
     Win32Posix_SetTouchUiQuery(POSIX_TouchOverUi);
+    Win32Posix_SetTouchInGameQuery(POSIX_TouchInGame);
     Win32Posix_SetLifecycleCallback(POSIX_OnLifecycle);
     char* aszArgv[2] = {argv[0], szCommandLine};
     Game::Main::PreInitApplication(2, aszArgv);
