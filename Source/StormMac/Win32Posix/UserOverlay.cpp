@@ -17,6 +17,10 @@
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "Source/StormMac/Win32Posix/Win32PosixShell.h"
 
 namespace Win32Posix {
 
@@ -114,8 +118,36 @@ void SendKey(SDL_WindowID nWindow, SDL_Scancode nKey, bool bDown) {
     OnSdlKey(tKey);
 }
 
+// The player's settings, [Touch] in Win32Posix.ini (in the app's folder on iOS, so the Files app
+// reaches it): LeftHanded=1 mirrors the layout, Opacity=10..100 (percent) is how strongly the
+// buttons are drawn. Written with their defaults the first time, so the file shows them.
+constexpr const char* kTouchSection = "Touch";
+
+int ReadTouchSetting(const char* szKey, int nDefault) {
+    char szValue[32];
+    if (GetPrivateProfileStringA(kTouchSection, szKey, "", szValue, sizeof(szValue), POSIX_SettingsFile()) &&
+        *szValue) {
+        return atoi(szValue);
+    }
+    snprintf(szValue, sizeof(szValue), "%d", nDefault);
+    WritePrivateProfileStringA(kTouchSection, szKey, szValue, POSIX_SettingsFile());
+    return nDefault;
+}
+
+void ReadTouchSettings() {
+    OverlayState& o = G().tOverlay;
+    if (o.bSettingsRead) {
+        return;
+    }
+    o.bSettingsRead = true;
+    o.bLeftHanded = ReadTouchSetting("LeftHanded", o.bLeftHanded ? 1 : 0) != 0;
+    int nPercent = ReadTouchSetting("Opacity", (int)lroundf((o.fOpacity > 0 ? o.fOpacity : kOverlayDefaultOpacity) * 100));
+    o.fOpacity = nPercent < 10 ? 0.1f : nPercent > 100 ? 1.0f : (float)nPercent / 100.0f;
+}
+
 // The layout for the window as it is now, made again when its size or safe area changes.
 void EnsureLayout(SDL_Window* pWindow) {
+    ReadTouchSettings();
     OverlayState& o = G().tOverlay;
     int nWidth = 0, nHeight = 0;
     SDL_GetWindowSize(pWindow, &nWidth, &nHeight);
@@ -270,6 +302,7 @@ void Win32Posix_SetTouchOverlayOpacity(float fOpacity) {
 }
 
 float Win32Posix_TouchOverlayOpacity(void) {
+    ReadTouchSettings();
     float fOpacity = G().tOverlay.fOpacity;
     return fOpacity > 0.0f ? fOpacity : kOverlayDefaultOpacity;
 }

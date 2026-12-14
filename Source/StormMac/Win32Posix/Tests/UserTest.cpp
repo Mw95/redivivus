@@ -17,6 +17,7 @@
 #include <string.h>
 
 #include "Source/StormMac/Win32Posix/Win32PosixMac.h"
+#include "Source/StormMac/Win32Posix/Win32PosixShell.h"
 
 // ---- the log ----
 
@@ -1084,6 +1085,13 @@ static int RunTouchTests() {
     }
     s_bInGame = FALSE;
     Win32Posix_SetTouchInGameQuery(nullptr);
+
+    Begin("overlay: the settings are written to Win32Posix.ini with their defaults");
+    char szValue[16] = "";
+    GetPrivateProfileStringA("Touch", "Opacity", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+    Check(strcmp(szValue, "60") == 0, "[Touch] Opacity=60");
+    GetPrivateProfileStringA("Touch", "LeftHanded", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+    Check(strcmp(szValue, "0") == 0, "[Touch] LeftHanded=0");
 
     Win32Posix_SetTouchUiQuery(nullptr);
     DestroyWindow(hWnd);

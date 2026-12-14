@@ -233,6 +233,7 @@ struct OverlayState {
     BOOL (*pfnInGameQuery)(void);
     bool bLeftHanded, bLaidOutLeftHanded;
     float fOpacity;  // 0: the default
+    bool bSettingsRead;  // [Touch] in Win32Posix.ini
     int nWidth, nHeight;
     SDL_Rect rcSafe;
     int nCount;

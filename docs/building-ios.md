@@ -5,8 +5,7 @@ status are in [ios-port-plan.md](ios-port-plan.md).
 
 **State:** the build files are written but have not yet been run on a Mac. Expect to fix a few
 things the first time. Until the GPU renderer arrives (phase 4 of the plan), the game draws with
-D2Uni at 800x600, and touch controls come in phase 3. Use a hardware keyboard and mouse, or
-trackpad, until then.
+D2Uni at 800x600.
 
 ## You need
 
@@ -75,6 +74,38 @@ You can also copy them in yourself:
 - on the device, with the Files app (On My iPhone or On My iPad, then Diablo II).
 
 Saves (in `Save/`) and `Win32Posix.ini` are in the same folder, so you can copy them out the same way.
+
+## Touch
+
+| On the world | Does |
+|-|-|
+| Tap | Click there: walk, attack, pick up, talk |
+| Hold or drag | Hold the button: keep walking or attacking toward the finger |
+| Two-finger tap | Right click |
+
+| On a panel, menu or the bottom bar | Does |
+|-|-|
+| Tap | Click |
+| Press and hold, or drag | Move the pointer without clicking, to see a tooltip |
+| Two-finger tap | Right click: use, equip, sell |
+
+In a game, buttons appear around the edges:
+- **Right**: the next touch is a right click. Hold it while you tap with another finger, or tap
+  it once to arm the next touch. Swipe up from it to open the skill picker.
+- **F1 to F8**: the skill hotkeys.
+- **1 to 4**: the belt.
+- **I, C, T, Q**: inventory, character, skills, quests.
+- **Stand** and **Alt** stay on until tapped again: Stand holds Shift (attack in place), Alt keeps
+  the item labels shown.
+- **Map**, **Chat** and **Esc**.
+
+A mouse, trackpad or keyboard hides the buttons. The next touch brings them back.
+
+Two settings are in `Win32Posix.ini`, in the app's folder, under `[Touch]`:
+- `LeftHanded=1` mirrors the buttons;
+- `Opacity=10` to `100` sets how strongly they're drawn.
+
+On a Mac or Linux PC, `D2_POSIX_TOUCH=1` turns touch input on, for a touch screen.
 
 ## Sound
 

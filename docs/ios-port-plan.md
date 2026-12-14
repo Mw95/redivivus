@@ -190,6 +190,34 @@ ourselves. The on-screen buttons are an **overlay**: drawn by the platform layer
 **Done when:** a character can be played from Act 1 through killing Andariel on an iPhone using only
 touch, including trading, the stash, the cube, and casting skills on a target.
 
+**Status (2026-12-14):** written and tested on Linux with scripted fingers. Not yet tried on a
+device.
+- `UserTouch.cpp` turns fingers into the mouse.
+  - The game says whether a point is on its UI with `Win32Posix_SetTouchUiQuery`: menus, open
+    panels, the control panel, and every screen outside a game.
+  - On the world, the button goes down after 90 ms, or as soon as the finger moves, and is held.
+  - On the UI, a tap clicks when the finger lifts. A finger held for 350 ms or dragged only moves
+    the cursor, which shows the tooltip.
+  - Two-finger tap: right click. Double tap: double click. Last input wins.
+  - Tests: `d2_user_test --touch`.
+- `UserOverlay.cpp` provides the buttons from the table above, with these changes:
+  - The skill picker is a swipe up from the right-skill button.
+  - The right-skill button works held (while another finger taps) or tapped to arm the next touch.
+  - The buttons send keys through the same path as a hardware keyboard.
+- D2Uni draws the buttons over the picture with SDL's debug font. Proper icons come with D2Gpu in
+  phase 4.
+- In touch mode the hand cursor is hidden, both in a game and in the menus. An item held on the
+  cursor is still drawn.
+- Settings are `[Touch] LeftHanded` and `Opacity` in `Win32Posix.ini`, which the Files app can
+  reach. An in-game settings screen is still to come.
+- Going to the background opens the Esc menu, which pauses the game, when this process serves the
+  game. A joined TCP/IP game runs on.
+- To do on a device:
+  - Tune the timings (90, 350 and 350 ms) and the 10-point tap distance.
+  - Tune the layout. On an iPhone the game's 4:3 picture leaves bars at the sides, and the hotbar
+    still covers the picture's lower right corner. Use the bars better.
+  - Tune the UI regions in `POSIX_TouchOverUi`, which assume 320-point side panels at 800x600.
+
 ### Phase 4: the SDL3 GPU renderer (`D2Gpu`)
 
 A new module, `Source/D2Gpu`, implementing `D2RendererFunctionsStrc` on `SDL_GPUDevice`. Developed and

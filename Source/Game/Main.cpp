@@ -1910,6 +1910,7 @@ extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstanc
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX && D2_TARGET_CLIENT
 #include "Source/D2Client/D2Client.globals.h"
+#include "Source/D2Client/UI/EscMenu.h"
 #include "Source/D2Game/Game/Server.h"
 #include "Source/D2Win/D2Win.globals.h"
 
@@ -1971,6 +1972,13 @@ static void POSIX_OnLifecycle(int nEvent) {
       int32_t nSaved = D2Game::GAME::Server::SrvSaveAllGamesNow();
       if (nSaved) {
         fprintf(stderr, "Game: saved the characters of %d game(s)\n", (int)nSaved);
+      }
+      // A game this process serves (single player, or one it hosts) is paused by the game menu
+      // (Esc), as a player would before putting the device down. A game joined over TCP/IP has no
+      // local server and runs on; there the menu would only cover the screen.
+      if (nEvent == kWin32PosixLifecycleBackground && nSaved && D2Client::UNIT::CUnit::pPlayerUnit &&
+          !D2Client::UI::Draw::GFX_bShowUIFlag.EscMenu) {
+        D2Client::UI::EscMenu::ShowMenu(TRUE, 0);
       }
       break;
     }
