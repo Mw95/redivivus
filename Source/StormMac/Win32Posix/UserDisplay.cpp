@@ -380,6 +380,25 @@ int Win32Posix_WideWidth(int nHeight) {
         }
     }
     if (s_fAspect <= 0.0f) {
+        // A window over its whole display (iOS always, full screen elsewhere): the shape of its
+        // safe area, where the picture is fitted (ClientFitPixels), so it fills it.
+        int nWindows = 0;
+        SDL_Window** apWindows = SDL_GetWindows(&nWindows);
+        for (int i = 0; apWindows && i < nWindows && s_fAspect <= 0.0f; i++) {
+            SDL_Rect rcBounds = {0, 0, 0, 0}, rcSafe = {0, 0, 0, 0};
+            int nW = 0, nH = 0;
+            SDL_GetWindowSize(apWindows[i], &nW, &nH);
+            if (SDL_GetDisplayBounds(SDL_GetDisplayForWindow(apWindows[i]), &rcBounds) && nW == rcBounds.w &&
+                nH == rcBounds.h && SDL_GetWindowSafeArea(apWindows[i], &rcSafe) && rcSafe.w > 0 && rcSafe.h > 0) {
+                int nLong = rcSafe.w > rcSafe.h ? rcSafe.w : rcSafe.h;
+                int nShort = rcSafe.w > rcSafe.h ? rcSafe.h : rcSafe.w;
+                s_fAspect = (float)nLong / (float)nShort;
+                fprintf(stderr, "Win32Posix: widescreen for a %dx%d safe area\n", nLong, nShort);
+            }
+        }
+        SDL_free(apWindows);
+    }
+    if (s_fAspect <= 0.0f) {
         SDL_Rect rcDisplay = {0, 0, 0, 0};
         SDL_DisplayID nDisplay = SDL_GetPrimaryDisplay();
         if (!nDisplay || !SDL_GetDisplayBounds(nDisplay, &rcDisplay) || rcDisplay.w <= 0 || rcDisplay.h <= 0) {

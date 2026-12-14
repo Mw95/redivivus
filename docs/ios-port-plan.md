@@ -343,11 +343,19 @@ The approach that follows from this:
 - Touch: an open panel's half of the screen counts as UI.
 - Checked: `d2_uni_test` and `d2_uni_test --gpu` draw and present a 1066x600 frame, with a
   sprite right of x 800.
+- Leftovers, done the same day:
+  - the control panel: on wide screens its strip is filled black under the 800-wide art, so the
+    pieces at the edges and in the centre read as one bar;
+  - the Ancients' sky repeats its four columns across any width; the end-game art is centred;
+  - the safe area: the picture is fitted inside the window's safe area (an iPhone's notch and
+    home indicator, a Mac's camera housing in full screen), and the wide width follows the safe
+    area's shape when the window covers its display, so it still fills it.
 - Known gaps, to look at with game data:
-  - the control panel's art covers 800, so there are gaps beside its centre pieces;
-  - the Ancients' sky, the loading screens and the end-game art are 800 or 1024 wide;
+  - how the control panel looks wider than 800 (its art may want a proper filler piece);
   - anything else that assumed 800, once a scripted run gives reference screenshots;
   - the server's visibility range (point 5).
+- Not checked here: the safe-area fit needs a device or the simulator (SDL's dummy and offscreen
+  drivers report none).
 
 **Done when:** `D2Gpu` is the default on macOS, Linux and iOS. It matches D2Uni pixel for pixel on a
 set of reference frames at 800x600 (palette mode, no extras). It runs Act 1 at the native

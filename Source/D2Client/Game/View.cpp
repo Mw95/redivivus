@@ -569,6 +569,15 @@ static void sDrawBackgroundAncients(D2UnitStrc * pPlayerUnit) {
           D2gfx::D2GFX::DrawImage(&sGfxData, nScrollOffset - 0x100, 0x300, -1, DRAW_SOLID, nullptr);
         }
       }
+
+      // Redivivus widescreen: the four columns repeat, so a frame wider than 1024 gets more.
+      for (int nColumnX = nScrollOffset + 0x400, nColumn = 4; nColumnX < UI::ui::ScreenSizeX; nColumnX += 0x100, nColumn++) {
+        const int nFrame = (nCloudFrame + nColumn) % 4;
+        for (int nRow = 0; nRow < (dwResMode == 2 ? 3 : 2); nRow++) {
+          sGfxData.nFrameNumber = nFrame + 4 * nRow;
+          D2gfx::D2GFX::DrawImage(&sGfxData, nColumnX, 0x100 * (nRow + 1), -1, DRAW_SOLID, nullptr);
+        }
+      }
     }
     if (!gpCloudBackgroundDC6) {
       return;

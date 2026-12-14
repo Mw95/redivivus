@@ -252,7 +252,8 @@ BOOL Win32Posix_SetScaleMode(int nMode);
 int Win32Posix_ScaleMultiple(int nWidth, int nHeight, int nViewWidth, int nViewHeight);
 
 // Widescreen (docs/ios-port-plan.md, phase 4): the game's width at nHeight rows for the display's
-// shape (its longer side over its shorter, the game being landscape), even, 800 to 1600; 0 while
+// shape (its longer side over its shorter, the game being landscape; the safe area's when a window
+// covers the display, as on iOS, since the picture is fitted there), even, 800 to 1600; 0 while
 // widescreen is off. On with [Video] Wide=1 in Win32Posix.ini or D2_WIDE=1 (D2_WIDE=0 turns it
 // off whatever the file says; D2_WIDE=16:9 uses that shape in place of the display's). The size
 // is read once: a window that is resized keeps it and is letterboxed as before.

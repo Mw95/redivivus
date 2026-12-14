@@ -1246,6 +1246,11 @@ static void sDrawCharacterInfo(int32_t nPanelOffsetY) {
             _00CtrlPnl7 = ui::ArchiveLoadOverlayImageUsedInGame("Panel\\800CtrlPnl7");
           }
 
+          if (ui::ScreenSizeX > 800) {
+            // Redivivus widescreen: the art spans 800, its pieces held to the edges and the
+            // centre; the strip between them is filled so the bar reads as one.
+            D2gfx::D2GFX::DrawSolidRectEx(0, Inv::ScreenSizeY - 0x2f, ui::ScreenSizeX, Inv::ScreenSizeY, 0, DRAW_SOLID);
+          }
           sGfxData.pDC6 = _00CtrlPnl7;
           sGfxData.nDirection = 0;
           sGfxData.nFrameNumber = 0;

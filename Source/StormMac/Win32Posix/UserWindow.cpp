@@ -182,6 +182,22 @@ static void ClientFitPixels(const Wnd* pWnd, float fDensity, int* pnX, int* pnY,
             nPixelHeight = nH;
         }
     }
+    // The safe area (an iPhone's notch and home indicator, a Mac's camera housing in full
+    // screen): the picture fits inside it, centred there. Elsewhere it is the whole window.
+    int nAreaX = 0, nAreaY = 0;
+    if (pWnd->pSdlWindow) {
+        int nW = 0, nH = 0;
+        SDL_Rect rcSafe = {0, 0, 0, 0};
+        SDL_GetWindowSize(pWnd->pSdlWindow, &nW, &nH);
+        if (nW > 0 && nH > 0 && SDL_GetWindowSafeArea(pWnd->pSdlWindow, &rcSafe) && rcSafe.w > 0 && rcSafe.h > 0 &&
+            (rcSafe.w < nW || rcSafe.h < nH)) {
+            float fDx = (float)nPixelWidth / (float)nW, fDy = (float)nPixelHeight / (float)nH;
+            nAreaX = (int)((float)rcSafe.x * fDx + 0.5f);
+            nAreaY = (int)((float)rcSafe.y * fDy + 0.5f);
+            nPixelWidth = (int)((float)rcSafe.w * fDx + 0.5f);
+            nPixelHeight = (int)((float)rcSafe.h * fDy + 0.5f);
+        }
+    }
     float fScale = fDensity;
     if (pWnd->nClientWidth > 0 && pWnd->nClientHeight > 0 && nPixelWidth > 0 && nPixelHeight > 0) {
         float fScaleX = (float)nPixelWidth / (float)pWnd->nClientWidth;
@@ -195,8 +211,8 @@ static void ClientFitPixels(const Wnd* pWnd, float fDensity, int* pnX, int* pnY,
     *pfScale = fScale;
     *pnWidth = (int)((float)pWnd->nClientWidth * fScale + 0.5f);
     *pnHeight = (int)((float)pWnd->nClientHeight * fScale + 0.5f);
-    *pnX = (nPixelWidth - *pnWidth) / 2;
-    *pnY = (nPixelHeight - *pnHeight) / 2;
+    *pnX = nAreaX + (nPixelWidth - *pnWidth) / 2;
+    *pnY = nAreaY + (nPixelHeight - *pnHeight) / 2;
 }
 
 // The client's scale and offset inside the SDL window (points): the pixel rectangle the
