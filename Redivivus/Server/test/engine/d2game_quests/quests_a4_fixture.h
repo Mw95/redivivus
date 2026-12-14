@@ -27,6 +27,7 @@
 #include "Source/D2Game/Player/PlayerMsg.h"
 #include "Source/D2Game/Unit/PlayerList.h"
 #include "Source/D2Game/Unit/SUnit.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 
 #include <string.h>
 

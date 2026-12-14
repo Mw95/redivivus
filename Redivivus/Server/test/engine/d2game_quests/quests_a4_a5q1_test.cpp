@@ -9,6 +9,7 @@
 #include "Source/D2Game/Quests/QUESTS.h"
 #include "Source/D2Game/Monster/Monsters.h"
 #include "Source/D2Game/Player/PlayerIntro.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 
 using namespace d2game_quests_a4;
 using D2GamePlayersQuestTest::GameFlag;

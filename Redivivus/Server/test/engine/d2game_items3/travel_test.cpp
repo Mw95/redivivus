@@ -9,6 +9,7 @@
 #include "Source/D2Common/Waypoints.h"
 #include "Source/D2Game/Player/Player.h"
 #include "Source/D2Game/Player/PlayerMsg.h"
+#include "Source/D2Game/Player/PlayerMsg.inline.h"
 
 using namespace d2game_items3;
 

@@ -8,6 +8,7 @@
 
 #include "Source/D2Game/Quests/A4Q1.h"
 #include "Source/D2Game/Quests/A4Q2.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 
 using namespace d2game_quests_a4;
 using D2GamePlayersQuestTest::GameFlag;

@@ -8,6 +8,7 @@
 #include "Source/D2Game/Skills/SkillDruid.h"
 #include "Source/D2Game/Skills/SkillPal.h"
 #include "Source/D2Game/Skills/SkillSor.h"
+#include "Source/D2Common/Units/Units.inline.h"
 
 using namespace d2game_skills;
 

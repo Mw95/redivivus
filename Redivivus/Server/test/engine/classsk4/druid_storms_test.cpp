@@ -6,6 +6,7 @@
 #include "Redivivus/Server/test/engine/d2game_skills/skills_fixture.h"
 
 #include "Source/D2Game/Skills/SkillDruid.h"
+#include "Source/D2Common/Units/Units.inline.h"
 
 using namespace d2game_skills;
 

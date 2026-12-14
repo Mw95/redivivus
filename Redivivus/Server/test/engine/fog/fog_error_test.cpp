@@ -23,8 +23,15 @@ namespace {
 namespace Err = Fog::Src::ErrorManager;
 
 // Two call sites of GetInstructionPointer in one function, and one called from a loop.
-void * __attribute__((noinline)) FirstSite() { return Err::GetInstructionPointer(); }
-void * __attribute__((noinline)) SecondSite() { return Err::GetInstructionPointer(); }
+// Each helper is one call site of its own at any optimisation level: not inlined, and no tail call
+// (as a jump, GetInstructionPointer would return the address in the helper's caller).
+#if defined(__clang__)
+#define D2_TEST_ONE_SITE __attribute__((noinline, disable_tail_calls))
+#else
+#define D2_TEST_ONE_SITE __attribute__((noinline, optimize("no-optimize-sibling-calls")))
+#endif
+void * D2_TEST_ONE_SITE FirstSite() { return Err::GetInstructionPointer(); }
+void * D2_TEST_ONE_SITE SecondSite() { return Err::GetInstructionPointer(); }
 
 }  // namespace
 
@@ -80,6 +87,12 @@ TEST_CASE("fog: GetInstructionPointer gives the address of its call site") {
     // The same site gives the same address each time.
     CHECK(FirstSite() == pFirst);
     void * apLoop[3];
+    // One call site, three times: the loop must stay a loop (unrolled, each copy is a site).
+#if defined(__clang__)
+#pragma clang loop unroll(disable)
+#elif defined(__GNUC__)
+#pragma GCC unroll 1
+#endif
     for (int i = 0; i < 3; i++) {
         apLoop[i] = Err::GetInstructionPointer();
     }

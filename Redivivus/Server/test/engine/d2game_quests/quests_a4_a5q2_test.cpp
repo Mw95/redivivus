@@ -9,6 +9,7 @@
 #include "Source/D2Game/Quests/A5Q2.h"
 #include "Source/D2Game/Quests/QUESTS.h"
 #include "Source/D2Game/Game/Event.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 
 using namespace d2game_quests_a4;
 using D2GamePlayersQuestTest::GossipStrings;

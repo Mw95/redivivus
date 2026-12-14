@@ -109,7 +109,7 @@ static uint32_t GetHandleByCaller(char * pszName, uint32_t dwHashSeed) {
     return uHash;
 }
 
-inline void * __fastcall GetPtrByBlockPtr(D2FogHeapBlockHdrStrc * pBlockHdr) {
+void * __fastcall GetPtrByBlockPtr(D2FogHeapBlockHdrStrc * pBlockHdr) {
     if (!pBlockHdr) {
       return nullptr;
     }

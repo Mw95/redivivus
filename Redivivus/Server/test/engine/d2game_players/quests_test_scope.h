@@ -16,6 +16,7 @@
 #include "Source/D2Game/D2QuestDataStrc.h"
 #include "Source/D2Game/Quests/QUESTS.h"
 #include "Source/D2Headers/D2UnitAccess.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Redivivus/Server/test/engine/d2game_players/player_fixture.h"
 #include "Redivivus/Server/test/engine/engine_test.h"
 

@@ -7,6 +7,7 @@
 
 #include "Source/D2Common/QuestRecord/QuestRecord.h"
 #include "Source/D2Game/Player/PlayerPets.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 
 using namespace d2game_items;
 

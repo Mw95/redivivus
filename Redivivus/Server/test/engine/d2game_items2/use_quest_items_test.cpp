@@ -13,6 +13,7 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Game/Quests/QUESTS.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 
 using namespace d2game_items;
 using D2GamePlayersTest::TestPlayer;

@@ -8,6 +8,7 @@
 
 #include "Source/D2Common/QuestRecord/QuestRecord.h"
 #include "Source/D2Game/Quests/QUESTS.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 
 using namespace items4;
 
