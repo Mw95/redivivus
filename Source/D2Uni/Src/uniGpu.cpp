@@ -7,12 +7,12 @@
 //                      starting frame, is read back and compared with it pixel for pixel; the
 //                      differences are logged and counted (UniGpuShadowStats);
 //   on                 only the GPU draws, and its frame is presented.
-// Tiles are not recorded yet (step b2): a frame with tiles is left out of the comparison, and
-// "on" is not for playing until they are.
 //
 // The recorder repeats the software blitters' own clipping (D2CMP CelCmp DrawCelFrame,
-// DrawCelFrameFromGfxData, DrawCelFrameCentered), so a command touches exactly the pixels the
-// blitter would, and composite.comp applies the same tables in the same order.
+// DrawCelFrameFromGfxData, DrawCelFrameCentered; D2gfx's tile blitters in D2GFXTiles.cpp, whose
+// state D2gfx hands over through D2GfxHelperStrc::nfpGetTileState), so a command touches exactly
+// the pixels the blitter would, and composite.comp applies the same tables in the same order.
+// Without that state (another D2gfx), a frame with tiles is left out of the comparison.
 //
 // Win32Posix build only.
 #if !defined(_WIN32) && D2_BACKEND_POSIX
@@ -27,6 +27,8 @@
 
 #include "Source/D2Gpu/Src/gpuComposite.h"
 #include "Source/D2Win/DC6Block.h"
+#include "Source/D2Client/Game/Draw.h"
+#include "Source/D2gfx/D2GfxTileStateStrc.h"
 
 namespace {
 
@@ -54,6 +56,12 @@ struct Recorder {
     std::unordered_map<const void *, uint32_t> tInline;  // this frame's other tables
 
     std::vector<uint16_t> aDecode;
+
+    // D2gfx's tile state (D2GfxHelperStrc::nfpGetTileState), this frame's; and where its light
+    // tables and line buffer are in the tables' block.
+    D2GfxTileStateStrc tTiles = {};
+    bool bTiles = false;
+    uint32_t nLightTables = kGpuNone, nLineBuffer = kGpuNone;
 
     // Shadow mode's counts.
     UniGpuShadowStats tStats;
@@ -91,12 +99,22 @@ int Mode() {
 
 // The tables' block, built again (and uploaded) when a pointer or a byte changed: D2 rewrites
 // them in place when the act changes.
+constexpr uint32_t kLightTablesSize = 49 * 256, kLineBufferSize = 32 * 32 * 32;
+
 void SyncTables() {
+    r.bTiles = gpUniHelpers && gpUniHelpers->nfpGetTileState;
+    if (r.bTiles) {
+        gpUniHelpers->nfpGetTileState(&r.tTiles);
+    }
     uint64_t h = Hash(gapUniPaletteTables, sizeof(gapUniPaletteTables));
     for (int i = 0; i < 72; i++) {
         if (gapUniPaletteTables[i]) {
             h = Hash(gapUniPaletteTables[i], TableSize(i), h);
         }
+    }
+    if (r.bTiles) {
+        h = Hash(r.tTiles.pLightTables, kLightTablesSize, h);
+        h = Hash(r.tTiles.pLineBuffer, kLineBufferSize, h);
     }
     if (h == r.nTablesHash && !r.aTableBlock.empty()) {
         return;
@@ -110,6 +128,13 @@ void SyncTables() {
             r.anTableOffset[i] = (uint32_t)r.aTableBlock.size();
             r.aTableBlock.insert(r.aTableBlock.end(), gapUniPaletteTables[i], gapUniPaletteTables[i] + TableSize(i));
         }
+    }
+    r.nLightTables = r.nLineBuffer = kGpuNone;
+    if (r.bTiles) {
+        r.nLightTables = (uint32_t)r.aTableBlock.size();
+        r.aTableBlock.insert(r.aTableBlock.end(), r.tTiles.pLightTables, r.tTiles.pLightTables + kLightTablesSize);
+        r.nLineBuffer = (uint32_t)r.aTableBlock.size();
+        r.aTableBlock.insert(r.aTableBlock.end(), r.tTiles.pLineBuffer, r.tTiles.pLineBuffer + kLineBufferSize);
     }
     GpuTablesSet(r.aTableBlock.data(), (uint32_t)r.aTableBlock.size());
 }
@@ -486,6 +511,276 @@ void UniGpuRecordShadow(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nClip
     c.nShift = c.nLight = kGpuNone;
     c.nBlend = TableOffset(pBlend, 0x10000);
     Push(c);
+}
+
+
+// ---- tiles (D2gfx/Src/D2GFXTiles.cpp) ----
+
+namespace {
+
+// The column a pixel's run starts at, in the source's bits 9-15: D2gfx's clipped gradient paths
+// read the light from the run's start, not from the first pixel the clip leaves (see PushTile).
+uint16_t RunStart(int nColumn) {
+    return (uint16_t)((nColumn < 0x7F ? nColumn : 0x7F) << 9);
+}
+
+// A block's pixels on the GPU, rows down from its top-left, found again by the hash of its data.
+// Run-length blocks (walls, roofs, and floors with format bit 2) are pairs of a gap and a count,
+// then the count's bytes; a zero pair ends a row. Isometric floor blocks are 15 rows at fixed
+// offsets and widths.
+uint32_t TileSource(const uint8_t * pData, bool bRunLength, int nRows, uint32_t * pnWidth) {
+    const D2GfxTileStateStrc & t = r.tTiles;
+    size_t nLength = 0;
+    int nWidth = 32;
+    if (bRunLength) {
+        const uint8_t * p = pData;
+        int nRow = 0, nX = 0;
+        while (nRow < nRows) {
+            int nGap = p[0], nCount = p[1];
+            p += 2;
+            if (!nGap && !nCount) {
+                nRow++;
+                nX = 0;
+                continue;
+            }
+            nX += nGap + nCount;
+            nWidth = nX > nWidth ? nX : nWidth;
+            p += nCount;
+        }
+        nLength = (size_t)(p - pData);
+    } else {
+        for (int i = 0; i < 15; i++) {
+            size_t nEnd = (size_t)t.pGroundRowSources[i] + (size_t)t.pGroundRowWidths[i];
+            nLength = nEnd > nLength ? nEnd : nLength;
+        }
+    }
+    uint64_t nKey = Hash(pData, nLength, bRunLength ? 0x7469'6c65'726c'6531ull : 0x7469'6c65'6973'6f31ull);
+    nKey = Hash(&nRows, sizeof(nRows), nKey);
+    *pnWidth = (uint32_t)nWidth;
+    uint32_t nSource = GpuSourceFind(nKey);
+    if (nSource != kGpuNone) {
+        return nSource;
+    }
+    r.aDecode.assign((size_t)nWidth * (size_t)nRows, 0);
+    if (bRunLength) {
+        const uint8_t * p = pData;
+        int nRow = 0, nX = 0;
+        while (nRow < nRows) {
+            int nGap = p[0], nCount = p[1];
+            p += 2;
+            if (!nGap && !nCount) {
+                nRow++;
+                nX = 0;
+                continue;
+            }
+            nX += nGap;
+            for (int i = 0; i < nCount; i++) {
+                r.aDecode[(size_t)nRow * nWidth + nX + i] = (uint16_t)(0x100 | p[i] | RunStart(nX));
+            }
+            nX += nCount;
+            p += nCount;
+        }
+    } else {
+        for (int nRow = 0; nRow < 15; nRow++) {
+            const uint8_t * p = pData + t.pGroundRowSources[nRow];
+            for (int i = 0; i < t.pGroundRowWidths[nRow]; i++) {
+                r.aDecode[(size_t)nRow * nWidth + t.pGroundRowOffsets[nRow] + i] =
+                    (uint16_t)(0x100 | p[i] | RunStart(t.pGroundRowOffsets[nRow]));
+            }
+        }
+    }
+    return GpuSourceAdd(nKey, r.aDecode.data(), (uint32_t)r.aDecode.size());
+}
+
+// How the block's pixels are lit: none, one light table, or a gradient through the line buffer
+// (the light at the left and right ends of row 0 as x and y, each with its step a row).
+struct TileLight {
+    int nShift = 0;  // 0: flat (nTable) or none
+    uint32_t nTable = kGpuNone;
+    int nX = 0, nStepX = 0, nY = 0, nStepY = 0;
+};
+
+TileLight FlatLight(uint8_t nLevel) {
+    TileLight l;
+    l.nTable = r.nLightTables + (uint32_t)(nLevel >> 3) * 256u;
+    return l;
+}
+
+TileLight GradientLight(int nX, int nStepX, int nY, int nStepY, int nShift) {
+    TileLight l;
+    l.nShift = nShift;
+    l.nTable = r.nLightTables;
+    l.nX = nX, l.nStepX = nStepX, l.nY = nY, l.nStepY = nStepY;
+    return l;
+}
+
+// A blend table for an alpha, as DrawBlendedVisTile and DrawRoofTile pick it; null below 0x40
+// (nothing is drawn).
+const BYTE * TileBlend(uint8_t nAlpha) {
+    if (!r.tTiles.ppBlendTables) {
+        return nullptr;
+    }
+    return nAlpha >= 0xC0 ? r.tTiles.ppBlendTables[0]
+         : nAlpha >= 0x80 ? r.tTiles.ppBlendTables[1]
+         : nAlpha >= 0x40 ? r.tTiles.ppBlendTables[2]
+                          : nullptr;
+}
+
+void PushTile(const uint8_t * pData, bool bRunLength, int nRows, int nX, int nY, const TileLight & tLight,
+              const BYTE * pBlend, bool bSourceMajor) {
+    const D2GfxTileStateStrc & t = r.tTiles;
+    GpuCommand c;
+    memset(&c, 0, sizeof(c));
+    c.nKind = kGpuTile;
+    c.nOriginX = nX;
+    c.nStartY = nY;
+    c.nRows = nRows;
+    c.nSource = TileSource(pData, bRunLength, nRows, &c.nSourceWidth);
+    // D2gfx's blitters clip to the tile rectangle (their whole-block rejections and unclipped
+    // paths are inside it).
+    c.nX0 = nX > t.nClipLeft ? nX : t.nClipLeft;
+    c.nY0 = nY > t.nClipTop ? nY : t.nClipTop;
+    c.nX1 = nX + (int)c.nSourceWidth < t.nClipRight ? nX + (int)c.nSourceWidth : t.nClipRight;
+    c.nY1 = nY + nRows < t.nClipBottom ? nY + nRows : t.nClipBottom;
+    c.nX0 = c.nX0 > 0 ? c.nX0 : 0;
+    c.nY0 = c.nY0 > 0 ? c.nY0 : 0;
+    c.nX1 = c.nX1 < gnUniBackBufferWidth ? c.nX1 : gnUniBackBufferWidth;
+    c.nY1 = c.nY1 < gnUniBackBufferHeight ? c.nY1 : gnUniBackBufferHeight;
+    if (c.nX0 >= c.nX1 || c.nY0 >= c.nY1) {
+        return;
+    }
+    c.nDirY = tLight.nShift | (bSourceMajor ? kGpuTileBlendSourceMajor : 0) | (t.nClipLeft << 16);
+    c.nLight = tLight.nTable;
+    if (tLight.nShift) {
+        // Two of D2gfx's clipped paths, copied: a run clipped on the left takes its light from the
+        // run's start on (the shader, with the clip's left edge in nDirY's high half); and an
+        // isometric floor block clipped at the top starts its gradient at the first row it draws
+        // (DrawGroundTileWithPerspectiveLight), so the rows' light moves up by the rows cut off.
+        int nSkipped = !bRunLength && nY < t.nClipTop ? t.nClipTop - nY : 0;
+        int nLightX = tLight.nX - nSkipped * tLight.nStepX, nLightY = tLight.nY - nSkipped * tLight.nStepY;
+        c.nColor = (uint32_t)(nLightX & 0xFFFF) | ((uint32_t)tLight.nStepX << 16);
+        c.nShift = (uint32_t)(nLightY & 0xFFFF) | ((uint32_t)tLight.nStepY << 16);
+        c.nFirstRow = (int32_t)r.nLineBuffer;
+    } else {
+        c.nShift = kGpuNone;
+    }
+    c.nBlend = pBlend ? TableOffset(pBlend, 0x10000) : kGpuNone;
+    Push(c);
+}
+
+// The tile state, ready for this frame; false when D2gfx offers none (the frame is then left out).
+bool TilesReady() {
+    UniGpuPrepare();
+    if (!r.bTiles) {
+        UniGpuUnsupported("tiles without D2gfx's tile state");
+        return false;
+    }
+    return true;
+}
+
+}  // namespace
+
+bool UniGpuRecordVisTile(uint8_t * pData, int nX, int nY) {
+    if (!UniGpuRecording()) {
+        return false;
+    }
+    if (TilesReady()) {
+        PushTile(pData, true, 32, nX, nY, TileLight(), nullptr, false);
+    }
+    return UniGpuOnly();
+}
+
+bool UniGpuRecordBlendedVisTile(uint8_t * pData, int nX, int nY, uint8_t nAlpha) {
+    if (!UniGpuRecording()) {
+        return false;
+    }
+    if (TilesReady()) {
+        if (const BYTE * pBlend = TileBlend(nAlpha)) {
+            PushTile(pData, true, 32, nX, nY, TileLight(), pBlend, false);
+        }
+    }
+    return UniGpuOnly();
+}
+
+// D2gfx DrawWallTile: a gradient when the corners differ enough, else one light, or none when
+// it is full.
+bool UniGpuRecordWallTile(uint8_t * pData, int nX, int nY, const int32_t * pCorners) {
+    if (!UniGpuRecording()) {
+        return false;
+    }
+    if (TilesReady()) {
+        TileLight tLight;
+        if (r.tTiles.bPerspective) {
+            uint8_t nLevel = (uint8_t)pCorners[0];
+            if ((nLevel & 0xF8) != 0xF8) {
+                tLight = FlatLight(nLevel);
+            }
+        } else {
+            int nLightX = pCorners[0] << 5, nStepX = pCorners[3] - pCorners[0];
+            int nLightY = pCorners[1] << 5, nStepY = pCorners[2] - pCorners[1];
+            int nDelta = pCorners[1] - pCorners[0];
+            if (!r.tTiles.bLowQuality && abs(nStepY) + abs(nStepX) + abs(nDelta) >= 10) {
+                tLight = GradientLight(nLightX, nStepX, nLightY, nStepY, 8);
+            } else if ((nLightX >> 8) != 0x1F) {
+                tLight = FlatLight((uint8_t)pCorners[0]);
+            }
+        }
+        PushTile(pData, true, 32, nX, nY, tLight, nullptr, false);
+    }
+    return UniGpuOnly();
+}
+
+// D2gfx DrawRoofTile: always the gradient, then blended, the lit pixel first in the table.
+bool UniGpuRecordRoofTile(uint8_t * pData, int nX, int nY, const int * pCorners, uint8_t nAlpha) {
+    if (!UniGpuRecording()) {
+        return false;
+    }
+    if (TilesReady()) {
+        if (const BYTE * pBlend = TileBlend(nAlpha)) {
+            TileLight tLight = GradientLight(pCorners[0] << 5, pCorners[3] - pCorners[0], pCorners[1] << 5,
+                                             pCorners[2] - pCorners[1], 8);
+            PushTile(pData, true, 32, nX, nY, tLight, pBlend, true);
+        }
+    }
+    return UniGpuOnly();
+}
+
+// D2gfx DrawGroundTile: the sub-blocks with format bit 0, lit from the light grid around them.
+bool UniGpuRecordGroundTile(D2TileLibraryEntryStrc * pTile, int nScreenX, int nScreenY, D2GfxLightExStrc * pLight) {
+    if (!UniGpuRecording()) {
+        return false;
+    }
+    if (TilesReady()) {
+        for (int i = 0; i < pTile->nSubTiles; i++) {
+            D2GroundSubTileStrc * pSubTile = &pTile->pSubTiles[i];
+            if (!(pSubTile->wFormat & 1)) {
+                continue;
+            }
+            TileLight tLight;
+            if (r.tTiles.bPerspective) {
+                tLight = FlatLight(pLight[(pSubTile->nSubIdxHi + 1) * 8 + pSubTile->nSubIdxLo + 1].sLight.nIntensity);
+            } else {
+                const D2GfxLightExStrc * pCell = &pLight[pSubTile->nSubIdxHi * 8 + pSubTile->nSubIdxLo];
+                const int n01 = pCell[8].sLight.nIntensity, n12 = pCell[17].sLight.nIntensity;
+                const int n11 = pCell[9].sLight.nIntensity, n21 = pCell[10].sLight.nIntensity;
+                const int n22 = pCell[18].sLight.nIntensity;
+                if (r.tTiles.bLowQuality || abs(n22 - n21) + abs(n12 - n11) + abs(n21 - n11) < 10) {
+                    tLight = FlatLight((uint8_t)n11);
+                } else {
+                    const int n02 = pCell[16].sLight.nIntensity, n31 = pCell[11].sLight.nIntensity;
+                    const int n32 = pCell[19].sLight.nIntensity;
+                    int a0 = (n02 + pCell[17].sLight.nIntensity + n11 + n01) >> 2;
+                    int a1 = (pCell[2].sLight.nIntensity + n21 + n11 + pCell[1].sLight.nIntensity) >> 2;
+                    int a2 = (n32 + n12 + n31 + n21) >> 2;
+                    int a3 = (pCell[26].sLight.nIntensity + n22 + pCell[25].sLight.nIntensity + n12) >> 2;
+                    tLight = GradientLight(a0 << 4, a3 - a0, a1 << 4, a2 - a1, 7);
+                }
+            }
+            PushTile(pSubTile->pPixelData, (pSubTile->wFormat & 4) != 0, 15, nScreenX + pSubTile->nOffsetX,
+                     nScreenY + pSubTile->nOffsetY, tLight, nullptr, false);
+        }
+    }
+    return UniGpuOnly();
 }
 
 #endif  // !defined(_WIN32) && D2_BACKEND_POSIX

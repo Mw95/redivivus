@@ -23,7 +23,19 @@ enum GpuCommandKind : uint32_t {
     kGpuFillBlend = 2,  // the colour over the pixel there through the 256x256 table at nBlend
     kGpuSprite = 3,     // a source through nShift, nLight, then nBlend over the pixel there
     kGpuShadow = 4,     // a source's shadow: every other row, sheared left, the colour (blended)
+    kGpuTile = 5,       // a floor, wall or roof block (D2gfx's tile blitters): see below
 };
+
+// A tile (kGpuTile) uses the fields its own way. The rows go down from (nOriginX, nStartY);
+// nDirY holds flags: the low 4 bits the light gradient's shift (0: no gradient), and
+// kGpuTileBlendSourceMajor when the blend table is read [source][there] rather than [there][source];
+// the high half is the tile clip's left edge. A tile source's pixels carry their run's first
+// column in bits 9-15.
+// With a gradient, nColor and nShift hold the row's light coordinates as two 16-bit halves each:
+// x at row 0 and its step a row (signed, high half), then the same for y; nFirstRow is the line
+// buffer's offset in the tables, and nLight the 49 light tables'. Without one, nLight is one light
+// table (or kGpuNone) and nFirstRow 0.
+constexpr int32_t kGpuTileBlendSourceMajor = 0x100;
 
 struct GpuCommand {
     uint32_t nKind;

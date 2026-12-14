@@ -29,6 +29,10 @@
 #include "Source/D2CMP/Src/SpriteCache.h"
 #include "Source/D2Win/DC6.h"
 #include "Source/D2Win/DC6Block.h"
+#include "Source/D2Client/Game/Draw.h"
+#include "Source/D2Common/D2TileLibraryEntryStrc.h"
+#include "Source/D2gfx/D2GfxHelperStrc.h"
+#include "Source/D2gfx/D2gfx.globals.h"
 #include "Source/Storm/Source/SErr.h"
 #include "Source/Storm/Source/SReg.h"
 #include "Source/Storm/Source/SSTR.h"
@@ -46,11 +50,11 @@ int __stdcall GetOrLoadSprite(D2GfxDataStrc * pGfxData, int32_t bCheckOnly, int3
     pGfxData->pDC6Block = D2CMP::SRC::CelCmp::GetDC6BlockFromGfxData(pGfxData);
     return 1;
 }
+// The test's tiles are already in memory.
 BOOL __stdcall AllocEntry(D2TileLibraryEntryStrc * pTile, uint32_t dwFlags, uint32_t dwReserved) {
-    (void)pTile;
     (void)dwFlags;
     (void)dwReserved;
-    return 0;
+    return pTile->nSubTiles ? 1 : 0;
 }
 } // namespace D2CMP::SRC::SpriteCache
 
@@ -204,10 +208,16 @@ static void * s_pYBufferBits;
 static int s_nYBufferWidth;
 static int s_nYBufferHeight;
 static void __fastcall TestFillYBufferTable(void * ppvBits, int nWidth, int nHeight, int a4) {
-    (void)a4;
     s_pYBufferBits = ppvBits;
     s_nYBufferWidth = nWidth;
     s_nYBufferHeight = nHeight;
+    D2gfx::FillYBufferTable(ppvBits, nWidth, nHeight, a4);  // the real tile blitters' clip state
+}
+
+// D2gfx's settings (D2GFX.cpp defines them in the game), which its tile blitters read.
+D2GfxSettingsStrc D2GFXRenderedData = {};
+namespace D2gfx::D2GFX {
+void __fastcall PaletteInitColorLookupTables(BYTE ** ppPaletteTable);
 }
 
 // ---- the sprite: a DC6 file image, widened as D2CMP's loader widens it ----
@@ -403,8 +413,10 @@ static void BuildGpuTables() {
 // Everything the recorder records, over a background of many colours so the blends see
 // different pixels: rects of each kind, lines, sprites in every draw mode with and without a
 // light and a palette shift, flipped, cropped, clipped, a shadow, and sprites half off each edge.
+static void DrawTiles(D2RendererFunctionsStrc * pTable, struct TestTiles * t, int nFrame);
+
 static void DrawGpuScene(D2RendererFunctionsStrc * pTable, D2GfxDataStrc * pSprite, D2GfxDataStrc * pFlipped,
-                         int nFrame) {
+                         int nFrame, struct TestTiles * pTiles = nullptr) {
     static BYTE s_abShift[256];
     for (int i = 0; i < 256; i++) {
         s_abShift[i] = (BYTE)(i * 3 + 1);
@@ -417,6 +429,9 @@ static void DrawGpuScene(D2RendererFunctionsStrc * pTable, D2GfxDataStrc * pSpri
             RECT tCell = {x, y, x + 16, y + 16};
             pTable->nfpDrawSolidRect(&tCell, (BYTE)((x / 16 * 7 + y / 16 * 13 + nFrame) & 0xFF));
         }
+    }
+    if (pTiles) {
+        DrawTiles(pTable, pTiles, nFrame);
     }
     for (int nMode = 0; nMode <= 7; nMode++) {
         pTable->nfpDrawSolidRectEx(20 + nMode * 30, 20, 45 + nMode * 30, 60, (BYTE)(40 + nMode), (DRAWMODE)nMode);
@@ -451,6 +466,122 @@ static void DrawGpuScene(D2RendererFunctionsStrc * pTable, D2GfxDataStrc * pSpri
     pTable->nfpDrawShadow(pSprite, nW - 3, 20);
     pTable->fpEndScene1();
     pTable->fpEndScene2();
+}
+
+
+// ---- tiles, through D2gfx's blitters (--gpu-draw) ----
+
+static uint32_t s_nTileSeed = 777;
+static BYTE TileRandom() {
+    s_nTileSeed = s_nTileSeed * 1103515245u + 12345u;
+    return (BYTE)(s_nTileSeed >> 16);
+}
+
+// A run-length block of nRows rows (pairs of a gap and a count, then the bytes; 0,0 ends a row),
+// with runs that start and stop anywhere in the 32 columns and rows left empty.
+static BYTE * BuildRunLengthBlock(int nRows) {
+    BYTE * pData = (BYTE *)calloc(1, 4096);
+    BYTE * p = pData;
+    for (int nRow = 0; nRow < nRows; nRow++) {
+        int nX = 0;
+        while (nRow % 7 != 3) {
+            int nGap = TileRandom() % 9, nCount = 1 + TileRandom() % 14;
+            if (nX + nGap + nCount > 32) {
+                break;
+            }
+            *p++ = (BYTE)nGap;
+            *p++ = (BYTE)nCount;
+            for (int i = 0; i < nCount; i++) {
+                *p++ = TileRandom();
+            }
+            nX += nGap + nCount;
+        }
+        *p++ = 0;
+        *p++ = 0;
+    }
+    return pData;
+}
+
+static BYTE * BuildIsometricBlock() {
+    BYTE * pData = (BYTE *)calloc(1, 512);
+    for (int i = 0; i < 512; i++) {
+        pData[i] = TileRandom();
+    }
+    return pData;
+}
+
+struct TestTiles {
+    D2GroundSubTileStrc aFloorBlocks[25];
+    D2TileLibraryEntryStrc tFloor;
+    D2GroundSubTileStrc aWallBlocks[8];
+    D2TileLibraryEntryStrc tWall;
+    D2GfxLightExStrc aLight[12 * 8];  // the floor's light grid, 8 cells a row
+    DWORD aColumnLight[8];            // a wall's light, one a 32-pixel column
+};
+
+static TestTiles * BuildTestTiles() {
+    TestTiles * t = (TestTiles *)calloc(1, sizeof(TestTiles));
+    // A floor tile: 5 x 5 blocks of the three kinds, one of them not drawn (format bit 0 clear).
+    for (int i = 0; i < 25; i++) {
+        D2GroundSubTileStrc & b = t->aFloorBlocks[i];
+        int nRow = i / 5, nColumn = i % 5;
+        b.nOffsetX = (short)((nColumn - nRow) * 16 + 64);
+        b.nOffsetY = (short)((nColumn + nRow) * 8);
+        b.nSubIdxHi = (uint8_t)nRow;
+        b.nSubIdxLo = (uint8_t)nColumn;
+        b.wFormat = i == 12 ? 0 : (i % 3 == 1 ? 5 : 1);
+        b.pPixelData = (b.wFormat & 4) ? BuildRunLengthBlock(15) : BuildIsometricBlock();
+    }
+    t->tFloor.nSubTiles = 25;
+    t->tFloor.pSubTiles = t->aFloorBlocks;
+    // A wall: two columns of four 32 x 32 blocks.
+    for (int i = 0; i < 8; i++) {
+        D2GroundSubTileStrc & b = t->aWallBlocks[i];
+        b.nOffsetX = (short)((i % 2) * 32);
+        b.nOffsetY = (short)((i / 2) * 32 - 96);
+        b.wFormat = 5;
+        b.pPixelData = BuildRunLengthBlock(32);
+    }
+    t->tWall.nSubTiles = 8;
+    t->tWall.pSubTiles = t->aWallBlocks;
+    return t;
+}
+
+// The lights: a smooth grid (one level a block), or a steep one (gradients), and one at full
+// strength (the unlit path).
+static void SetTileLights(TestTiles * t, int nStyle) {
+    for (int i = 0; i < 12 * 8; i++) {
+        int nLevel = nStyle == 0 ? 120 + (i % 3) : nStyle == 1 ? TileRandom() : 255;
+        memset(&t->aLight[i], 0, sizeof(t->aLight[i]));
+        t->aLight[i].sLight.nIntensity = (BYTE)nLevel;
+    }
+    for (int i = 0; i < 8; i++) {
+        t->aColumnLight[i] = nStyle == 0 ? 90u : nStyle == 1 ? (DWORD)TileRandom() | 0xAB00u : 0xFFu;
+    }
+}
+
+static void DrawTiles(D2RendererFunctionsStrc * pTable, TestTiles * t, int nFrame) {
+    const int nW = gnUniBackBufferWidth, nH = gnUniBackBufferHeight;
+    // Across the screen and over each edge (and under the control panel's band at the bottom).
+    const int aX[] = {-40, 60, 200, 330, nW - 70, nW + 10};
+    const int aY[] = {-50, 40, 180, nH - 90, nH - 30};
+    s_nTileSeed = 1000u + (uint32_t)nFrame;  // the same lights when a frame is drawn again
+    int n = 0;
+    for (int y : aY) {
+        for (int x : aX) {
+            SetTileLights(t, (n + nFrame) % 3);
+            int nPanels = (n / 5 + nFrame) % 3;
+            pTable->nfpDrawGroundTile(&t->tFloor, t->aLight, x + 0x50, y, 0, 0, 0xFF, nPanels, nullptr);
+            pTable->nfpDrawWallTile(&t->tWall, x + 20, y + 40, (D2GfxLightStrc *)t->aColumnLight, nPanels);
+            const BYTE anAlpha[] = {0xFF, 0x90, 0x50, 0x20};
+            pTable->nfpDrawTransWallTile(&t->tWall, x + 50, y + 70, (D2GfxLightStrc *)t->aColumnLight, nPanels,
+                                         anAlpha[n % 4]);
+            gpUniSettings->bBlendedShadows = n & 1;
+            pTable->nfpDrawShadowTile(&t->tWall, x + 5, y + 100, 0, nPanels);
+            n++;
+        }
+    }
+    gpUniSettings->bBlendedShadows = 0;
 }
 
 // The pixel the presented frame has at (nX, nY) of the renderer's output, as ARGB8888.
@@ -534,10 +665,18 @@ int main(int argc, char ** argv) {
     CHECK(RegisterClassA(&tClass) != 0, "RegisterClassA");
 
     D2RendererFunctionsStrc * pTable = &UniFunctionTable;
-    static D2GfxSettingsStrc s_tSettings = {};
+    D2GfxSettingsStrc & s_tSettings = D2GFXRenderedData;
     s_tSettings.bVSync = bLive ? 1 : 0;
     static ::D2GfxHelperStrc s_tHelpers = {};
     s_tHelpers.nfpFillYBufferTable = (::fpFillYBufferTable)TestFillYBufferTable;
+    // D2gfx's own tile blitters (D2GFXTiles.cpp), as D2gfx hands them to a renderer.
+    s_tHelpers.nfpDrawVisTile = &D2gfx::DrawVisTile;
+    s_tHelpers.nfpDrawGroundTile = (decltype(s_tHelpers.nfpDrawGroundTile))&D2gfx::DrawGroundTile;
+    s_tHelpers.nfpDrawWallTile = &D2gfx::DrawWallTile;
+    s_tHelpers.nfpDrawBlendedVisTile = &D2gfx::DrawBlendedVisTile;
+    s_tHelpers.nfpDrawRoofTile = &D2gfx::DrawRoofTile;
+    s_tHelpers.nfpGetTileState = &D2gfx::GetTileState;
+    D2gfx::InitRenderFuncs();
 
     CHECK(pTable->nfpSetOption(8, 1), "SetOption 8");
     CHECK(gnUniMode == UNIMODE_SDL, "gnUniMode %d", gnUniMode);
@@ -690,9 +829,18 @@ int main(int argc, char ** argv) {
             }
             D2GfxDataStrc tFlipped = {};
             tFlipped.pDC6 = pFlippedDc6;
+            // D2gfx's tile tables from the same palette tables, as its SetPaletteTable does.
+            D2gfx::D2GFX::PaletteInitColorLookupTables(s_apGpuTables);
+            TestTiles * pTiles = BuildTestTiles();
+            // Frame by frame: no side panel, the left one, the right one; low quality in frame 4.
+            auto TileFrame = [&](int nFrame) {
+                D2gfx::D2GFX::gnGfxOverlayMode = (uint32_t)(nFrame % 3);
+                D2GFXRenderedData.bLowQuality = nFrame == 4;
+            };
             int nBefore = pStats->nDiffering;
-            for (int nFrame = 0; nFrame < 3; nFrame++) {
-                DrawGpuScene(pTable, &tSprite, &tFlipped, nFrame);
+            for (int nFrame = 0; nFrame < 6; nFrame++) {
+                TileFrame(nFrame);
+                DrawGpuScene(pTable, &tSprite, &tFlipped, nFrame, pTiles);
             }
             printf("GPU compositor: %d frames compared, %d commands in the last\n", pStats->nCompared,
                    pStats->nLastCommands);
@@ -705,7 +853,8 @@ int main(int argc, char ** argv) {
             memcpy(s_abSoftware, gpUniBackBuffer, sizeof(s_abSoftware));
             UniGpuSetMode(2);
             memset(gpUniBackBuffer, 0, sizeof(s_abSoftware));
-            DrawGpuScene(pTable, &tSprite, &tFlipped, 2);
+            TileFrame(5);
+            DrawGpuScene(pTable, &tSprite, &tFlipped, 5, pTiles);
             int nUntouched = 0;
             for (size_t i = 0; i < sizeof(s_abSoftware); i++) {
                 nUntouched += gpUniBackBuffer[i] != 0;
@@ -728,6 +877,8 @@ int main(int argc, char ** argv) {
                 SDL_DestroySurface(pShot);
             }
             UniGpuSetMode(1);
+            TileFrame(0);
+            D2GFXRenderedData.bLowQuality = 0;
             pTable->nfpSetPaletteTable(s_apTables);
             free(pFlippedDc6);
         }

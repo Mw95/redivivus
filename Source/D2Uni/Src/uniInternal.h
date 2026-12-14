@@ -220,6 +220,7 @@ BOOL QDClose();
 BOOL QDInit(D2GfxSettingsStrc * pSettings, D2GfxHelperStrc * pHelpers);
 BOOL QDDetect();
 void QDSetGDevice();
+#define UniGpuTileRecorded(bCall) false  // no GPU compositor on the Mac
 #else
 // ---------------------------------------------------------------------------------------------
 // sdlCore.cpp - the SDL3 back end of the Win32Posix build (windowed and full screen): the 8-bit
@@ -279,6 +280,13 @@ void UniGpuRecordCelCrop(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nCli
                          const BYTE * pBlend, int nClipTop, int nClipBottom, const BYTE * pShift);
 void UniGpuRecordShadow(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nClipLeft, int nClipRight, const BYTE * pBlend,
                         BYTE nColor);
+// D2gfx's tile blitters (gpUniHelpers), recorded; true when they are not to draw ("on").
+bool UniGpuRecordVisTile(uint8_t * pData, int nX, int nY);
+bool UniGpuRecordBlendedVisTile(uint8_t * pData, int nX, int nY, uint8_t nAlpha);
+bool UniGpuRecordWallTile(uint8_t * pData, int nX, int nY, const int32_t * pCorners);
+bool UniGpuRecordRoofTile(uint8_t * pData, int nX, int nY, const int * pCorners, uint8_t nAlpha);
+bool UniGpuRecordGroundTile(D2TileLibraryEntryStrc * pTile, int nScreenX, int nScreenY, D2GfxLightExStrc * pLight);
+#define UniGpuTileRecorded(bCall) (bCall)
 #endif
 
 // ---------------------------------------------------------------------------------------------

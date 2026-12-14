@@ -328,8 +328,29 @@ then the GPU path as the default.
   shadows and sprites off each edge, over a background of many colours, with all 72 tables filled
   with distinct values. The GPU's frames match the software renderer's pixel for pixel, in both
   modes; a deliberately wrong table offset is caught.
-- Not yet: the tiles (b2). A frame with tiles is left out of the shadow comparison, and `on` does
-  not draw them, so `on` is not for playing yet. The Metal path still needs a run on a Mac.
+
+Step b2 is done too: the tiles.
+- D2gfx's software tile blitters moved, unchanged, from `D2GFX.cpp` to `D2GFXTiles.cpp`, so that
+  `d2_uni_test` links the real ones as its reference.
+- D2gfx hands a renderer its tile state through a new helper slot,
+  `D2GfxHelperStrc::nfpGetTileState` (`Source/D2gfx/D2GfxTileStateStrc.h`): the tile clip
+  rectangle, the 49 light tables, the line buffer, the blend tables, the isometric block's row
+  layout, and the low-quality and perspective flags.
+- D2Uni records floors (isometric and run-length blocks), walls, roofs and shadow tiles as one
+  command kind. A block is decoded once into the source cache. Its light is none, one table, or
+  a gradient through the line buffer, as D2gfx picks it; roofs and blended shadows go through a
+  blend table (roofs with the lit pixel as the row).
+- Two quirks of D2gfx's clipped paths are copied, since the frame must match: a run clipped on the
+  left reads its light from the run's start, not from the first pixel drawn; and an isometric floor
+  block clipped at the top starts its light gradient at the first row it draws.
+- `d2_uni_test --gpu-draw` now also draws floors, walls, roofs (each alpha band) and shadow tiles
+  (blended and not) under flat, steep and full lights, across every edge and under the control
+  panel's band, with no side panel, the left one and the right one, and in low quality. Every
+  frame matches the software renderer pixel for pixel, in shadow mode and in `on` mode.
+
+Left for b3: the shadow check in a real game run (it needs the game's MPQs), then `on` as the
+default; and the Metal path on a Mac. The source cache hashes each block's and cel's data on every
+draw; a cheaper key can follow once a real run shows what it costs.
 
 **Survey for step 2, widescreen (2026-12-14).** What fixes the size today:
 - **D2gfx:**

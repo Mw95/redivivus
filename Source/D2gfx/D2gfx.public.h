@@ -26,6 +26,7 @@ struct D2RendererCoreStrc;
 struct D2RendererFunctionsStrc;
 struct D2SmackerContextStrc;
 struct D2TileLibraryEntryStrc;
+struct D2GfxTileStateStrc;
 
 #ifndef RECON_FPTD_fnBinkFrameCallback
 #define RECON_FPTD_fnBinkFrameCallback
@@ -142,6 +143,8 @@ void __fastcall DrawRoofTile(uint8_t * pTileData, int32_t nScreenX, int32_t nScr
 // Renders a single ground tile at isometric coordinates with perspective lighting. Checks collision bounds and dispatches to perspective or flat-shaded path based on RenderMode and quality settings.
 void __fastcall DrawGroundTile(struct D2TileLibraryEntryStrc * nTileBlockPtr, int32_t nScreenX, int32_t nScreenY, struct D2GfxLightExStrc * nLightTablePtr);
 void __fastcall FillYBufferTable(void * ppvBits, int32_t nWidth, int32_t nHeight, int32_t a4);
+// Redivivus: the state the tile blitters draw with (D2GfxTileStateStrc.h).
+void __fastcall GetTileState(struct D2GfxTileStateStrc * pState);
 } // namespace D2gfx
 namespace D2gfx::D2GFX {
 BOOL __stdcall GetPerspectiveCapableForPerspectiveItem();

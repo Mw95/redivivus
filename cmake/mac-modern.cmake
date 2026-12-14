@@ -386,6 +386,8 @@ if(SDL3_FOUND)
     #              headless on SDL's dummy driver. The test supplies the game calls those reach.
     add_executable(d2_uni_test EXCLUDE_FROM_ALL
         "${CMAKE_SOURCE_DIR}/Source/D2Uni/Tests/UniSdlTest.cpp"
+        "${CMAKE_SOURCE_DIR}/Source/D2gfx/Src/D2GFXTiles.cpp"
+        "${CMAKE_SOURCE_DIR}/Source/globals/D2gfx.cpp"
         "${CMAKE_SOURCE_DIR}/Source/D2CMP/Src/CelCmp.cpp"
         "${CMAKE_SOURCE_DIR}/Source/D2CMP/Src/FastCmp.cpp"
         "${CMAKE_SOURCE_DIR}/Source/D2CMP/Src/stpl_CELLIST.cpp"

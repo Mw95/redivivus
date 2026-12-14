@@ -14,7 +14,9 @@
 //   12 nColor     13 nShift   14 nLight   15 nBlend (byte offsets in uTables, or kNone)
 // Kinds: 0 fill with the colour; 1 remap the pixel there through nBlend; 2 blend the colour over
 // the pixel there through nBlend; 3 a sprite; 4 a sprite's shadow (every other source row, each
-// row one pixel further left, the colour blended or set where the sprite has a pixel).
+// row one pixel further left, the colour blended or set where the sprite has a pixel); 5 a tile
+// (D2gfx's floor, wall and roof blitters: a flat light or a gradient through the line buffer,
+// then a blend; the fields as gpuComposite.h describes them for kGpuTile).
 //
 // SDL's binding sets for compute (SDL_CreateGPUComputePipeline): 0 the read-only storage buffers,
 // 1 the read-write ones, 2 the uniform buffers. They are declared in Metal's buffer order (uniform,
@@ -70,6 +72,45 @@ void main() {
         }
         if (nKind == 2u) {
             nDst = TableByte(nBlend + nDst * 256u + nColor);
+            continue;
+        }
+        if (nKind == 5u) {
+            int nTileRow = y - int(uCommands[c + 6u]);
+            int nTileColumn = x - int(uCommands[c + 5u]);
+            int nTileWidth = int(uCommands[c + 9u]);
+            if (nTileRow < 0 || nTileRow >= int(uCommands[c + 11u]) || nTileColumn < 0 || nTileColumn >= nTileWidth) {
+                continue;
+            }
+            uint nTilePixel = SourcePixel(uCommands[c + 8u] + uint(nTileRow * nTileWidth + nTileColumn));
+            if ((nTilePixel & 0x100u) == 0u) {
+                continue;
+            }
+            uint s = nTilePixel & 0xFFu;
+            uint nFlags = uCommands[c + 7u];
+            uint nTileLight = uCommands[c + 14u];
+            if (nTileLight != kNone) {
+                uint nGradientShift = nFlags & 15u;  // the clip's left edge is in the high half
+                if (nGradientShift != 0u) {
+                    // D2gfx's line buffer: the level from row x's light to row y's across the row.
+                    // Both halves signed (the row-0 values can be below 0 for a block cut at the top).
+                    int a = int(uCommands[c + 12u]), b = int(uCommands[c + 13u]);
+                    int lx = clamp((((a << 16) >> 16) + nTileRow * (a >> 16)) >> nGradientShift, 0, 31);
+                    int ly = clamp((((b << 16) >> 16) + nTileRow * (b >> 16)) >> nGradientShift, 0, 31);
+                    // A run clipped on the left reads its light from the run's start on.
+                    int nRunStart = int((nTilePixel >> 9) & 0x7Fu);
+                    int nCut = max(int(nFlags >> 16) - (int(uCommands[c + 5u]) + nRunStart), 0);
+                    int nLightColumn = clamp(nTileColumn - nCut, 0, 31);
+                    uint nLevel = TableByte(uCommands[c + 10u] + uint(lx * 1024 + ly * 32 + nLightColumn));
+                    s = TableByte(nTileLight + nLevel * 256u + s);
+                } else {
+                    s = TableByte(nTileLight + s);
+                }
+            }
+            if (nBlend != kNone) {
+                nDst = (nFlags & 0x100u) != 0u ? TableByte(nBlend + s * 256u + nDst) : TableByte(nBlend + nDst * 256u + s);
+            } else {
+                nDst = s;
+            }
             continue;
         }
         // A sprite or its shadow: which source row and column land here.

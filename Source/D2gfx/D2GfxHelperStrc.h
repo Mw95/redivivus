@@ -18,6 +18,7 @@
 struct D2GfxLightExStrc;
 struct D2GroundSubTileStrc;
 struct D2TileLibraryEntryStrc;
+struct D2GfxTileStateStrc;
 
 namespace D2gfx {
 
@@ -30,6 +31,8 @@ void __fastcall DrawRoofTile(uint8_t * pTileData, int32_t nScreenX, int32_t nScr
 // Renders a single ground tile at isometric coordinates with perspective lighting. Checks collision bounds and dispatches to perspective or flat-shaded path based on RenderMode and quality settings.
 void __fastcall DrawGroundTile(struct D2TileLibraryEntryStrc * nTileBlockPtr, int32_t nScreenX, int32_t nScreenY, struct D2GfxLightExStrc * nLightTablePtr);
 void __fastcall FillYBufferTable(void * ppvBits, int32_t nWidth, int32_t nHeight, int32_t a4);
+// Redivivus: the state the tile blitters draw with (D2GfxTileStateStrc.h).
+void __fastcall GetTileState(struct D2GfxTileStateStrc * pState);
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2gfx)
 void __stdcall ClearYBuffer();

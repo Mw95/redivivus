@@ -25,9 +25,6 @@ static HBINK ghUniBink;             // 10434490
 // the panel, hand it to D2gfx's software floor renderer.
 void __fastcall UniDrawGroundTile(D2TileLibraryEntryStrc * pTile, D2GfxLightExStrc * pLight, int nPosX, int nPosY,
                                   int nWorldX, int nWorldY, BYTE nAlpha, int nScreenPanels, void * pTileData) {
-#if D2_BACKEND_POSIX
-    UniGpuUnsupported("tiles");
-#endif
     if (!D2CMP::SRC::SpriteCache::AllocEntry(pTile, 1, 0)) {
         return;
     }
@@ -42,7 +39,9 @@ void __fastcall UniDrawGroundTile(D2TileLibraryEntryStrc * pTile, D2GfxLightExSt
             break;
     }
 
-    gpUniHelpers->nfpDrawGroundTile(pTile, nPosX, nPosY, pLight);
+    if (!UniGpuTileRecorded(UniGpuRecordGroundTile(pTile, nPosX, nPosY, pLight))) {
+        gpUniHelpers->nfpDrawGroundTile(pTile, nPosX, nPosY, pLight);
+    }
 }
 
 // ppc 1.10b: 10054a60 (1.00 10083e8c, 1.13d 1005aa80, carbon 1.10b 103a3a10, carbon 1.13d 103d3160)

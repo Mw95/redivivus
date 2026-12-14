@@ -57,9 +57,6 @@ static inline BYTE * UniPaletteTableForMode(int nDrawMode) {
 // ppc 1.10b: 100560c0 (1.00 10084ff8, 1.13d 1005c200, carbon 1.10b 103a5070, carbon 1.13d 103d48e0)
 // Classic 1.10b clips the panels at a fixed 320 pixels, not at half the buffer as DrawWallTile does.
 BOOL __fastcall UniDrawShadowTile(D2TileLibraryEntryStrc * pTile, int nPosX, int nPosY, int nUnused, int nScreenPanels) {
-#if D2_BACKEND_POSIX
-    UniGpuUnsupported("tiles");
-#endif
     BOOL bDrawn = 0;
     if (!SpriteCache::AllocEntry(pTile, 1, 0)) {
         return 0;
@@ -89,9 +86,13 @@ BOOL __fastcall UniDrawShadowTile(D2TileLibraryEntryStrc * pTile, int nPosX, int
         if (nX >= nClipLeft && nX < nClipRight && nY > -0x21 && nY < nClipBottom + 0x20) {
             bDrawn = 1;
             if (!UniAreBlendedShadowsEnabled()) {
-                gpUniHelpers->nfpDrawVisTile(pSubTile->pPixelData, nX, nY);
+                if (!UniGpuTileRecorded(UniGpuRecordVisTile(pSubTile->pPixelData, nX, nY))) {
+                    gpUniHelpers->nfpDrawVisTile(pSubTile->pPixelData, nX, nY);
+                }
             } else {
-                gpUniHelpers->nfpDrawBlendedVisTile(pSubTile->pPixelData, nX, nY, 0xC0);
+                if (!UniGpuTileRecorded(UniGpuRecordBlendedVisTile(pSubTile->pPixelData, nX, nY, 0xC0))) {
+                    gpUniHelpers->nfpDrawBlendedVisTile(pSubTile->pPixelData, nX, nY, 0xC0);
+                }
             }
         }
     }
@@ -102,9 +103,6 @@ BOOL __fastcall UniDrawShadowTile(D2TileLibraryEntryStrc * pTile, int nPosX, int
 // The light is one DWORD per 32-pixel column; its low byte is the intensity.
 BOOL __fastcall UniDrawTransWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, int nPosY, D2GfxLightStrc * pLight,
                                      int nScreenPanels, BYTE nAlpha) {
-#if D2_BACKEND_POSIX
-    UniGpuUnsupported("tiles");
-#endif
     BOOL bDrawn = 0;
     int32_t aCornerLight[4];
     if (!SpriteCache::AllocEntry(pTile, 1, 0)) {
@@ -140,7 +138,9 @@ BOOL __fastcall UniDrawTransWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, 
             aCornerLight[1] = pEntry[1] & 0xFF;
             aCornerLight[2] = aCornerLight[1];
             aCornerLight[3] = aCornerLight[0];
-            gpUniHelpers->nfpDrawRoofTile(pSubTile->pPixelData, nX, nY, aCornerLight, nAlpha);
+            if (!UniGpuTileRecorded(UniGpuRecordRoofTile(pSubTile->pPixelData, nX, nY, aCornerLight, nAlpha))) {
+                gpUniHelpers->nfpDrawRoofTile(pSubTile->pPixelData, nX, nY, aCornerLight, nAlpha);
+            }
         }
     }
     return bDrawn;
@@ -149,9 +149,6 @@ BOOL __fastcall UniDrawTransWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, 
 // ppc 1.10b: 10055e20 (1.00 10084d80, 1.13d 1005bf60, carbon 1.10b 103a4dd0, carbon 1.13d 103d4640)
 BOOL __fastcall UniDrawWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, int nPosY, D2GfxLightStrc * pLight,
                                 int nScreenPanels) {
-#if D2_BACKEND_POSIX
-    UniGpuUnsupported("tiles");
-#endif
     BOOL bDrawn = 0;
     int32_t aCornerLight[4];
     if (!SpriteCache::AllocEntry(pTile, 1, 0)) {
@@ -179,7 +176,9 @@ BOOL __fastcall UniDrawWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, int n
             aCornerLight[1] = pEntry[1] & 0xFF;
             aCornerLight[2] = aCornerLight[1];
             aCornerLight[3] = aCornerLight[0];
-            gpUniHelpers->nfpDrawWallTile(pSubTile->pPixelData, nX, nY, aCornerLight);
+            if (!UniGpuTileRecorded(UniGpuRecordWallTile(pSubTile->pPixelData, nX, nY, aCornerLight))) {
+                gpUniHelpers->nfpDrawWallTile(pSubTile->pPixelData, nX, nY, aCornerLight);
+            }
         }
     }
     return bDrawn;
