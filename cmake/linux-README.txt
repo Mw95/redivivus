@@ -28,6 +28,12 @@ Saves, Registry.ini and Win32Posix.ini are kept in $XDG_DATA_HOME/Diablo II
 
 The game needs glibc 2.39 or later (Ubuntu 24.04, Debian 13, Fedora 40), libGL and libGLU.
 
+The Bink and Smacker videos play through FFmpeg's shared libraries, loaded when the game starts:
+the major versions the build was made with (FFmpeg 6.1: libavformat.so.60, libavcodec.so.60,
+libavutil.so.58, libswscale.so.7, libswresample.so.4; Ubuntu 24.04's libavformat60 and the rest).
+They are looked for in $D2_FFMPEG_DIR alone when it is set, else beside diablo2, else where the
+system keeps its libraries. Without them the videos are skipped and the game runs on.
+
 The server (d2host, lib/) needs no SDL, no X11 or Wayland, no GL and no audio library: only
 libc, libm, libstdc++ and libgcc_s, as Ubuntu 24.04 or Debian 13 has them, so it runs in a slim
 container such as debian:trixie-slim or gcr.io/distroless/cc-debian13. Mount the MPQs and

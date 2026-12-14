@@ -195,7 +195,7 @@ if(ANDROID)
     endif()
 else()
     find_path(REDIVIVUS_FFMPEG_INCLUDE libavformat/avformat.h
-        PATHS ENV REDIVIVUS_FFMPEG_INCLUDE /usr/include /usr/local/include
+        PATHS ENV REDIVIVUS_FFMPEG_INCLUDE /usr/include/${CMAKE_LIBRARY_ARCHITECTURE} /usr/include /usr/local/include
         PATH_SUFFIXES ffmpeg NO_DEFAULT_PATH
         DOC "include/ of FFmpeg (libavformat/avformat.h ...): the Bink and Smacker videos")
 endif()
@@ -317,6 +317,20 @@ if(SDL3_FOUND AND _d2_gl_ok)
         $<TARGET_OBJECTS:d2_uni_objs> $<TARGET_OBJECTS:d2_win32posix_kernel> ${_posix_rest_objs})
     d2_modern_game_setup(d2_uni_test)
     target_link_libraries(d2_uni_test PRIVATE SDL3::SDL3 Threads::Threads ${CMAKE_DL_LIBS})
+
+    # d2_bink_test  the Bink shim (Redivivus/x64/test/bink_reopen_test.cpp), as on the Mac; with
+    #               --expect-ffmpeg it checks the run-time loader finds FFmpeg's shared libraries.
+    if(_d2_ffmpeg AND NOT _d2_ffmpeg_static)
+        add_executable(d2_bink_test EXCLUDE_FROM_ALL
+            "${CMAKE_SOURCE_DIR}/Redivivus/x64/test/bink_reopen_test.cpp"
+            "${CMAKE_SOURCE_DIR}/Source/StormMac/Win32Posix/DirectSound.cpp"
+            $<TARGET_OBJECTS:d2_modern_media> $<TARGET_OBJECTS:d2_win32posix_kernel>)
+        d2_win32posix_setup(d2_bink_test)
+        target_include_directories(d2_bink_test SYSTEM PRIVATE "${REDIVIVUS_FFMPEG_INCLUDE}")
+        target_link_libraries(d2_bink_test PRIVATE SDL3::SDL3 Threads::Threads ${CMAKE_DL_LIBS})
+        set_source_files_properties("${CMAKE_SOURCE_DIR}/Redivivus/x64/test/bink_reopen_test.cpp" PROPERTIES
+            COMPILE_OPTIONS "-include;${CMAKE_SOURCE_DIR}/Source/D2Headers/d2_platform.h")
+    endif()
 
     # d2_smooth_test  the high frame rate interpolation (Source/D2Client/Game/Smooth.cpp) on fake
     #                 units; the user layer supplies the setting.

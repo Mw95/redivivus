@@ -8,7 +8,10 @@
 // The d2_bink_test target (cmake/mac-modern.cmake), only where the FFmpeg headers were found.
 // Run under AddressSanitizer for the heap checks:
 //
-//   d2_bink_test [--bik first.bik] [--bik2 second.bik] [--skip-at n] [--rounds n]
+//   d2_bink_test [--bik first.bik] [--bik2 second.bik] [--skip-at n] [--rounds n] [--expect-ffmpeg]
+//
+// --expect-ffmpeg: FFmpeg's libraries must load and have the Bink and Smacker decoders and
+// demuxers, movies or not (ctest's d2_bink_loader_test, where the build found FFmpeg's headers).
 //
 // Without --bik the files are looked for in $REDIVIVUS_TEST_BIK_DIR under the names above.
 // The movies are the player's (d2video.mpq), never in the tree: with none, or without FFmpeg's
@@ -101,8 +104,10 @@ int main(int argc, char** argv) {
     const char* pszSecond = nullptr;
     uint32_t nSkipAt = 78;
     int nRounds = 3;
+    bool bExpectFfmpeg = false;
     for (int i = 1; i < argc; ++i) {
-        if (!strcmp(argv[i], "--bik") && i + 1 < argc) pszFirst = argv[++i];
+        if (!strcmp(argv[i], "--expect-ffmpeg")) bExpectFfmpeg = true;
+        else if (!strcmp(argv[i], "--bik") && i + 1 < argc) pszFirst = argv[++i];
         else if (!strcmp(argv[i], "--bik2") && i + 1 < argc) pszSecond = argv[++i];
         else if (!strcmp(argv[i], "--skip-at") && i + 1 < argc) nSkipAt = (uint32_t)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--rounds") && i + 1 < argc) nRounds = atoi(argv[++i]);
@@ -116,7 +121,31 @@ int main(int argc, char** argv) {
         if (!pszSecond) pszSecond = szSecond;
     }
     if (!pszSecond) pszSecond = pszFirst;
+    if (bExpectFfmpeg) {
+        const D2FFmpeg* pFf = D2FFmpeg_Get();
+        if (!pFf) {
+            Fail("FFmpeg's libraries did not load");
+        } else {
+            static const struct {
+                AVCodecID eId;
+                const char* szName;
+            } kDecoders[] = {{AV_CODEC_ID_BINKVIDEO, "bink"},
+                             {AV_CODEC_ID_BINKAUDIO_RDFT, "binkaudio_rdft"},
+                             {AV_CODEC_ID_BINKAUDIO_DCT, "binkaudio_dct"},
+                             {AV_CODEC_ID_SMACKVIDEO, "smacker"},
+                             {AV_CODEC_ID_SMACKAUDIO, "smackaud"}};
+            for (const auto& d : kDecoders) {
+                if (!pFf->avcodec_find_decoder(d.eId)) Fail("no decoder ", d.szName);
+            }
+            printf("FFmpeg loaded, the Bink and Smacker decoders present\n");
+        }
+        if (g_nFailures) return 1;
+    }
     if (!pszFirst || !Exists(pszFirst) || !Exists(pszSecond)) {
+        if (bExpectFfmpeg) {
+            printf("no .bik movies: only the loader was checked\n");
+            return 0;
+        }
         printf("SKIP: no .bik movies (--bik/--bik2 or REDIVIVUS_TEST_BIK_DIR)\n");
         return 0;
     }

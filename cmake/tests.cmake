@@ -95,5 +95,8 @@ function(d2_add_layer_tests)
     if(TARGET d2_bink_test)
         d2_add_test(d2_bink_test d2_bink_test SKIP_REGULAR_EXPRESSION "SKIP: no \\.bik movies"
             ENV "REDIVIVUS_TEST_BIK_DIR=$ENV{REDIVIVUS_TEST_BIK_DIR}")
+        # The run-time loader alone (d2_ffmpeg.cpp): where the build found FFmpeg's headers, its
+        # libraries of the same major versions must load and have every decoder the shims use.
+        d2_add_test(d2_bink_loader_test d2_bink_test ARGS --expect-ffmpeg ENV "REDIVIVUS_TEST_BIK_DIR=")
     endif()
 endfunction()
