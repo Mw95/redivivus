@@ -83,19 +83,47 @@ struct Recorder {
 
 Recorder r;
 
+// Sources are found again by their contents, hashed on every draw, so the hash is the cost of a
+// cache hit: four independent lanes of 8 bytes (xxHash64's round), about three times the speed of
+// one multiply chain, then the tail and a final mix.
+inline uint64_t Rotl(uint64_t x, int r) {
+    return (x << r) | (x >> (64 - r));
+}
+
+inline uint64_t HashRound(uint64_t a, uint64_t w) {
+    return Rotl(a + w * 0xC2B2AE3D27D4EB4Full, 31) * 0x9E3779B185EBCA87ull;
+}
+
 uint64_t Hash(const void * p, size_t n, uint64_t h = 1469598103934665603ull) {
     const uint8_t * b = (const uint8_t *)p;
     size_t i = 0;
+    if (n >= 32) {
+        uint64_t a0 = h + 0x9E3779B185EBCA87ull + 0xC2B2AE3D27D4EB4Full, a1 = h + 0xC2B2AE3D27D4EB4Full, a2 = h,
+                 a3 = h - 0x9E3779B185EBCA87ull;
+        for (; i + 32 <= n; i += 32) {
+            uint64_t w[4];
+            memcpy(w, b + i, 32);
+            a0 = HashRound(a0, w[0]);
+            a1 = HashRound(a1, w[1]);
+            a2 = HashRound(a2, w[2]);
+            a3 = HashRound(a3, w[3]);
+        }
+        h = Rotl(a0, 1) + Rotl(a1, 7) + Rotl(a2, 12) + Rotl(a3, 18);
+    }
+    h += n;
     for (; i + 8 <= n; i += 8) {
         uint64_t w;
         memcpy(&w, b + i, 8);
-        h = (h ^ w) * 1099511628211ull;
-        h ^= h >> 29;
+        h = Rotl(h ^ HashRound(0, w), 27) * 0x9E3779B185EBCA87ull + 0x85EBCA77C2B2AE63ull;
     }
     for (; i < n; i++) {
-        h = (h ^ b[i]) * 1099511628211ull;
+        h = Rotl(h ^ (b[i] * 0x27D4EB2F165667C5ull), 11) * 0x9E3779B185EBCA87ull;
     }
-    return h;
+    h ^= h >> 33;
+    h *= 0xC2B2AE3D27D4EB4Full;
+    h ^= h >> 29;
+    h *= 0x165667B19E3779F9ull;
+    return h ^ (h >> 32);
 }
 
 int Mode() {

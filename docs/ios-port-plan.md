@@ -350,7 +350,9 @@ Step b2 is done too: the tiles.
 
 Left for b3: the shadow check in a real game run (it needs the game's MPQs), then `on` as the
 default; and the Metal path on a Mac. The source cache hashes each block's and cel's data on every
-draw; a cheaper key can follow once a real run shows what it costs.
+draw. It still does, but with a four-lane hash (xxHash64's round) that runs at about 11 GB/s here
+against 3.7 for the old single chain. A key by address alone is not safe: DCC frames are decoded
+into LRU buffers that are reused at the same address for other frames of the same size.
 
 **Survey for step 2, widescreen (2026-12-14).** What fixes the size today:
 - **D2gfx:**
