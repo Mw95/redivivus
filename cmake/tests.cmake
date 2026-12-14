@@ -79,6 +79,10 @@ function(d2_add_layer_tests)
         d2_add_test(d2_uni_test_gpu d2_uni_test ARGS --gpu
             ENV "SDL_VIDEO_DRIVER=offscreen" "SDL_VIDEODRIVER=offscreen"
             SKIP_REGULAR_EXPRESSION "SKIP: no GPU device")
+        # The same, with the draws also run by D2Gpu's compositor and compared pixel for pixel.
+        d2_add_test(d2_uni_test_gpu_draw d2_uni_test ARGS --gpu-draw
+            ENV "SDL_VIDEO_DRIVER=offscreen" "SDL_VIDEODRIVER=offscreen"
+            SKIP_REGULAR_EXPRESSION "SKIP: no GPU")
     endif()
     if(TARGET d2_user_test)
         d2_add_test(d2_user_test_text_on_demand d2_user_test ARGS --text-on-demand)

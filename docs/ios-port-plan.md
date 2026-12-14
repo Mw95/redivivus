@@ -281,6 +281,56 @@ Mesa's lavapipe.
 - To check on a Mac: the Metal path (MSL entry point `main0`, resource indices in declaration
   order) and an iOS window.
 
+**Design for stage 4.1b, GPU sprites and tiles (2026-12-14).** Survey of what the software
+renderer does per pixel (`D2CMP/Src/FastCmp.cpp` `DecompressRLEDispatcher`, `D2Uni/Src`):
+- A sprite pixel `s` goes through up to two 256-entry remaps (a palette shift, then a light level)
+  and then, for the transparent modes, a 256x256 table indexed by the pixel already on screen:
+  `out = blend[dst * 256 + remap(s)]`. Modes 0-2 and 3, 4, 6 all work that way, with the tables
+  from the act's `.pl2` (alpha 25/50/75, additive, multiply, and so on).
+- Solid rectangles in those modes remap or blend the screen's pixel; lines and outlines plot
+  indices.
+- Tiles go through D2gfx's own software blitters (`gpUniHelpers`), with light per corner or per
+  32-pixel column, also through the light tables.
+
+So the result depends on the destination pixel, which fixed-function GPU blending can't read,
+and fixed blend states would only approximate D2's look (as its Direct3D and Glide modes did).
+The design that keeps the software output exactly:
+- **Record, then composite.** D2Uni's draw slots record commands (rectangle, source, tables) in
+  place of drawing. A compute shader composites them per 8x8 tile of the screen: each thread is a
+  pixel, walks its tile's commands in order and applies the same tables, in palette indices. The
+  CPU sorts commands into tiles; the GPU does the pixels.
+- **Sources** are decoded once into a GPU buffer, index plus coverage, keyed by the cel. Tables are
+  uploaded when they change (they are rewritten in place on an act change, so their contents are
+  hashed); a unit's own palette shift goes into a per-frame table area.
+- **The frame stays on the GPU**, as an index texture that `index.frag` presents as today. It is
+  read back only for screenshots and tests.
+- **Checking:** a shadow mode draws both ways and counts the pixels that differ, in
+  `d2_uni_test` and, with game data, in a real run. The software path stays as the fallback.
+- This is the palette mode the "done when" line asks for. An RGB mode, for HD art and shaders,
+  later uses the same command list and compositor, with arithmetic blends where the tables are.
+
+Steps: (b1) the recorder, the source cache and the compositor for sprites, rectangles and lines,
+checked in `d2_uni_test`; (b2) the tiles and their lights; (b3) the shadow check in a real run,
+then the GPU path as the default.
+
+**Status of 4.1b (2026-12-14).** Step b1 is done:
+- `Source/D2Uni/Src/uniGpu.cpp` records D2Uni's sprite draws (DrawImage, Perspective, Shifted,
+  VerticalCrop, Clipped, Shadow), solid rectangles in every table kind, lines and outlines. The
+  recorder repeats CelCmp's clipping, and a cel's RLE is decoded once into the source cache.
+- `Source/D2Gpu/Src/gpuComposite.cpp` bins the commands into 8x8 tiles; `composite.comp` runs them
+  in order, one thread per pixel, into a frame buffer that stays on the GPU; `index_frame.frag`
+  presents it.
+- `D2_GPU_DRAW=off` (the default), `shadow` (both draw, the GPU's frame is read back and compared;
+  the first 20 differing frames are logged) or `on` (the GPU alone; the back buffer is read back
+  only for `GetBackBuffer` and screenshots).
+- `d2_uni_test --gpu-draw` (ctest `d2_uni_test_gpu_draw`, on lavapipe) draws every draw mode with
+  and without a light, a palette shift and a unit palette, flipped, cropped and clipped sprites,
+  shadows and sprites off each edge, over a background of many colours, with all 72 tables filled
+  with distinct values. The GPU's frames match the software renderer's pixel for pixel, in both
+  modes; a deliberately wrong table offset is caught.
+- Not yet: the tiles (b2). A frame with tiles is left out of the shadow comparison, and `on` does
+  not draw them, so `on` is not for playing yet. The Metal path still needs a run on a Mac.
+
 **Survey for step 2, widescreen (2026-12-14).** What fixes the size today:
 - **D2gfx:**
   - `gnD2GFXResolutionMode` holds the mode: 0 is 640x480; 1 is 800x600 in the menus; 2 is 800x600

@@ -1,0 +1,115 @@
+#version 450
+// D2's drawing, done on the GPU in palette indices with D2's own tables, so the frame matches the
+// software renderer's pixel for pixel (docs/ios-port-plan.md, stage 4.1b).
+//
+// The screen is cut into 8x8 tiles. The CPU sorts the frame's commands into the tiles they touch
+// (in drawing order); here each thread is one pixel and applies its tile's commands in turn to the
+// pixel's index, which it keeps in a register, then stores. The frame persists between frames, as
+// D2Uni's back buffer does.
+//
+// A command is 16 words (gpuComposite.h, GpuCommand):
+//   0 kind        1-4 x0, y0, x1, y1 (the pixels it may touch, end exclusive)
+//   5 nOriginX    6 nStartY    7 nDirY (+1 or -1, as an int)
+//   8 nSource (first pixel in uPixels)   9 nSourceWidth   10 nFirstRow   11 nRows
+//   12 nColor     13 nShift   14 nLight   15 nBlend (byte offsets in uTables, or kNone)
+// Kinds: 0 fill with the colour; 1 remap the pixel there through nBlend; 2 blend the colour over
+// the pixel there through nBlend; 3 a sprite; 4 a sprite's shadow (every other source row, each
+// row one pixel further left, the colour blended or set where the sprite has a pixel).
+//
+// SDL's binding sets for compute (SDL_CreateGPUComputePipeline): 0 the read-only storage buffers,
+// 1 the read-write ones, 2 the uniform buffers. They are declared in Metal's buffer order (uniform,
+// read-only, read-write) so spirv-cross numbers them as SDL expects.
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 2, binding = 0) uniform Params {
+    uvec4 uSize;  // width, height, tiles across, 0
+};
+layout(std430, set = 0, binding = 0) readonly buffer Commands { uint uCommands[]; };
+layout(std430, set = 0, binding = 1) readonly buffer Bins { uint uBins[]; };       // per tile: first, count; then the lists
+layout(std430, set = 0, binding = 2) readonly buffer Pixels { uint uPixels[]; };   // 16 bits a pixel: index, 0x100 = covered
+layout(std430, set = 0, binding = 3) readonly buffer Tables { uint uTables[]; };   // bytes
+layout(std430, set = 1, binding = 0) buffer Frame { uint uFrame[]; };              // one index a word
+
+const uint kNone = 0xFFFFFFFFu;
+
+uint TableByte(uint nOffset) {
+    return (uTables[nOffset >> 2] >> ((nOffset & 3u) * 8u)) & 0xFFu;
+}
+
+uint SourcePixel(uint nIndex) {
+    return (uPixels[nIndex >> 1] >> ((nIndex & 1u) * 16u)) & 0xFFFFu;
+}
+
+void main() {
+    uvec2 tPixel = gl_GlobalInvocationID.xy;
+    if (tPixel.x >= uSize.x || tPixel.y >= uSize.y) {
+        return;
+    }
+    int x = int(tPixel.x), y = int(tPixel.y);
+    uint nTile = (tPixel.y >> 3) * uSize.z + (tPixel.x >> 3);
+    uint nFirst = uBins[nTile * 2u], nCount = uBins[nTile * 2u + 1u];
+    uint nFrameIndex = tPixel.y * uSize.x + tPixel.x;
+    uint nDst = uFrame[nFrameIndex];
+
+    for (uint i = 0u; i < nCount; i++) {
+        uint c = uBins[nFirst + i] * 16u;
+        if (x < int(uCommands[c + 1u]) || y < int(uCommands[c + 2u]) || x >= int(uCommands[c + 3u]) ||
+            y >= int(uCommands[c + 4u])) {
+            continue;
+        }
+        uint nKind = uCommands[c];
+        uint nColor = uCommands[c + 12u];
+        uint nBlend = uCommands[c + 15u];
+        if (nKind == 0u) {
+            nDst = nColor;
+            continue;
+        }
+        if (nKind == 1u) {
+            nDst = TableByte(nBlend + nDst);
+            continue;
+        }
+        if (nKind == 2u) {
+            nDst = TableByte(nBlend + nDst * 256u + nColor);
+            continue;
+        }
+        // A sprite or its shadow: which source row and column land here.
+        int nRow = (y - int(uCommands[c + 6u])) * int(uCommands[c + 7u]);
+        if (nRow < 0 || nRow >= int(uCommands[c + 11u])) {
+            continue;
+        }
+        int nColumn = x - int(uCommands[c + 5u]);
+        int nSourceRow = int(uCommands[c + 10u]) + nRow;
+        if (nKind == 4u) {
+            nColumn += nRow;  // each row starts one pixel further left
+            nSourceRow = int(uCommands[c + 10u]) + nRow * 2;
+        }
+        int nWidth = int(uCommands[c + 9u]);
+        if (nColumn < 0 || nColumn >= nWidth) {
+            continue;
+        }
+        uint nPixel = SourcePixel(uCommands[c + 8u] + uint(nSourceRow * nWidth + nColumn));
+        if ((nPixel & 0x100u) == 0u) {
+            continue;  // transparent here
+        }
+        if (nKind == 4u) {
+            nDst = nBlend != kNone ? TableByte(nBlend + nDst * 256u + nColor) : nColor;
+            continue;
+        }
+        // The software blitter's order (D2CMP FastCmp DecompressRLEDispatcher): the shift, then
+        // the light, then the blend over the pixel there. With a light and a blend the shift is
+        // not applied.
+        uint s = nPixel & 0xFFu;
+        uint nShift = uCommands[c + 13u], nLight = uCommands[c + 14u];
+        if (nLight != kNone) {
+            if (nBlend != kNone) {
+                s = TableByte(nLight + s);
+            } else {
+                s = TableByte(nLight + (nShift != kNone ? TableByte(nShift + s) : s));
+            }
+        } else if (nShift != kNone) {
+            s = TableByte(nShift + s);
+        }
+        nDst = nBlend != kNone ? TableByte(nBlend + nDst * 256u + s) : s;
+    }
+    uFrame[nFrameIndex] = nDst;
+}

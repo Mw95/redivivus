@@ -25,6 +25,9 @@ static HBINK ghUniBink;             // 10434490
 // the panel, hand it to D2gfx's software floor renderer.
 void __fastcall UniDrawGroundTile(D2TileLibraryEntryStrc * pTile, D2GfxLightExStrc * pLight, int nPosX, int nPosY,
                                   int nWorldX, int nWorldY, BYTE nAlpha, int nScreenPanels, void * pTileData) {
+#if D2_BACKEND_POSIX
+    UniGpuUnsupported("tiles");
+#endif
     if (!D2CMP::SRC::SpriteCache::AllocEntry(pTile, 1, 0)) {
         return;
     }
@@ -74,6 +77,14 @@ void __fastcall UniDrawSolidRectEx(int nXStart, int nYStart, int nXEnd, int nYEn
     int nRows = nBottom - nTop;
     BYTE * pRow = gpUniBackBuffer + nTop * gnUniBackBufferWidth + nLeft;
     int nWidth = nRight - nLeft;
+#if D2_BACKEND_POSIX
+    if (UniGpuRecording()) {
+        UniGpuRecordFill(nLeft, nTop, nRight, nBottom, nColor, nTableKind == 2 ? 2 : nTableKind == 1 ? 1 : 0, pTable);
+        if (UniGpuOnly()) {
+            return;
+        }
+    }
+#endif
     switch (nTableKind) {
         case 2: {
             // A 256x256 blend table: row = the pixel already there, column = the colour.
@@ -123,6 +134,19 @@ void __fastcall UniDrawSolidRectAlpha(int nXStart, int nYStart, int nXEnd, int n
     UniDrawSolidRectEx(nXStart, nYStart, nXEnd, nYEnd, (BYTE)dwColor, eDrawMode);
 }
 
+// A line's point: into the back buffer, and recorded for the GPU compositor (uniGpu.cpp).
+static inline void sUniPlot(int nX, int nY, BYTE nColor) {
+#if D2_BACKEND_POSIX
+    if (UniGpuRecording()) {
+        UniGpuRecordPlot(nX, nY, nColor);
+        if (UniGpuOnly()) {
+            return;
+        }
+    }
+#endif
+    gpUniBackBuffer[nY * gnUniBackBufferWidth + nX] = nColor;
+}
+
 // ppc 1.10b: 10054590 (1.00 100839b0, 1.13d 1005a5b0, carbon 1.10b 103a3540, carbon 1.13d 103d2c90)
 // Bresenham, plotting only the points inside the back buffer. nAlpha is ignored.
 void __fastcall UniDrawLine(int nXStart, int nYStart, int nXEnd, int nYEnd, BYTE dwColor, BYTE nAlpha) {
@@ -142,7 +166,7 @@ void __fastcall UniDrawLine(int nXStart, int nYStart, int nXEnd, int nYEnd, BYTE
     int nX = nXStart;
     int nY = nYStart;
     if (nX >= 0 && nX < gnUniBackBufferWidth && nY >= 0 && nY < gnUniBackBufferHeight) {
-        gpUniBackBuffer[nY * gnUniBackBufferWidth + nX] = (BYTE)dwColor;
+        sUniPlot(nX, nY, (BYTE)dwColor);
     }
 
     int nError = 0;
@@ -155,7 +179,7 @@ void __fastcall UniDrawLine(int nXStart, int nYStart, int nXEnd, int nYEnd, BYTE
                 nError -= nDY;
             }
             if (nX >= 0 && nX < gnUniBackBufferWidth && nY >= 0 && nY < gnUniBackBufferHeight) {
-                gpUniBackBuffer[nY * gnUniBackBufferWidth + nX] = (BYTE)dwColor;
+                sUniPlot(nX, nY, (BYTE)dwColor);
             }
         }
     } else {
@@ -167,7 +191,7 @@ void __fastcall UniDrawLine(int nXStart, int nYStart, int nXEnd, int nYEnd, BYTE
                 nError -= nDX;
             }
             if (nX >= 0 && nX < gnUniBackBufferWidth && nY >= 0 && nY < gnUniBackBufferHeight) {
-                gpUniBackBuffer[nY * gnUniBackBufferWidth + nX] = (BYTE)dwColor;
+                sUniPlot(nX, nY, (BYTE)dwColor);
             }
         }
     }
@@ -210,7 +234,7 @@ static void sUniDrawRectLine(const POINT * pFrom, const POINT * pTo, BYTE nColor
     for (;;) {
         if (nY >= 0 && nY < gnUniBackBufferHeight && nX >= 0 && nX < gnUniBackBufferWidth) {
             BYTE * pPixel = gpUniBackBuffer + nY * gnUniBackBufferWidth + nX;
-            *pPixel = nColor;
+            sUniPlot(nX, nY, nColor);
             for (;;) {
                 if (++nStep >= nLength) {
                     return;
@@ -227,7 +251,7 @@ static void sUniDrawRectLine(const POINT * pFrom, const POINT * pTo, BYTE nColor
                 if (nY < 0 || nY >= gnUniBackBufferHeight) {
                     return;
                 }
-                *pPixel = nColor;
+                sUniPlot(nX, nY, nColor);
             }
         }
 
@@ -305,6 +329,14 @@ void __fastcall UniDrawSolidRect(RECT * pRect, BYTE nColor) {
         return;
     }
 
+#if D2_BACKEND_POSIX
+    if (UniGpuRecording()) {
+        UniGpuRecordFill(pRect->left, pRect->top, pRect->right, pRect->bottom, nColor, 0, nullptr);
+        if (UniGpuOnly()) {
+            return;
+        }
+    }
+#endif
     BYTE * pRow = gpUniBackBuffer + pRect->top * gnUniBackBufferWidth + pRect->left;
     while (nRows--) {
         for (int i = 0; i < nWidth; i++) {
@@ -330,6 +362,15 @@ void __fastcall UniDrawSolidSquare(POINT * pCenter, BYTE nSize, BYTE nColor) {
 // bPartial leaves the bottom 47 rows (the control panel) alone. 1.13d grows this function
 // (0x70 -> 0xc0 bytes); not reconstructed here.
 void __fastcall UniClearScreen(BOOL bPartial) {
+#if D2_BACKEND_POSIX
+    if (UniGpuRecording()) {
+        UniGpuRecordFill(0, 0, gnUniBackBufferWidth, bPartial ? gnUniBackBufferHeight - 0x2F : gnUniBackBufferHeight, 0, 0,
+                         nullptr);
+        if (UniGpuOnly()) {
+            return;
+        }
+    }
+#endif
     if (!bPartial) {
         ZeroMemory(gpUniBackBuffer, gnUniBackBufferWidth * gnUniBackBufferHeight);
     } else {

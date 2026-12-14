@@ -252,6 +252,33 @@ void UniDrawTouchOverlay(struct SDL_Renderer * pRenderer, const Win32PosixTouchB
                          float fScale);
 // The picture last presented, as the window shows it (ARGB8888), or null: the caller frees it.
 struct SDL_Surface * SdlReadPresented();
+
+// ---------------------------------------------------------------------------------------------
+// The draws recorded for D2Gpu's compositor (uniGpu.cpp; D2_GPU_DRAW=shadow|on).
+struct UniGpuShadowStats {
+    int nFrames;         // frames run on the GPU
+    int nCompared;       // of them, compared with the software frame
+    int nSkipped;        // left out: something not recorded yet was drawn (tiles)
+    int nDiffering;      // compared and not the same
+    int nLastDiffering;  // pixels that differed in the last frame compared
+    int nLastCommands;   // commands in the last frame
+};
+bool UniGpuRecording();  // draws are being recorded
+bool UniGpuOnly();       // ... and the software renderer draws nothing
+void UniGpuUnsupported(const char * szWhat);
+const UniGpuShadowStats * UniGpuShadow();
+void UniGpuSetMode(int nMode);  // 0 off, 1 shadow, 2 on (D2_GPU_DRAW)
+void UniGpuBeginFrame();
+bool UniGpuEndFrame();         // true: present the GPU's frame
+void UniGpuSyncBackBuffer();   // "on": the GPU's last frame into the back buffer
+void UniGpuRecordFill(int nX0, int nY0, int nX1, int nY1, BYTE nColor, int nKind, const BYTE * pTable);
+void UniGpuRecordPlot(int nX, int nY, BYTE nColor);
+void UniGpuRecordCel(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nClipLeft, int nClipRight, const BYTE * pLight,
+                     const BYTE * pBlend, const BYTE * pShift);
+void UniGpuRecordCelCrop(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nClipLeft, int nClipRight, const BYTE * pLight,
+                         const BYTE * pBlend, int nClipTop, int nClipBottom, const BYTE * pShift);
+void UniGpuRecordShadow(D2GfxDataStrc * pData, int nDrawX, int nDrawY, int nClipLeft, int nClipRight, const BYTE * pBlend,
+                        BYTE nColor);
 #endif
 
 // ---------------------------------------------------------------------------------------------

@@ -370,6 +370,14 @@ static BOOL sSdlPresent() {
     }
     char szShot[1024];
     bool bShot = Win32Posix_TakeShotRequest(szShot, sizeof(szShot));
+    // Runs the frame's recorded draws on the GPU (D2_GPU_DRAW), or drops them.
+    const bool bComposited = gbSdlGpu && UniGpuEndFrame();
+    if (!gbSdlGpu) {
+        UniGpuEndFrame();
+    }
+    if (bComposited && bShot) {
+        UniGpuSyncBackBuffer();
+    }
     if (!gbSdlGpu || bShot) {
         sSdlConvertFrame();  // D2Gpu looks the palette up itself: converted only for a shot
     }
@@ -394,6 +402,7 @@ static BOOL sSdlPresent() {
         tFrame.nDepth = gnUniBackBufferDepth;
         tFrame.nPitch = gnUniBackBufferWidth * (gnUniBackBufferDepth / 8);
         tFrame.pPalette = gaSdlPalette;
+        tFrame.bComposited = bComposited;
         int nX, nY, nWidth, nHeight;
         if (Win32Posix_GetViewport(ghSdlWindow, &nX, &nY, &nWidth, &nHeight) && nWidth > 0 && nHeight > 0) {
             tFrame.bViewport = true;
@@ -535,6 +544,7 @@ BOOL SdlCheckCutscene() {
 BOOL SdlStartDraw(BOOL bClear) {
     gbUniInScene = 1;
     gpUniHelpers->nfpFillYBufferTable(gpUniBackBuffer, gnUniBackBufferWidth, gnUniBackBufferHeight, 0);
+    UniGpuBeginFrame();
     if (bClear) {
         UniClearScreen(1);
     }

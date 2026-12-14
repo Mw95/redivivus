@@ -24,6 +24,8 @@ struct GpuFrame {
     SDL_Rect rcViewport;        // in the drawable's pixels
     int nScaleMode;             // kWin32PosixScaleSharp, Integer or Smooth (Win32PosixUser.h)
     int nMultiple;              // the largest whole multiple of the frame that fits the viewport
+    bool bComposited;           // depth 8: the indices are the compositor's frame (gpuComposite.h),
+                                // not pPixels (which may be null)
 };
 
 // The window flag a GPU device needs on this platform (SDL_WINDOW_METAL or SDL_WINDOW_VULKAN).

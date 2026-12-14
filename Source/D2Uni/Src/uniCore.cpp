@@ -408,6 +408,9 @@ BOOL __fastcall UniGetBackBuffer(BYTE * pBuffer) {
 #endif
 
     if (gnUniBackBufferDepth == 8) {
+#if D2_BACKEND_POSIX
+        UniGpuSyncBackBuffer();
+#endif
         const BYTE * pSrc = gpUniBackBuffer;
         const ColorSpec * pTable = (*ghUniColorTable)->ctTable;
         for (uint32_t nRow = 0; nRow < nHeight; nRow++) {

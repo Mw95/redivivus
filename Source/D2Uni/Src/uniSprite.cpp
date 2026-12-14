@@ -57,6 +57,9 @@ static inline BYTE * UniPaletteTableForMode(int nDrawMode) {
 // ppc 1.10b: 100560c0 (1.00 10084ff8, 1.13d 1005c200, carbon 1.10b 103a5070, carbon 1.13d 103d48e0)
 // Classic 1.10b clips the panels at a fixed 320 pixels, not at half the buffer as DrawWallTile does.
 BOOL __fastcall UniDrawShadowTile(D2TileLibraryEntryStrc * pTile, int nPosX, int nPosY, int nUnused, int nScreenPanels) {
+#if D2_BACKEND_POSIX
+    UniGpuUnsupported("tiles");
+#endif
     BOOL bDrawn = 0;
     if (!SpriteCache::AllocEntry(pTile, 1, 0)) {
         return 0;
@@ -99,6 +102,9 @@ BOOL __fastcall UniDrawShadowTile(D2TileLibraryEntryStrc * pTile, int nPosX, int
 // The light is one DWORD per 32-pixel column; its low byte is the intensity.
 BOOL __fastcall UniDrawTransWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, int nPosY, D2GfxLightStrc * pLight,
                                      int nScreenPanels, BYTE nAlpha) {
+#if D2_BACKEND_POSIX
+    UniGpuUnsupported("tiles");
+#endif
     BOOL bDrawn = 0;
     int32_t aCornerLight[4];
     if (!SpriteCache::AllocEntry(pTile, 1, 0)) {
@@ -143,6 +149,9 @@ BOOL __fastcall UniDrawTransWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, 
 // ppc 1.10b: 10055e20 (1.00 10084d80, 1.13d 1005bf60, carbon 1.10b 103a4dd0, carbon 1.13d 103d4640)
 BOOL __fastcall UniDrawWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, int nPosY, D2GfxLightStrc * pLight,
                                 int nScreenPanels) {
+#if D2_BACKEND_POSIX
+    UniGpuUnsupported("tiles");
+#endif
     BOOL bDrawn = 0;
     int32_t aCornerLight[4];
     if (!SpriteCache::AllocEntry(pTile, 1, 0)) {
@@ -213,6 +222,49 @@ void UniSpriteSetResolution(BOOL bLarge) {
 // Redivivus: a large frame wider than 800 (widescreen) clips sprites at its own right edge.
 void UniSpriteSetClipRight(int nRight) {
     gnUniSpriteClipRight = nRight;
+}
+
+// The three CelCmp blitters, recorded for the GPU compositor first (uniGpu.cpp) and skipped when
+// only the GPU draws.
+static void sUniBlitCel(D2GfxDataStrc * pData, int nPosX, int nPosY, int nClipLeft, int nClipRight, BYTE * pLight,
+                        BYTE * pBlend, BYTE * pShift) {
+#if D2_BACKEND_POSIX
+    if (UniGpuRecording()) {
+        UniGpuRecordCel(pData, nPosX, nPosY, nClipLeft, nClipRight, pLight, pBlend, pShift);
+        if (UniGpuOnly()) {
+            return;
+        }
+    }
+#endif
+    CelCmp::DrawCelFrame(pData, nPosX, nPosY, nClipLeft, nClipRight, gpUniBackBuffer, gnUniBackBufferHeight,
+                         gnUniBackBufferWidth, pLight, pBlend, pShift);
+}
+
+static void sUniBlitCelCrop(D2GfxDataStrc * pData, int nPosX, int nPosY, int nClipLeft, int nClipRight, BYTE * pBlend,
+                            int nClipTop, int nClipBottom) {
+#if D2_BACKEND_POSIX
+    if (UniGpuRecording()) {
+        UniGpuRecordCelCrop(pData, nPosX, nPosY, nClipLeft, nClipRight, nullptr, pBlend, nClipTop, nClipBottom, nullptr);
+        if (UniGpuOnly()) {
+            return;
+        }
+    }
+#endif
+    CelCmp::DrawCelFrameFromGfxData(pData, nPosX, nPosY, nClipLeft, nClipRight, gpUniBackBuffer, gnUniBackBufferHeight,
+                                    gnUniBackBufferWidth, 0, pBlend, nClipTop, nClipBottom, 0);
+}
+
+static void sUniBlitShadow(D2GfxDataStrc * pData, int nPosX, int nPosY, BYTE * pBlend) {
+#if D2_BACKEND_POSIX
+    if (UniGpuRecording()) {
+        UniGpuRecordShadow(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, pBlend, 0);
+        if (UniGpuOnly()) {
+            return;
+        }
+    }
+#endif
+    CelCmp::DrawCelFrameCentered(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, gpUniBackBuffer,
+                                 gnUniBackBufferHeight, gnUniBackBufferWidth, pBlend, 0);
 }
 
 // ppc 1.10b: 10055c00 (1.13d 1005bd10, carbon 1.10b 103a4bb0, carbon 1.13d 103d43f0)
@@ -288,8 +340,7 @@ void __fastcall UniDrawPerspectiveImage(D2GfxDataStrc * pData, int nPosX, int nP
     if (nDrawMode == 7) {
         pBlend = gapUniPaletteTables[0x46];
     }
-    CelCmp::DrawCelFrame(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, gpUniBackBuffer,
-                                gnUniBackBufferHeight, gnUniBackBufferWidth, pBlend, pTable, pPalette);
+    sUniBlitCel(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, pBlend, pTable, pPalette);
 }
 
 // ppc 1.10b: 10055880 (1.00 10084984, 1.13d 1005b990, carbon 1.10b 103a4830, carbon 1.13d 103d4070)
@@ -309,8 +360,7 @@ BOOL __fastcall UniDrawImage(D2GfxDataStrc * pData, int nPosX, int nPosY, DWORD 
     if (nDrawMode == 7) {
         pBlend = gapUniPaletteTables[0x46];
     }
-    CelCmp::DrawCelFrame(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, gpUniBackBuffer,
-                                gnUniBackBufferHeight, gnUniBackBufferWidth, pBlend, pTable, pPalette);
+    sUniBlitCel(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, pBlend, pTable, pPalette);
     return 1;
 }
 
@@ -337,8 +387,7 @@ void __fastcall UniDrawShiftedImage(D2GfxDataStrc * pData, int nPosX, int nPosY,
     if (nGlobalPaletteShift) {
         pShift = gapUniPaletteTables[nGlobalPaletteShift + 0x34];
     }
-    CelCmp::DrawCelFrame(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, gpUniBackBuffer,
-                                gnUniBackBufferHeight, gnUniBackBufferWidth, pBlend, pTable, pShift);
+    sUniBlitCel(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, pBlend, pTable, pShift);
 }
 
 // ppc 1.10b: 10055530 (1.00 10084638, 1.13d 1005b640, carbon 1.10b 103a44e0, carbon 1.13d 103d3d20)
@@ -352,9 +401,7 @@ void __fastcall UniDrawVerticalCropImage(D2GfxDataStrc * pData, int nPosX, int n
     }
 
     BYTE * pTable = (unsigned)nDrawMode <= 6 ? UniPaletteTableForMode(nDrawMode) : nullptr;
-    CelCmp::DrawCelFrameFromGfxData(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight,
-                                           gpUniBackBuffer, gnUniBackBufferHeight, gnUniBackBufferWidth, 0, pTable,
-                                           nSkipLines, nDrawLines, 0);
+    sUniBlitCelCrop(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, pTable, nSkipLines, nDrawLines);
 }
 
 // ppc 1.10b: 10055410 (1.13d 1005b520, carbon 1.10b 103a43c0, carbon 1.13d 103d3c00)
@@ -369,9 +416,7 @@ void __fastcall UniDrawClippedImage(D2GfxDataStrc * pData, int nPosX, int nPosY,
     }
 
     BYTE * pTable = (unsigned)nDrawMode <= 6 ? UniPaletteTableForMode(nDrawMode) : nullptr;
-    CelCmp::DrawCelFrameFromGfxData(pData, nPosX, nPosY, aClip[0], aClip[1], gpUniBackBuffer,
-                                           gnUniBackBufferHeight, gnUniBackBufferWidth, 0, pTable, aClip[2], aClip[3],
-                                           0);
+    sUniBlitCelCrop(pData, nPosX, nPosY, aClip[0], aClip[1], pTable, aClip[2], aClip[3]);
 }
 
 // ppc 1.10b: 100552d0 (1.00 10084500, 1.13d 1005b3e0, carbon 1.10b 103a4280, carbon 1.13d 103d3ac0)
@@ -396,8 +441,7 @@ void __fastcall UniDrawShadow(D2GfxDataStrc * pData, int nPosX, int nPosY) {
     if (UniAreBlendedShadowsEnabled()) {
         pBlend = gapUniPaletteTables[0];
     }
-    CelCmp::DrawCelFrameCentered(pData, nPosX, nPosY, gnUniSpriteClipLeft, gnUniSpriteClipRight, gpUniBackBuffer,
-                                        gnUniBackBufferHeight, gnUniBackBufferWidth, pBlend, 0);
+    sUniBlitShadow(pData, nPosX, nPosY, pBlend);
 }
 
 // ppc 1.10b: 100552c0 (1.00 100844fc, 1.13d 1005b3d0, carbon 1.10b 103a4270, carbon 1.13d 103d3ab0)

@@ -341,7 +341,7 @@ static void DecodeFrame(const DC6Block * pBlock, uint8_t * pDest, int nPitch, in
 // ---- the scene ----
 
 static PALETTEENTRY s_aPalette[256];
-static BYTE s_abRemap[256];
+static BYTE s_abRemap[256 * 256];  // slot 0x41 is a 256x256 table (only its first row is used here)
 static BYTE s_abBlend[256 * 256];
 static BYTE * s_apTables[72];
 
@@ -383,6 +383,76 @@ static void DrawScene(D2RendererFunctionsStrc * pTable, D2GfxDataStrc * pSprite,
     pTable->fpEndScene2();
 }
 
+// ---- the GPU compositor's scene (--gpu-draw) ----
+
+// Every palette table slot filled, at the size D2Win gives it, with numbers that do not repeat.
+static BYTE * s_apGpuTables[72];
+
+static void BuildGpuTables() {
+    uint32_t nSeed = 12345;
+    for (int nSlot = 0; nSlot < 72; nSlot++) {
+        size_t nSize = (nSlot <= 2 || (nSlot >= 0x41 && nSlot <= 0x43)) ? 0x10000 : 0x100;
+        s_apGpuTables[nSlot] = (BYTE *)malloc(nSize);
+        for (size_t i = 0; i < nSize; i++) {
+            nSeed = nSeed * 1103515245u + 12345u;
+            s_apGpuTables[nSlot][i] = (BYTE)(nSeed >> 16);
+        }
+    }
+}
+
+// Everything the recorder records, over a background of many colours so the blends see
+// different pixels: rects of each kind, lines, sprites in every draw mode with and without a
+// light and a palette shift, flipped, cropped, clipped, a shadow, and sprites half off each edge.
+static void DrawGpuScene(D2RendererFunctionsStrc * pTable, D2GfxDataStrc * pSprite, D2GfxDataStrc * pFlipped,
+                         int nFrame) {
+    static BYTE s_abShift[256];
+    for (int i = 0; i < 256; i++) {
+        s_abShift[i] = (BYTE)(i * 3 + 1);
+    }
+    const int nW = gnUniBackBufferWidth, nH = gnUniBackBufferHeight;
+    pTable->nfpBeginScene(1, 0, 0, 0);
+    pTable->nfpClearScreen(0);
+    for (int y = 0; y < nH; y += 16) {
+        for (int x = 0; x < nW; x += 16) {
+            RECT tCell = {x, y, x + 16, y + 16};
+            pTable->nfpDrawSolidRect(&tCell, (BYTE)((x / 16 * 7 + y / 16 * 13 + nFrame) & 0xFF));
+        }
+    }
+    for (int nMode = 0; nMode <= 7; nMode++) {
+        pTable->nfpDrawSolidRectEx(20 + nMode * 30, 20, 45 + nMode * 30, 60, (BYTE)(40 + nMode), (DRAWMODE)nMode);
+    }
+    pTable->nfpDrawLine(5, 70, 300, 75, 17, 0xFF);
+    pTable->nfpDrawLine(5, 80, 5, 140, 18, 0xFF);
+    RECT tOutline = {320, 20, 400, 70};
+    pTable->nfpDrawRectEx(&tOutline, 19);
+    const DWORD anGamma[] = {0xFF, 0, 40, 255 - 7, 128};
+    for (int nMode = 0; nMode <= 7; nMode++) {
+        for (int g = 0; g < 5; g++) {
+            int x = 30 + nMode * 40, y = 120 + g * 30;
+            pTable->nfpDrawImage(pSprite, x, y, anGamma[g], nMode, nullptr);
+            pTable->nfpDrawImage(pFlipped, x + 16, y + 8, anGamma[g], nMode, g & 1 ? s_abShift : nullptr);
+        }
+        pTable->nfpDrawShiftedImage(pSprite, 30 + nMode * 40, 300, nMode & 1 ? 0xFF : 64, (DRAWMODE)nMode,
+                                    (GLOBALPALLETE)(nMode % 4));
+        pTable->nfpDrawVerticalCropImage(pSprite, 30 + nMode * 40, 340, nMode, 12 - nMode, nMode);
+        int aCrop[4] = {20 + nMode * 40 + 6, 350, 20 + nMode * 40 + 20, 380};
+        pTable->nfpDrawClippedImage(pFlipped, 30 + nMode * 40, 380, aCrop, nMode);
+    }
+    for (int i = 0; i < 6; i++) {
+        pTable->nfpDrawShadow(pSprite, 400 + i * 30, 300 + (i & 1) * 9);
+        pTable->nfpDrawShadow(pFlipped, 410 + i * 30, 350);
+    }
+    // Half off each edge.
+    pTable->nfpDrawImage(pSprite, -10, 200, 0xFF, 5, nullptr);
+    pTable->nfpDrawImage(pSprite, nW - 8, 200, 0xFF, 2, nullptr);
+    pTable->nfpDrawImage(pFlipped, 300, 4, 0xFF, 5, nullptr);
+    pTable->nfpDrawImage(pSprite, 300, nH + 6, 0xFF, 5, nullptr);
+    pTable->nfpDrawShadow(pSprite, 3, nH + 4);
+    pTable->nfpDrawShadow(pSprite, nW - 3, 20);
+    pTable->fpEndScene1();
+    pTable->fpEndScene2();
+}
+
 // The pixel the presented frame has at (nX, nY) of the renderer's output, as ARGB8888.
 // The picture as presented, from whichever presenter drew it (D2Gpu or the SDL renderer).
 static bool ReadPresented(SDL_Window * pWindow, SDL_Surface ** ppOut) {
@@ -413,7 +483,14 @@ int main(int argc, char ** argv) {
     // --gpu: the same checks through D2Gpu, on SDL's offscreen video driver (which has a Vulkan
     // swapchain where a Vulkan driver is installed: Mesa's lavapipe will do). Without it the SDL
     // renderer's path is tested.
-    bool bGpu = argc > 1 && strcmp(argv[1], "--gpu") == 0;
+    // --gpu-draw: as --gpu, with D2Uni's draws also recorded and run by D2Gpu's compositor
+    // (D2_GPU_DRAW=shadow), whose frames must match the software renderer's pixel for pixel; then
+    // the compositor alone ("on").
+    bool bGpuDraw = argc > 1 && strcmp(argv[1], "--gpu-draw") == 0;
+    bool bGpu = bGpuDraw || (argc > 1 && strcmp(argv[1], "--gpu") == 0);
+    if (bGpuDraw) {
+        setenv("D2_GPU_DRAW", "shadow", 1);
+    }
     setenv("D2_RENDERER", bGpu || bLive ? "gpu" : "sdl", 1);
     int nSeconds = bLive && argc > 2 ? atoi(argv[2]) : 5;
     const char * szShot = bLive && argc > 3 ? argv[3] : nullptr;
@@ -479,6 +556,10 @@ int main(int argc, char ** argv) {
             return 0;
         }
         printf("D2Gpu on %s\n", GpuPresentDriver());
+        if (bGpuDraw && !UniGpuRecording()) {
+            printf("SKIP: no GPU compositor here\n");
+            return 0;
+        }
     }
     int nWidth = 0, nHeight = 0;
     pTable->nfpGetScreenSize(&nWidth, &nHeight);
@@ -592,6 +673,63 @@ int main(int argc, char ** argv) {
         if (ReadPresented(pWindow, &pShot)) {
             CHECK(PixelAt(pShot, 10, 10) == Argb(7), "after SetPalette %08x", PixelAt(pShot, 10, 10));
             SDL_DestroySurface(pShot);
+        }
+
+        if (bGpuDraw) {
+            // The tests above ran in shadow mode too: their frames compared equal.
+            const UniGpuShadowStats * pStats = UniGpuShadow();
+            CHECK(pStats->nCompared >= 2 && pStats->nDiffering == 0 && pStats->nSkipped == 0,
+                  "the simple scenes on the GPU: %d frames, %d compared, %d differ, %d skipped", pStats->nFrames,
+                  pStats->nCompared, pStats->nDiffering, pStats->nSkipped);
+
+            BuildGpuTables();
+            pTable->nfpSetPaletteTable(s_apGpuTables);
+            DC6 * pFlippedDc6 = WidenDc6(pFile, nFileSize);
+            for (int i = 0; i < pFlippedDc6->nDirections * pFlippedDc6->nFrames; i++) {
+                pFlippedDc6->pBlocks[i]->nFlip ^= 1;
+            }
+            D2GfxDataStrc tFlipped = {};
+            tFlipped.pDC6 = pFlippedDc6;
+            int nBefore = pStats->nDiffering;
+            for (int nFrame = 0; nFrame < 3; nFrame++) {
+                DrawGpuScene(pTable, &tSprite, &tFlipped, nFrame);
+            }
+            printf("GPU compositor: %d frames compared, %d commands in the last\n", pStats->nCompared,
+                   pStats->nLastCommands);
+            CHECK(pStats->nDiffering == nBefore && pStats->nSkipped == 0 && pStats->nLastCommands > 1000,
+                  "the full scene on the GPU: %d frames differ (%d differing pixels in the last), %d commands",
+                  pStats->nDiffering - nBefore, pStats->nLastDiffering, pStats->nLastCommands);
+
+            // "on": the software renderer draws nothing; the GPU's frame is presented and read back.
+            static BYTE s_abSoftware[640 * 480];
+            memcpy(s_abSoftware, gpUniBackBuffer, sizeof(s_abSoftware));
+            UniGpuSetMode(2);
+            memset(gpUniBackBuffer, 0, sizeof(s_abSoftware));
+            DrawGpuScene(pTable, &tSprite, &tFlipped, 2);
+            int nUntouched = 0;
+            for (size_t i = 0; i < sizeof(s_abSoftware); i++) {
+                nUntouched += gpUniBackBuffer[i] != 0;
+            }
+            CHECK(nUntouched == 0, "\"on\": the software renderer drew %d pixels", nUntouched);
+            CHECK(pTable->nfpGetBackBuffer(s_abRgb), "GetBackBuffer, \"on\"");
+            int nOnBad = 0;
+            for (size_t i = 0; i < sizeof(s_abSoftware); i++) {
+                nOnBad += gpUniBackBuffer[i] != s_abSoftware[i];
+            }
+            CHECK(nOnBad == 0, "\"on\": %d pixels of the GPU's frame differ from the software one", nOnBad);
+            if (ReadPresented(pWindow, &pShot)) {
+                int nBad = 0;
+                for (int y = 0; y < 480 && pShot->h == 480; y++) {
+                    for (int x = 0; x < 640 && pShot->w == 640; x++) {
+                        nBad += PixelAt(pShot, x, y) != Argb(s_abSoftware[y * 640 + x]);
+                    }
+                }
+                CHECK(pShot->w == 640 && nBad == 0, "\"on\": %d presented pixels differ", nBad);
+                SDL_DestroySurface(pShot);
+            }
+            UniGpuSetMode(1);
+            pTable->nfpSetPaletteTable(s_apTables);
+            free(pFlippedDc6);
         }
 
         // Scaled: a window 2.25 by 2 times the client, so the frame is 2x, centred.

@@ -25,6 +25,7 @@
 
 #include <initializer_list>
 
+#include "Source/D2Gpu/Src/gpuComposite.h"
 #include "Source/D2Gpu/Src/gpuShaders.h"
 #include "Source/D2Uni/Src/uniInternal.h"
 
@@ -49,6 +50,7 @@ struct State {
     SDL_GPUDevice * pDevice = nullptr;
     SDL_Window * pWindow = nullptr;
     SDL_GPUGraphicsPipeline * pIndexPipeline = nullptr;
+    SDL_GPUGraphicsPipeline * pFramePipeline = nullptr;  // the indices from the compositor's frame
     SDL_GPUGraphicsPipeline * pOverlayPipeline = nullptr;
     SDL_GPUSampler * pNearest = nullptr;
     SDL_GPUSampler * pLinear = nullptr;
@@ -100,7 +102,8 @@ bool EnsureTexture(Texture & t, Uint32 nWidth, Uint32 nHeight, SDL_GPUTextureFor
 }
 
 SDL_GPUShader * MakeShader(SDL_GPUShaderStage nStage, const unsigned char * pSpirv, size_t nSpirv,
-                           const unsigned char * pMsl, size_t nMsl, Uint32 nSamplers, Uint32 nUniformBuffers) {
+                           const unsigned char * pMsl, size_t nMsl, Uint32 nSamplers, Uint32 nUniformBuffers,
+                           Uint32 nStorageBuffers = 0) {
     SDL_GPUShaderFormat nFormats = SDL_GetGPUShaderFormats(g.pDevice);
     SDL_GPUShaderCreateInfo tInfo;
     SDL_zero(tInfo);
@@ -121,6 +124,7 @@ SDL_GPUShader * MakeShader(SDL_GPUShaderStage nStage, const unsigned char * pSpi
     tInfo.stage = nStage;
     tInfo.num_samplers = nSamplers;
     tInfo.num_uniform_buffers = nUniformBuffers;
+    tInfo.num_storage_buffers = nStorageBuffers;
     return SDL_CreateGPUShader(g.pDevice, &tInfo);
 }
 
@@ -168,11 +172,16 @@ bool MakePipelines() {
                                         kMsl_index_frag, sizeof(kMsl_index_frag), 2, 1);
     SDL_GPUShader * pOverlay = MakeShader(SDL_GPU_SHADERSTAGE_FRAGMENT, kSpirv_overlay_frag, sizeof(kSpirv_overlay_frag),
                                           kMsl_overlay_frag, sizeof(kMsl_overlay_frag), 1, 0);
+    SDL_GPUShader * pFrame = MakeShader(SDL_GPU_SHADERSTAGE_FRAGMENT, kSpirv_index_frame_frag, sizeof(kSpirv_index_frame_frag),
+                                        kMsl_index_frame_frag, sizeof(kMsl_index_frame_frag), 1, 1, 1);
     if (pVertex && pIndex && pOverlay) {
         g.pIndexPipeline = MakePipeline(pVertex, pIndex, false);
         g.pOverlayPipeline = MakePipeline(pVertex, pOverlay, true);
     }
-    for (SDL_GPUShader * p : {pVertex, pIndex, pOverlay}) {
+    if (pVertex && pFrame) {
+        g.pFramePipeline = MakePipeline(pVertex, pFrame, false);  // optional: the compositor needs it
+    }
+    for (SDL_GPUShader * p : {pVertex, pIndex, pOverlay, pFrame}) {
         if (p) {
             SDL_ReleaseGPUShader(g.pDevice, p);
         }
@@ -323,6 +332,9 @@ bool GpuPresentCreate(SDL_Window * pWindow, bool bVSync) {
     }
     GpuPresentSetVSync(bVSync);
     LogPrintf("D2Gpu: presenting on %s.", SDL_GetGPUDeviceDriver(g.pDevice));
+    if (g.pFramePipeline && !GpuCompositeCreate(g.pDevice)) {
+        LogPrintf("D2Gpu: no compositor; the software renderer draws.");
+    }
     return true;
 }
 
@@ -331,6 +343,7 @@ void GpuPresentDestroy() {
         return;
     }
     SDL_WaitForGPUIdle(g.pDevice);
+    GpuCompositeDestroy();
     for (Texture * p : {&g.tIndex, &g.tDirect, &g.tPalette, &g.tPicture, &g.tComposite, &g.tOverlay.tTexture}) {
         DropTexture(*p);
     }
@@ -342,6 +355,9 @@ void GpuPresentDestroy() {
     }
     if (g.pOverlayPipeline) {
         SDL_ReleaseGPUGraphicsPipeline(g.pDevice, g.pOverlayPipeline);
+    }
+    if (g.pFramePipeline) {
+        SDL_ReleaseGPUGraphicsPipeline(g.pDevice, g.pFramePipeline);
     }
     if (g.pNearest) {
         SDL_ReleaseGPUSampler(g.pDevice, g.pNearest);
@@ -378,7 +394,15 @@ void GpuPresentSetVSync(bool bVSync) {
 }
 
 bool GpuPresentFrame(const GpuFrame & f) {
-    if (!g.pDevice || !f.pPixels || f.nWidth <= 0 || f.nHeight <= 0 || (f.nDepth != 8 && f.nDepth != 32)) {
+    SDL_GPUBuffer * pComposited = nullptr;
+    if (f.bComposited) {
+        int nFrameW = 0, nFrameH = 0;
+        pComposited = GpuCompositeFrameBuffer(&nFrameW, &nFrameH);
+        if (!pComposited || nFrameW != f.nWidth || nFrameH != f.nHeight || f.nDepth != 8 || !g.pFramePipeline) {
+            return false;
+        }
+    }
+    if (!g.pDevice || (!f.pPixels && !pComposited) || f.nWidth <= 0 || f.nHeight <= 0 || (f.nDepth != 8 && f.nDepth != 32)) {
         return false;
     }
     const Uint32 nWidth = (Uint32)f.nWidth, nHeight = (Uint32)f.nHeight;
@@ -424,7 +448,7 @@ bool GpuPresentFrame(const GpuFrame & f) {
     } else {
         bOk = bOk && EnsureTexture(g.tDirect, nWidth, nHeight, kColorFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER);
     }
-    Uint32 nPixelBytes = nWidth * nHeight * (bIndexed ? 1u : 4u);
+    Uint32 nPixelBytes = pComposited ? 0u : nWidth * nHeight * (bIndexed ? 1u : 4u);
     Uint32 nUploadSize = nPixelBytes + (bIndexed ? 256u * 4u : 0u);
     bOk = bOk && EnsureUpload(nUploadSize);
     Uint8 * pMapped = bOk ? (Uint8 *)SDL_MapGPUTransferBuffer(g.pDevice, g.pUpload, true) : nullptr;
@@ -436,7 +460,7 @@ bool GpuPresentFrame(const GpuFrame & f) {
 
     // 1. Up: the pixels, and the palette after them.
     Uint32 nRowBytes = nWidth * (bIndexed ? 1u : 4u);
-    for (Uint32 y = 0; y < nHeight; y++) {
+    for (Uint32 y = 0; y < nHeight && !pComposited; y++) {
         memcpy(pMapped + y * nRowBytes, (const Uint8 *)f.pPixels + (size_t)y * (size_t)f.nPitch, nRowBytes);
     }
     if (bIndexed) {
@@ -445,7 +469,9 @@ bool GpuPresentFrame(const GpuFrame & f) {
     SDL_UnmapGPUTransferBuffer(g.pDevice, g.pUpload);
     SDL_GPUCopyPass * pCopy = SDL_BeginGPUCopyPass(pCommands);
     if (bIndexed) {
-        Upload(pCopy, 0, g.tIndex, nWidth, nHeight);
+        if (!pComposited) {
+            Upload(pCopy, 0, g.tIndex, nWidth, nHeight);
+        }
         Upload(pCopy, nPixelBytes, g.tPalette, 256, 1);
     } else {
         Upload(pCopy, 0, g.tDirect, nWidth, nHeight);
@@ -468,10 +494,17 @@ bool GpuPresentFrame(const GpuFrame & f) {
         tTarget.load_op = SDL_GPU_LOADOP_DONT_CARE;
         tTarget.store_op = SDL_GPU_STOREOP_STORE;
         SDL_GPURenderPass * pPass = SDL_BeginGPURenderPass(pCommands, &tTarget, 1, nullptr);
-        SDL_BindGPUGraphicsPipeline(pPass, g.pIndexPipeline);
-        SDL_GPUTextureSamplerBinding aBindings[2] = {{g.tIndex.pTexture, g.pNearest}, {g.tPalette.pTexture, g.pNearest}};
-        SDL_BindGPUFragmentSamplers(pPass, 0, aBindings, 2);
-        float afParams[4] = {(float)nMultiple, 0, 0, 0};
+        if (pComposited) {
+            SDL_BindGPUGraphicsPipeline(pPass, g.pFramePipeline);
+            SDL_GPUTextureSamplerBinding tPalette = {g.tPalette.pTexture, g.pNearest};
+            SDL_BindGPUFragmentSamplers(pPass, 0, &tPalette, 1);
+            SDL_BindGPUFragmentStorageBuffers(pPass, 0, &pComposited, 1);
+        } else {
+            SDL_BindGPUGraphicsPipeline(pPass, g.pIndexPipeline);
+            SDL_GPUTextureSamplerBinding aBindings[2] = {{g.tIndex.pTexture, g.pNearest}, {g.tPalette.pTexture, g.pNearest}};
+            SDL_BindGPUFragmentSamplers(pPass, 0, aBindings, 2);
+        }
+        float afParams[4] = {(float)nMultiple, (float)nWidth, 0, 0};
         SDL_PushGPUFragmentUniformData(pCommands, 0, afParams, sizeof(afParams));
         SDL_DrawGPUPrimitives(pPass, 3, 1, 0, 0);
         SDL_EndGPURenderPass(pPass);
