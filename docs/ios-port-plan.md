@@ -281,6 +281,51 @@ Mesa's lavapipe.
 - To check on a Mac: the Metal path (MSL entry point `main0`, resource indices in declaration
   order) and an iOS window.
 
+**Survey for step 2, widescreen (2026-12-14).** What fixes the size today:
+- **D2gfx:**
+  - `gnD2GFXResolutionMode` holds the mode: 0 is 640x480; 1 is 800x600 in the menus; 2 is 800x600
+    in a game.
+  - A mode 3 (1344x700) already exists in `GetWindowSizeByResolutionMode`, the only table that
+    turns a mode into pixels, but nothing ever sets it.
+  - `Game/Main.cpp` picks the starting mode, D2Launch forces mode 1 in the menus, and D2Win keeps a
+    copy of the mode.
+- **D2Uni:**
+  - `sdlCore.cpp` has its own {640, 800} x {480, 600} table and accepts only index 0 or 1.
+  - Everything after surface creation reads `gnUniScreenWidth` and `gnUniScreenHeight`.
+  - `UniSpriteSetResolution` sets the sprite clip to 640 or 800 from a boolean.
+- **D2Client, sizes:**
+  - `ClientModeInGame::SetScreenResolution` is the only place that writes `ScreenSizeX`,
+    `ScreenSizeY` and `nScreenMode`.
+  - `nScreenMode` picks the 640 or 800 rows of `Inventory.txt`.
+- **D2Client, what already follows the screen size:**
+  - The world view (`Path::TypeOfUiOverlayOverWorld`, then `View::SetViewRectangleSize`, from
+    `WindowSizeX/Y`) and the tile grid (`Wall2.cpp`).
+  - Culling, weather, the cursor and the automap clip.
+  - The control panel, which is drawn relative to the screen size.
+- **D2Client, what doesn't:**
+  - About 15 places test `GetResolutionMode() == 2` rather than a size: floor edges, the Ancients
+    sky, help, level-up, the quest log, the panels and list boxes.
+  - The side panels are 640 layouts moved by one offset, `gnPanelOffsetX/Y`: (80, -60) at
+    800x600. That offset is used about 324 times in 11 files.
+
+The approach that follows from this:
+1. **A size, not an index.** Use mode 3 as "the window's shape": the height stays 600 and the
+   width follows the window's aspect ratio (about 1300x600 on a 19.5:9 iPhone, 1066x600 at 16:9).
+   D2gfx asks Win32Posix for it.
+   - D2Uni's table goes. Surfaces take the size D2gfx gives.
+   - The sprite clip becomes the width.
+2. **Treat mode 3 as large.** Every `GetResolutionMode() == 2` test becomes "800x600 or larger".
+   `nScreenMode` stays 1, so the 800 rows of `Inventory.txt` apply.
+3. **Anchor the panels.** Split `gnPanelOffsetX` into a left and a right offset:
+   - left panels keep the 800x600 position, anchored to the left edge;
+   - right panels are anchored to the right edge;
+   - the control panel art is centred.
+   That is one change in `ui.cpp` and then the right-side uses of the offset, not all 324.
+4. **Turn it on behind a setting** (`[Video] Wide=1` in `Win32Posix.ini`), off by default, until the
+   panels are checked. Test it with reference screenshots from a scripted run (`D2_POSIX_SCRIPT`)
+   once game data is available.
+5. **Still open:** the server's visibility range at about 1300 pixels wide.
+
 **Done when:** `D2Gpu` is the default on macOS, Linux and iOS. It matches D2Uni pixel for pixel on a
 set of reference frames at 800x600 (palette mode, no extras). It runs Act 1 at the native
 resolution and refresh rate of an iPhone and an iPad.
