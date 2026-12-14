@@ -273,6 +273,18 @@ void PumpSdl() {
 // query the game names (Win32Posix_SetTextInputQuery) says. D2_POSIX_TEXT_INPUT=demand asks
 // for the iOS behaviour on a desktop, to try it there; =always for the desktop's.
 
+// The game's text fields are names, an IP address, chat: the on-screen keyboard neither
+// capitalises nor corrects them (iOS would otherwise turn "192.168" or a character's name into
+// something else). Desktop keyboards ignore these properties.
+static void StartTextInputPlain(SDL_Window* pWindow) {
+    SDL_PropertiesID nProps = SDL_CreateProperties();
+    SDL_SetNumberProperty(nProps, SDL_PROP_TEXTINPUT_TYPE_NUMBER, SDL_TEXTINPUT_TYPE_TEXT);
+    SDL_SetNumberProperty(nProps, SDL_PROP_TEXTINPUT_CAPITALIZATION_NUMBER, SDL_CAPITALIZE_NONE);
+    SDL_SetBooleanProperty(nProps, SDL_PROP_TEXTINPUT_AUTOCORRECT_BOOLEAN, false);
+    SDL_StartTextInputWithProperties(pWindow, nProps);
+    SDL_DestroyProperties(nProps);
+}
+
 bool TextInputOnDemand() {
     State& g = G();
     if (g.nTextInputOnDemand < 0) {
@@ -294,7 +306,7 @@ void StartTextInputFor(SDL_Window* pWindow) {
         return;
     }
     if (!TextInputOnDemand()) {
-        SDL_StartTextInput(pWindow);
+        StartTextInputPlain(pWindow);
         return;
     }
     // On demand: a window shown or focused gets what the game wants now.
@@ -318,7 +330,7 @@ void UpdateTextInput() {
     }
     g.bTextInputOn = bWant;
     if (bWant) {
-        SDL_StartTextInput(pWnd->pSdlWindow);
+        StartTextInputPlain(pWnd->pSdlWindow);
     } else {
         SDL_StopTextInput(pWnd->pSdlWindow);
     }

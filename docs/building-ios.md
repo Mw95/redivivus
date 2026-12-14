@@ -4,8 +4,9 @@ An iOS build of Redivivus for your own devices. It is not for the App Store. The
 status are in [ios-port-plan.md](ios-port-plan.md).
 
 **State:** the build files are written but have not yet been run on a Mac. Expect to fix a few
-things the first time. Until the GPU renderer arrives (phase 4 of the plan), the game draws with
-D2Uni at 800x600.
+things the first time. The game is presented through the SDL3 GPU API (Metal); the settings
+below turn on the newer drawing features, which are built and tested on Linux but not yet seen on
+an iPhone.
 
 ## You need
 
@@ -114,10 +115,47 @@ own music. To keep the sound with the switch on, set the environment variable
 `SDL_AUDIO_CATEGORY=playback`. In Xcode, that's under Product, Scheme, Edit Scheme, Run,
 Arguments.
 
+## Videos
+
+The Bink and Smacker videos need FFmpeg, built as static libraries for iOS with only those
+decoders (LGPL; no GPL parts). Without it the videos are skipped.
+
+```sh
+curl -LO https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz && tar xf ffmpeg-6.1.1.tar.xz
+cmake/ios-ffmpeg.sh ffmpeg-6.1.1 iphoneos ~/ffmpeg-ios          # a device
+cmake/ios-ffmpeg.sh ffmpeg-6.1.1 iphonesimulator ~/ffmpeg-sim   # the simulator
+```
+
+Then add `-DREDIVIVUS_IOS_FFMPEG=~/ffmpeg-ios` (or the simulator's) to the first `cmake` line. The
+app has FFmpeg linked in; the LGPL lets anyone relink it with another FFmpeg, and the script and
+this tree are what that takes.
+
+## Graphics settings
+
+All in `Win32Posix.ini` in the app's Documents folder (the Files app shows it), or as environment
+variables in the Xcode scheme. The plan's status sections describe each in detail.
+
+|Setting|What it does|
+|---|---|
+|`[Video] Wide=1`|Widescreen: the screen is as wide as the display's shape.|
+|`[Video] LargeUi=1`|With `Wide=1`: 480 lines laid out as 640x480, everything a quarter larger.|
+|`[Video] HighFrameRate=1`|Draw at the display's rate (120 Hz on ProMotion), units moving smoothly.|
+|`D2_GPU_DRAW=on`|The game's drawing on the GPU; needed by the next three.|
+|`[Text] Font=<file.ttf>`|HD text from a TrueType or OpenType font you copy into Documents.|
+|`[HD] Pack=HD`|HD pictures from `Documents/HD` (see "HD packs" in the plan).|
+|`[Post] Preset=crt`|Post-processing: `sharp`, `crt`, `vivid`, or values of your own.|
+
+## Joining a TCP/IP game
+
+Multiplayer, TCP/IP, Join Game: type the host's IP address with the on-screen keyboard (it
+neither capitalises nor corrects). The first time, iOS asks to let the app find devices on the
+local network; allow it. Hosting a game on the device is not supported: run `d2host` or the
+desktop game as the host.
+
 ## What is left out on iOS
 
 - The OpenGL renderer: iOS has no OpenGL 2.1.
 - The dedicated server.
-- The FFmpeg videos (phase 6).
+- The videos, unless FFmpeg is built as above.
 - The Mac menu bar.
 - Spawning other programs.

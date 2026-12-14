@@ -1,7 +1,9 @@
 // Run-time loading of FFmpeg's shared libraries. See d2_ffmpeg.h.
 #include "d2_ffmpeg.h"
 
-#if !defined(_WIN32)
+#if defined(D2_FFMPEG_STATIC)
+#include <stdio.h>
+#elif !defined(_WIN32)
 #include <dlfcn.h>
 #include <limits.h>
 #include <mach-o/dyld.h>
@@ -16,7 +18,23 @@
 #define D2_STR2(x) #x
 #define D2_STR(x) D2_STR2(x)
 
-#if !defined(_WIN32)
+#if defined(D2_FFMPEG_STATIC)
+// The iOS app (cmake/ios-ffmpeg.sh, REDIVIVUS_IOS_FFMPEG): FFmpeg linked in as static libraries,
+// since an iOS app loads no library from outside itself. The table holds the functions' own
+// addresses.
+static const char* const g_aszDlls[] = {"FFmpeg (linked in)"};
+enum { DLL_COUNT = 1 };
+
+static const D2FFmpeg* Load() {
+    static D2FFmpeg s_table;
+#define D2_FFMPEG_RESOLVE(dll, name) s_table.name = &::name;
+    D2_FFMPEG_FUNCS(D2_FFMPEG_RESOLVE)
+#undef D2_FFMPEG_RESOLVE
+    s_table.av_log_set_level(AV_LOG_ERROR);
+    fprintf(stderr, "Bink: FFmpeg linked in (avformat %s)\n", D2_STR(LIBAVFORMAT_VERSION_MAJOR));
+    return &s_table;
+}
+#elif !defined(_WIN32)
 // The modern macOS build (cmake/mac-modern.cmake): the same table from FFmpeg's dylibs, opened
 // with dlopen by full path. Each name carries the library's major version, which the headers
 // know, so a dylib with another ABI is never picked up. The directories, first hit wins:
@@ -148,7 +166,7 @@ static const D2FFmpeg* Load() {
     return &s_table;
 }
 
-#endif  // !defined(_WIN32)
+#endif  // D2_FFMPEG_STATIC, !defined(_WIN32)
 
 const D2FFmpeg* D2FFmpeg_Get() {
     static bool s_bTried = false;

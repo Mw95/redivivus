@@ -502,7 +502,30 @@ data. UI scaling is not done.**
   - Glyphs that are not letters (the monster indicators, D2's coloured "image" characters) stay
     D2's.
   - The look: fonts per slot, sizes, and centring a TrueType letter in D2's advance.
-- Still to do for this point: UI scaling (larger panels and HUD on a phone) is not started.
+- UI scaling: see the status of the large layout below.
+
+**Status of step 4, UI scaling: the large layout (2026-12-14): built, behind the setting, not yet
+seen with game data.**
+- Setting: `[Video] LargeUi=1` or `D2_LARGE_UI=1`, with widescreen on. The wide mode then has 480
+  rows instead of 600 and is laid out as D2's own 640x480 screen (`nScreenMode` 0, its
+  Inventory.txt rows and control panel art), as wide as the display's shape (854 on 16:9).
+  Everything on screen is a quarter larger: panels, the control panel, the orbs, text (HD text
+  follows), and the world too.
+- Why not a UI scale separate from the world: D2Client has one screen size, used both to lay the
+  UI out and to map the mouse into the world, and the UI is drawn into the same frame as the
+  world. Scaling the UI alone would mean a second frame for the UI, two mouse spaces, and every
+  panel's hit tests in the UI's; too much to change without game data to check it against. The
+  large layout uses a layout D2 already has.
+- Changes: `Win32Posix_WideHeight()`; D2gfx's mode 3 size and `GetLayoutResolutionMode()` (mode
+  3 reports 0 then); D2Client's `SetScreenResolution` asks for mode 3 in place of 0 or 2; the panels
+  sit against the centre line at `(width - 640) / 2`; the 640 control panel's strip is filled when
+  wider; D2Uni's floor and roof culling follows the centre line for either layout; the wide width's
+  minimum is 640 at 480 rows.
+- Checked: `d2_uni_test --gpu` with `D2_LARGE_UI=1` (ctest `d2_uni_test_large_ui`): an 854x480
+  frame, drawn to its right edge and presented whole.
+- To check with game data: the 640 layout's panels, belt and buttons on a wide screen (it has had
+  no widescreen pass of its own, unlike the 800 layout), and whether text stays readable on a
+  phone at this size.
 
 **Status of step 5a, post-processing (2026-12-14): built and tested in `d2_uni_test --gpu`.**
 - Turning it on: `[Post]` in `Win32Posix.ini` with `Preset=` (`none`, `sharp`, `crt`, `vivid`) and
@@ -578,6 +601,19 @@ resolution and refresh rate of an iPhone and an iPad.
    (software Vulkan) and on the macOS runner with Metal. `d2host` and the other headless tests need
    no renderer.
 
+**Status of phase 5 (2026-12-14): not started, on purpose.** Each step waits on something this
+environment cannot give:
+- Windows on D2Gpu needs a Windows machine (or at least MinGW and Wine) to build and run the
+  32-bit reference build, and the risk above is exactly what such a run would answer.
+- Deleting the old renderers waits on D2Gpu being seen to work: with game data (the b3 shadow
+  run, then `D2_GPU_DRAW=on` as the default) and on Metal. Until then D2OpenGL is the fallback on
+  the Mac, and the Windows build still draws through D2DDraw, D2Direct3D, D2Gdi and D2Glide.
+  D2Uni stays in any case for now: it is where the GPU recorder sits, and the software renderer is
+  the reference the shadow mode compares against.
+- `d2_gpu_test`: `d2_uni_test --gpu` and `--gpu-draw` already render headless on lavapipe and
+  check the presented pixels (against the software frame, which is exact, rather than stored
+  PNGs). Splitting it out belongs with deleting D2Uni.
+
 ### Phase 6: finishing the iOS build
 
 - **Videos:** FFmpeg built as static libraries for iOS with only the Bink and Smacker decoders (LGPL,
@@ -591,12 +627,51 @@ resolution and refresh rate of an iPhone and an iPad.
 - **Docs:** `docs/building-ios.md` covering building, signing with a free Apple ID, the 7-day
   re-signing, and importing the MPQs.
 
+**Status of phase 6 (2026-12-14):**
+- Videos: `cmake/ios-ffmpeg.sh <source> <iphoneos|iphonesimulator|host> <prefix>` builds FFmpeg
+  6.1.1 as static libraries with only the Bink and Smacker decoders and demuxers, LGPL, nothing
+  autodetected (17 MB of `.a` on Linux). `-DREDIVIVUS_IOS_FFMPEG=<prefix>` links them into the
+  app; `d2_ffmpeg.cpp` then fills its table with the functions' own addresses
+  (`D2_FFMPEG_STATIC`) instead of opening dylibs. Checked on Linux with the `host` build: the
+  static table links, has all five decoders and both demuxers, and no others (H.264 absent);
+  the libraries say "LGPL version 2.1 or later". The iOS cross-compile itself needs the Mac.
+- TCP/IP join: the IP field is D2's own edit box, so the on-screen keyboard already comes up for
+  it (phase 1). The keyboard now neither capitalises nor autocorrects (any of D2's fields: names,
+  IPs, chat). `NSLocalNetworkUsageDescription` was already in the Info.plist. Not done: the run
+  against `d2host`, which needs the game data on both ends.
+- CI: the iOS job is a matrix of the simulator build and an unsigned device build
+  (`CODE_SIGNING_ALLOWED=NO`) that also builds and links FFmpeg and checks it is in the binary.
+  Running the headless tests in the simulator is not done: they are Linux and macOS executables,
+  not app bundles. The workflows are still off, as asked.
+- Docs: `docs/building-ios.md` has the videos, the graphics settings and joining a game.
+- Not done here (needs a device): iPad keyboard and mouse (hotkeys, Cmd keys, right click on the
+  trackpad).
+
 ### Phase 7 (later): Android
 
 Reuse everything that is SDL3: Win32Posix, the touch layer, D2Gpu on Vulkan. What is new: NDK and
 Gradle packaging through SDL3's Android project template, MPQ import through the Storage Access
 Framework, the activity lifecycle, and the different safe-area and back-button behaviour. Not
 planned in detail until iOS is done.
+
+**Status (2026-12-14): not started.** This environment has no Android NDK (its download host is
+not reachable from here), so nothing could be compiled, and iOS has not yet run on a device. When
+it starts, the steps, from what iOS needed:
+1. `D2_OS_ANDROID` in `D2Arch.h`, beside `D2_OS_IOS`, and the places that test `D2_OS_IOS` for
+   "a phone OS" (text input on demand, touch on by default, the audio session, the install
+   folder) taking it too.
+2. `cmake/android.cmake`: the NDK's toolchain file, arm64-v8a only, SDL3 from source as
+   `cmake/ios-sdl3.cmake` does, the game as `libmain.so`.
+3. `android/`: SDL3's `android-project` template (Gradle, `SDLActivity`), its Java sources taken
+   from the SDL3 checkout at build time, landscape only, immersive full screen.
+4. The install folder: the app's external files directory (`SDL_GetAndroidExternalStoragePath`),
+   which a file manager and a USB connection can reach, so MPQs can be copied in by hand. A picker
+   through the Storage Access Framework (SDL3's `SDL_ShowOpenFileDialog` should cover it; to confirm) copies them
+   in as the iOS import does.
+5. Lifecycle: SDL's background and foreground events already pause the game (phase 2); Android
+   can also destroy the activity, so the settings and the save must be on disk by then.
+6. The back button as Esc. The safe area (cut-outs) comes through SDL as on iOS.
+7. FFmpeg: `cmake/ios-ffmpeg.sh` with an NDK target added.
 
 ## Risks and open questions
 
