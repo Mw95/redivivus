@@ -1,0 +1,249 @@
+# Plan: iOS / iPadOS port with touch input, and the SDL3 GPU renderer
+
+Status: plan, nothing implemented. Written 2026-12-14 from an interview with the maintainer.
+
+## Decisions taken
+
+|Question|Decision|
+|-|-|
+|First mobile platform|iOS / iPadOS. Android follows on the same SDL3 layer (last phase).|
+|Devices|iPhone and iPad, one adaptive layout.|
+|Input|Hybrid touch: tap the world to move or attack, on-screen buttons for the rest. Hardware keyboard and mouse or trackpad on iPad as on desktop. No game controller for now.|
+|Game data and distribution|Personal builds only, never a store release. The user imports their own 1.14d MPQs on the device.|
+|Toolchain|A Mac with Xcode and a **free** Apple ID (personal team). The app must be re-signed every 7 days, with at most 3 sideloaded apps and no TestFlight.|
+|Networking|Single player, plus joining a TCP/IP game (a `d2host` or desktop host) by IP. No hosting on the device.|
+|Renderer|New renderer on the **SDL3 GPU API**: Metal on Apple, Vulkan on Linux and Android, D3D12 on Windows. It is part of this plan.|
+|Renderer v1 features|Widescreen at any resolution, high frame rate, HD text and UI scaling, shaders and HD asset packs.|
+|Old renderers|Deleted on every platform once the new one works: D2Uni, D2OpenGL, D2DDraw, D2Direct3D, D2Gdi, D2Glide, D2Rave.|
+
+## Where the code stands (starting point)
+
+- `Source/StormMac/Win32Posix` is a Win32 API on SDL3 that already runs the game on macOS arm64 and Linux.
+  Input arrives as SDL events and is translated into `WM_*` messages
+  (`UserMessages.cpp`, `TranslateSdlEvent`), so D2Client sees a mouse and keyboard.
+- Renderers plug into D2gfx through `D2RendererFunctionsStrc` (`Source/D2gfx/D2gfx.public.h`, about 55
+  slots: tiles, sprites, palette, lighting, perspective, cutscenes, text). The new renderer
+  implements this table.
+- D2Uni (`Source/D2Uni/Src/sdlCore.cpp`) presents an 8-bit 800x600 buffer through `SDL_Renderer`.
+  It runs on iOS unchanged, so it is used only as **bring-up scaffolding** (phase 2) and is deleted
+  in phase 5.
+- D2OpenGL is OpenGL 2.1 immediate mode and can't run on iOS.
+- iOS is arm64 only. The open 64-bit bugs of the macOS arm64 build ("some 64-bit bugs left") block
+  iOS too. The Mac is the test bed for them.
+- Things iOS forbids, to keep out of the iOS build:
+  - runtime code patching: `Redivivus/d2_patch.cpp` rewrites `.text`, and iOS code signing does not
+    allow that;
+  - `posix_spawn` (`Win32Posix/Shell.cpp`);
+  - AppKit (`MacMenu.mm`, `UserMac.cpp`);
+  - dylibs loaded from Homebrew paths (FFmpeg).
+- `D2Arch.h` knows only Windows, Mac and Linux. iOS also defines `__APPLE__`/`__MACH__` and would be
+  taken as `D2_OS_MAC`.
+
+## Phases
+
+The renderer work (phases 4 and 5) runs on the desktop and needs no device, so it can run in
+parallel with phases 1 to 3.
+
+### Phase 1: groundwork on macOS arm64
+
+1. Fix the remaining 64-bit bugs on the macOS arm64 build until a playthrough of Act 1 to Act 2
+   works. Every one of them would also be an iOS bug, and the Mac is far easier to debug.
+2. Add a platform sub-axis. In `D2Arch.h`, detect `TARGET_OS_IPHONE` (from
+   `<TargetConditionals.h>`) and define `D2_OS_IOS 1` alongside `D2_OS_MAC`, so iOS keeps the shared
+   Mac behaviour (paths, Mac data quirks) but can opt out of desktop-only parts.
+3. Split Win32Posix's macOS-only units behind `D2_OS_IOS == 0`: `MacMenu.mm`, `UserMac.cpp`, the
+   folder picker in `GameData.cpp`, `posix_spawn` in `Shell.cpp` (on iOS, opening a URL goes through
+   `SDL_OpenURL` and launching a process fails cleanly).
+4. Make sure `d2_patch.cpp` and anything else that writes executable memory is out of the
+   Win32Posix builds, or turned into source changes.
+5. Text input: Win32Posix calls `SDL_StartTextInput` whenever the window gets focus
+   (`UserMessages.cpp`, `UserWindow.cpp`). On iOS that would keep the on-screen keyboard up
+   permanently. Start text input only while a D2Win edit box has focus (character name, chat, game
+   name, IP), through a small hook from D2Win's edit-box focus into Win32Posix. Desktop behaviour
+   stays the same.
+
+**Done when:** the macOS build plays through Act 1 and Act 2 on arm64, and the iOS-forbidden code is
+behind the new axis.
+
+### Phase 2: iOS bring-up (simulator first, then a device)
+
+1. **Toolchain:** add `cmake/ios.cmake` (`CMAKE_SYSTEM_NAME=iOS`, arm64, deployment target iOS 16,
+   to be confirmed) and `cmake/ios-modern.cmake`, modelled on `mac-modern.cmake`. Use the Xcode
+   generator so a free personal team can sign (`-DD2_IOS_TEAM=<team id>` sets
+   `XCODE_ATTRIBUTE_DEVELOPMENT_TEAM`).
+2. **SDL3:** Homebrew has no iOS SDL3, so build SDL3 from source at a pinned release, as a static
+   library through FetchContent or a `3rdparty/` submodule. The same pin should then serve
+   Android.
+3. **App bundle:** `Diablo II.app` for iOS with an `Info.plist` carrying:
+   - landscape only, `UIRequiresFullScreen`, status bar hidden;
+   - `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace`, so the app's Documents folder
+     shows in Files and in Finder;
+   - `NSLocalNetworkUsageDescription`, for joining a LAN game;
+   - an icon of our own: no Blizzard artwork.
+4. **Game data import:**
+   - Search order on iOS: `Documents/` (dropped in through Finder or Files), then
+     `Library/Application Support/Diablo II/`.
+   - If no `d2data.mpq` is found, show a first-run screen that explains what is needed and opens a
+     `UIDocumentPickerViewController` for a folder or a set of MPQs (a small Objective-C++ file). The
+     chosen MPQs are copied into `Application Support`.
+   - Check that the required archives are present (`d2data`, `d2exp`, `d2char`, `d2sfx`, `d2music`,
+     `d2speech`, `d2video`, `d2xmusic`, `d2xtalk`, `d2xvideo`, `patch_d2`) and that the patch is
+     1.14, with a clear message otherwise.
+   - Mark the MPQs `NSURLIsExcludedFromBackupKey` so about 2 GB is not backed up to iCloud.
+   - Saves and the ini go to `Documents/Save/` so the user can copy them out through Files.
+5. **Paths:** in `KernelPaths.cpp`, map the Mac `~/Library/Application Support/Diablo II` onto the
+   app container.
+6. **Lifecycle** (SDL's `SDL_EVENT_WILL_ENTER_BACKGROUND`, `DID_ENTER_FOREGROUND`, `LOW_MEMORY`):
+   - Going to the background stops all presenting (iOS kills apps that submit GPU work in the
+     background), pauses audio, and in single player opens the game menu, which pauses the game.
+   - iOS may kill a backgrounded app at any time, which would lose progress since the last save.
+     Find a safe save point in single player (the code path the server uses to save a character
+     without removing it) and call it on entering the background. **Needs investigation.**
+   - `LOW_MEMORY` calls the renderer's `nfpClearCaches`.
+7. **Interim renderer:** D2Uni through `SDL_Renderer` (Metal) at 800x600, pillarboxed. This is only
+   for testing phases 2 and 3 before the GPU renderer exists.
+8. **Audio:** set `SDL_HINT_AUDIO_CATEGORY` to `ambient` or `playback` (to be decided: should the
+   silent switch mute the game?).
+
+**Done when:** on an iPhone and an iPad (free signing), the app imports MPQs, reaches the main menu,
+creates a character and enters Act 1, and survives going to the background and coming back.
+
+### Phase 3: hybrid touch input
+
+The touch layer lives in Win32Posix (`UserTouch.cpp`). It turns `SDL_EVENT_FINGER_*` into the same
+`WM_*` mouse and key messages the game already handles, so D2Client stays mostly unchanged.
+Turn off SDL's touch-to-mouse synthesis (`SDL_HINT_TOUCH_MOUSE_EVENTS=0`) and do the mapping
+ourselves. The on-screen buttons are an **overlay**: drawn by the platform layer above the game
+(in the new renderer, at native resolution and inside the safe area), not through D2's UI code.
+
+|Gesture or button|Becomes|
+|-|-|
+|Tap on the world|Left click at that point (move, attack, pick up, talk)|
+|Hold or drag on the world|Left button held, cursor follows the finger (keep walking or attacking)|
+|Right-skill button, then tap or hold on a target|Right click at the target, or held (casting, Teleport)|
+|Two-finger tap|Right click at the midpoint|
+|Swipe up on the right-skill button|Opens the skill picker (S), tapping a skill selects it|
+|Skill hotbar (up to 8 slots)|F1 to F8|
+|Belt buttons 1 to 4|1 to 4 (potions)|
+|Stand-still toggle|Shift held|
+|Show-items toggle|Alt held, so item labels stay visible and tappable|
+|Panel buttons|I (inventory), C (character), T (skills), Q (quests), Tab (map), Esc (menu), Enter (chat)|
+|In panels and inventory: tap|Left click (pick up or place an item)|
+|In panels: press and hold|Cursor stays there without clicking, so the game shows its hover tooltip|
+|In panels: two-finger tap, or right-skill button and tap|Right click (use, equip, sell)|
+|Pinch|Reserved for a later zoom setting, once the renderer supports scaling the view|
+
+- The cursor is hidden in touch mode. Its position is the last touch.
+- **Last input wins:** a mouse, trackpad or hardware keyboard event hides the overlay and gives
+  desktop behaviour (iPad Magic Keyboard). The next touch brings the overlay back.
+- Button size and placement scale with the screen's physical size: at least 44 pt targets on iPhone,
+  smaller and more spread out on iPad. A settings screen offers left-handed mirroring and button
+  opacity.
+- Touch tests: a headless test feeds scripted finger events and checks the resulting `WM_*` stream.
+
+**Done when:** a character can be played from Act 1 through killing Andariel on an iPhone using only
+touch, including trading, the stash, the cube, and casting skills on a target.
+
+### Phase 4: the SDL3 GPU renderer (`D2Gpu`)
+
+A new module, `Source/D2Gpu`, implementing `D2RendererFunctionsStrc` on `SDL_GPUDevice`. Developed and
+tested on macOS (Metal) and Linux (Vulkan), then on iOS.
+
+1. **Core (parity with D2Uni at 800x600):**
+   - Sprites and tiles uploaded as 8-bit index textures (R8) into frame atlases. Palettes and
+     palette shifts (`nfpSetPaletteTable`) become a small lookup texture, so a palette change costs
+     no re-upload.
+   - Lighting (`D2GfxLightStrc` corners, `nfpSetGlobalLight`) as vertex colours.
+   - The draw modes (`DRAWMODE`: trans 25/50/75, additive, multiply, black-out ...) map to GPU
+     blend states. A fixed table, checked mode by mode against D2Uni's output.
+   - Perspective mode (`nfpSetPerspectiveScale` and related) as a vertex transform.
+   - Batching: one buffer of sprite quads per frame, sorted only where D2's draw order requires it.
+     The aim is fewer than about 50 draw calls per frame.
+   - Shaders written once in HLSL and cross-compiled offline with SDL_shadercross to MSL, SPIR-V
+     and DXIL. The compiled blobs are checked in, so builds need no shader compiler.
+   - Cutscenes: Bink and Smacker frames (through FFmpeg) uploaded as RGBA textures.
+   - Screenshots through a GPU readback.
+2. **Widescreen and any resolution.** This affects D2Client and D2Win, not only the renderer:
+   - Replace the fixed 640x480 and 800x600 assumptions (screen size globals, panel and HUD
+     positions, automap, cursor bounds, how far the game draws the world) with values computed from
+     the window size.
+   - UI anchoring: control panel to the bottom centre, panels to the left and right edges, all
+     inside the device's safe area (notch, home indicator).
+   - A UI scale separate from the world zoom.
+   - The server's visibility range: single player and the TCP/IP join both run against a 1.14d-style
+     server. Check how far a wider view can go before units pop in at the edges. **Needs
+     investigation.**
+3. **High frame rate:** the game keeps its 25 Hz tick. Rendering runs at the display rate (60 or
+   120 Hz ProMotion) and interpolates unit and camera positions between the last two ticks. That
+   needs D2Client to keep each drawn unit's previous position. Missiles and animation frames
+   advance with the tick.
+4. **HD text and UI scaling:** D2Win's text calls (`D2WinFontDrawText` and related) go to a TTF path
+   (SDL_ttf, a new dependency), drawn at native resolution. Each D2 font slot maps to a TTF face and
+   size. User-supplied fonts are allowed. The DC6 fonts stay as a fallback.
+5. **Shaders and HD assets:**
+   - A post-process chain (sharpening, CRT, colour grading) as optional passes.
+   - A texture replacement pack format: replacement images keyed by archive path and frame index,
+     loaded from a folder (`Documents/HD/` on iOS). No assets are shipped: users bring their own.
+
+**Done when:** `D2Gpu` is the default on macOS, Linux and iOS. It matches D2Uni pixel for pixel on a
+set of reference frames at 800x600 (palette mode, no extras). It runs Act 1 at the native
+resolution and refresh rate of an iPhone and an iPad.
+
+### Phase 5: one renderer everywhere, delete the rest
+
+1. **Windows:** the Windows build uses native Win32, not Win32Posix. Create the SDL window around the
+   game's `HWND` (`SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER`) and run `D2Gpu` on D3D12, or Vulkan as
+   a fallback. Check that the SDL3 GPU API works in the **32-bit** reference build. **Risk:** if it
+   doesn't, the 32-bit build needs the 64-bit Windows build to become the reference first.
+2. **Delete** D2Uni, D2OpenGL, D2DDraw, D2Direct3D, D2Gdi, D2Glide, D2Rave, the D2gfx mode table rows
+   for them, `-opengl`, `-nogl` and the `REDIVIVUS_OPENGL` option. Update `README.md`,
+   `docs/build-targets.md` and `project.json`.
+3. **Tests:** `d2_uni_test` goes with D2Uni. Replace it with `d2_gpu_test`: it renders the reference
+   frames headless and compares them with stored PNGs. CI runs it on Linux with Mesa lavapipe
+   (software Vulkan) and on the macOS runner with Metal. `d2host` and the other headless tests need
+   no renderer.
+
+### Phase 6: finishing the iOS build
+
+- **Videos:** FFmpeg built as static libraries for iOS with only the Bink and Smacker decoders (LGPL,
+  no GPL parts), linked rather than loaded at run time. Until then the videos are skipped, as on a
+  Mac without FFmpeg.
+- **Joining a TCP/IP game:** an IP entry field through the on-screen keyboard, the local network
+  permission prompt the first time, and a test against `d2host` on Linux.
+- **iPad keyboard and mouse:** check hotkeys, Cmd-key behaviour and right click on the trackpad.
+- **CI:** a GitHub macOS job that builds the iOS simulator app and an unsigned device build, and runs
+  the headless tests in the simulator. Signing stays on the developer's Mac (free team).
+- **Docs:** `docs/building-ios.md` covering building, signing with a free Apple ID, the 7-day
+  re-signing, and importing the MPQs.
+
+### Phase 7 (later): Android
+
+Reuse everything that is SDL3: Win32Posix, the touch layer, D2Gpu on Vulkan. What is new: NDK and
+Gradle packaging through SDL3's Android project template, MPQ import through the Storage Access
+Framework, the activity lifecycle, and the different safe-area and back-button behaviour. Not
+planned in detail until iOS is done.
+
+## Risks and open questions
+
+|#|Topic|What we need to find out or decide|
+|-|-|-|
+|1|Saving when iOS kills the app|Is there a safe way to save a single-player character without exiting the game? If not, autosave on entering the background is a new feature, and save corruption has to be ruled out.|
+|2|Widescreen and the server|How far can the view widen before the server's unit visibility shows units appearing at the edges? Is changing the server's range acceptable for single player only?|
+|3|SDL3 GPU on 32-bit Windows|If it doesn't work, the 64-bit Windows build becomes the reference before the old renderers can be deleted.|
+|4|Interpolation and game logic|High frame rate must not change game behaviour. Only drawn positions may be interpolated, never logic state.|
+|5|Minimum iOS version|iOS 16 is proposed (SDL3 GPU needs Metal on iOS 13 or later). Are older devices needed?|
+|6|Free signing|Builds expire after 7 days. Is that acceptable long-term, or is a paid account planned (TestFlight, year-long signing)?|
+|7|Memory|The game reserves 96 MB at start (`WINMAIN.cpp`) plus the MPQ caches and the new texture atlases. Measure on the smallest supported iPhone.|
+|8|Silent switch|Should the iPhone's silent switch mute the game (`ambient`) or not (`playback`)?|
+|9|Legal|Personal builds only. No MPQs, game art or icons in the repository or in any build that is passed on.|
+
+## Order of work (summary)
+
+1. Phase 1: 64-bit fixes and the platform split, on macOS.
+2. Phase 2: iOS bring-up on D2Uni, in parallel with phase 4.
+3. Phase 3: touch.
+4. Phase 4: D2Gpu core, then widescreen, then high frame rate, then HD text, then shaders and HD
+   assets.
+5. Phase 5: Windows on D2Gpu, delete the old renderers.
+6. Phase 6: videos, networking, CI and docs for iOS.
+7. Phase 7: Android.
