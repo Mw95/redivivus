@@ -19,8 +19,9 @@
 #define D2_STR(x) D2_STR2(x)
 
 #if defined(D2_FFMPEG_STATIC)
-// The iOS app (cmake/ios-ffmpeg.sh, REDIVIVUS_IOS_FFMPEG): FFmpeg linked in as static libraries,
-// since an iOS app loads no library from outside itself. The table holds the functions' own
+// The iOS and Android apps (cmake/ffmpeg-static.sh, REDIVIVUS_IOS_FFMPEG, REDIVIVUS_ANDROID_FFMPEG):
+// FFmpeg linked in as static libraries, since an iOS app loads no library from outside itself and
+// an Android one only those it carries. The table holds the functions' own
 // addresses.
 static const char* const g_aszDlls[] = {"FFmpeg (linked in)"};
 enum { DLL_COUNT = 1 };

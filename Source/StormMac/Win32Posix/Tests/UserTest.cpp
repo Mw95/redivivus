@@ -722,6 +722,18 @@ static int RunTests() {
     Check(!IsWindow(hWnd), "the handle is gone");
     Check(UnregisterClassA("Diablo II", nullptr), "UnregisterClassA");
 
+    Begin("[Environment] in Win32Posix.ini: set unless the process has it");
+    unsetenv("D2_TEST_FROM_INI");
+    setenv("D2_TEST_KEPT", "process", 1);
+    WritePrivateProfileStringA("Environment", "D2_TEST_FROM_INI", "on", POSIX_SettingsFile());
+    WritePrivateProfileStringA("Environment", "D2_TEST_KEPT", "ini", POSIX_SettingsFile());
+    Check(POSIX_ApplySettingsEnvironment() == 1, "one variable set");
+    const char* szFromIni = getenv("D2_TEST_FROM_INI");
+    Check(szFromIni && strcmp(szFromIni, "on") == 0, "D2_TEST_FROM_INI=on");
+    const char* szKept = getenv("D2_TEST_KEPT");
+    Check(szKept && strcmp(szKept, "process") == 0, "the process's own value wins");
+    Check(POSIX_ApplySettingsEnvironment() == 0, "a second call sets nothing more");
+
     printf("%d checks, %d failed\n", s_nChecks, s_nFailures);
     return s_nFailures ? 1 : 0;
 }

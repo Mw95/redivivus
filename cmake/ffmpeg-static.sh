@@ -45,9 +45,23 @@ iphoneos | iphonesimulator)
     set -- "$@" --enable-cross-compile --target-os=darwin --arch=arm64 --cc="$cc" --sysroot="$sdk" \
         --extra-cflags="-arch arm64 $min" --extra-ldflags="-arch arm64 $min"
     ;;
+android)
+    ndk=${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}
+    if [ -z "$ndk" ] || [ ! -d "$ndk/toolchains/llvm/prebuilt" ]; then
+        echo "$0: set ANDROID_NDK_HOME to the Android NDK" >&2
+        exit 2
+    fi
+    bin=$(echo "$ndk"/toolchains/llvm/prebuilt/*/bin)
+    api=28
+    # The objects go into libmain.so: position independent, and aligned for 16 KB pages.
+    set -- "$@" --enable-cross-compile --target-os=android --arch=aarch64 \
+        --cc="$bin/aarch64-linux-android$api-clang" --cxx="$bin/aarch64-linux-android$api-clang++" \
+        --ar="$bin/llvm-ar" --nm="$bin/llvm-nm" --ranlib="$bin/llvm-ranlib" --strip="$bin/llvm-strip" \
+        --sysroot="$bin/../sysroot" --extra-ldflags="-Wl,-z,max-page-size=16384"
+    ;;
 host) ;;
 *)
-    echo "usage: $0 <ffmpeg source> <iphoneos|iphonesimulator|host> <prefix>" >&2
+    echo "usage: $0 <ffmpeg source> <iphoneos|iphonesimulator|android|host> <prefix>" >&2
     exit 2
     ;;
 esac

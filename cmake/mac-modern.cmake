@@ -44,7 +44,7 @@ option(REDIVIVUS_OPENGL
 # iOS and iPadOS (cmake/ios-appleclang.cmake sets D2_IOS): the same sources, as an app. What differs
 # is in the D2_IOS branches below: no OpenGL (iOS has OpenGL ES, not OpenGL 2.1: D2Uni renders until
 # the GPU renderer of docs/ios-port-plan.md), no AppKit, no FFmpeg yet (the videos are skipped),
-# SDL3 built from source (cmake/ios-sdl3.cmake), "Diablo II.app" made and signed by Xcode, and no
+# SDL3 built from source (cmake/sdl3-source.cmake), "Diablo II.app" made and signed by Xcode, and no
 # test programs (they run on the Mac and Linux builds).
 if(D2_IOS)
     set(REDIVIVUS_OPENGL OFF CACHE BOOL "No OpenGL 2.1 on iOS" FORCE)
@@ -240,9 +240,9 @@ if(NOT D2_IOS)
         PATHS ENV REDIVIVUS_FFMPEG_INCLUDE /opt/homebrew/include /usr/local/include NO_DEFAULT_PATH
         DOC "include/ of FFmpeg (libavformat/avformat.h ...): the Bink and Smacker videos")
 endif()
-# iOS: FFmpeg as static libraries built by cmake/ios-ffmpeg.sh for this platform, linked in.
+# iOS: FFmpeg as static libraries built by cmake/ffmpeg-static.sh for this platform, linked in.
 set(REDIVIVUS_IOS_FFMPEG "" CACHE PATH
-    "iOS: the prefix cmake/ios-ffmpeg.sh installed FFmpeg into (include/, lib/*.a); empty: no videos")
+    "iOS: the prefix cmake/ffmpeg-static.sh installed FFmpeg into (include/, lib/*.a); empty: no videos")
 set(_d2_ffmpeg_static OFF)
 if(D2_IOS AND REDIVIVUS_IOS_FFMPEG AND EXISTS "${REDIVIVUS_IOS_FFMPEG}/include/libavformat/avformat.h")
     set(REDIVIVUS_FFMPEG_INCLUDE "${REDIVIVUS_IOS_FFMPEG}/include")
@@ -274,7 +274,7 @@ target_include_directories(d2_modern_link_deps SYSTEM PRIVATE "${CMAKE_SOURCE_DI
 set_source_files_properties("${CMAKE_SOURCE_DIR}/Redivivus/x64/d2_ijl.cpp" PROPERTIES COMPILE_OPTIONS -Wno-unused-function)
 
 if(D2_IOS)
-    include("${CMAKE_SOURCE_DIR}/cmake/ios-sdl3.cmake")
+    include("${CMAKE_SOURCE_DIR}/cmake/sdl3-source.cmake")
 else()
     find_package(SDL3 CONFIG QUIET PATHS /opt/homebrew /usr/local)
 endif()

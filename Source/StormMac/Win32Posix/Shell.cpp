@@ -10,7 +10,9 @@
 #include <ctype.h>
 #include <dlfcn.h>
 #include <errno.h>
+#if !defined(__ANDROID__)
 #include <execinfo.h>
+#endif
 #include <signal.h>
 #include <spawn.h>
 #include <stdio.h>
@@ -54,10 +56,11 @@ bool IsUrl(const char* sz) {
 
 // Starts argv[0] in sDir (the current directory when empty) and reaps it on a thread of its
 // own, so it never lingers as a zombie: ShellExecute does not wait. An iOS app may start no
-// process (its sandbox refuses posix_spawn): there it fails, and ShellExecute says there is no
-// program for the file. URLs still open, through SDL_OpenURL.
+// process (its sandbox refuses posix_spawn), and an Android app has no programs to start (and
+// bionic's posix_spawn_file_actions_addchdir_np needs API 34): there it fails, and ShellExecute
+// says there is no program for the file. URLs still open, through SDL_OpenURL.
 bool Spawn(const std::vector<std::string>& aArgs, const std::string& sDir) {
-#if D2_OS_IOS
+#if D2_OS_MOBILE
     (void)aArgs;
     (void)sDir;
     return false;
@@ -84,7 +87,7 @@ bool Spawn(const std::vector<std::string>& aArgs, const std::string& sDir) {
         }
     }).detach();
     return true;
-#endif  // D2_OS_IOS
+#endif  // D2_OS_MOBILE
 }
 
 }  // namespace
@@ -327,6 +330,94 @@ void POSIX_SetCrashHandler(POSIX_CRASHPROC pfnCrash) {
     for (int nSignal : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT}) {
         sigaction(nSignal, &tAction, nullptr);
     }
+}
+
+#if defined(__ANDROID__)
+namespace {
+
+// bionic has backtrace() only from API 33: the unwinder's walk, and dladdr for the names. The
+// unwinder's two calls are declared here, not through <unwind.h>: d2_platform.h, which this unit
+// takes, has its own _Unwind_Exception for the decompiled exception code.
+struct _Unwind_Context;
+extern "C" int _Unwind_Backtrace(int (*pfnTrace)(struct _Unwind_Context*, void*), void* pUser);
+extern "C" uintptr_t _Unwind_GetIP(struct _Unwind_Context* pUnwind);
+constexpr int kUnwindNoReason = 0;    // _URC_NO_REASON
+constexpr int kUnwindEndOfStack = 5;  // _URC_END_OF_STACK
+
+struct UnwindFrames {
+    void** pFrames;
+    int nMax;
+    int nCount;
+};
+
+int CollectFrame(struct _Unwind_Context* pUnwind, void* pUser) {
+    UnwindFrames* pWalk = (UnwindFrames*)pUser;
+    uintptr_t nPc = _Unwind_GetIP(pUnwind);
+    if (nPc != 0) {
+        if (pWalk->nCount == pWalk->nMax) {
+            return kUnwindEndOfStack;
+        }
+        pWalk->pFrames[pWalk->nCount++] = (void*)nPc;
+    }
+    return kUnwindNoReason;
+}
+
+int backtrace(void** pFrames, int nMax) {
+    UnwindFrames tWalk = {pFrames, nMax, 0};
+    _Unwind_Backtrace(CollectFrame, &tWalk);
+    return tWalk.nCount;
+}
+
+// As glibc's: one malloc holding the pointers and the strings, "module(symbol+offset) [pc]".
+char** backtrace_symbols(void* const* pFrames, int nFrames) {
+    std::vector<std::string> aLines;
+    size_t nBytes = (size_t)nFrames * sizeof(char*);
+    for (int i = 0; i < nFrames; ++i) {
+        Dl_info tInfo;
+        char szLine[512];
+        if (dladdr(pFrames[i], &tInfo) && tInfo.dli_fname) {
+            if (tInfo.dli_sname) {
+                snprintf(szLine, sizeof(szLine), "%s(%s+0x%lx) [%p]", tInfo.dli_fname, tInfo.dli_sname,
+                         (unsigned long)((const char*)pFrames[i] - (const char*)tInfo.dli_saddr), pFrames[i]);
+            } else {
+                snprintf(szLine, sizeof(szLine), "%s(+0x%lx) [%p]", tInfo.dli_fname,
+                         (unsigned long)((const char*)pFrames[i] - (const char*)tInfo.dli_fbase), pFrames[i]);
+            }
+        } else {
+            snprintf(szLine, sizeof(szLine), "[%p]", pFrames[i]);
+        }
+        aLines.push_back(szLine);
+        nBytes += aLines.back().size() + 1;
+    }
+    char** pszLines = (char**)malloc(nBytes);
+    if (!pszLines) {
+        return nullptr;
+    }
+    char* pText = (char*)(pszLines + nFrames);
+    for (int i = 0; i < nFrames; ++i) {
+        pszLines[i] = pText;
+        memcpy(pText, aLines[i].c_str(), aLines[i].size() + 1);
+        pText += aLines[i].size() + 1;
+    }
+    return pszLines;
+}
+
+}  // namespace
+#endif  // __ANDROID__
+
+int POSIX_ApplySettingsEnvironment(void) {
+    char aNames[4096];
+    DWORD nLen = GetPrivateProfileStringA("Environment", nullptr, "", aNames, sizeof(aNames), POSIX_SettingsFile());
+    int nSet = 0;
+    for (const char* szName = aNames; szName < aNames + nLen && *szName; szName += strlen(szName) + 1) {
+        char szValue[1024];
+        GetPrivateProfileStringA("Environment", szName, "", szValue, sizeof(szValue), POSIX_SettingsFile());
+        if (getenv(szName) == nullptr && setenv(szName, szValue, 0) == 0) {
+            fprintf(stderr, "Win32Posix: %s=%s from [Environment] in Win32Posix.ini\n", szName, szValue);
+            nSet++;
+        }
+    }
+    return nSet;
 }
 
 void POSIX_WriteBacktrace(POSIX_LINEPROC pfnLine, void* pContext, int nSkipFrames) {

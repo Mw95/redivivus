@@ -18,7 +18,7 @@ an iPhone.
 - The MPQ files from your own Diablo II: Lord of Destruction 1.14 install (see
   [building.md](building.md#you-need)). The repository has no game data.
 
-SDL3 is fetched and built from source. The pinned version is in `cmake/ios-sdl3.cmake`. To use a
+SDL3 is fetched and built from source. The pinned version is in `cmake/sdl3-source.cmake`. To use a
 checkout of your own, pass `-DD2_SDL3_SOURCE_DIR=<path>`.
 
 ## Simulator
@@ -122,8 +122,8 @@ decoders (LGPL; no GPL parts). Without it the videos are skipped.
 
 ```sh
 curl -LO https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz && tar xf ffmpeg-6.1.1.tar.xz
-cmake/ios-ffmpeg.sh ffmpeg-6.1.1 iphoneos ~/ffmpeg-ios          # a device
-cmake/ios-ffmpeg.sh ffmpeg-6.1.1 iphonesimulator ~/ffmpeg-sim   # the simulator
+cmake/ffmpeg-static.sh ffmpeg-6.1.1 iphoneos ~/ffmpeg-ios          # a device
+cmake/ffmpeg-static.sh ffmpeg-6.1.1 iphonesimulator ~/ffmpeg-sim   # the simulator
 ```
 
 Then add `-DREDIVIVUS_IOS_FFMPEG=~/ffmpeg-ios` (or the simulator's) to the first `cmake` line. The
@@ -132,8 +132,9 @@ this tree are what that takes.
 
 ## Graphics settings
 
-All in `Win32Posix.ini` in the app's Documents folder (the Files app shows it), or as environment
-variables in the Xcode scheme. The plan's status sections describe each in detail.
+All in `Win32Posix.ini` in the app's Documents folder (the Files app shows it). Environment
+variables such as `D2_GPU_DRAW` go in the Xcode scheme, or under `[Environment]` in the same file
+(`D2_GPU_DRAW=on`), which works when the app is started from the home screen too. The plan's status sections describe each in detail.
 
 |Setting|What it does|
 |---|---|

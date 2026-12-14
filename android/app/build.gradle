@@ -1,0 +1,84 @@
+// The app: SDL3's Java activity (from the SDL3 source tree named by sdl3.dir) and the game's
+// libmain.so and libSDL3.so, built by the tree's CMake build for arm64-v8a.
+//
+// Properties (local.properties, gradle.properties or -P):
+//   sdl3.dir     an SDL3 source tree, the release cmake/sdl3-source.cmake pins (required: the Java
+//                sources come from it, and CMake builds SDL3 from it)
+//   ffmpeg.dir   optional: the prefix cmake/ffmpeg-static.sh android installed FFmpeg into (videos)
+//   d2.abis      optional: the ABIs to build, comma-separated (default arm64-v8a; x86_64 for the
+//                emulator)
+plugins {
+    id 'com.android.application'
+}
+
+def localProps = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) {
+    localFile.withInputStream { localProps.load(it) }
+}
+def prop = { String name -> project.findProperty(name) ?: localProps.getProperty(name) }
+
+def sdl3Dir = prop('sdl3.dir')
+if (sdl3Dir == null) {
+    throw new GradleException("Set sdl3.dir (local.properties or -Psdl3.dir=...) to an SDL3 source tree: docs/building-android.md")
+}
+sdl3Dir = new File(sdl3Dir.toString()).absolutePath
+def ffmpegDir = prop('ffmpeg.dir')
+def abis = (prop('d2.abis') ?: 'arm64-v8a').toString().split(',')*.trim()
+
+def cmakeArgs = ["-DANDROID_PLATFORM=android-28", "-DANDROID_STL=c++_static",
+                 "-DD2_SDL3_SOURCE_DIR=${sdl3Dir}"]
+if (ffmpegDir != null) {
+    cmakeArgs += "-DREDIVIVUS_ANDROID_FFMPEG=${new File(ffmpegDir.toString()).absolutePath}"
+}
+
+android {
+    namespace = "org.redivivus.diablo2"
+    compileSdk 35
+    ndkVersion = "27.2.12479018"
+    defaultConfig {
+        applicationId "org.redivivus.diablo2"
+        // Android 9: bionic's calls the Win32Posix layer uses, and Vulkan 1.1 on most devices.
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+        externalNativeBuild {
+            cmake {
+                arguments(*cmakeArgs)
+                targets "d2_modern", "SDL3-shared"
+                abiFilters(*abis)
+            }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path file('../../CMakeLists.txt')
+            version "3.28.0+"
+        }
+    }
+    sourceSets.main {
+        java.srcDirs += "${sdl3Dir}/android-project/app/src/main/java"
+    }
+    buildTypes {
+        debug {
+            // The game is built as link.sh builds it, with debug info and no optimisation; the
+            // packaged libraries are stripped.
+            jniDebuggable true
+        }
+        release {
+            minifyEnabled false
+            // Personal builds: signed with the debug key, as a sideloaded app may be.
+            signingConfig signingConfigs.debug
+        }
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging false
+        }
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

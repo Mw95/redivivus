@@ -236,7 +236,7 @@ bool TouchEnabled() {
     State& g = G();
     if (g.nTouchEnabled < 0) {
         const char* szTouch = getenv("D2_POSIX_TOUCH");
-#if D2_OS_IOS
+#if D2_OS_MOBILE
         g.nTouchEnabled = !(szTouch && !strcmp(szTouch, "0"));
 #else
         g.nTouchEnabled = szTouch && !strcmp(szTouch, "1");

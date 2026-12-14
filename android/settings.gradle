@@ -1,0 +1,18 @@
+// The Android app (docs/building-android.md). The game's native code is the tree's own CMake build
+// (CMakeLists.txt, cmake/linux-modern.cmake with ANDROID), the Java side SDL3's activity.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "Diablo II"
+include ':app'

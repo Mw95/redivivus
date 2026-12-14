@@ -61,7 +61,19 @@ std::string ModuleLeaf(const std::string& s) {
 HANDLE MainModule() {
     static HANDLE hMain = [] {
         auto pModule = std::make_shared<ModuleObject>();
+#if defined(__ANDROID__)
+        // On Android the program is the Java runtime's (app_process), and the game is libmain.so,
+        // loaded into a namespace of its own: dlopen(nullptr) would not reach its symbols.
+        Dl_info tInfo;
+        if (dladdr((void*)&MainModule, &tInfo) && tInfo.dli_fname) {
+            pModule->pLibrary = dlopen(tInfo.dli_fname, RTLD_NOW | RTLD_NOLOAD);
+        }
+        if (!pModule->pLibrary) {
+            pModule->pLibrary = dlopen(nullptr, RTLD_NOW);
+        }
+#else
         pModule->pLibrary = dlopen(nullptr, RTLD_NOW);
+#endif
         pModule->sPath = InstallDir() + "/Game.exe";
         pModule->bMain = true;
         HANDLE h = Handle_Insert(pModule);

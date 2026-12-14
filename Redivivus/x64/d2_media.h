@@ -12,6 +12,12 @@
 // or the file has no audio.
 #pragma once
 
+#if !defined(_WIN32)
+// First, ahead of FFmpeg's headers: on Linux and Android d2_platform.h reads <sys/types.h> with
+// its u_long put aside (the Win32 surface's is Winsock's 32 bits), which it can only do before
+// another header has read it.
+#include "Source/D2Headers/d2_platform.h"
+#endif
 #include "d2_ffmpeg.h"
 #include "d2_pcmout.h"
 
@@ -20,7 +26,6 @@
 // The modern macOS build (cmake/mac-modern.cmake): the file calls are Win32Posix's, which has
 // SetFilePointer and GetFileSize with their high words but not the ...Ex forms, and spells none
 // of the file constants; the clock is the monotonic one.
-#include "Source/D2Headers/d2_platform.h"
 #include <time.h>
 
 #ifndef INVALID_HANDLE_VALUE

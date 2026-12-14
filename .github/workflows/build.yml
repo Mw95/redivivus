@@ -250,7 +250,7 @@ jobs:
 
   # The iOS app (cmake/ios-appleclang.cmake, docs/building-ios.md): the Xcode generator, with
   # SDL3 built from source, for the simulator and, unsigned, for a device. The device build links
-  # FFmpeg built by cmake/ios-ffmpeg.sh (the videos). Build only: nothing runs, and nothing is
+  # FFmpeg built by cmake/ffmpeg-static.sh (the videos). Build only: nothing runs, and nothing is
   # kept. Not yet required: the jobs have not been run before, so a failure here is reported but
   # does not fail the workflow. Remove continue-on-error once they are green.
   ios:
@@ -278,7 +278,7 @@ jobs:
           curl -fsSLO https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz
           echo "8684f4b00f94b85461884c3719382f1261f0d9eb3d59640a1f4ac0873616f968  ffmpeg-6.1.1.tar.xz" | shasum -a 256 -c
           tar xf ffmpeg-6.1.1.tar.xz
-          cmake/ios-ffmpeg.sh ffmpeg-6.1.1 ${{ matrix.ffmpeg }} "$PWD/ffmpeg-ios" > ffmpeg-build.log 2>&1 || { tail -50 ffmpeg-build.log; exit 1; }
+          cmake/ffmpeg-static.sh ffmpeg-6.1.1 ${{ matrix.ffmpeg }} "$PWD/ffmpeg-ios" > ffmpeg-build.log 2>&1 || { tail -50 ffmpeg-build.log; exit 1; }
           echo "FFMPEG_FLAG=-DREDIVIVUS_IOS_FFMPEG=$PWD/ffmpeg-ios" >> "$GITHUB_ENV"
 
       - name: Configure
@@ -301,6 +301,60 @@ jobs:
           if [ -n "${{ matrix.ffmpeg }}" ]; then
             nm "$app/Diablo II" | grep -q avformat_open_input  # FFmpeg linked in
           fi
+
+  # The Android app (docs/building-android.md): the Gradle project in android/, the game built by
+  # the tree's CMake as libmain.so for arm64-v8a, with FFmpeg linked in. Build only: nothing runs
+  # (no device), and the APK is kept for sideloading.
+  android:
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    env:
+      SDL_VERSION: 3.4.12
+      NDK_VERSION: 27.2.12479018
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: NDK, SDK platform and SDL3
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          curl -fsSL "https://github.com/libsdl-org/SDL/releases/download/release-${SDL_VERSION}/SDL3-${SDL_VERSION}.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          sudo apt-get install -y ninja-build > /dev/null
+
+      - name: FFmpeg for Android
+        run: |
+          curl -fsSLO https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz
+          echo "8684f4b00f94b85461884c3719382f1261f0d9eb3d59640a1f4ac0873616f968  ffmpeg-6.1.1.tar.xz" | sha256sum -c
+          tar xf ffmpeg-6.1.1.tar.xz
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/${NDK_VERSION}" \
+            cmake/ffmpeg-static.sh ffmpeg-6.1.1 android "$PWD/ffmpeg-android" > ffmpeg-build.log 2>&1 || { tail -50 ffmpeg-build.log; exit 1; }
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "cmake.dir=$(dirname "$(dirname "$(command -v cmake)")")"
+            echo "sdl3.dir=$RUNNER_TEMP/SDL3-${SDL_VERSION}"
+            echo "ffmpeg.dir=$GITHUB_WORKSPACE/ffmpeg-android"
+          } > local.properties
+          gradle --no-daemon assembleRelease
+
+      - name: Check the APK
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          unzip -l "$apk" | grep -E 'lib/arm64-v8a/lib(main|SDL3)\.so'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" | grep -E "package|launchable-activity"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diablo-ii-android-arm64
+          path: android/app/build/outputs/apk/release/app-release.apk
 
   # Visual Studio 2026 (cl 19.5x): the CMakePresets.json debugging build, x86 and x64.
   # Build only, nothing runs and nothing is published. The 64-bit game executable reads

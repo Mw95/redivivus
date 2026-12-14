@@ -15,7 +15,7 @@
 #                   Personal Team's id). Without it the app builds unsigned: enough for the
 #                   simulator, not for a device.
 # D2_XCODE          the Xcode developer directory, as for the macOS build.
-# SDL3 is built from its source with the game (static, cmake/ios-sdl3.cmake).
+# SDL3 is built from its source with the game (static, cmake/sdl3-source.cmake).
 
 set(CMAKE_SYSTEM_NAME iOS)
 

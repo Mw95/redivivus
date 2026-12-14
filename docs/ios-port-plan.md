@@ -130,7 +130,7 @@ creates a character and enters Act 1, and survives going to the background and c
 **Status (2026-12-14):** written and checked on Linux; nothing has been built for iOS yet.
 - Toolchain: done as `cmake/ios-appleclang.cmake`. `mac-modern.cmake` takes `D2_IOS`, and
   `D2_IOS_SIMULATOR` targets the simulator.
-- SDL3: done as `cmake/ios-sdl3.cmake`, which pins 3.4.12 as a static FetchContent build.
+- SDL3: done as `cmake/ios-sdl3.cmake` (now `cmake/sdl3-source.cmake`, shared with Android), which pins 3.4.12 as a static FetchContent build.
 - App bundle: done as `cmake/ios-Info.plist.in`. The icon is still to come.
 - Game data import: done, with one change from the plan.
   - `MissingGameArchives` checks all 11 archives. The 1.14 patch-version check is not done yet.
@@ -628,7 +628,7 @@ environment cannot give:
   re-signing, and importing the MPQs.
 
 **Status of phase 6 (2026-12-14):**
-- Videos: `cmake/ios-ffmpeg.sh <source> <iphoneos|iphonesimulator|host> <prefix>` builds FFmpeg
+- Videos: `cmake/ffmpeg-static.sh <source> <iphoneos|iphonesimulator|android|host> <prefix>` builds FFmpeg
   6.1.1 as static libraries with only the Bink and Smacker decoders and demuxers, LGPL, nothing
   autodetected (17 MB of `.a` on Linux). `-DREDIVIVUS_IOS_FFMPEG=<prefix>` links them into the
   app; `d2_ffmpeg.cpp` then fills its table with the functions' own addresses
@@ -647,31 +647,57 @@ environment cannot give:
 - Not done here (needs a device): iPad keyboard and mouse (hotkeys, Cmd keys, right click on the
   trackpad).
 
-### Phase 7 (later): Android
+### Phase 7: Android
 
 Reuse everything that is SDL3: Win32Posix, the touch layer, D2Gpu on Vulkan. What is new: NDK and
 Gradle packaging through SDL3's Android project template, MPQ import through the Storage Access
 Framework, the activity lifecycle, and the different safe-area and back-button behaviour. Not
 planned in detail until iOS is done.
 
-**Status (2026-12-14): not started.** This environment has no Android NDK (its download host is
-not reachable from here), so nothing could be compiled, and iOS has not yet run on a device. When
-it starts, the steps, from what iOS needed:
-1. `D2_OS_ANDROID` in `D2Arch.h`, beside `D2_OS_IOS`, and the places that test `D2_OS_IOS` for
-   "a phone OS" (text input on demand, touch on by default, the audio session, the install
-   folder) taking it too.
-2. `cmake/android.cmake`: the NDK's toolchain file, arm64-v8a only, SDL3 from source as
-   `cmake/ios-sdl3.cmake` does, the game as `libmain.so`.
-3. `android/`: SDL3's `android-project` template (Gradle, `SDLActivity`), its Java sources taken
-   from the SDL3 checkout at build time, landscape only, immersive full screen.
-4. The install folder: the app's external files directory (`SDL_GetAndroidExternalStoragePath`),
-   which a file manager and a USB connection can reach, so MPQs can be copied in by hand. A picker
-   through the Storage Access Framework (SDL3's `SDL_ShowOpenFileDialog` should cover it; to confirm) copies them
-   in as the iOS import does.
-5. Lifecycle: SDL's background and foreground events already pause the game (phase 2); Android
-   can also destroy the activity, so the settings and the save must be on disk by then.
-6. The back button as Esc. The safe area (cut-outs) comes through SDL as on iOS.
-7. FFmpeg: `cmake/ios-ffmpeg.sh` with an NDK target added.
+**Status (2026-12-14): built, not yet run.** The APK builds here (NDK r27c, SDK platform 35,
+Gradle with AGP 8.7.3): `libmain.so` and `libSDL3.so` for arm64-v8a, every symbol resolved
+against API 28, FFmpeg linked in. No emulator could run here (no KVM), and no device was at
+hand, so nothing has started yet. How to build and install it: [building-android.md](building-android.md).
+What was done, step by step:
+1. `D2_OS_ANDROID` in `D2Arch.h`, set with `D2_OS_LINUX` (bionic is a Linux libc, and the game
+   keeps the Linux build's behaviour), and `D2_OS_MOBILE` (iOS or Android) for the defaults that
+   suit a phone: touch on, text input on demand, no process spawning (`UserTouch.cpp`,
+   `UserMessages.cpp`, `Shell.cpp`). The audio session stays iOS only.
+2. The build is `cmake/linux-modern.cmake` itself, which `CMakeLists.txt` takes for `ANDROID`
+   (no separate `cmake/android.cmake`): no D2OpenGL, SDL3 from source as `libSDL3.so`
+   (`cmake/ios-sdl3.cmake` became `cmake/sdl3-source.cmake`, shared), and `d2_modern` a shared
+   library named `main`, linked `-z max-page-size=16384` (16 KB-page devices) and `-Bsymbolic`
+   (FFmpeg's NEON code addresses its tables PC-relative). Two bionic gaps: `backtrace` (API 33)
+   is the unwinder's walk plus `dladdr` in `Shell.cpp`; `dlopen(nullptr)` does not reach
+   `libmain.so`'s symbols, so the main module is found through `dladdr` (`KernelProcess.cpp`).
+3. `android/`: a Gradle project after SDL3's template. `DiabloActivity` extends `SDLActivity`,
+   whose Java sources come from the SDL3 tree named by `sdl3.dir`; Gradle runs the tree's CMake
+   for `d2_modern` and `SDL3-shared`. Landscape (`sensorLandscape`), full screen with the system
+   bars hidden until a swipe.
+4. The install folder is the app's folder on the shared storage
+   (`SDL_GetAndroidExternalStoragePath`, `Android/data/org.redivivus.diablo2/files`), reachable
+   over USB; HOME and TMPDIR are the app's internal and cache folders; stdout and stderr go to
+   logcat (`Android.cpp`, `Win32Posix_AndroidStart`, the first thing `main` does). The import is
+   the activity's own (`importGameData`, called through JNI from `GameData.cpp`'s mobile branch,
+   shared with iOS): `ACTION_OPEN_DOCUMENT` with multiple selection, each `.mpq` copied in
+   through a `.part` file under a progress dialog. Not `SDL_ShowOpenFileDialog`: it returns
+   `content://` URIs without the file names.
+5. Lifecycle: SDL 3.4 handles Android's pause and resume on the thread that pumps events (the
+   game's), so the phase 2 watch runs there as on iOS, and the characters are saved on the way
+   to the background. Nothing new was needed.
+6. The back button is Esc (`SDL_HINT_ANDROID_TRAP_BACK_BUTTON`, `SDL_SCANCODE_AC_BACK` in
+   `UserKeys.cpp`).
+7. FFmpeg: `cmake/ios-ffmpeg.sh` became `cmake/ffmpeg-static.sh`, with an `android` target (NDK
+   clang for API 28). `d2_media.h` now reads `d2_platform.h` before FFmpeg's headers, which
+   matters wherever `<sys/types.h>` has a `u_long` (Linux and Android).
+
+Also new, for every POSIX build: `[Environment]` in `Win32Posix.ini` sets the variables the
+documentation names (`D2_GPU_DRAW=on`, ...) unless the process has them
+(`POSIX_ApplySettingsEnvironment`), since an app on a phone starts with none. `d2_user_test`
+checks it. CI: an `android` job in `build.yml` builds the release APK with FFmpeg and keeps it.
+
+Left to do on a device: the first start, the import, Vulkan through SDL3's GPU API (the shaders
+are the SPIR-V Linux uses), the safe area on a phone with a cut-out, and the frame rate.
 
 ## Risks and open questions
 

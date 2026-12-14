@@ -107,7 +107,11 @@ if(APPLE)
     endif()
     return()
 endif()
-# The native Linux build (toolchain cmake/linux-clang.cmake) is cmake/linux-modern.cmake.
+# The native Linux build (toolchain cmake/linux-clang.cmake) is cmake/linux-modern.cmake, and so
+# is the Android build (the NDK's toolchain, from android/ or by hand: docs/building-android.md).
+if(ANDROID)
+    set(D2_LINUX_MODERN ON)
+endif()
 if(D2_LINUX_MODERN)
     include("${CMAKE_SOURCE_DIR}/cmake/linux-modern.cmake")
     return()

@@ -61,6 +61,11 @@ const char* POSIX_SettingsFile(void);
 // The install directory as a POSIX path, without the trailing slash (Win32PosixKernelPriv.h
 // InstallDir), for the layers that do not see the kernel's own headers.
 const char* POSIX_InstallDir(void);
+// Sets each NAME=value of [Environment] in Win32Posix.ini as an environment variable, unless the
+// process already has it: the variables the layer and the renderers read (D2_GPU_DRAW, D2_WIDE,
+// D2_POSIX_TOUCH, ...) for a phone or tablet, where an app is started with none of its own. The
+// first thing main does, after the Android start (Win32PosixAndroid.h). The number set.
+int POSIX_ApplySettingsEnvironment(void);
 
 // The process entry is Game/Main.cpp's main(), which hands the command line to
 // PreInitApplication as WinMain does. The taskbar has no POSIX counterpart: D2gfx keeps

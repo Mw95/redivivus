@@ -5,7 +5,8 @@
 // asked for the folder once, and the choice is kept in Win32Posix.ini for the next launch. The
 // folder found is the game's InstallPath (InstallPath_Record), as the install folder is on Windows.
 // On iOS the MPQs are copied into the app's Documents folder (the install directory) through a
-// document picker (IosImport.mm), and every archive the game reads is checked for.
+// document picker (IosImport.mm); on Android into the app's folder on the shared storage through
+// the system's file picker (Android.cpp). There every archive the game reads is checked for.
 #if !defined(_WIN32) && D2_BACKEND_POSIX
 
 #include <SDL3/SDL.h>
@@ -23,6 +24,9 @@
 #if D2_OS_IOS
 #include "Source/StormMac/Win32Posix/Win32PosixIos.h"
 #endif
+#if D2_OS_ANDROID
+#include "Source/StormMac/Win32Posix/Win32PosixAndroid.h"
+#endif
 
 using namespace Win32Posix;
 
@@ -30,7 +34,7 @@ namespace {
 
 constexpr const char* kTitle = "Diablo II";
 
-#if !D2_OS_IOS
+#if !D2_OS_MOBILE
 struct FolderChoice {
     bool bDone = false;
     bool bFailed = false;
@@ -67,7 +71,7 @@ FolderChoice AskForFolder() {
     SDL_DestroyProperties(hProps);
     return tChoice;
 }
-#endif  // !D2_OS_IOS
+#endif  // !D2_OS_MOBILE
 
 #if D2_OS_IOS
 // Every .mpq in sDir is kept out of the iCloud and device backups: they are large and the player
@@ -90,18 +94,31 @@ void ExcludeArchivesFromBackup(const std::string& sDir) {
 }
 #endif
 
+#if D2_OS_IOS
+constexpr const char* kCopyHint = "You can also copy them into this app's folder with the Files app or the Finder.";
+constexpr const char* kPickerFailed = "The file picker could not be shown. Copy the .mpq files into "
+                                      "this app's folder with the Files app or the Finder.";
+#elif D2_OS_ANDROID
+constexpr const char* kCopyHint = "You can also copy them over USB into Android/data/org.redivivus.diablo2/files.";
+constexpr const char* kPickerFailed = "The file picker could not be shown. Copy the .mpq files over USB "
+                                      "into Android/data/org.redivivus.diablo2/files.";
+#endif
+
 }  // namespace
 
 int POSIX_LocateGameData(void) {
-#if D2_OS_IOS
-    // The MPQs live in the app's Documents folder (the install directory). When some are missing,
-    // the player picks them, or the folder holding them, in a document picker and they are copied
-    // in (IosImport.mm). Copying them in through the Files app or the Finder works as well.
+#if D2_OS_MOBILE
+    // The MPQs live in the app's own folder (the install directory: Documents on iOS, the app's
+    // folder on the shared storage on Android). When some are missing, the player picks them in
+    // the system's picker and they are copied in (IosImport.mm, Android.cpp). Copying them in
+    // through the Files app or the Finder, or over USB on Android, works as well.
     for (;;) {
         std::string sDir = MpqDir();
         std::vector<std::string> vMissing = MissingGameArchives(sDir);
         if (vMissing.empty()) {
+#if D2_OS_IOS
             ExcludeArchivesFromBackup(sDir);
+#endif
             if (!InstallPath_Record()) {
                 fprintf(stderr, "Win32Posix: could not keep InstallPath in the registry\n");
             }
@@ -118,8 +135,12 @@ int POSIX_LocateGameData(void) {
         }
         std::string sText =
             "Diablo II needs the game files from your own Diablo II install. Missing: " + sList +
-            ".\n\nChoose the .mpq files, or the folder that holds them, to copy them into the app. "
-            "You can also copy them into this app's folder with the Files app or the Finder.";
+#if D2_OS_IOS
+            ".\n\nChoose the .mpq files, or the folder that holds them, to copy them into the app. " +
+#else
+            ".\n\nChoose the .mpq files to copy them into the app. " +
+#endif
+            std::string(kCopyHint);
         const SDL_MessageBoxButtonData aButtons[] = {
             {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Choose Files"},
             {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Quit"},
@@ -134,12 +155,13 @@ int POSIX_LocateGameData(void) {
         if (!SDL_ShowMessageBox(&tBox, &nButton) || nButton != 1) {
             return 0;
         }
+#if D2_OS_IOS
         int nCopied = Win32Posix_IosImportGameData(InstallDir().c_str());
+#else
+        int nCopied = Win32Posix_AndroidImportGameData(InstallDir().c_str());
+#endif
         if (nCopied == -2) {
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, kTitle,
-                                     "The file picker could not be shown. Copy the .mpq files into "
-                                     "this app's folder with the Files app or the Finder.",
-                                     nullptr);
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, kTitle, kPickerFailed, nullptr);
             return 0;
         }
         fprintf(stderr, "Win32Posix: imported %d archive(s)\n", nCopied < 0 ? 0 : nCopied);
@@ -197,7 +219,7 @@ int POSIX_LocateGameData(void) {
         }
         return 1;
     }
-#endif  // D2_OS_IOS
+#endif  // D2_OS_MOBILE
 }
 
 #endif  // !defined(_WIN32) && D2_BACKEND_POSIX

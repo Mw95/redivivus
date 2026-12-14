@@ -1998,11 +1998,20 @@ static void POSIX_OnLifecycle(int nEvent) {
 // application delegate, on the main thread, once the app has launched: SDL_main.h renames main
 // and supplies the real one.
 #include <SDL3/SDL_main.h>
+#elif D2_OS_ANDROID
+// On Android the process is the Java activity's (android/: SDLActivity), and SDL calls this main,
+// renamed SDL_main by SDL_main.h, from libmain.so on a thread of its own.
+#include <SDL3/SDL_main.h>
+#include "Source/StormMac/Win32Posix/Win32PosixAndroid.h"
 #endif
 
 // The POSIX process entry: WinMain's client path (the server's is Redivivus/Server/ServerMain.cpp). Windows hands WinMain the command line as one
 // string, and PreInitApplication reads it as its last argument, so the arguments are joined.
 int main(int argc, char** argv) {
+#if D2_OS_ANDROID
+    Win32Posix_AndroidStart();
+#endif
+    POSIX_ApplySettingsEnvironment();
     static char szCommandLine[0x400];
     size_t nUsed = 0;
     for (int nArg = 1; nArg < argc; nArg++) {

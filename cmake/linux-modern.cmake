@@ -14,12 +14,29 @@
 #   - the player's files follow XDG: saves and Registry.ini under $XDG_DATA_HOME/Diablo II
 #     (default ~/.local/share/Diablo II), see Win32Posix/KernelPaths.cpp.
 #
+# Android (ANDROID, the NDK's toolchain: docs/building-android.md) is this build too, D2_OS_ANDROID
+# set with D2_OS_LINUX. What differs there: no OpenGL (D2Uni presents through SDL3's GPU API, on
+# Vulkan), SDL3 built from its source as libSDL3.so (cmake/sdl3-source.cmake), the game a shared
+# library, libmain.so, that SDL's Java activity loads (android/), and FFmpeg linked in statically
+# from REDIVIVUS_ANDROID_FFMPEG (cmake/ffmpeg-static.sh android) or no videos.
+#
 # Targets:
 #   d2_modern              the game executable ("diablo2"), outside `all` like the Mac one.
 #   d2_modern_objs, d2_modern_opengl_objs, d2_uni_objs, d2_win32posix(_kernel)   as on the Mac.
 #   d2host                 with REDIVIVUS_SERVER: the dedicated server, native (cmake/linux-server.cmake).
 #   the layer's unit tests (d2_win32posix_test, d2_sockets_test, d2_smem_test, ...).
 
+if(ANDROID)
+    # Android has OpenGL ES, not the OpenGL 2.1 D2OpenGL draws with.
+    set(REDIVIVUS_OPENGL OFF CACHE BOOL "No D2OpenGL on Android" FORCE)
+    # Gradle's release build asks for RelWithDebInfo (-O2). The game's C++ is built as link.sh
+    # builds it, unoptimised, whatever the build type: an optimised build of decompiled code is an
+    # experiment (CMakeLists.txt), and at -O2 calls to functions declared inline elsewhere go
+    # unresolved. SDL3, which is C, keeps the build type's flags.
+    foreach(_cfg RELEASE RELWITHDEBINFO MINSIZEREL)
+        set(CMAKE_CXX_FLAGS_${_cfg} "-g")
+    endforeach()
+endif()
 option(REDIVIVUS_OPENGL
     "Link the D2OpenGL renderer into d2_modern as video mode 5 (the default; -nogl for D2Uni), defining D2_RENDERER_OPENGL=1." ON)
 option(REDIVIVUS_SERVER
@@ -121,8 +138,10 @@ add_library(d2_modern_objs OBJECT EXCLUDE_FROM_ALL ${D2_MODERN_SOURCES})
 d2_modern_game_setup(d2_modern_objs)
 add_library(d2_modern_opengl_objs OBJECT EXCLUDE_FROM_ALL ${_ogl_sources})
 d2_modern_game_setup(d2_modern_opengl_objs)
-add_custom_target(d2_modern_opengl_built DEPENDS $<TARGET_OBJECTS:d2_modern_opengl_objs>)
-add_dependencies(d2_modern_objs d2_modern_opengl_built)
+if(NOT ANDROID)
+    add_custom_target(d2_modern_opengl_built DEPENDS $<TARGET_OBJECTS:d2_modern_opengl_objs>)
+    add_dependencies(d2_modern_objs d2_modern_opengl_built)
+endif()
 
 file(GLOB _uni_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Source/D2Uni/Src/*.cpp")
 list(FILTER _uni_sources EXCLUDE REGEX "/Source/D2Uni/Src/(dspCore|qdCore)\\.cpp$")
@@ -161,11 +180,30 @@ d2_win32posix_setup(d2_win32posix_kernel)
 
 find_package(Threads REQUIRED)
 
-find_path(REDIVIVUS_FFMPEG_INCLUDE libavformat/avformat.h
-    PATHS ENV REDIVIVUS_FFMPEG_INCLUDE /usr/include /usr/local/include
-    PATH_SUFFIXES ffmpeg NO_DEFAULT_PATH
-    DOC "include/ of FFmpeg (libavformat/avformat.h ...): the Bink and Smacker videos")
-if(EXISTS "${REDIVIVUS_FFMPEG_INCLUDE}/libavformat/avformat.h")
+set(_d2_ffmpeg_static OFF)
+set(_media_libs)
+if(ANDROID)
+    # FFmpeg as static libraries built by cmake/ffmpeg-static.sh for the NDK, linked in, as on iOS.
+    set(REDIVIVUS_ANDROID_FFMPEG "" CACHE PATH
+        "Android: the prefix cmake/ffmpeg-static.sh installed FFmpeg into (include/, lib/*.a); empty: no videos")
+    if(REDIVIVUS_ANDROID_FFMPEG AND EXISTS "${REDIVIVUS_ANDROID_FFMPEG}/include/libavformat/avformat.h")
+        set(REDIVIVUS_FFMPEG_INCLUDE "${REDIVIVUS_ANDROID_FFMPEG}/include")
+        set(_d2_ffmpeg_static ON)
+        foreach(_lib avformat avcodec swresample swscale avutil)
+            list(APPEND _media_libs "${REDIVIVUS_ANDROID_FFMPEG}/lib/lib${_lib}.a")
+        endforeach()
+    endif()
+else()
+    find_path(REDIVIVUS_FFMPEG_INCLUDE libavformat/avformat.h
+        PATHS ENV REDIVIVUS_FFMPEG_INCLUDE /usr/include /usr/local/include
+        PATH_SUFFIXES ffmpeg NO_DEFAULT_PATH
+        DOC "include/ of FFmpeg (libavformat/avformat.h ...): the Bink and Smacker videos")
+endif()
+if(_d2_ffmpeg_static)
+    set(_d2_ffmpeg ON)
+    message(STATUS "Bink and Smacker on FFmpeg, linked in from ${REDIVIVUS_ANDROID_FFMPEG}")
+    set(_media_stubs)
+elseif(NOT ANDROID AND EXISTS "${REDIVIVUS_FFMPEG_INCLUDE}/libavformat/avformat.h")
     set(_d2_ffmpeg ON)
     message(STATUS "Bink and Smacker on FFmpeg, headers from ${REDIVIVUS_FFMPEG_INCLUDE} (shared objects loaded at run time)")
     set(_media_stubs)
@@ -185,10 +223,20 @@ target_include_directories(d2_modern_link_deps PRIVATE ${D2_MODERN_INCLUDE_DIRS}
 target_include_directories(d2_modern_link_deps SYSTEM PRIVATE "${CMAKE_SOURCE_DIR}/3rdparty/stb")
 set_source_files_properties("${CMAKE_SOURCE_DIR}/Redivivus/x64/d2_ijl.cpp" PROPERTIES COMPILE_OPTIONS -Wno-unused-function)
 
-find_package(SDL3 CONFIG QUIET)
-set(OpenGL_GL_PREFERENCE LEGACY)
-find_package(OpenGL QUIET)
-if(SDL3_FOUND AND TARGET OpenGL::GL AND TARGET OpenGL::GLU)
+if(ANDROID)
+    include("${CMAKE_SOURCE_DIR}/cmake/sdl3-source.cmake")
+    # Main.cpp takes SDL_main.h there.
+    target_link_libraries(d2_modern_objs PRIVATE SDL3::SDL3)
+    set(_d2_gl_ok ON)
+else()
+    find_package(SDL3 CONFIG QUIET)
+    set(OpenGL_GL_PREFERENCE LEGACY)
+    find_package(OpenGL QUIET)
+    if(TARGET OpenGL::GL AND TARGET OpenGL::GLU)
+        set(_d2_gl_ok ON)
+    endif()
+endif()
+if(SDL3_FOUND AND _d2_gl_ok)
     add_library(d2_uni_objs OBJECT EXCLUDE_FROM_ALL ${_uni_sources})
     d2_modern_game_setup(d2_uni_objs)
     target_link_libraries(d2_uni_objs PRIVATE SDL3::SDL3)
@@ -211,12 +259,29 @@ if(SDL3_FOUND AND TARGET OpenGL::GL AND TARGET OpenGL::GLU)
             "${CMAKE_SOURCE_DIR}/Redivivus/x64/d2_pcmout.cpp")
         d2_win32posix_setup(d2_modern_media)
         target_include_directories(d2_modern_media SYSTEM PRIVATE "${REDIVIVUS_FFMPEG_INCLUDE}")
+        if(_d2_ffmpeg_static)
+            target_compile_definitions(d2_modern_media PRIVATE D2_FFMPEG_STATIC=1)
+        endif()
         target_link_libraries(d2_modern_media PRIVATE SDL3::SDL3)
         set(_media_objs $<TARGET_OBJECTS:d2_modern_media>)
     endif()
-    add_executable(d2_modern EXCLUDE_FROM_ALL
+    set(_d2_modern_objects
         $<TARGET_OBJECTS:d2_modern_objs> $<TARGET_OBJECTS:d2_uni_objs> $<TARGET_OBJECTS:d2_win32posix_kernel>
         ${_posix_rest_objs} $<TARGET_OBJECTS:d2_modern_link_deps> ${_media_objs} ${_ogl_objs})
+  if(ANDROID)
+    # libmain.so: SDL's Java activity loads it and calls SDL_main (Main.cpp) on a thread of its own.
+    add_library(d2_modern SHARED EXCLUDE_FROM_ALL ${_d2_modern_objects})
+    set_target_properties(d2_modern PROPERTIES OUTPUT_NAME "main")
+    find_library(_d2_android_log log REQUIRED)
+    find_library(_d2_android_lib android REQUIRED)
+    target_link_libraries(d2_modern PRIVATE SDL3::SDL3 ${_media_libs} ${_d2_android_log} ${_d2_android_lib}
+        Threads::Threads ${CMAKE_DL_LIBS} m)
+    # Every page of a 16 KB-page device (Android 15) needs the segments aligned to it. The library's
+    # own symbols bind to themselves (-Bsymbolic): FFmpeg's NEON code addresses its tables
+    # PC-relative, which a shared library allows only for a symbol no other module can replace.
+    target_link_options(d2_modern PRIVATE "-Wl,-z,max-page-size=16384" "-Wl,-Bsymbolic")
+  else()
+    add_executable(d2_modern EXCLUDE_FROM_ALL ${_d2_modern_objects})
     set_target_properties(d2_modern PROPERTIES OUTPUT_NAME "diablo2")
     target_link_libraries(d2_modern PRIVATE SDL3::SDL3 OpenGL::GL OpenGL::GLU Threads::Threads ${CMAKE_DL_LIBS} m)
     # The tree's packed records keep 1.14d's offsets, so pointers in their static tables fall on
@@ -226,6 +291,7 @@ if(SDL3_FOUND AND TARGET OpenGL::GL AND TARGET OpenGL::GLU)
     # GetProcAddress on the program's own module is dlsym on it (Win32Posix/KernelProcess.cpp),
     # which finds what a Mach-O executable exports by default and an ELF one only with -rdynamic.
     set_target_properties(d2_modern PROPERTIES ENABLE_EXPORTS ON)
+  endif()
 
     add_executable(d2_directsound_test EXCLUDE_FROM_ALL
         "${CMAKE_SOURCE_DIR}/Source/StormMac/Win32Posix/Tests/DirectSoundTest.cpp"

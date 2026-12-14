@@ -73,6 +73,9 @@ static const KeyRow s_aKeys[] = {
     {SDL_SCANCODE_PAGEDOWN, 0x22, 0x51, true}, {SDL_SCANCODE_RIGHT, 0x27, 0x4D, true},
     {SDL_SCANCODE_LEFT, 0x25, 0x4B, true}, {SDL_SCANCODE_DOWN, 0x28, 0x50, true},
     {SDL_SCANCODE_UP, 0x26, 0x48, true},
+    // Android's back button (or gesture) is Esc: the game menu, or out of a panel. After Esc, so
+    // a lookup from the key code finds the keyboard's own.
+    {SDL_SCANCODE_AC_BACK, 0x1B, 0x01, false},
     // The Mac keypad's Clear key sits where Num Lock does; Win32Mac gives it VK_NUMLOCK.
     {SDL_SCANCODE_NUMLOCKCLEAR, 0x90, 0x45, true},
     {SDL_SCANCODE_KP_DIVIDE, 0x6F, 0x35, true}, {SDL_SCANCODE_KP_MULTIPLY, 0x6A, 0x37, false},

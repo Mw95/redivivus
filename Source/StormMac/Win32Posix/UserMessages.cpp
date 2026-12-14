@@ -289,7 +289,7 @@ bool TextInputOnDemand() {
     State& g = G();
     if (g.nTextInputOnDemand < 0) {
         const char* szMode = getenv("D2_POSIX_TEXT_INPUT");
-#if D2_OS_IOS
+#if D2_OS_MOBILE
         g.nTextInputOnDemand = !(szMode && !strcmp(szMode, "always"));
 #else
         g.nTextInputOnDemand = szMode && !strcmp(szMode, "demand");

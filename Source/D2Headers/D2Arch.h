@@ -16,6 +16,15 @@
 //                 a process). Read from TargetConditionals.h's TARGET_OS_IOS, which the SDK sets
 //                 from the compiler's target (arm64-apple-ios, the simulator, Mac Catalyst).
 //
+// Android, defined to 0 or 1 on every target:
+//   D2_OS_ANDROID Android (docs/ios-port-plan.md, phase 7; cmake/android.cmake). Set with
+//                 D2_OS_LINUX, not in its place: bionic is a Linux libc, and the game keeps the
+//                 Linux build's behaviour. Only the parts a phone changes test it (the install
+//                 folder, the MPQ import, touch and text input defaults, spawning a process).
+//
+// D2_OS_MOBILE is D2_OS_IOS || D2_OS_ANDROID: the touch systems, where the defaults that suit a
+// phone or tablet apply (touch on, text input on demand, no process spawning).
+//
 // The layer beneath the game off Windows, defined to 0 or 1 there (Source/StormMac/README.md):
 //   D2_MAC_CARBON     the 1.14d build's Carbon, Win32Mac and StormMac layer: a 32-bit Mac
 //                     (i386 or PowerPC, cmake/mac.cmake)
@@ -65,6 +74,18 @@
 #  else
 #    define D2_OS_IOS 0
 #  endif
+#endif
+
+#ifndef D2_OS_ANDROID
+#  if defined(__ANDROID__)
+#    define D2_OS_ANDROID 1
+#  else
+#    define D2_OS_ANDROID 0
+#  endif
+#endif
+
+#ifndef D2_OS_MOBILE
+#  define D2_OS_MOBILE (D2_OS_IOS || D2_OS_ANDROID)
 #endif
 
 #if defined(D2_ARCH_X86) || defined(D2_ARCH_X64) || defined(D2_ARCH_ARM64) || defined(D2_ARCH_PPC)
