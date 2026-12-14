@@ -99,8 +99,11 @@ void __fastcall SetScreenResolution(DWORD RequestedScreenModeMaybe) {
 
 #if !defined(_WIN32) && D2_BACKEND_POSIX
     // Redivivus: widescreen (Win32Posix_WideWidth) in place of 800x600 in a game: mode 3, at
-    // D2gfx's size for it, laid out as 800x600 (nScreenMode 1, its Inventory.txt rows).
-    if (RequestedScreenModeMaybe == 2 && Win32Posix_WideWidth(600)) {
+    // D2gfx's size for it, laid out as 800x600 (nScreenMode 1, its Inventory.txt rows); with the
+    // large layout (Win32Posix_WideHeight 480) in place of either size, laid out as 640x480.
+    const bool bLarge = Win32Posix_WideHeight() == 480;
+    if (Win32Posix_WideWidth(Win32Posix_WideHeight()) &&
+        (RequestedScreenModeMaybe == 2 || (bLarge && RequestedScreenModeMaybe == 0))) {
       RequestedScreenModeMaybe = 3;
     }
 #endif
@@ -130,7 +133,7 @@ void __fastcall SetScreenResolution(DWORD RequestedScreenModeMaybe) {
           D2gfx::D2GFX::GetWindowSizeByResolutionMode(3, &nWidth, &nHeight);
           UI::ui::ScreenSizeX = nWidth;
           UI::Inv::ScreenSizeY = nHeight;
-          UI::Inv::nScreenMode = 1;
+          UI::Inv::nScreenMode = nHeight < 600 ? 0 : 1;
           break;
         }
     }

@@ -552,6 +552,17 @@ bool Win32Posix_Post(Win32PosixPost* pPost) {
     return PostIsOn(*pPost);
 }
 
+int Win32Posix_WideHeight() {
+    static int s_nHeight = 0;
+    if (!s_nHeight) {
+        const char* szEnv = getenv("D2_LARGE_UI");
+        bool bLarge = szEnv && *szEnv ? atoi(szEnv) != 0
+                                       : GetPrivateProfileIntA("Video", "LargeUi", 0, POSIX_SettingsFile()) != 0;
+        s_nHeight = bLarge ? 480 : 600;
+    }
+    return s_nHeight;
+}
+
 int Win32Posix_WideWidth(int nHeight) {
     if (!WideOn() || nHeight <= 0 || !EnsureSdl()) {
         return 0;
@@ -596,7 +607,8 @@ int Win32Posix_WideWidth(int nHeight) {
         fprintf(stderr, "Win32Posix: widescreen for a %dx%d display\n", nLong, nShort);
     }
     int nWidth = 2 * (int)lroundf((float)nHeight * s_fAspect / 2.0f);
-    return nWidth < 800 ? 800 : nWidth > 1600 ? 1600 : nWidth;
+    const int nMin = nHeight < 600 ? 640 : 800;  // the layout's own width: 640x480's or 800x600's
+    return nWidth < nMin ? nMin : nWidth > 1600 ? 1600 : nWidth;
 }
 
 #endif  // !defined(_WIN32) && D2_BACKEND_POSIX

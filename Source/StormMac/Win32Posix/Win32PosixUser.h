@@ -253,11 +253,16 @@ int Win32Posix_ScaleMultiple(int nWidth, int nHeight, int nViewWidth, int nViewH
 
 // Widescreen (docs/ios-port-plan.md, phase 4): the game's width at nHeight rows for the display's
 // shape (its longer side over its shorter, the game being landscape; the safe area's when a window
-// covers the display, as on iOS, since the picture is fitted there), even, 800 to 1600; 0 while
+// covers the display, as on iOS, since the picture is fitted there), even, 800 (640 at 480 rows) to 1600; 0 while
 // widescreen is off. On with [Video] Wide=1 in Win32Posix.ini or D2_WIDE=1 (D2_WIDE=0 turns it
 // off whatever the file says; D2_WIDE=16:9 uses that shape in place of the display's). The size
 // is read once: a window that is resized keeps it and is letterboxed as before.
 int Win32Posix_WideWidth(int nHeight);
+// The rows of the widescreen mode: 600, laid out as 800x600; or 480 with the large layout, laid
+// out as 640x480 (D2's own small layout), which makes the panels, the control panel, text and the
+// world a quarter larger on the same screen. [Video] LargeUi=1 or D2_LARGE_UI=1 (0 turns it off).
+// Read once, like the width.
+int Win32Posix_WideHeight();
 // High frame rate: the game draws at the display's rate and moves units smoothly between its
 // 25 updates a second (D2Client Game/Smooth.cpp). [Video] HighFrameRate=1 in the settings file,
 // or D2_HIGH_FPS=1 (D2_HIGH_FPS=0 turns it off).

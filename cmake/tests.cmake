@@ -83,6 +83,10 @@ function(d2_add_layer_tests)
         d2_add_test(d2_uni_test_gpu_draw d2_uni_test ARGS --gpu-draw
             ENV "SDL_VIDEO_DRIVER=offscreen" "SDL_VIDEODRIVER=offscreen"
             SKIP_REGULAR_EXPRESSION "SKIP: no GPU")
+        # The large layout (Win32Posix_WideHeight): the wide mode at 480 rows, read once a process.
+        d2_add_test(d2_uni_test_large_ui d2_uni_test ARGS --gpu
+            ENV "SDL_VIDEO_DRIVER=offscreen" "SDL_VIDEODRIVER=offscreen" "D2_LARGE_UI=1"
+            SKIP_REGULAR_EXPRESSION "SKIP: no GPU device")
     endif()
     if(TARGET d2_user_test)
         d2_add_test(d2_user_test_text_on_demand d2_user_test ARGS --text-on-demand)

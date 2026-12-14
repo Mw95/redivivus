@@ -6189,7 +6189,8 @@ void __fastcall DrawUI(D2GameViewStrc * pGameView) {
       Inv::gnPanelOffsetX = (ui::ScreenSizeX - 640) / 2;
       Inv::gnPanelOffsetY = -60;
     } else {
-      Inv::gnPanelOffsetX = 0;
+      // Redivivus: the large layout (640x480's, wider): the panels against the centre line too.
+      Inv::gnPanelOffsetX = ui::ScreenSizeX > 640 ? (ui::ScreenSizeX - 640) / 2 : 0;
       Inv::gnPanelOffsetY = 0;
     }
 

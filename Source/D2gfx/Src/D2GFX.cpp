@@ -211,11 +211,19 @@ DWORD __stdcall GetResolutionMode() {
     return gnD2GFXResolutionMode;
 }
 
-// Mode 3 (widescreen) lays out like mode 2: an 800-or-wider by 600 screen.
-// Layout code asks this; window sizing and the cut-scene restore keep the
-// real mode.
+// Mode 3 (widescreen) lays out like mode 2: an 800-or-wider by 600 screen; with the large
+// layout (Win32Posix_WideHeight 480) like mode 0, 640-or-wider by 480. Layout code asks this;
+// window sizing and the cut-scene restore keep the real mode.
 DWORD __stdcall GetLayoutResolutionMode() {
-    return gnD2GFXResolutionMode == 3 ? 2 : gnD2GFXResolutionMode;
+    if (gnD2GFXResolutionMode != 3) {
+      return gnD2GFXResolutionMode;
+    }
+#if !defined(_WIN32) && D2_BACKEND_POSIX
+    if (Win32Posix_WideWidth(Win32Posix_WideHeight()) && Win32Posix_WideHeight() == 480) {
+      return 0;
+    }
+#endif
+    return 2;
 }
 
 // 1.14d mac: 002b4d82
@@ -531,11 +539,11 @@ void __stdcall GetWindowSizeByResolutionMode(int32_t nResolutionMode, int * nWid
       return;
       case 3:
 #if !defined(_WIN32) && D2_BACKEND_POSIX
-        // Redivivus: widescreen (Win32Posix_WideWidth): 600 rows, as wide as the display's shape.
-        // 1.14d's unused 1344x700 when widescreen is off.
-        if (int nWide = Win32Posix_WideWidth(600)) {
+        // Redivivus: widescreen (Win32Posix_WideWidth): 600 rows (480 with the large layout), as
+        // wide as the display's shape. 1.14d's unused 1344x700 when widescreen is off.
+        if (int nWide = Win32Posix_WideWidth(Win32Posix_WideHeight())) {
           *nWidth = nWide;
-          *nHeight = 600;
+          *nHeight = Win32Posix_WideHeight();
           return;
         }
 #endif

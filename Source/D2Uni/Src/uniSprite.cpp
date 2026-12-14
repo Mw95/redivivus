@@ -26,6 +26,12 @@ static int gnUniSpriteClipLeft;     // 1043449c
 // 1 = a 256-entry remap, 0 = none. The same values as D2DDraw's gdwDirectDrawSurfaceHeights.
 static const int gaUniPaletteTableKinds[7] = {2, 2, 2, 1, 1, 0, 1}; // 104420f8
 
+// The width the game lays its screen out for: 800 at 600 rows, 640 at 480 (the large layout's
+// widescreen is 480 rows, laid out as 640x480).
+static inline int UniLayoutWidth() {
+    return gnUniBackBufferHeight < 600 ? 640 : 800;
+}
+
 static inline DC6Block * UniGetCel(D2GfxDataStrc * pData) {
 #if D2_BACKEND_POSIX
     return pData->pDC6Block;
@@ -65,13 +71,14 @@ BOOL __fastcall UniDrawShadowTile(D2TileLibraryEntryStrc * pTile, int nPosX, int
     int nClipBottom = gnUniBackBufferHeight;
     int nClipLeft = -0x20;
     int nClipRight = gnUniBackBufferWidth;
-    if (gnUniBackBufferWidth > 800) {
+    if (gnUniBackBufferWidth > UniLayoutWidth()) {
         // Redivivus widescreen: the panels sit against the centre line, so the cull follows it
-        // (the same edges as at 800: 480 and 288).
+        // (the same edges as in the layout's own width: 480 and 288 at 800, 320 and 288 at 640).
+        const int nHalfExtra = (UniLayoutWidth() - 640) / 2;
         if (nScreenPanels == 1) {
-            nClipRight = gnUniBackBufferWidth / 2 + 80;
+            nClipRight = gnUniBackBufferWidth / 2 + nHalfExtra;
         } else if (nScreenPanels == 2) {
-            nClipLeft = gnUniBackBufferWidth / 2 - 112;
+            nClipLeft = gnUniBackBufferWidth / 2 - nHalfExtra - 32;
         }
     } else if (nScreenPanels == 1) {
         nClipRight -= 0x140;
@@ -112,13 +119,14 @@ BOOL __fastcall UniDrawTransWallTile(D2TileLibraryEntryStrc * pTile, int nPosX, 
     int nClipBottom = gnUniBackBufferHeight;
     int nClipLeft = -0x20;
     int nClipRight = gnUniBackBufferWidth;
-    if (gnUniBackBufferWidth > 800) {
+    if (gnUniBackBufferWidth > UniLayoutWidth()) {
         // Redivivus widescreen: the panels sit against the centre line, so the cull follows it
-        // (the same edges as at 800: 480 and 288).
+        // (the same edges as in the layout's own width: 480 and 288 at 800, 320 and 288 at 640).
+        const int nHalfExtra = (UniLayoutWidth() - 640) / 2;
         if (nScreenPanels == 1) {
-            nClipRight = gnUniBackBufferWidth / 2 + 80;
+            nClipRight = gnUniBackBufferWidth / 2 + nHalfExtra;
         } else if (nScreenPanels == 2) {
-            nClipLeft = gnUniBackBufferWidth / 2 - 112;
+            nClipLeft = gnUniBackBufferWidth / 2 - nHalfExtra - 32;
         }
     } else if (nScreenPanels == 1) {
         nClipRight -= 0x140;

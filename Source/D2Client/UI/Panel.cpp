@@ -1281,6 +1281,11 @@ static void sDrawCharacterInfo(int32_t nPanelOffsetY) {
             _00BorderFrame = 0;
           }
 
+          if (ui::ScreenSizeX > 640) {
+            // Redivivus: the large layout's widescreen, as for 800 above: the strip under the
+            // 640-wide art is filled so the bar reads as one.
+            D2gfx::D2GFX::DrawSolidRectEx(0, Inv::ScreenSizeY - 0x2f, ui::ScreenSizeX, Inv::ScreenSizeY, 0, DRAW_SOLID);
+          }
           sGfxData.pDC6 = CtrlPnl7;
           sGfxData.nDirection = 0;
           sGfxData.nFrameNumber = 0;

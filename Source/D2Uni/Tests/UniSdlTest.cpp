@@ -1534,14 +1534,17 @@ int main(int argc, char ** argv) {
         }
         Win32Posix_SetTouchInGameQuery(nullptr);
 
-        // Widescreen: mode 3 is Win32Posix_WideWidth x 600, the sprites clip at its right edge,
-        // not 800's, and the frame is presented whole.
-        int nWide = Win32Posix_WideWidth(600);
-        CHECK(nWide == 1066, "the 16:9 width %d", nWide);
-        SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, nWide, 600, 0x16);  // as D2gfx's ResizeWindow does
+        // Widescreen: mode 3 is Win32Posix_WideWidth x 600 (x 480 with D2_LARGE_UI=1, the large
+        // layout), the sprites clip at its right edge, not 800's, and the frame is presented whole.
+        const int nRows = Win32Posix_WideHeight();
+        const bool bLarge = getenv("D2_LARGE_UI") && atoi(getenv("D2_LARGE_UI")) != 0;
+        CHECK(nRows == (bLarge ? 480 : 600), "the wide mode's rows %d", nRows);
+        int nWide = Win32Posix_WideWidth(nRows);
+        CHECK(nWide == (bLarge ? 854 : 1066), "the 16:9 width %d", nWide);
+        SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, nWide, nRows, 0x16);  // as D2gfx's ResizeWindow does
         CHECK(pTable->nfpResizeWindow(hWnd, 3), "ResizeWindow to mode 3");
         pTable->nfpGetScreenSize(&nWidth, &nHeight);
-        CHECK(nWidth == nWide && nHeight == 600, "wide screen %dx%d", nWidth, nHeight);
+        CHECK(nWidth == nWide && nHeight == nRows, "wide screen %dx%d", nWidth, nHeight);
         CHECK(gnUniBackBufferWidth == nWide, "wide back buffer %d", gnUniBackBufferWidth);
         while (PeekMessageA(&tMsg, nullptr, 0, 0, PM_REMOVE)) {
             DispatchMessageA(&tMsg);
@@ -1556,15 +1559,15 @@ int main(int argc, char ** argv) {
         pBack = gpUniBackBuffer;
         CHECK(At(nWide - 20, 20) == 7 && At(nWide - 31, 20) == 0, "a rect at the wide frame's right edge");
         int nRightSprite = 0;
-        for (int y = 200; y < 400; y++) {
+        for (int y = 200; y < 400 && y < nRows; y++) {
             for (int x = 800; x < nWide; x++) {
                 nRightSprite += At(x, y) != 0;
             }
         }
         CHECK(nWide == 800 || nRightSprite > 0, "the sprite is drawn right of x 800 (%d pixels)", nRightSprite);
         if (ReadPresented(pWindow, &pShot)) {
-            CHECK(pShot->w == nWide && pShot->h == 600, "wide output %dx%d", pShot->w, pShot->h);
-            if (pShot->w == nWide && pShot->h == 600) {
+            CHECK(pShot->w == nWide && pShot->h == nRows, "wide output %dx%d", pShot->w, pShot->h);
+            if (pShot->w == nWide && pShot->h == nRows) {
                 CHECK(PixelAt(pShot, nWide - 20, 20) == Argb(7), "the right edge presented %08x",
                       PixelAt(pShot, nWide - 20, 20));
             }

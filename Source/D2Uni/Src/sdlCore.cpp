@@ -61,8 +61,8 @@ static bool sSdlScreenSize(int nResolution, int * pnWidth, int * pnHeight) {
         *pnWidth = 800, *pnHeight = 600;
         return true;
     case 3:
-        *pnWidth = Win32Posix_WideWidth(600);
-        *pnHeight = 600;
+        *pnWidth = Win32Posix_WideWidth(Win32Posix_WideHeight());
+        *pnHeight = Win32Posix_WideHeight();
         if (!*pnWidth) {
             *pnWidth = 0x540, *pnHeight = 700;
         }
