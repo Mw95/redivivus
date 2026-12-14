@@ -56,6 +56,7 @@
 #include "Source/D2Game/Monster/Monsters.h"
 #include "Source/D2Game/Player/Player.h"
 #include "Source/D2Game/Player/PlayerMsg.h"
+#include "Source/D2Game/Player/PlayerMsg.inline.h"
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"

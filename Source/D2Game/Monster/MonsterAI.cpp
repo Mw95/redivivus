@@ -17,6 +17,7 @@
 #include "Source/D2Game/Player/Player.h"
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Quests/QUESTS.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Game/Quests/A1Q4.h"
 #include "Source/D2Game/Unit/SUNITNPC.h"
 #include "Source/D2Game/Unit/SUnit.h"

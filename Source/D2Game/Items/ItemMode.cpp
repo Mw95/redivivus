@@ -53,6 +53,7 @@
 #include "Source/D2Game/Player/PlayerPets.h"
 #include "Source/D2Game/Player/PlayerTrade.h"
 #include "Source/D2Game/Quests/QUESTS.h"
+#include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Game/Quests/A5Q3.h"
 #include "Source/D2Game/Skills/SkillItem.h"
 #include "Source/D2Game/Skills/SkillsServer.h"
