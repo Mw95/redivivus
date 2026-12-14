@@ -277,6 +277,17 @@ enum {
 void Win32Posix_SetLifecycleCallback(void (*pfnCallback)(int nEvent));
 // In the background: a renderer presents nothing (an app in the background may not use the GPU).
 BOOL Win32Posix_InBackground(void);
+
+// Touch (UserTouch.cpp): on iOS and iPadOS, or with D2_POSIX_TOUCH=1, fingers become mouse
+// messages. Where a finger lands decides what it does: on the world the left button goes down
+// after a moment (or once the finger moves) and stays down while the finger does; on the game's UI a tap clicks on release and a
+// held finger only moves the cursor (the tooltip). The query says whether the client point
+// (nX, nY) of a client nWidth x nHeight is over the UI; null (the default) answers false.
+void Win32Posix_SetTouchUiQuery(BOOL (*pfnQuery)(int nX, int nY, int nWidth, int nHeight));
+BOOL Win32Posix_TouchEnabled(void);
+// The last input was a finger (not a mouse, trackpad or hardware key): the cursor may be hidden
+// and the on-screen buttons shown.
+BOOL Win32Posix_TouchMode(void);
 // A screenshot the run's script (D2_POSIX_SCRIPT, UserScript.cpp) asks of the renderer: true,
 // with the path, once for each "shot" step; the renderer saves the next frame it presents.
 bool Win32Posix_TakeShotRequest(char* szPath, size_t nSize);

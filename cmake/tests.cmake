@@ -75,6 +75,7 @@ function(d2_add_layer_tests)
     # since the mode is read once per process.
     if(TARGET d2_user_test)
         d2_add_test(d2_user_test_text_on_demand d2_user_test ARGS --text-on-demand)
+        d2_add_test(d2_user_test_touch d2_user_test ARGS --touch)
     endif()
     if(TARGET d2_bink_test)
         d2_add_test(d2_bink_test d2_bink_test SKIP_REGULAR_EXPRESSION "SKIP: no \\.bik movies"

@@ -209,6 +209,23 @@ enum : uint32_t {
 
 // The layer's state. One process-wide instance, as Win32Mac's globals are; the message queue
 // is the only part touched from more than one thread.
+// The gesture in progress (UserTouch.cpp). Points are the window's, in SDL's points.
+struct TouchState {
+    enum Phase { kIdle, kPending, kHeld, kHover, kTwoFinger, kDone };
+    Phase nPhase;
+    int nFingers;  // down now
+    SDL_WindowID nWindow;
+    SDL_FingerID nPrimary, nSecond;
+    float fX, fY, fStartX, fStartY;
+    float fSecondX, fSecondY, fSecondStartX, fSecondStartY;
+    uint64_t nDownAt, nSecondDownAt;
+    bool bOverUi;  // the first finger landed on the game's UI
+    bool bRight;   // this gesture is the right button
+    uint64_t nLastTapAt;  // for a double click
+    float fLastTapX, fLastTapY;
+    bool bLastTapRight;
+};
+
 struct State {
     bool bSdlReady;
     SDL_ThreadID nPumpThread;
@@ -305,6 +322,13 @@ struct State {
     // to the background and back, and warn of low memory. In the background nothing may be drawn.
     void (*pfnLifecycle)(int nEvent);
     SDL_AtomicInt nInBackground;
+
+    // Touch (UserTouch.cpp): fingers become the mouse while it is on (iOS, D2_POSIX_TOUCH=1).
+    int nTouchEnabled;      // -1 not read yet, else 0 or 1
+    bool bTouchMode;        // the last input was a finger (the on-screen buttons show)
+    bool bTouchRightArmed;  // the next finger is the right button (the right-skill button)
+    BOOL (*pfnTouchUiQuery)(int nX, int nY, int nWidth, int nHeight);
+    TouchState tTouch;
 };
 
 State& G();
@@ -363,6 +387,14 @@ void OnSdlMouseButton(const SDL_MouseButtonEvent& tButton);
 void OnSdlMouseWheel(const SDL_MouseWheelEvent& tWheel);
 void OnSdlMouseLeave(HWND hWnd);
 void ApplyCursor();
+
+// ---- UserTouch.cpp ----
+bool TouchEnabled();  // fingers become the mouse (iOS, or D2_POSIX_TOUCH=1)
+void OnSdlFinger(const SDL_TouchFingerEvent& tFinger);
+void LeaveTouchMode();   // a real mouse or key: the desktop's behaviour until the next finger
+void UpdateTouch();      // each pump: a finger held long enough presses or hovers
+Sint32 TouchWait();      // ms until UpdateTouch has something to do, or -1
+void ArmTouchRight(bool bArmed);  // the next finger is the right button
 
 // ---- UserMac.cpp ----
 void ReadMacSettings();  // once SDL's video is up: the settings, and the menu bar

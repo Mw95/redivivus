@@ -113,6 +113,13 @@ void TranslateSdlEvent(const SDL_Event& tEvent) {
     }
     switch (tEvent.type) {
     case SDL_EVENT_KEY_DOWN:
+        // A hardware key leaves touch mode; not while the on-screen keyboard is up, whose keys
+        // (Return, Backspace) come as key events too.
+        if (!g.bTextInputOn || !TextInputOnDemand()) {
+            LeaveTouchMode();
+        }
+        OnSdlKey(tEvent.key);
+        return;
     case SDL_EVENT_KEY_UP:
         OnSdlKey(tEvent.key);
         return;
@@ -120,11 +127,29 @@ void TranslateSdlEvent(const SDL_Event& tEvent) {
         OnSdlText(tEvent.text);
         return;
     case SDL_EVENT_MOUSE_MOTION:
+        if (TouchEnabled()) {
+            if (tEvent.motion.which == SDL_TOUCH_MOUSEID) {
+                return;  // SDL's from a finger: UserTouch.cpp makes its own
+            }
+            LeaveTouchMode();
+        }
         OnSdlMouseMotion(tEvent.motion);
         return;
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
     case SDL_EVENT_MOUSE_BUTTON_UP:
+        if (TouchEnabled()) {
+            if (tEvent.button.which == SDL_TOUCH_MOUSEID) {
+                return;
+            }
+            LeaveTouchMode();
+        }
         OnSdlMouseButton(tEvent.button);
+        return;
+    case SDL_EVENT_FINGER_DOWN:
+    case SDL_EVENT_FINGER_MOTION:
+    case SDL_EVENT_FINGER_UP:
+    case SDL_EVENT_FINGER_CANCELED:
+        OnSdlFinger(tEvent.tfinger);
         return;
     case SDL_EVENT_MOUSE_WHEEL:
         OnSdlMouseWheel(tEvent.wheel);
@@ -235,6 +260,7 @@ void PumpSdl() {
         TranslateSdlEvent(tEvent);
     }
     RunScript();
+    UpdateTouch();
     UpdateTextInput();
 }
 
@@ -519,6 +545,10 @@ BOOL GetMessageA(LPMSG lpMsg, HWND hWnd, UINT wMsgFilterMin, UINT wMsgFilterMax)
             return lpMsg->message != kWmQuit;
         }
         Sint32 nWait = NextTimerWait();
+        Sint32 nTouchWait = TouchWait();
+        if (nTouchWait >= 0 && (nWait < 0 || nTouchWait < nWait)) {
+            nWait = nTouchWait;
+        }
         if (g.bSdlReady && OnPumpThread()) {
             SDL_WaitEventTimeout(nullptr, nWait < 0 || nWait > 100 ? 100 : nWait);
         } else {

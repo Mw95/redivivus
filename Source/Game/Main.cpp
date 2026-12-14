@@ -1913,6 +1913,36 @@ extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstanc
 #include "Source/D2Game/Game/Server.h"
 #include "Source/D2Win/D2Win.globals.h"
 
+// Touch (Win32PosixUser.h, Win32Posix_SetTouchUiQuery): whether a finger at the client point
+// lands on the game's UI, where a tap clicks on release and a held finger shows a tooltip, or on
+// the world, where the button goes down after a moment and is held (walking, attacking).
+// Outside a game every screen is UI. In a game: a menu over the whole screen, the left or right panel while one is open, and
+// the control panel along the bottom (the orbs, the belt, the skill buttons).
+static BOOL POSIX_TouchOverUi(int nX, int nY, int nWidth, int nHeight) {
+    if (D2Client::UNIT::CUnit::pPlayerUnit == nullptr) {
+      return TRUE;
+    }
+    const D2UIFlagStrc& tUi = D2Client::UI::Draw::GFX_bShowUIFlag;
+    if (tUi.EscMenu || tUi.QuickSkill || tUi.NpcMenu || tUi.HelpMenu || tUi.ConfigControls ||
+        tUi.TradePrompt) {
+      return TRUE;
+    }
+    const int kPanelWidth = 320;  // a side panel, at 800 and at 640 wide
+    if ((tUi.CharStat || tUi.Quest || tUi.PartyPane || tUi.MercMenu || tUi.StashMenu ||
+         tUi.CubeMenu || tUi.NpcShop || tUi.WaypointMenu) && nX < kPanelWidth) {
+      return TRUE;
+    }
+    if ((tUi.Inventory || tUi.Skill || tUi.EquipmentPane) && nX >= nWidth - kPanelWidth) {
+      return TRUE;
+    }
+    const int kBarHeight = 48, kOrbWidth = 120, kOrbHeight = 100;
+    if (nY >= nHeight - kBarHeight ||
+        (nY >= nHeight - kOrbHeight && (nX < kOrbWidth || nX >= nWidth - kOrbWidth))) {
+      return TRUE;
+    }
+    return FALSE;
+}
+
 // Win32Posix's text-input query (Win32Posix_SetTextInputQuery): a text field has focus. Out of
 // the game that is D2Win's focused control when it is an edit box (a character's name, a game's
 // name or IP, the chat line); in the game, the chat line Enter opens.
@@ -1977,6 +2007,7 @@ int main(int argc, char** argv) {
       return 0;
     }
     Win32Posix_SetTextInputQuery(POSIX_TextFieldFocused);
+    Win32Posix_SetTouchUiQuery(POSIX_TouchOverUi);
     Win32Posix_SetLifecycleCallback(POSIX_OnLifecycle);
     char* aszArgv[2] = {argv[0], szCommandLine};
     Game::Main::PreInitApplication(2, aszArgv);

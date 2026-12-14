@@ -57,7 +57,7 @@ endforeach()
 # messages, the input, the display, the clipboard, the sound and the data-folder picker. No SDL
 # at build or run time: the library and d2host need only the C and C++ runtimes. As an archive
 # of position-independent objects, so only what the server reaches comes along.
-set(D2_SERVER_POSIX_SDL_UNITS UserWindow UserMessages UserKeys UserMouse UserDisplay UserScript
+set(D2_SERVER_POSIX_SDL_UNITS UserWindow UserMessages UserKeys UserMouse UserTouch UserDisplay UserScript
     UserClipboard UserGDI UserString UserMac GameData DirectSound)
 set(_srv_posix ${_posix_kernel} ${_posix_rest})
 foreach(_unit IN LISTS D2_SERVER_POSIX_SDL_UNITS)

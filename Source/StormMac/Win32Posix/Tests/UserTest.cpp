@@ -5,6 +5,7 @@
 //
 // Headless: SDL_VIDEODRIVER=dummy ./d2_user_test (offscreen needs EGL for any window)
 //           SDL_VIDEODRIVER=dummy ./d2_user_test --text-on-demand   (iOS's text input)
+//           SDL_VIDEODRIVER=dummy ./d2_user_test --touch            (fingers as the mouse)
 // Live:     ./d2_user_test --live   (a real window; type, click, resize, close it)
 //
 // Built as d2_user_test (cmake/mac-modern.cmake), on the kernel and the rest of the layer.
@@ -791,6 +792,185 @@ static int RunTextOnDemandTests() {
     return s_nFailures ? 1 : 0;
 }
 
+// ---- touch (UserTouch.cpp; --touch, as on iOS with D2_POSIX_TOUCH=1) ----
+
+static BOOL s_bOverUi;
+static BOOL TouchOverUi(int nX, int nY, int nWidth, int nHeight) {
+    (void)nX, (void)nY, (void)nWidth, (void)nHeight;
+    return s_bOverUi;
+}
+
+static void PushFinger(SDL_EventType nType, SDL_FingerID nFinger, float fX, float fY) {
+    SDL_Event e;
+    SDL_zero(e);
+    e.type = nType;
+    e.tfinger.windowID = s_nWindowId;
+    e.tfinger.touchID = 1;
+    e.tfinger.fingerID = nFinger;
+    e.tfinger.x = fX / (float)kClientWidth;
+    e.tfinger.y = fY / (float)kClientHeight;
+    SDL_PushEvent(&e);
+}
+
+static int Count(UINT uMsg) {
+    int n = 0;
+    for (int i = 0; i < s_nLog; i++) {
+        n += s_aLog[i].uMsg == uMsg;
+    }
+    return n;
+}
+
+// Each gesture starts after the double-tap window, so none is taken for the second of a pair.
+static void BeginTouch(const char* szName) {
+    SDL_Delay(450);
+    Drain();
+    Begin(szName);
+}
+
+static int RunTouchTests() {
+    setenv("D2_POSIX_TOUCH", "1", 1);
+    Win32Posix_SetTouchUiQuery(TouchOverUi);
+    WNDCLASSA tClass;
+    memset(&tClass, 0, sizeof(tClass));
+    tClass.style = 0x0008;  // CS_DBLCLKS
+    tClass.lpfnWndProc = TestWndProc;
+    tClass.lpszClassName = "Diablo II";
+    Check(RegisterClassA(&tClass) != 0, "RegisterClassA");
+    HWND hWnd = CreateWindowExA(0x40000, "Diablo II", "Diablo II", 0xCF0000, 0, 0, (int)kClientWidth,
+                                (int)kClientHeight, nullptr, nullptr, nullptr, nullptr);
+    Check(hWnd != nullptr, "CreateWindowExA");
+    if (!hWnd) {
+        return 1;
+    }
+    ShowWindow(hWnd, 1);
+    SetFocus(hWnd);
+    SDL_Window* pWindow = Win32Posix_GetSdlWindow(hWnd);
+    s_nWindowId = pWindow ? SDL_GetWindowID(pWindow) : 0;
+    Drain();
+    Check(Win32Posix_TouchEnabled(), "D2_POSIX_TOUCH=1 turns touch on");
+    Check(!Win32Posix_TouchMode(), "not in touch mode before a finger");
+
+    BeginTouch("touch: a tap on the world is a click there");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 1, 100, 50);
+    PushFinger(SDL_EVENT_FINGER_UP, 1, 100, 50);
+    Drain();
+    ExpectMsg(0x0201, 0x0001, 0x00320064, "WM_LBUTTONDOWN (100,50)");
+    ExpectMsg(0x0202, 0, 0x00320064, "WM_LBUTTONUP (100,50)");
+    Check(Find(0x0200) && Find(0x0200) < Find(0x0201), "the cursor moves to the finger first");
+    Check(Win32Posix_TouchMode(), "a finger turns touch mode on");
+
+    BeginTouch("touch: a finger held on the world holds the button and follows");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 2, 300, 200);
+    Drain();
+    Check(Count(0x0201) == 0, "no press at once (it may be a two-finger tap)");
+    SDL_Delay(120);
+    Drain();
+    ExpectMsg(0x0201, 0x0001, 0x00C8012C, "WM_LBUTTONDOWN after a moment");
+    PushFinger(SDL_EVENT_FINGER_MOTION, 2, 400, 240);
+    Drain();
+    ExpectMsg(0x0200, 0x0001, 0x00F00190, "WM_MOUSEMOVE with MK_LBUTTON follows the finger");
+    PushFinger(SDL_EVENT_FINGER_UP, 2, 400, 240);
+    Drain();
+    ExpectMsg(0x0202, 0, 0x00F00190, "WM_LBUTTONUP where the finger lifts");
+
+    BeginTouch("touch: a drag on the world presses at once");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 3, 100, 300);
+    PushFinger(SDL_EVENT_FINGER_MOTION, 3, 130, 300);
+    Drain();
+    ExpectMsg(0x0201, 0x0001, 0x012C0082, "WM_LBUTTONDOWN once the finger moves");
+    PushFinger(SDL_EVENT_FINGER_CANCELED, 3, 130, 300);
+    Drain();
+    Check(Count(0x0202) == 1, "a cancelled finger still lets the button go");
+
+    s_bOverUi = TRUE;
+    BeginTouch("touch: a tap on the UI clicks on release");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 4, 500, 100);
+    Drain();
+    SDL_Delay(120);
+    Drain();
+    Check(Count(0x0201) == 0, "no press while the finger is down");
+    PushFinger(SDL_EVENT_FINGER_UP, 4, 500, 100);
+    Drain();
+    ExpectMsg(0x0201, 0x0001, 0x006401F4, "WM_LBUTTONDOWN on release");
+    ExpectMsg(0x0202, 0, 0x006401F4, "WM_LBUTTONUP");
+
+    Begin("touch: a second tap close by is a double click");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 5, 505, 102);
+    PushFinger(SDL_EVENT_FINGER_UP, 5, 505, 102);
+    Drain();
+    Check(Count(0x0203) == 1, "WM_LBUTTONDBLCLK");
+
+    BeginTouch("touch: a finger held on the UI only hovers");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 6, 200, 100);
+    Drain();
+    SDL_Delay(400);
+    Drain();
+    PushFinger(SDL_EVENT_FINGER_UP, 6, 200, 100);
+    Drain();
+    Check(Count(0x0201) == 0 && Count(0x0202) == 0, "no click: the tooltip was the point");
+    Check(Find(0x0200) != nullptr, "the cursor is there");
+
+    BeginTouch("touch: a finger dragged on the UI moves the cursor without a click");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 7, 200, 200);
+    PushFinger(SDL_EVENT_FINGER_MOTION, 7, 260, 200);
+    PushFinger(SDL_EVENT_FINGER_UP, 7, 260, 200);
+    Drain();
+    Check(Count(0x0201) == 0, "no click");
+    ExpectMsg(0x0200, 0, 0x00C80104, "WM_MOUSEMOVE (260,200) without a button");
+    s_bOverUi = FALSE;
+
+    BeginTouch("touch: a two-finger tap is a right click at the midpoint");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 8, 100, 100);
+    PushFinger(SDL_EVENT_FINGER_DOWN, 9, 200, 140);
+    PushFinger(SDL_EVENT_FINGER_UP, 8, 100, 100);
+    PushFinger(SDL_EVENT_FINGER_UP, 9, 200, 140);
+    Drain();
+    Check(Count(0x0201) == 0, "no left click");
+    ExpectMsg(0x0204, 0x0002, 0x00780096, "WM_RBUTTONDOWN (150,120)");
+    ExpectMsg(0x0205, 0, 0x00780096, "WM_RBUTTONUP");
+
+    BeginTouch("touch: two fingers that move do nothing (pinch is kept for later)");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 10, 100, 100);
+    PushFinger(SDL_EVENT_FINGER_DOWN, 11, 200, 100);
+    PushFinger(SDL_EVENT_FINGER_MOTION, 11, 300, 100);
+    PushFinger(SDL_EVENT_FINGER_UP, 10, 100, 100);
+    PushFinger(SDL_EVENT_FINGER_UP, 11, 300, 100);
+    Drain();
+    Check(Count(0x0201) == 0 && Count(0x0204) == 0, "no click of either button");
+
+    BeginTouch("touch: SDL's mouse events from a finger are dropped");
+    SDL_Event e;
+    SDL_zero(e);
+    e.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.windowID = s_nWindowId;
+    e.button.which = SDL_TOUCH_MOUSEID;
+    e.button.button = SDL_BUTTON_LEFT;
+    e.button.down = true;
+    SDL_PushEvent(&e);
+    Drain();
+    Check(Count(0x0201) == 0, "no WM_LBUTTONDOWN");
+    Check(Win32Posix_TouchMode(), "and touch mode stays");
+
+    Begin("touch: last input wins");
+    PushMotion(10, 20);
+    Drain();
+    Check(!Win32Posix_TouchMode(), "a real mouse leaves touch mode");
+    PushFinger(SDL_EVENT_FINGER_DOWN, 12, 10, 20);
+    PushFinger(SDL_EVENT_FINGER_CANCELED, 12, 10, 20);
+    Drain();
+    Check(Win32Posix_TouchMode(), "a finger brings it back");
+    PushKey(SDL_SCANCODE_I, SDLK_I, true);
+    PushKey(SDL_SCANCODE_I, SDLK_I, false);
+    Drain();
+    Check(!Win32Posix_TouchMode(), "a hardware key leaves it");
+
+    Win32Posix_SetTouchUiQuery(nullptr);
+    DestroyWindow(hWnd);
+    Drain();
+    printf("%d checks, %d failed\n", s_nChecks, s_nFailures);
+    return s_nFailures ? 1 : 0;
+}
+
 // A real window: every message logged until it is closed.
 static int RunLive() {
     WNDCLASSA tClass;
@@ -827,6 +1007,7 @@ int main(int argc, char** argv) {
     }
     s_bQuiet = argc > 1 && strcmp(argv[1], "--quiet") == 0;
     bool bTextOnDemand = argc > 1 && strcmp(argv[1], "--text-on-demand") == 0;
+    bool bTouch = argc > 1 && strcmp(argv[1], "--touch") == 0;
     // The settings (Win32Posix.ini: Command as Ctrl, the window's place) in a directory of the
     // run's own, so the run neither reads nor writes the player's.
     char szInstall[] = "/tmp/d2_user_test.XXXXXX";
@@ -835,7 +1016,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     setenv("D2_INSTALL_DIR", szInstall, 1);
-    int nResult = bTextOnDemand ? RunTextOnDemandTests() : RunTests();
+    int nResult = bTouch ? RunTouchTests() : bTextOnDemand ? RunTextOnDemandTests() : RunTests();
     char szIni[sizeof(szInstall) + 32];
     snprintf(szIni, sizeof(szIni), "%s/Win32Posix.ini", szInstall);
     remove(szIni);

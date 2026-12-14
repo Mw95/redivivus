@@ -21,6 +21,7 @@ State& G() {
         p->pLock = SDL_CreateMutex();
         p->pSentDone = SDL_CreateCondition();
         p->nTextInputOnDemand = -1;
+        p->nTouchEnabled = -1;
         return p;
     }();
     return *pState;
@@ -43,6 +44,10 @@ bool EnsureSdl() {
     // moving to a Space takes the window's focus away, which a full-screen game reads as being
     // switched away from (WM_ACTIVATEAPP) and answers by minimising.
     SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");
+    // Touch is ours (UserTouch.cpp): SDL's own mouse events from fingers would click twice.
+    if (TouchEnabled()) {
+        SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+    }
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
         LogSdlError("SDL_InitSubSystem");
         return false;
