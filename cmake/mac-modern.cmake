@@ -149,6 +149,9 @@ endif()
 # anyway). Its tree headers are found from the root, as the PowerPC check finds them.
 file(GLOB _uni_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Source/D2Uni/Src/*.cpp")
 list(FILTER _uni_sources EXCLUDE REGEX "/Source/D2Uni/Src/(dspCore|qdCore)\\.cpp$")
+# D2Gpu (Source/D2Gpu): the SDL3 GPU API presenter D2Uni's SDL back end uses when it has a device.
+file(GLOB _gpu_sources CONFIGURE_DEPENDS LIST_DIRECTORIES false "${CMAKE_SOURCE_DIR}/Source/D2Gpu/Src/*.cpp")
+list(APPEND _uni_sources ${_gpu_sources})
 
 # ---- Win32Posix and the link ----
 #

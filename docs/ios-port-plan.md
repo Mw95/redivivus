@@ -259,6 +259,28 @@ tested on macOS (Metal) and Linux (Vulkan), then on iOS.
    - A texture replacement pack format: replacement images keyed by archive path and frame index,
      loaded from a folder (`Documents/HD/` on iOS). No assets are shipped: users bring their own.
 
+**Status (2026-12-14), stage 4.1a, a GPU presenter:** done and tested on Linux, on Vulkan through
+Mesa's lavapipe.
+- How it works:
+  - `Source/D2Gpu/Src/gpuPresent.cpp` shows D2Uni's 8-bit frame through the SDL3 GPU API. The frame
+    and its palette go up as they are, and `index.frag` does the palette lookup.
+  - Sharp, integer and smooth scaling are done with GPU blits, as the SDL_Renderer path does them.
+  - The touch buttons are composited on the GPU.
+  - The presented picture can be read back, for screenshots and tests.
+- D2Uni's SDL back end uses it by default. It falls back to SDL_Renderer when there is no GPU
+  device, and `D2_RENDERER=sdl` forces that path.
+- `d2_uni_test --gpu` passes the same checks as the SDL_Renderer path, pixel for pixel at 1:1 and 2x.
+  CI installs lavapipe so it runs there.
+- Changes from the plan above:
+  - The game's drawing is still D2Uni's software code. Sprites and tiles as GPU textures, with
+    blend states and batching, are stage 4.1b. They're needed for HD assets and for drawing the
+    world at native resolution; the presenter already gives exact output and the shader setup.
+  - The shaders are GLSL, compiled to SPIR-V with glslang and translated to MSL with spirv-cross
+    (`Source/D2Gpu/Shaders/build.sh`). The output is checked in as `gpuShaders.h`. DXIL is left for
+    the Windows step in phase 5, and SDL_shadercross can produce it from the same SPIR-V.
+- To check on a Mac: the Metal path (MSL entry point `main0`, resource indices in declaration
+  order) and an iOS window.
+
 **Done when:** `D2Gpu` is the default on macOS, Linux and iOS. It matches D2Uni pixel for pixel on a
 set of reference frames at 800x600 (palette mode, no extras). It runs Act 1 at the native
 resolution and refresh rate of an iPhone and an iPad.

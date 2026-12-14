@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Source/D2Gpu/Src/gpuPresent.h"
 #include "Source/D2Uni/Src/uniInternal.h"
 
 static_assert(SDL_BYTEORDER == SDL_LIL_ENDIAN,
@@ -59,6 +60,7 @@ static SDL_Texture * gpSdlPrescaled;   // sharp: the frame at a whole multiple, 
 static uint32_t * gpSdlFrame;          // the converted frame, gnUniScreenWidth ARGB words a row
 static uint32_t gaSdlPalette[256];     // the colour table as ARGB words
 static BOOL gbSdlInCutscene;
+static bool gbSdlGpu;                  // D2Gpu presents (gpuPresent.h); else the SDL renderer
 
 // ---- the log and the halt (the Mac platform's LogPrintf and MacFatal) ----
 
@@ -119,10 +121,20 @@ static void sSdlDeactivateSurface() {
 }
 
 static void sSdlDestroyRenderer() {
+    if (gbSdlGpu) {
+        GpuPresentDestroy();
+        gbSdlGpu = false;
+    }
     if (gpSdlRenderer) {
         SDL_DestroyRenderer(gpSdlRenderer);
         gpSdlRenderer = nullptr;
     }
+}
+
+// D2Gpu presents unless D2_RENDERER=sdl asks for the SDL renderer (or there is no GPU device).
+static bool sSdlWantGpu() {
+    const char * szRenderer = getenv("D2_RENDERER");
+    return !(szRenderer && strcmp(szRenderer, "sdl") == 0);
 }
 
 // Builds the back buffer (8 bits, or 32 for a cutscene) at the resolution, the texture it is
@@ -144,25 +156,36 @@ static BOOL sSdlCreateSurface(int nResolution, int nDepth) {
         sSdlDeactivateSurface();
         return 0;
     }
-    if (!gpSdlRenderer) {
-        gpSdlRenderer = SDL_CreateRenderer(pWindow, nullptr);
+    bool bVSync = gpUniSettings && gpUniSettings->bVSync;
+    if (!gbSdlGpu && !gpSdlRenderer && sSdlWantGpu()) {
+        gbSdlGpu = GpuPresentCreate(pWindow, bVSync);
+        if (!gbSdlGpu) {
+            LogPrintf("SDLCreateSurface: no GPU presenter, the SDL renderer draws.");
+        }
+    }
+    if (gbSdlGpu) {
+        GpuPresentSetVSync(bVSync);
+    } else {
         if (!gpSdlRenderer) {
-            LogPrintf("SDLCreateSurface: *** SDL_CreateRenderer failed: %s", SDL_GetError());
+            gpSdlRenderer = SDL_CreateRenderer(pWindow, nullptr);
+            if (!gpSdlRenderer) {
+                LogPrintf("SDLCreateSurface: *** SDL_CreateRenderer failed: %s", SDL_GetError());
+                sSdlDeactivateSurface();
+                return 0;
+            }
+            LogPrintf("SDLCreateSurface: Renderer \"%s\".", SDL_GetRendererName(gpSdlRenderer));
+        }
+        SDL_SetRenderVSync(gpSdlRenderer, bVSync ? 1 : 0);
+
+        gpSdlTexture = SDL_CreateTexture(gpSdlRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+                                         gnUniScreenWidth, gnUniScreenHeight);
+        if (!gpSdlTexture) {
+            LogPrintf("SDLCreateSurface: *** SDL_CreateTexture failed: %s", SDL_GetError());
             sSdlDeactivateSurface();
             return 0;
         }
-        LogPrintf("SDLCreateSurface: Renderer \"%s\".", SDL_GetRendererName(gpSdlRenderer));
+        SDL_SetTextureScaleMode(gpSdlTexture, SDL_SCALEMODE_NEAREST);
     }
-    SDL_SetRenderVSync(gpSdlRenderer, gpUniSettings && gpUniSettings->bVSync ? 1 : 0);
-
-    gpSdlTexture = SDL_CreateTexture(gpSdlRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
-                                     gnUniScreenWidth, gnUniScreenHeight);
-    if (!gpSdlTexture) {
-        LogPrintf("SDLCreateSurface: *** SDL_CreateTexture failed: %s", SDL_GetError());
-        sSdlDeactivateSurface();
-        return 0;
-    }
-    SDL_SetTextureScaleMode(gpSdlTexture, SDL_SCALEMODE_NEAREST);
 
     size_t nPixels = (size_t)gnUniScreenWidth * (size_t)gnUniScreenHeight;
     gpUniBackBuffer = (BYTE *)calloc(nPixels, (size_t)nDepth / 8);
@@ -261,9 +284,45 @@ static void sSdlTakeWindowShot() {
     SDL_DestroySurface(pShot);
 }
 
-// Touch mode's on-screen buttons (Win32PosixUser.h, UserOverlay.cpp), over the game's picture at
-// the window's own resolution: a translucent box and its label each. The layer lays them out in
-// the window's points; the renderer draws in pixels.
+// Touch mode's on-screen buttons (Win32PosixUser.h, UserOverlay.cpp): a translucent box and its
+// label each, drawn with pRenderer at fScale pixels a point (the layer lays them out in the
+// window's points). The SDL renderer path draws them over the picture; D2Gpu draws them with a
+// software renderer into a picture of their own (uniInternal.h).
+void UniDrawTouchOverlay(SDL_Renderer * pRenderer, const Win32PosixTouchButton * pButtons, int nButtons, float fScale) {
+    float fOpacity = Win32Posix_TouchOverlayOpacity();
+    Uint8 nFill = (Uint8)(fOpacity * 160.0f), nFillOn = (Uint8)(fOpacity * 255.0f);
+    Uint8 nLine = (Uint8)(fOpacity * 255.0f);
+    SDL_BlendMode nOldBlend = SDL_BLENDMODE_NONE;
+    SDL_GetRenderDrawBlendMode(pRenderer, &nOldBlend);
+    SDL_SetRenderDrawBlendMode(pRenderer, SDL_BLENDMODE_BLEND);
+    // The label in SDL's 8-pixel debug font, a whole multiple of it, about a third of the button.
+    float fTextScale = SDL_floorf(14.0f * fScale / 8.0f);
+    fTextScale = fTextScale < 1.0f ? 1.0f : fTextScale;
+    for (int i = 0; i < nButtons; i++) {
+        const Win32PosixTouchButton & b = pButtons[i];
+        bool bOn = (b.nKind & kWin32PosixTouchOn) != 0;
+        SDL_FRect tBox = {b.fX * fScale, b.fY * fScale, b.fW * fScale, b.fH * fScale};
+        if (bOn) {
+            SDL_SetRenderDrawColor(pRenderer, 150, 110, 40, nFillOn);  // gold: held, on or armed
+        } else {
+            SDL_SetRenderDrawColor(pRenderer, 20, 20, 24, nFill);
+        }
+        SDL_RenderFillRect(pRenderer, &tBox);
+        SDL_SetRenderDrawColor(pRenderer, 200, 180, 130, nLine);
+        SDL_RenderRect(pRenderer, &tBox);
+        if (b.szLabel) {
+            float fTextW = (float)SDL_strlen(b.szLabel) * 8.0f * fTextScale, fTextH = 8.0f * fTextScale;
+            SDL_SetRenderScale(pRenderer, fTextScale, fTextScale);
+            SDL_SetRenderDrawColor(pRenderer, 235, 225, 200, nLine);
+            SDL_RenderDebugText(pRenderer, (tBox.x + (tBox.w - fTextW) * 0.5f) / fTextScale,
+                                (tBox.y + (tBox.h - fTextH) * 0.5f) / fTextScale, b.szLabel);
+            SDL_SetRenderScale(pRenderer, 1.0f, 1.0f);
+        }
+    }
+    SDL_SetRenderDrawBlendMode(pRenderer, nOldBlend);
+}
+
+// The buttons over the SDL renderer's picture, at the window's own resolution.
 static void sSdlDrawTouchOverlay() {
     Win32PosixTouchButton aButtons[32];
     int nButtons = Win32Posix_TouchOverlayButtons(aButtons, (int)SDL_arraysize(aButtons));
@@ -274,56 +333,29 @@ static void sSdlDrawTouchOverlay() {
     int nPointsWide = 0, nPointsHigh = 0, nPixelsWide = 0, nPixelsHigh = 0;
     SDL_GetWindowSize(pWindow, &nPointsWide, &nPointsHigh);
     SDL_GetCurrentRenderOutputSize(gpSdlRenderer, &nPixelsWide, &nPixelsHigh);
-    if (nPointsWide <= 0 || nPointsHigh <= 0) {
-        return;
+    if (nPointsWide > 0) {
+        UniDrawTouchOverlay(gpSdlRenderer, aButtons, nButtons, (float)nPixelsWide / (float)nPointsWide);
     }
-    float fScale = (float)nPixelsWide / (float)nPointsWide;
-    float fOpacity = Win32Posix_TouchOverlayOpacity();
-    Uint8 nFill = (Uint8)(fOpacity * 160.0f), nFillOn = (Uint8)(fOpacity * 255.0f);
-    Uint8 nLine = (Uint8)(fOpacity * 255.0f);
-    SDL_BlendMode nOldBlend = SDL_BLENDMODE_NONE;
-    SDL_GetRenderDrawBlendMode(gpSdlRenderer, &nOldBlend);
-    SDL_SetRenderDrawBlendMode(gpSdlRenderer, SDL_BLENDMODE_BLEND);
-    // The label in SDL's 8-pixel debug font, a whole multiple of it, about a third of the button.
-    float fTextScale = SDL_floorf(14.0f * fScale / 8.0f);
-    fTextScale = fTextScale < 1.0f ? 1.0f : fTextScale;
-    for (int i = 0; i < nButtons; i++) {
-        const Win32PosixTouchButton & b = aButtons[i];
-        bool bOn = (b.nKind & kWin32PosixTouchOn) != 0;
-        SDL_FRect tBox = {b.fX * fScale, b.fY * fScale, b.fW * fScale, b.fH * fScale};
-        if (bOn) {
-            SDL_SetRenderDrawColor(gpSdlRenderer, 150, 110, 40, nFillOn);  // gold: held, on or armed
-        } else {
-            SDL_SetRenderDrawColor(gpSdlRenderer, 20, 20, 24, nFill);
-        }
-        SDL_RenderFillRect(gpSdlRenderer, &tBox);
-        SDL_SetRenderDrawColor(gpSdlRenderer, 200, 180, 130, nLine);
-        SDL_RenderRect(gpSdlRenderer, &tBox);
-        if (b.szLabel) {
-            float fTextW = (float)SDL_strlen(b.szLabel) * 8.0f * fTextScale, fTextH = 8.0f * fTextScale;
-            SDL_SetRenderScale(gpSdlRenderer, fTextScale, fTextScale);
-            SDL_SetRenderDrawColor(gpSdlRenderer, 235, 225, 200, nLine);
-            SDL_RenderDebugText(gpSdlRenderer, (tBox.x + (tBox.w - fTextW) * 0.5f) / fTextScale,
-                                (tBox.y + (tBox.h - fTextH) * 0.5f) / fTextScale, b.szLabel);
-            SDL_SetRenderScale(gpSdlRenderer, 1.0f, 1.0f);
-        }
-    }
-    SDL_SetRenderDrawBlendMode(gpSdlRenderer, nOldBlend);
 }
 
 // Uploads the frame and scales it into the client area, black around it.
 static BOOL sSdlPresent() {
-    if (!gpSdlRenderer || !gpSdlTexture || !gpUniBackBuffer) {
+    if (!gpUniBackBuffer || !(gbSdlGpu || (gpSdlRenderer && gpSdlTexture))) {
         return 0;
     }
     if (Win32Posix_InBackground()) {
         // An iOS app in the background may not draw: the frame is dropped, not failed.
         return 1;
     }
-    sSdlConvertFrame();
-    SDL_UpdateTexture(gpSdlTexture, nullptr, gpSdlFrame, gnUniScreenWidth * (int)sizeof(uint32_t));
     char szShot[1024];
-    if (Win32Posix_TakeShotRequest(szShot, sizeof(szShot))) {
+    bool bShot = Win32Posix_TakeShotRequest(szShot, sizeof(szShot));
+    if (!gbSdlGpu || bShot) {
+        sSdlConvertFrame();  // D2Gpu looks the palette up itself: converted only for a shot
+    }
+    if (!gbSdlGpu) {
+        SDL_UpdateTexture(gpSdlTexture, nullptr, gpSdlFrame, gnUniScreenWidth * (int)sizeof(uint32_t));
+    }
+    if (bShot) {
         // The frame the game drew, at its own size, before the window's scaling.
         SDL_Surface * pShot = SDL_CreateSurfaceFrom(gnUniScreenWidth, gnUniScreenHeight, SDL_PIXELFORMAT_ARGB8888,
                                                     gpSdlFrame, gnUniScreenWidth * (int)sizeof(uint32_t));
@@ -331,6 +363,32 @@ static BOOL sSdlPresent() {
             LogPrintf("SDLPresent: screenshot %s failed: %s", szShot, SDL_GetError());
         }
         SDL_DestroySurface(pShot);
+    }
+
+    if (gbSdlGpu) {
+        GpuFrame tFrame = {};
+        tFrame.pPixels = gpUniBackBuffer;
+        tFrame.nWidth = gnUniScreenWidth;
+        tFrame.nHeight = gnUniScreenHeight;
+        tFrame.nDepth = gnUniBackBufferDepth;
+        tFrame.nPitch = gnUniBackBufferWidth * (gnUniBackBufferDepth / 8);
+        tFrame.pPalette = gaSdlPalette;
+        int nX, nY, nWidth, nHeight;
+        if (Win32Posix_GetViewport(ghSdlWindow, &nX, &nY, &nWidth, &nHeight) && nWidth > 0 && nHeight > 0) {
+            tFrame.bViewport = true;
+            tFrame.rcViewport = {nX, nY, nWidth, nHeight};
+            tFrame.nScaleMode = Win32Posix_GetScaleMode();
+            tFrame.nMultiple = Win32Posix_ScaleMultiple(gnUniScreenWidth, gnUniScreenHeight, nWidth, nHeight);
+        }
+        GpuPresentFrame(tFrame);
+        if (Win32Posix_TakeWindowShotRequest(szShot, sizeof(szShot))) {
+            SDL_Surface * pShot = GpuReadPresented();
+            if (!pShot || !SDL_SaveBMP(pShot, szShot)) {
+                LogPrintf("SDLPresent: screenshot %s failed: %s", szShot, SDL_GetError());
+            }
+            SDL_DestroySurface(pShot);
+        }
+        return 1;
     }
 
     SDL_SetRenderDrawColor(gpSdlRenderer, 0, 0, 0, 255);
@@ -349,6 +407,16 @@ static BOOL sSdlPresent() {
     return 1;
 }
 
+SDL_Surface * SdlReadPresented() {
+    if (gbSdlGpu) {
+        return GpuReadPresented();
+    }
+    SDL_Surface * pRead = gpSdlRenderer ? SDL_RenderReadPixels(gpSdlRenderer, nullptr) : nullptr;
+    SDL_Surface * pOut = pRead ? SDL_ConvertSurface(pRead, SDL_PIXELFORMAT_ARGB8888) : nullptr;
+    SDL_DestroySurface(pRead);
+    return pOut;
+}
+
 // ---- the back-end entry points (uniCore.cpp dispatches to these) ----
 
 BOOL SdlDetect() {
@@ -358,14 +426,15 @@ BOOL SdlDetect() {
 BOOL SdlInit(D2GfxSettingsStrc * pSettings, D2GfxHelperStrc * pHelpers) {
     gpUniSettings = pSettings;
     gpUniHelpers = pHelpers;
-    // The game window is made after this, by D2gfx: no GL context on it, the SDL renderer picks
-    // its own driver.
-    Win32Posix_SetWindowCreateFlags(0);
+    // The game window is made after this, by D2gfx: no GL context on it. D2Gpu needs the window
+    // made for Metal or Vulkan; the SDL renderer, should D2Gpu find no device, picks its own driver
+    // on any window.
+    Win32Posix_SetWindowCreateFlags(sSdlWantGpu() ? GpuPresentWindowFlags() : 0);
     return 1;
 }
 
 BOOL SdlRelease() {
-    if (gpUniBackBuffer || gpSdlTexture) {
+    if (gpUniBackBuffer || gpSdlTexture || gbSdlGpu) {
         sSdlDeactivateSurface();
     }
     sSdlDestroyRenderer();

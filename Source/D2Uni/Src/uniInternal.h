@@ -222,7 +222,8 @@ void QDSetGDevice();
 #else
 // ---------------------------------------------------------------------------------------------
 // sdlCore.cpp - the SDL3 back end of the Win32Posix build (windowed and full screen): the 8-bit
-// back buffer converted through the palette into an SDL texture, scaled into the window.
+// back buffer presented by D2Gpu (Source/D2Gpu, the SDL3 GPU API), or, with no GPU device,
+// converted through the palette into an SDL renderer's texture, scaled into the window.
 BOOL SdlDetect();
 BOOL SdlInit(D2GfxSettingsStrc * pSettings, D2GfxHelperStrc * pHelpers);
 BOOL SdlRelease();
@@ -245,6 +246,11 @@ int SdlCheckGamma();
 int * SdlGetRenderStatistics();
 // A key or mouse button press is waiting (it is taken off the queue): the Bink loop's quit test.
 BOOL SdlInputPending();
+// The touch buttons drawn with pRenderer at fScale pixels a point (sdlCore.cpp; D2Gpu uses it too).
+void UniDrawTouchOverlay(struct SDL_Renderer * pRenderer, const Win32PosixTouchButton * pButtons, int nButtons,
+                         float fScale);
+// The picture last presented, as the window shows it (ARGB8888), or null: the caller frees it.
+struct SDL_Surface * SdlReadPresented();
 #endif
 
 // ---------------------------------------------------------------------------------------------

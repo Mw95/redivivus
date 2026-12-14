@@ -73,6 +73,13 @@ function(d2_add_layer_tests)
     endforeach()
     # Text input on demand, the iOS behaviour (Win32Posix_SetTextInputQuery): a run of its own,
     # since the mode is read once per process.
+    # D2Uni's checks again through D2Gpu (the SDL3 GPU API) on SDL's offscreen video driver:
+    # skipped where there is no GPU device (Linux needs a Vulkan driver; Mesa's lavapipe will do).
+    if(TARGET d2_uni_test)
+        d2_add_test(d2_uni_test_gpu d2_uni_test ARGS --gpu
+            ENV "SDL_VIDEO_DRIVER=offscreen" "SDL_VIDEODRIVER=offscreen"
+            SKIP_REGULAR_EXPRESSION "SKIP: no GPU device")
+    endif()
     if(TARGET d2_user_test)
         d2_add_test(d2_user_test_text_on_demand d2_user_test ARGS --text-on-demand)
         d2_add_test(d2_user_test_touch d2_user_test ARGS --touch)

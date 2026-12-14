@@ -6,6 +6,7 @@
 // presented ARGB pixels read back from the SDL renderer, at 1:1 and scaled into a larger window.
 //
 // Headless: SDL_VIDEODRIVER=dummy ./d2_uni_test   (the default when --live is not given)
+//           ./d2_uni_test --gpu   the same through D2Gpu (SDL's offscreen driver and Vulkan)
 // Live:     ./d2_uni_test --live [seconds] [shot.bmp]   a real window, animated, vsync on; the
 //           last presented frame is read back into shot.bmp. Metal keeps no presented frame to
 //           read: SDL_RENDER_DRIVER=software gives the shot (the same conversion and scaling).
@@ -22,6 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Source/D2Gpu/Src/gpuPresent.h"
 #include "Source/D2Uni/Src/uniInternal.h"
 #include "Source/D2CMP/Src/CelCmp.h"
 #include "Source/D2CMP/Src/SpriteCache.h"
@@ -382,14 +384,10 @@ static void DrawScene(D2RendererFunctionsStrc * pTable, D2GfxDataStrc * pSprite,
 }
 
 // The pixel the presented frame has at (nX, nY) of the renderer's output, as ARGB8888.
+// The picture as presented, from whichever presenter drew it (D2Gpu or the SDL renderer).
 static bool ReadPresented(SDL_Window * pWindow, SDL_Surface ** ppOut) {
-    SDL_Renderer * pRenderer = SDL_GetRenderer(pWindow);
-    SDL_Surface * pRead = pRenderer ? SDL_RenderReadPixels(pRenderer, nullptr) : nullptr;
-    if (!pRead) {
-        return false;
-    }
-    *ppOut = SDL_ConvertSurface(pRead, SDL_PIXELFORMAT_ARGB8888);
-    SDL_DestroySurface(pRead);
+    (void)pWindow;
+    *ppOut = SdlReadPresented();
     return *ppOut != nullptr;
 }
 
@@ -412,10 +410,15 @@ static BOOL TestInGame(void) {
 
 int main(int argc, char ** argv) {
     bool bLive = argc > 1 && strcmp(argv[1], "--live") == 0;
+    // --gpu: the same checks through D2Gpu, on SDL's offscreen video driver (which has a Vulkan
+    // swapchain where a Vulkan driver is installed: Mesa's lavapipe will do). Without it the SDL
+    // renderer's path is tested.
+    bool bGpu = argc > 1 && strcmp(argv[1], "--gpu") == 0;
+    setenv("D2_RENDERER", bGpu || bLive ? "gpu" : "sdl", 1);
     int nSeconds = bLive && argc > 2 ? atoi(argv[2]) : 5;
     const char * szShot = bLive && argc > 3 ? argv[3] : nullptr;
     if (!bLive) {
-        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, bGpu ? "offscreen" : "dummy");
     }
     setenv("D2_POSIX_TOUCH", "1", 1);  // the touch buttons, drawn and checked below
 
@@ -469,6 +472,13 @@ int main(int argc, char ** argv) {
     CHECK(hWnd != nullptr, "CreateWindowExA");
     ShowWindow(hWnd, 1);
     CHECK(pTable->nfpCreateWindow(hWnd, 0), "CreateWindow (UniCreateSurface)");
+    if (bGpu) {
+        if (!GpuPresentActive()) {
+            printf("SKIP: no GPU device here (a Vulkan driver, or Metal)\n");
+            return 0;
+        }
+        printf("D2Gpu on %s\n", GpuPresentDriver());
+    }
     int nWidth = 0, nHeight = 0;
     pTable->nfpGetScreenSize(&nWidth, &nHeight);
     CHECK(nWidth == 640 && nHeight == 480, "screen %dx%d", nWidth, nHeight);
