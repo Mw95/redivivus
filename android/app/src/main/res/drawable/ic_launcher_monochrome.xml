@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The flame's outline alone, for Android 13's themed icons (the system tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M54,30 C60,40 70,46 70,60 C70,70 62,78 54,78 C46,78 38,70 38,60 C38,52 44,47 47,40 C48,47 51,50 54,52 C54,44 52,37 54,30 Z" />
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's background layer: a plain dark field. No game art (docs/ios-port-plan.md,
+     risk 9). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF1A0F0A" />
+</shape>

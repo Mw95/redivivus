@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's foreground layer: a plain flame, drawn here, inside the adaptive icon's
+     66 dp safe zone of the 108 dp canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFD4572A"
+        android:pathData="M54,30 C60,40 70,46 70,60 C70,70 62,78 54,78 C46,78 38,70 38,60 C38,52 44,47 47,40 C48,47 51,50 54,52 C54,44 52,37 54,30 Z" />
+    <path
+        android:fillColor="#FFF2A23A"
+        android:pathData="M54,56 C58,61 62,64 62,69 C62,74 58,77 54,77 C50,77 46,74 46,69 C46,65 50,62 54,56 Z" />
+</vector>

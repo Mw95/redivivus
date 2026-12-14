@@ -343,7 +343,7 @@ jobs:
             echo "sdl3.dir=$RUNNER_TEMP/SDL3-${SDL_VERSION}"
             echo "ffmpeg.dir=$GITHUB_WORKSPACE/ffmpeg-android"
           } > local.properties
-          gradle --no-daemon assembleRelease
+          ./gradlew --no-daemon assembleRelease
 
       - name: Check the APK
         run: |

@@ -14,8 +14,8 @@ work as on iOS ([building-ios.md](building-ios.md)).
 - The Android SDK with platform 35 and build tools 35.0.0. Android Studio installs these. The
   command-line tools also work: `sdkmanager "platforms;android-35" "build-tools;35.0.0"`.
 - NDK 27.2.12479018 (r27c): `sdkmanager "ndk;27.2.12479018"`.
-- Gradle 8.7 or later, or Android Studio. The repository has no Gradle wrapper; to add one, run
-  `gradle wrapper` once in `android/`.
+- Nothing for Gradle itself: `android/gradlew` (the Gradle wrapper) downloads Gradle 8.14.3 the
+  first time. Android Studio works too: open the `android/` folder.
 - An SDL3 source tree of the release `cmake/sdl3-source.cmake` pins (3.4.12). The Java side of
   the app comes from it: `SDLActivity` and the rest of `android-project/app/src/main/java`.
 - The MPQ files from your own Diablo II: Lord of Destruction 1.14 install (see
@@ -33,11 +33,11 @@ sdk.dir=$HOME/Android/Sdk
 cmake.dir=/usr
 sdl3.dir=$PWD/../SDL3-3.4.12
 EOF
-gradle assembleDebug
+./gradlew assembleDebug
 ```
 
 - `cmake.dir` is the folder that contains `bin/cmake`; Ninja must be on the `PATH` or next to it.
-- The APK is `app/build/outputs/apk/debug/app-debug.apk`. `gradle assembleRelease` builds a
+- The APK is `app/build/outputs/apk/debug/app-debug.apk`. `./gradlew assembleRelease` builds a
   release APK signed with the debug key, which is fine for sideloading.
 - Gradle runs the tree's own CMake build (`CMakeLists.txt`, then `cmake/linux-modern.cmake`,
   which sees `ANDROID`). It builds `libmain.so`, which holds the game, and `libSDL3.so`.
