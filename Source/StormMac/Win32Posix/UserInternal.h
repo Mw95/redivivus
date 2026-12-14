@@ -228,9 +228,11 @@ struct TouchState {
 
 // The on-screen buttons (UserOverlay.cpp), laid out for the window's size and safe area.
 constexpr int kOverlayMaxButtons = 24;
+constexpr float kOverlayDefaultOpacity = 0.6f;
 struct OverlayState {
     BOOL (*pfnInGameQuery)(void);
     bool bLeftHanded, bLaidOutLeftHanded;
+    float fOpacity;  // 0: the default
     int nWidth, nHeight;
     SDL_Rect rcSafe;
     int nCount;

@@ -606,6 +606,11 @@ void __stdcall DrawCursorOOG() {
     if (!(gpCursorDC6 && gbCursorVisible)) {
       return;
     }
+#if !defined(_WIN32) && D2_BACKEND_POSIX
+    if (Win32Posix_TouchMode()) {
+      return;  // touch mode (Win32PosixUser.h): the finger is the pointer
+    }
+#endif
 
     gnCursorDrawPosX = gptMouse.x;
     gnCursorDrawPosY = gptMouse.y;

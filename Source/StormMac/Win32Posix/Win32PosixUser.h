@@ -293,6 +293,9 @@ BOOL Win32Posix_TouchMode(void);
 // query says a game is running (null, the default: never). Laid out in the window's points.
 void Win32Posix_SetTouchInGameQuery(BOOL (*pfnQuery)(void));
 void Win32Posix_SetTouchLeftHanded(BOOL bLeftHanded);  // the layout mirrored
+// How strongly the buttons are drawn, 0.1 to 1 (the default 0.6).
+void Win32Posix_SetTouchOverlayOpacity(float fOpacity);
+float Win32Posix_TouchOverlayOpacity(void);
 enum {
     kWin32PosixTouchKey = 1,         // a key, held while the finger is
     kWin32PosixTouchToggle = 2,      // a key held down and let go on alternate taps (Shift, Alt)

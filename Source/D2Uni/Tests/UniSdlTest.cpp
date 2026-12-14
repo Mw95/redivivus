@@ -406,6 +406,10 @@ static LRESULT __stdcall TestWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
     return DefWindowProcA(hWnd, uMsg, wParam, lParam);
 }
 
+static BOOL TestInGame(void) {
+    return TRUE;
+}
+
 int main(int argc, char ** argv) {
     bool bLive = argc > 1 && strcmp(argv[1], "--live") == 0;
     int nSeconds = bLive && argc > 2 ? atoi(argv[2]) : 5;
@@ -413,6 +417,7 @@ int main(int argc, char ** argv) {
     if (!bLive) {
         SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     }
+    setenv("D2_POSIX_TOUCH", "1", 1);  // the touch buttons, drawn and checked below
 
     // The sprite.
     size_t nFileSize = 0;
@@ -609,6 +614,44 @@ int main(int argc, char ** argv) {
             }
             SDL_DestroySurface(pShot);
         }
+
+        // Touch mode's buttons (UserOverlay.cpp) over the picture: a phone-shaped window (844 x 390
+        // points), a finger to enter touch mode, a game running. D2UNI_TEST_OVERLAY_SHOT=<file.bmp>
+        // keeps the frame to look at.
+        SDL_SetWindowSize(pWindow, 844, 390);
+        Win32Posix_SetTouchInGameQuery(TestInGame);
+        SDL_Event tFinger;
+        SDL_zero(tFinger);
+        tFinger.type = SDL_EVENT_FINGER_DOWN;
+        tFinger.tfinger.windowID = SDL_GetWindowID(pWindow);
+        tFinger.tfinger.fingerID = 1;
+        tFinger.tfinger.x = tFinger.tfinger.y = 0.5f;
+        SDL_PushEvent(&tFinger);
+        tFinger.type = SDL_EVENT_FINGER_CANCELED;
+        SDL_PushEvent(&tFinger);
+        while (PeekMessageA(&tMsg, nullptr, 0, 0, PM_REMOVE)) {
+            DispatchMessageA(&tMsg);
+        }
+        CHECK(Win32Posix_TouchMode(), "a finger enters touch mode");
+        Win32PosixTouchButton aButtons[32];
+        int nButtons = Win32Posix_TouchOverlayButtons(aButtons, 32);
+        CHECK(nButtons == 22, "22 buttons to draw (%d)", nButtons);
+        DrawScene(pTable, &tSprite, 0);
+        if (ReadPresented(pWindow, &pShot)) {
+            if (const char * szOverlayShot = getenv("D2UNI_TEST_OVERLAY_SHOT")) {
+                SDL_SaveBMP(pShot, szOverlayShot);
+            }
+            float fScale = (float)pShot->w / 844.0f;
+            int nOnButtons = 0;
+            for (int i = 0; i < nButtons; i++) {
+                // A point inside the box, off its label: not the black bars, not the game's pixel.
+                int sx = (int)((aButtons[i].fX + 3) * fScale), sy = (int)((aButtons[i].fY + 3) * fScale);
+                nOnButtons += PixelAt(pShot, sx, sy) != 0xFF000000u;
+            }
+            CHECK(nOnButtons == nButtons, "%d of %d buttons drawn", nOnButtons, nButtons);
+            SDL_DestroySurface(pShot);
+        }
+        Win32Posix_SetTouchInGameQuery(nullptr);
     }
 
     CHECK(pTable->nfpDestroyWindow(), "DestroyWindow (UniCloseSurface)");

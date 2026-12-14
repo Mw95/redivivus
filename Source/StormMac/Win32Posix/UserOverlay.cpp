@@ -265,6 +265,15 @@ void Win32Posix_SetTouchLeftHanded(BOOL bLeftHanded) {
     G().tOverlay.bLeftHanded = bLeftHanded != FALSE;
 }
 
+void Win32Posix_SetTouchOverlayOpacity(float fOpacity) {
+    G().tOverlay.fOpacity = fOpacity < 0.1f ? 0.1f : fOpacity > 1.0f ? 1.0f : fOpacity;
+}
+
+float Win32Posix_TouchOverlayOpacity(void) {
+    float fOpacity = G().tOverlay.fOpacity;
+    return fOpacity > 0.0f ? fOpacity : kOverlayDefaultOpacity;
+}
+
 int Win32Posix_TouchOverlayLayout(float fWidth, float fHeight, float fSafeLeft, float fSafeTop, float fSafeRight,
                                   float fSafeBottom, BOOL bLarge, BOOL bLeftHanded, Win32PosixTouchButton* pOut,
                                   int nMax) {

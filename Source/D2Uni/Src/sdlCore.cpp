@@ -261,6 +261,56 @@ static void sSdlTakeWindowShot() {
     SDL_DestroySurface(pShot);
 }
 
+// Touch mode's on-screen buttons (Win32PosixUser.h, UserOverlay.cpp), over the game's picture at
+// the window's own resolution: a translucent box and its label each. The layer lays them out in
+// the window's points; the renderer draws in pixels.
+static void sSdlDrawTouchOverlay() {
+    Win32PosixTouchButton aButtons[32];
+    int nButtons = Win32Posix_TouchOverlayButtons(aButtons, (int)SDL_arraysize(aButtons));
+    SDL_Window * pWindow = SDL_GetRenderWindow(gpSdlRenderer);
+    if (nButtons <= 0 || !pWindow) {
+        return;
+    }
+    int nPointsWide = 0, nPointsHigh = 0, nPixelsWide = 0, nPixelsHigh = 0;
+    SDL_GetWindowSize(pWindow, &nPointsWide, &nPointsHigh);
+    SDL_GetCurrentRenderOutputSize(gpSdlRenderer, &nPixelsWide, &nPixelsHigh);
+    if (nPointsWide <= 0 || nPointsHigh <= 0) {
+        return;
+    }
+    float fScale = (float)nPixelsWide / (float)nPointsWide;
+    float fOpacity = Win32Posix_TouchOverlayOpacity();
+    Uint8 nFill = (Uint8)(fOpacity * 160.0f), nFillOn = (Uint8)(fOpacity * 255.0f);
+    Uint8 nLine = (Uint8)(fOpacity * 255.0f);
+    SDL_BlendMode nOldBlend = SDL_BLENDMODE_NONE;
+    SDL_GetRenderDrawBlendMode(gpSdlRenderer, &nOldBlend);
+    SDL_SetRenderDrawBlendMode(gpSdlRenderer, SDL_BLENDMODE_BLEND);
+    // The label in SDL's 8-pixel debug font, a whole multiple of it, about a third of the button.
+    float fTextScale = SDL_floorf(14.0f * fScale / 8.0f);
+    fTextScale = fTextScale < 1.0f ? 1.0f : fTextScale;
+    for (int i = 0; i < nButtons; i++) {
+        const Win32PosixTouchButton & b = aButtons[i];
+        bool bOn = (b.nKind & kWin32PosixTouchOn) != 0;
+        SDL_FRect tBox = {b.fX * fScale, b.fY * fScale, b.fW * fScale, b.fH * fScale};
+        if (bOn) {
+            SDL_SetRenderDrawColor(gpSdlRenderer, 150, 110, 40, nFillOn);  // gold: held, on or armed
+        } else {
+            SDL_SetRenderDrawColor(gpSdlRenderer, 20, 20, 24, nFill);
+        }
+        SDL_RenderFillRect(gpSdlRenderer, &tBox);
+        SDL_SetRenderDrawColor(gpSdlRenderer, 200, 180, 130, nLine);
+        SDL_RenderRect(gpSdlRenderer, &tBox);
+        if (b.szLabel) {
+            float fTextW = (float)SDL_strlen(b.szLabel) * 8.0f * fTextScale, fTextH = 8.0f * fTextScale;
+            SDL_SetRenderScale(gpSdlRenderer, fTextScale, fTextScale);
+            SDL_SetRenderDrawColor(gpSdlRenderer, 235, 225, 200, nLine);
+            SDL_RenderDebugText(gpSdlRenderer, (tBox.x + (tBox.w - fTextW) * 0.5f) / fTextScale,
+                                (tBox.y + (tBox.h - fTextH) * 0.5f) / fTextScale, b.szLabel);
+            SDL_SetRenderScale(gpSdlRenderer, 1.0f, 1.0f);
+        }
+    }
+    SDL_SetRenderDrawBlendMode(gpSdlRenderer, nOldBlend);
+}
+
 // Uploads the frame and scales it into the client area, black around it.
 static BOOL sSdlPresent() {
     if (!gpSdlRenderer || !gpSdlTexture || !gpUniBackBuffer) {
@@ -293,6 +343,7 @@ static BOOL sSdlPresent() {
         SDL_SetTextureScaleMode(gpSdlTexture, SDL_SCALEMODE_NEAREST);
         SDL_RenderTexture(gpSdlRenderer, gpSdlTexture, nullptr, nullptr);
     }
+    sSdlDrawTouchOverlay();
     sSdlTakeWindowShot();
     SDL_RenderPresent(gpSdlRenderer);
     return 1;

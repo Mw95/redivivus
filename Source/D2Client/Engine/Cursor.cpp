@@ -448,6 +448,13 @@ void __stdcall DrawCursor() {
       return;
     }
     if (!pCursorItem || UnitGetType(pCursorItem) != UNIT_ITEM || ItemTypeOnHand >= 6 || ItemTypeOnHand >= 8) {
+#if !defined(_WIN32) && D2_BACKEND_POSIX
+      // Touch mode (Win32PosixUser.h): the finger is the pointer, so no hand is drawn under it.
+      // An item held on the cursor (below) is still drawn: it shows what the next tap places.
+      if (Win32Posix_TouchMode()) {
+        return;
+      }
+#endif
       CursorData[nCursorDataIndex].pFunction();
     } else {
       int32_t nResult;
