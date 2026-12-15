@@ -363,6 +363,19 @@ int Win32Posix_TouchOverlayButtons(Win32PosixTouchButton* pOut, int nMax);
 int Win32Posix_TouchOverlayLayout(float fWidth, float fHeight, float fSafeLeft, float fSafeTop, float fSafeRight,
                                   float fSafeBottom, BOOL bLarge, BOOL bLeftHanded, Win32PosixTouchButton* pOut,
                                   int nMax);
+// Gamepads (UserGamepad.cpp): SDL3's gamepads become the mouse and keys. The query gives the
+// client point the player stands at while the left stick should walk (a game, no menu over it),
+// and false otherwise, when that stick moves the cursor; null (the default) always answers false.
+void Win32Posix_SetGamepadPlayerQuery(BOOL (*pfnQuery)(int* pnX, int* pnY));
+// A [Gamepad] value of Win32Posix.ini: None, LeftClick, RightClick or a key's SDL name (or Esc,
+// Shift, Alt, Ctrl, Enter); *pnKey is then its SDL_Scancode. False for anything else.
+enum {
+    kWin32PosixGamepadNone = 0,
+    kWin32PosixGamepadKey = 1,
+    kWin32PosixGamepadLeftClick = 2,
+    kWin32PosixGamepadRightClick = 3,
+};
+bool Win32Posix_ParseGamepadAction(const char* szName, int* pnKind, int* pnKey);
 // A screenshot the run's script (D2_POSIX_SCRIPT, UserScript.cpp) asks of the renderer: true,
 // with the path, once for each "shot" step; the renderer saves the next frame it presents.
 bool Win32Posix_TakeShotRequest(char* szPath, size_t nSize);

@@ -99,6 +99,7 @@ keep the app's data. To be safe, copy `Save/` out before you uninstall.
 - The back button or back gesture is Esc. It opens the game menu, or closes a panel.
 - A Bluetooth or USB mouse and keyboard work as on a desktop. The on-screen buttons hide while
   you use them.
+- A Bluetooth or USB gamepad works: see [gamepad.md](gamepad.md).
 - The game runs full screen in landscape. Swipe in from an edge to see the system bars.
 
 ## Settings

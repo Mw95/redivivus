@@ -249,6 +249,26 @@ struct OverlayState {
     uint32_t nRightUsesAtDown;
 };
 
+// The gamepads (UserGamepad.cpp): each button and the two triggers, the action it has.
+constexpr int kGamepadInputs = SDL_GAMEPAD_BUTTON_COUNT + 2;  // the buttons, then LT and RT
+struct GamepadAction {
+    int nKind;  // kWin32PosixGamepad*
+    SDL_Scancode nKey;
+};
+struct GamepadState {
+    int nEnabled;  // -1 not read yet, else 0 or 1
+    bool bSettingsRead;  // [Gamepad] in Win32Posix.ini, on the first gamepad event
+    GamepadAction aActions[kGamepadInputs];
+    float fSpeed, fDeadzone;
+    bool abDown[kGamepadInputs];
+    float afAxes[SDL_GAMEPAD_AXIS_COUNT];  // -1 to 1 (triggers 0 to 1)
+    int anHolders[2];  // what holds the left, the right button down
+    float fCursorX, fCursorY;  // the client point last moved to, with its fraction
+    bool bWalking;  // the left stick holds the left button beside the player
+    float fAimX, fAimY;  // the cursor to go back to when the walk ends
+    uint64_t nLastUpdate;  // ns
+};
+
 struct State {
     bool bSdlReady;
     SDL_ThreadID nPumpThread;
@@ -354,6 +374,10 @@ struct State {
     TouchState tTouch;
     uint32_t nTouchRightUses;  // gestures that took the armed right button
     OverlayState tOverlay;
+
+    // Gamepads (UserGamepad.cpp).
+    BOOL (*pfnGamepadPlayerQuery)(int* pnX, int* pnY);
+    GamepadState tPad;
 };
 
 State& G();
@@ -420,6 +444,13 @@ void LeaveTouchMode();   // a real mouse or key: the desktop's behaviour until t
 void UpdateTouch();      // each pump: a finger held long enough presses or hovers
 Sint32 TouchWait();      // ms until UpdateTouch has something to do, or -1
 void ArmTouchRight(bool bArmed);  // the next finger is the right button
+
+// ---- UserGamepad.cpp ----
+bool GamepadEnabled();  // D2_POSIX_GAMEPAD=0 leaves gamepads alone (SDL's gamepads not started)
+void OnSdlGamepad(const SDL_Event& tEvent);  // a pad added, removed, a button, an axis
+void UpdateGamepad();  // each pump: the sticks move the cursor and walk
+Sint32 GamepadWait();  // ms until UpdateGamepad has something to do, or -1
+void ResetGamepad();   // the window lost focus: nothing is held any more
 
 // ---- UserOverlay.cpp ----
 bool OverlayVisible();

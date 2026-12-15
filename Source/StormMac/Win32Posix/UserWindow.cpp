@@ -22,6 +22,7 @@ State& G() {
         p->pSentDone = SDL_CreateCondition();
         p->nTextInputOnDemand = -1;
         p->nTouchEnabled = -1;
+        p->tPad.nEnabled = -1;
         return p;
     }();
     return *pState;
@@ -51,6 +52,10 @@ bool EnsureSdl() {
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
         LogSdlError("SDL_InitSubSystem");
         return false;
+    }
+    // Gamepads (UserGamepad.cpp): a pad already connected comes as SDL_EVENT_GAMEPAD_ADDED.
+    if (GamepadEnabled() && !SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
+        LogSdlError("SDL_InitSubSystem(SDL_INIT_GAMEPAD)");
     }
     g.bSdlReady = true;
     g.nPumpThread = SDL_GetCurrentThreadID();

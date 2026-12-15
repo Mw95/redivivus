@@ -191,6 +191,7 @@ jobs:
           strip --strip-debug "$dir/lib/libredivivus_server.a" "$dir"/lib/libredivivus_server.so.1
           cp build-linux/redivivus_server.pc "$dir/lib/pkgconfig/"
           cp docs/server-api.md "$dir/SERVER-API.md"
+          cp docs/gamepad.md "$dir/GAMEPAD.md"
           cp cmake/linux-README.txt "$dir/README.txt"
           tar czf "$dir.tar.gz" "$dir"
 

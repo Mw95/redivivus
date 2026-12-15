@@ -117,6 +117,12 @@ Two settings are in `Win32Posix.ini`, in the app's folder, under `[Touch]`:
 
 On a Mac or Linux PC, `D2_POSIX_TOUCH=1` turns touch input on, for a touch screen.
 
+## Gamepad
+
+An MFi, Xbox, PlayStation or Switch Pro controller works too. The left stick walks, the
+right stick moves the cursor, A clicks and X right-clicks. See [gamepad.md](gamepad.md) for every
+button, and for changing them in `[Gamepad]` of `Win32Posix.ini`.
+
 ## Sound
 
 The game uses the "ambient" audio session: the silent switch mutes it, and it plays alongside your

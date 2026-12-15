@@ -1911,6 +1911,8 @@ extern "C" int32_t __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstanc
 #if !defined(_WIN32) && D2_BACKEND_POSIX && D2_TARGET_CLIENT
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Client/UI/EscMenu.h"
+#include "Source/D2Client/UI/Path.h"
+#include "Source/D2Common/Units/Units.h"
 #include "Source/D2Game/Game/Server.h"
 #include "Source/D2Win/D2Win.globals.h"
 
@@ -1948,6 +1950,24 @@ static BOOL POSIX_TouchOverUi(int nX, int nY, int nWidth, int nHeight) {
 // Touch's on-screen buttons (Win32Posix_SetTouchInGameQuery) show only in a game.
 static BOOL POSIX_TouchInGame(void) {
     return D2Client::UNIT::CUnit::pPlayerUnit != nullptr ? TRUE : FALSE;
+}
+
+// Gamepads (Win32PosixUser.h, Win32Posix_SetGamepadPlayerQuery): the client point the player
+// stands at, where the left stick walks from. Not in a game, or under a menu that covers it (the
+// game menu, the skill list, an NPC's menu, the chat line), the stick moves the cursor instead.
+static BOOL POSIX_GamepadPlayerPoint(int* pnX, int* pnY) {
+    D2UnitStrc* pPlayer = D2Client::UNIT::CUnit::pPlayerUnit;
+    if (pPlayer == nullptr) {
+      return FALSE;
+    }
+    const D2UIFlagStrc& tUi = D2Client::UI::Draw::GFX_bShowUIFlag;
+    if (tUi.EscMenu || tUi.QuickSkill || tUi.NpcMenu || tUi.HelpMenu || tUi.ConfigControls ||
+        tUi.TradePrompt || tUi.ChatInput) {
+      return FALSE;
+    }
+    *pnX = D2Common::Units::GetScreenX(pPlayer) - D2Client::UI::Path::DrawGetWorldOffsetX();
+    *pnY = D2Common::Units::GetScreenY(pPlayer) - D2Client::UI::Path::DrawGetWorldOffsetY();
+    return TRUE;
 }
 
 // Win32Posix's text-input query (Win32Posix_SetTextInputQuery): a text field has focus. Out of
@@ -2032,6 +2052,7 @@ int main(int argc, char** argv) {
     Win32Posix_SetTextInputQuery(POSIX_TextFieldFocused);
     Win32Posix_SetTouchUiQuery(POSIX_TouchOverUi);
     Win32Posix_SetTouchInGameQuery(POSIX_TouchInGame);
+    Win32Posix_SetGamepadPlayerQuery(POSIX_GamepadPlayerPoint);
     Win32Posix_SetLifecycleCallback(POSIX_OnLifecycle);
     char* aszArgv[2] = {argv[0], szCommandLine};
     Game::Main::PreInitApplication(2, aszArgv);

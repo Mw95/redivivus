@@ -26,6 +26,11 @@ The game data is not included: it needs the .mpq files of your own Diablo II 1.1
 Saves, Registry.ini and Win32Posix.ini are kept in $XDG_DATA_HOME/Diablo II
 (D2_INSTALL_DIR names another folder); mods in its mods/ folder or beside the program.
 
+A gamepad (Xbox, PlayStation, Switch Pro and others SDL knows) plays the game: the left
+stick walks, the right stick moves the cursor, A clicks, X right-clicks, B is Esc, Y the
+inventory and the d-pad the belt. The buttons are set in [Gamepad] of Win32Posix.ini;
+GAMEPAD.md lists them.
+
 The game needs glibc 2.39 or later (Ubuntu 24.04, Debian 13, Fedora 40), libGL and libGLU.
 
 The Bink and Smacker videos play through FFmpeg's shared libraries, loaded when the game starts:

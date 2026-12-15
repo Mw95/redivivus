@@ -8,7 +8,7 @@ Status: plan, nothing implemented. Written 2026-12-14 from an interview with the
 |-|-|
 |First mobile platform|iOS / iPadOS. Android follows on the same SDL3 layer (last phase).|
 |Devices|iPhone and iPad, one adaptive layout.|
-|Input|Hybrid touch: tap the world to move or attack, on-screen buttons for the rest. Hardware keyboard and mouse or trackpad on iPad as on desktop. No game controller for now.|
+|Input|Hybrid touch: tap the world to move or attack, on-screen buttons for the rest. Hardware keyboard and mouse or trackpad on iPad as on desktop. No game controller for now (added later, on every SDL3 build: [gamepad.md](gamepad.md)).|
 |Game data and distribution|Personal builds only, never a store release. The user imports their own 1.14d MPQs on the device.|
 |Toolchain|A Mac with Xcode and a **free** Apple ID (personal team). The app must be re-signed every 7 days, with at most 3 sideloaded apps and no TestFlight.|
 |Networking|Single player, plus joining a TCP/IP game (a `d2host` or desktop host) by IP. No hosting on the device.|

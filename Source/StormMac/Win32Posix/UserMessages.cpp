@@ -154,6 +154,13 @@ void TranslateSdlEvent(const SDL_Event& tEvent) {
     case SDL_EVENT_MOUSE_WHEEL:
         OnSdlMouseWheel(tEvent.wheel);
         return;
+    case SDL_EVENT_GAMEPAD_ADDED:
+    case SDL_EVENT_GAMEPAD_REMOVED:
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+    case SDL_EVENT_GAMEPAD_BUTTON_UP:
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        OnSdlGamepad(tEvent);
+        return;
     case SDL_EVENT_DID_ENTER_FOREGROUND:
         // Back from the background (LifecycleWatch has let drawing go on): the whole window
         // is drawn again.
@@ -220,6 +227,7 @@ void TranslateSdlEvent(const SDL_Event& tEvent) {
             Post(hWnd, kWmActivateApp, FALSE, 0);
         }
         ResetKeys();
+        ResetGamepad();
         break;
     case SDL_EVENT_WINDOW_RESIZED:
         OnSdlResized(hWnd, tEvent.window.data1, tEvent.window.data2);
@@ -261,6 +269,7 @@ void PumpSdl() {
     }
     RunScript();
     UpdateTouch();
+    UpdateGamepad();
     UpdateTextInput();
 }
 
@@ -560,6 +569,10 @@ BOOL GetMessageA(LPMSG lpMsg, HWND hWnd, UINT wMsgFilterMin, UINT wMsgFilterMax)
         Sint32 nTouchWait = TouchWait();
         if (nTouchWait >= 0 && (nWait < 0 || nTouchWait < nWait)) {
             nWait = nTouchWait;
+        }
+        Sint32 nPadWait = GamepadWait();
+        if (nPadWait >= 0 && (nWait < 0 || nPadWait < nWait)) {
+            nWait = nPadWait;
         }
         if (g.bSdlReady && OnPumpThread()) {
             SDL_WaitEventTimeout(nullptr, nWait < 0 || nWait > 100 ? 100 : nWait);

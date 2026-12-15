@@ -91,6 +91,7 @@ function(d2_add_layer_tests)
     if(TARGET d2_user_test)
         d2_add_test(d2_user_test_text_on_demand d2_user_test ARGS --text-on-demand)
         d2_add_test(d2_user_test_touch d2_user_test ARGS --touch)
+        d2_add_test(d2_user_test_gamepad d2_user_test ARGS --gamepad)
     endif()
     if(TARGET d2_bink_test)
         d2_add_test(d2_bink_test d2_bink_test SKIP_REGULAR_EXPRESSION "SKIP: no \\.bik movies"

@@ -58,7 +58,7 @@ endforeach()
 
 # The layer headless, as on Linux (cmake/linux-server.cmake): UserHeadless.cpp in place of the
 # SDL3 units and the AppKit menu bar. No SDL and no AppKit at build or run time.
-set(D2_SERVER_POSIX_SDL_UNITS UserWindow UserMessages UserKeys UserMouse UserTouch UserOverlay UserDisplay UserScript
+set(D2_SERVER_POSIX_SDL_UNITS UserWindow UserMessages UserKeys UserMouse UserTouch UserGamepad UserOverlay UserDisplay UserScript
     UserClipboard UserGDI UserString UserMac GameData DirectSound)
 set(_srv_posix ${_posix_kernel} ${_posix_rest})
 foreach(_unit IN LISTS D2_SERVER_POSIX_SDL_UNITS)

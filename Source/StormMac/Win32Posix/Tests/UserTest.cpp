@@ -6,6 +6,7 @@
 // Headless: SDL_VIDEODRIVER=dummy ./d2_user_test (offscreen needs EGL for any window)
 //           SDL_VIDEODRIVER=dummy ./d2_user_test --text-on-demand   (iOS's text input)
 //           SDL_VIDEODRIVER=dummy ./d2_user_test --touch            (fingers as the mouse)
+//           SDL_VIDEODRIVER=dummy ./d2_user_test --gamepad          (a virtual gamepad)
 // Live:     ./d2_user_test --live   (a real window; type, click, resize, close it)
 //
 // Built as d2_user_test (cmake/mac-modern.cmake), on the kernel and the rest of the layer.
@@ -1112,6 +1113,203 @@ static int RunTouchTests() {
     return s_nFailures ? 1 : 0;
 }
 
+// ---- gamepads (UserGamepad.cpp; --gamepad): an SDL virtual gamepad ----
+
+static BOOL s_bPadInWorld;
+static BOOL PadPlayer(int* pnX, int* pnY) {
+    *pnX = 320, *pnY = 240;
+    return s_bPadInWorld;
+}
+// The UI, as the game's query would say: from row 280 down (a tall control panel, in the test).
+static BOOL PadOverUi(int nX, int nY, int nWidth, int nHeight) {
+    (void)nX, (void)nWidth, (void)nHeight;
+    return nY >= 280;
+}
+
+static POINT CursorClient(HWND hWnd) {
+    POINT pt;
+    GetCursorPos(&pt);
+    ScreenToClient(hWnd, &pt);
+    return pt;
+}
+
+// Pumps for about nMs, as the game's frames would.
+static void PumpFor(int nMs) {
+    for (int i = 0; i < nMs / 10; i++) {
+        SDL_Delay(10);
+        Drain();
+    }
+}
+
+static int RunGamepadTests() {
+    Win32Posix_SetGamepadPlayerQuery(PadPlayer);
+    Win32Posix_SetTouchUiQuery(PadOverUi);
+    WNDCLASSA tClass;
+    memset(&tClass, 0, sizeof(tClass));
+    tClass.lpfnWndProc = TestWndProc;
+    tClass.lpszClassName = "Diablo II";
+    Check(RegisterClassA(&tClass) != 0, "RegisterClassA");
+    HWND hWnd = CreateWindowExA(0x40000, "Diablo II", "Diablo II", 0xCF0000, 0, 0, (int)kClientWidth,
+                                (int)kClientHeight, nullptr, nullptr, nullptr, nullptr);
+    Check(hWnd != nullptr, "CreateWindowExA");
+    if (!hWnd) {
+        return 1;
+    }
+    ShowWindow(hWnd, 1);
+    SetFocus(hWnd);
+    SDL_Window* pWindow = Win32Posix_GetSdlWindow(hWnd);
+    s_nWindowId = pWindow ? SDL_GetWindowID(pWindow) : 0;
+    Drain();
+
+    Begin("gamepad: the values of [Gamepad]");
+    int nKind = -1, nKey = -1;
+    Check(Win32Posix_ParseGamepadAction("LeftClick", &nKind, &nKey) && nKind == kWin32PosixGamepadLeftClick,
+          "LeftClick");
+    Check(Win32Posix_ParseGamepadAction("rightclick", &nKind, &nKey) && nKind == kWin32PosixGamepadRightClick,
+          "rightclick, any case");
+    Check(Win32Posix_ParseGamepadAction("None", &nKind, &nKey) && nKind == kWin32PosixGamepadNone, "None");
+    Check(Win32Posix_ParseGamepadAction("Esc", &nKind, &nKey) && nKind == kWin32PosixGamepadKey &&
+              nKey == SDL_SCANCODE_ESCAPE,
+          "Esc is Escape");
+    Check(Win32Posix_ParseGamepadAction("Left Shift", &nKind, &nKey) && nKey == SDL_SCANCODE_LSHIFT,
+          "SDL's name: Left Shift");
+    Check(Win32Posix_ParseGamepadAction("F7", &nKind, &nKey) && nKey == SDL_SCANCODE_F7, "F7");
+    Check(!Win32Posix_ParseGamepadAction("Jump", &nKind, &nKey), "an unknown name is refused");
+
+    Begin("gamepad: a virtual pad is opened");
+    SDL_VirtualJoystickDesc tDesc;
+    SDL_INIT_INTERFACE(&tDesc);
+    tDesc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+    tDesc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+    tDesc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+    tDesc.axis_mask = (1u << SDL_GAMEPAD_AXIS_COUNT) - 1;
+    tDesc.button_mask = (1u << SDL_GAMEPAD_BUTTON_COUNT) - 1;
+    tDesc.name = "Win32Posix test pad";
+    SDL_JoystickID nPad = SDL_AttachVirtualJoystick(&tDesc);
+    Check(nPad != 0, "SDL_AttachVirtualJoystick");
+    PumpFor(50);
+    SDL_Gamepad* pPad = SDL_GetGamepadFromID(nPad);
+    Check(pPad != nullptr, "the layer opened it on SDL_EVENT_GAMEPAD_ADDED");
+    if (!pPad) {
+        printf("%d checks, %d failed\n", s_nChecks, s_nFailures);
+        return 1;
+    }
+    SDL_Joystick* pStick = SDL_GetGamepadJoystick(pPad);
+    char szValue[32] = "";
+    GetPrivateProfileStringA("Gamepad", "A", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+    Check(strcmp(szValue, "LeftClick") == 0, "[Gamepad] A=LeftClick written");
+    GetPrivateProfileStringA("Gamepad", "RB", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+    Check(strcmp(szValue, "Left Alt") == 0, "[Gamepad] RB=Left Alt written");
+    GetPrivateProfileStringA("Gamepad", "Deadzone", "", szValue, sizeof(szValue), POSIX_SettingsFile());
+    Check(strcmp(szValue, "20") == 0, "[Gamepad] Deadzone=20 written");
+
+    auto SetButton = [&](SDL_GamepadButton nButton, bool bDown) {
+        SDL_SetJoystickVirtualButton(pStick, nButton, bDown);
+        PumpFor(30);
+    };
+    auto SetAxis = [&](SDL_GamepadAxis nAxis, Sint16 nValue) { SDL_SetJoystickVirtualAxis(pStick, nAxis, nValue); };
+
+    PushMotion(100, 100);
+    Drain();
+    Begin("gamepad: A is the left button at the cursor, held while A is");
+    SetButton(SDL_GAMEPAD_BUTTON_SOUTH, true);
+    ExpectMsg(0x0201, 0x0001, 0x00640064, "WM_LBUTTONDOWN (100,100)");
+    Check(Count(0x0202) == 0, "not let go while A is down");
+    SetButton(SDL_GAMEPAD_BUTTON_SOUTH, false);
+    ExpectMsg(0x0202, 0, 0x00640064, "WM_LBUTTONUP (100,100)");
+
+    Begin("gamepad: Y is the I key");
+    SetButton(SDL_GAMEPAD_BUTTON_NORTH, true);
+    SetButton(SDL_GAMEPAD_BUTTON_NORTH, false);
+    Check(Find(0x0100) && Find(0x0100)->wParam == 'I', "WM_KEYDOWN I");
+    Check(Find(0x0101) && Find(0x0101)->wParam == 'I', "WM_KEYUP I");
+
+    Begin("gamepad: LT holds Shift while pulled");
+    SetAxis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER, 30000);
+    PumpFor(30);
+    Check(GetKeyState(0x10) < 0, "Shift down");
+    SetAxis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER, -32768);  // a virtual pad's trigger is the whole axis
+    PumpFor(30);
+    Check(GetKeyState(0x10) >= 0, "Shift up");
+
+    Begin("gamepad: RT is the right button");
+    SetAxis(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, 32767);
+    PumpFor(30);
+    ExpectMsg(0x0204, 0x0002, 0x00640064, "WM_RBUTTONDOWN (100,100)");
+    SetAxis(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, -32768);
+    PumpFor(30);
+    ExpectMsg(0x0205, 0, 0x00640064, "WM_RBUTTONUP (100,100)");
+
+    Begin("gamepad: the right stick moves the cursor");
+    SetAxis(SDL_GAMEPAD_AXIS_RIGHTX, 32767);
+    PumpFor(200);
+    SetAxis(SDL_GAMEPAD_AXIS_RIGHTX, 0);
+    PumpFor(30);
+    POINT pt = CursorClient(hWnd);
+    char sz[128];
+    snprintf(sz, sizeof(sz), "right, not down: at (%d,%d)", (int)pt.x, (int)pt.y);
+    Check(pt.x > 150 && pt.x < 639 && pt.y == 100, sz);
+    Check(Count(0x0200) > 3, "a WM_MOUSEMOVE each frame");
+    LONG nStopX = pt.x;
+    PumpFor(100);
+    Check(CursorClient(hWnd).x == nStopX, "it stops with the stick");
+    SetAxis(SDL_GAMEPAD_AXIS_RIGHTX, 5000);  // inside the dead zone
+    PumpFor(100);
+    Check(CursorClient(hWnd).x == nStopX, "the dead zone does nothing");
+    SetAxis(SDL_GAMEPAD_AXIS_RIGHTX, 0);
+
+    Begin("gamepad: outside a game the left stick moves the cursor too");
+    s_bPadInWorld = FALSE;
+    SetAxis(SDL_GAMEPAD_AXIS_LEFTY, 32767);
+    PumpFor(150);
+    SetAxis(SDL_GAMEPAD_AXIS_LEFTY, 0);
+    PumpFor(30);
+    pt = CursorClient(hWnd);
+    Check(pt.x == nStopX && pt.y > 120, "down");
+    Check(Count(0x0201) == 0, "and clicks nothing");
+
+    Begin("gamepad: in a game the left stick walks: the left button beside the player");
+    s_bPadInWorld = TRUE;
+    PushMotion(50, 60);
+    Drain();
+    SetAxis(SDL_GAMEPAD_AXIS_LEFTX, 32767);
+    PumpFor(50);
+    // 320 + 0.2 * 480 = 416, at the player's height.
+    ExpectMsg(0x0201, 0x0001, 0x00F001A0, "WM_LBUTTONDOWN (416,240)");
+    SetAxis(SDL_GAMEPAD_AXIS_LEFTX, 0);
+    SetAxis(SDL_GAMEPAD_AXIS_LEFTY, -32767);
+    PumpFor(50);
+    ExpectMsg(0x0200, 0x0001, 0x00900140, "it turns: WM_MOUSEMOVE (320,144) with the button held");
+    Check(Count(0x0201) == 1 && Count(0x0202) == 0, "one press for the whole walk");
+    SetAxis(SDL_GAMEPAD_AXIS_LEFTY, 0);
+    PumpFor(50);
+    Check(Count(0x0202) == 1, "the stick let go: WM_LBUTTONUP");
+    pt = CursorClient(hWnd);
+    Check(pt.x == 50 && pt.y == 60, "and the cursor is back where it was");
+
+    Begin("gamepad: a walk point on the UI is drawn in toward the player");
+    SetAxis(SDL_GAMEPAD_AXIS_LEFTY, 32767);
+    PumpFor(50);
+    // 240 + 96 = 336 and 240 + 0.6 * 96 = 297 are on the UI (from row 280): 240 + 0.35 * 96 = 273.
+    ExpectMsg(0x0201, 0x0001, 0x01110140, "WM_LBUTTONDOWN (320,273)");
+    SetAxis(SDL_GAMEPAD_AXIS_LEFTY, 0);
+    PumpFor(50);
+
+    Begin("gamepad: a pad taken away lets go of what it held");
+    SetButton(SDL_GAMEPAD_BUTTON_SOUTH, true);
+    Check(Count(0x0201) == 1, "A down");
+    SDL_DetachVirtualJoystick(nPad);
+    PumpFor(50);
+    Check(Count(0x0202) == 1, "WM_LBUTTONUP when it goes");
+
+    Win32Posix_SetGamepadPlayerQuery(nullptr);
+    Win32Posix_SetTouchUiQuery(nullptr);
+    DestroyWindow(hWnd);
+    Drain();
+    printf("%d checks, %d failed\n", s_nChecks, s_nFailures);
+    return s_nFailures ? 1 : 0;
+}
+
 // A real window: every message logged until it is closed.
 static int RunLive() {
     WNDCLASSA tClass;
@@ -1149,6 +1347,7 @@ int main(int argc, char** argv) {
     s_bQuiet = argc > 1 && strcmp(argv[1], "--quiet") == 0;
     bool bTextOnDemand = argc > 1 && strcmp(argv[1], "--text-on-demand") == 0;
     bool bTouch = argc > 1 && strcmp(argv[1], "--touch") == 0;
+    bool bGamepad = argc > 1 && strcmp(argv[1], "--gamepad") == 0;
     // The settings (Win32Posix.ini: Command as Ctrl, the window's place) in a directory of the
     // run's own, so the run neither reads nor writes the player's.
     char szInstall[] = "/tmp/d2_user_test.XXXXXX";
@@ -1157,7 +1356,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     setenv("D2_INSTALL_DIR", szInstall, 1);
-    int nResult = bTouch ? RunTouchTests() : bTextOnDemand ? RunTextOnDemandTests() : RunTests();
+    int nResult = bGamepad ? RunGamepadTests() : bTouch ? RunTouchTests() : bTextOnDemand ? RunTextOnDemandTests() : RunTests();
     char szIni[sizeof(szInstall) + 32];
     snprintf(szIni, sizeof(szIni), "%s/Win32Posix.ini", szInstall);
     remove(szIni);
