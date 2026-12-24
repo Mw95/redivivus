@@ -7,9 +7,13 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Items/Items.h"
 #include "Source/D2Common/DataTbls/LvlTbls.h"
+#include "Source/D2Common/Drlg/Drlg.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Redivivus/Server/test/engine/engine_test.h"
 
 #include <string.h>
+
+#include <vector>
 
 namespace Lvl = D2Common::DATATBLS::LvlTbls;
 
@@ -179,4 +183,57 @@ TEST_CASE("d2common: the portal level list is the rows flagged Portal") {
         }
     }
     CHECK(nFlagged == nCount);
+}
+
+// A levels.txt with rows past 1.14d's 136: those belong to the act of their Act column, the
+// original rows to the act of their id range whatever the column says.
+TEST_CASE("d2common: a level past the original ones is in the act its row names") {
+    ENGINE_TEST_REQUIRE_DATA();
+    auto * pData = D2Common::ITEMS::Items::sgptDataTable;
+    struct Restore {
+        decltype(pData) p;
+        D2LevelsTxt * pRows;
+        int nRows;
+        ~Restore() {
+            p->pTxtLevels = pRows;
+            p->nTxtLevelsSize = nRows;
+        }
+    } tRestore = {pData, pData->pTxtLevels, (int)pData->nTxtLevelsSize};
+
+    std::vector<D2LevelsTxt> aRows(pData->pTxtLevels, pData->pTxtLevels + pData->nTxtLevelsSize);
+    REQUIRE((int)aRows.size() <= D2_MAX_LEVELS);
+    const D2LevelsTxt tModel = aRows[kBloodMoor];
+    aRows.resize(D2_MAX_LEVELS, tModel);
+    for (int i = D2_LAST_ORIGINAL_LEVEL + 1; i < D2_MAX_LEVELS; ++i) {
+        aRows[i].Id = (uint16_t)i;
+        aRows[i].Act = (uint8_t)(i % 5);
+    }
+    aRows[300].Act = 9;   // no such act: 1.14d's answer, Act V
+    aRows[kBloodMoor].Act = 3;
+    pData->pTxtLevels = aRows.data();
+    pData->nTxtLevelsSize = D2_MAX_LEVELS;
+
+    CHECK(D2Common::Drlg::DrlgGetActNum(kBloodMoor) == 0);
+    CHECK(D2Common::Drlg::DrlgGetActNum(kLutGholein) == 1);
+    CHECK(D2Common::Drlg::DrlgGetActNum(D2_LAST_ORIGINAL_LEVEL) == 4);
+    CHECK(D2Common::Drlg::DrlgGetActNum(300) == 4);
+    for (int i = D2_LAST_ORIGINAL_LEVEL + 1; i < D2_MAX_LEVELS; ++i) {
+        if (i != 300) {
+            REQUIRE((int)D2Common::Drlg::DrlgGetActNum(i) == i % 5);
+        }
+    }
+    REQUIRE(Lvl::LevelsGetLine(D2_MAX_LEVELS - 1) != nullptr);
+    CHECK(Lvl::LevelsGetLine(D2_MAX_LEVELS - 1)->Id == D2_MAX_LEVELS - 1);
+}
+
+TEST_CASE("d2common: level types past the tables are refused, not read") {
+    ENGINE_TEST_REQUIRE_DATA();
+    const int nTypes = Lvl::GetLvlTypesTxtCount();
+    CHECK(nTypes >= 36);
+    CHECK(Lvl::LvlTypesCheckIfTypeIsAssignedToAct(1, 1));   // "Act 1 - Town"
+    CHECK_FALSE(Lvl::LvlTypesCheckIfTypeIsAssignedToAct(nTypes, 0));
+    CHECK_FALSE(Lvl::LvlTypesCheckIfTypeIsAssignedToAct(-1, 0));
+    CHECK(Lvl::GetRandomCellNo(36, 0, 0, 0) == -1);   // no automap.txt row names it
+    CHECK(Lvl::GetRandomCellNo(D2_MAX_LEVEL_TYPES, 0, 0, 0) == -1);
+    CHECK(Lvl::GetRandomCellNo(-1, 0, 0, 0) == -1);
 }

@@ -122,6 +122,7 @@
 #include "Source/Storm/Source/SFile.h"
 #include "Source/Storm/Source/SMem.h"
 #include "Source/Storm/StormRoot.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/Bnclient/BNGatewayAccess.h"
 #include "Source/D2Client/Unit/Player.h"
@@ -959,7 +960,7 @@ void __fastcall RoomInit(::SGAMEDATA * pGame, ROOM * pRoom) {
                         D2Common::Units::ChangeAnimMode(pUnit, PMODE_DEAD);
                         break;
                     case UNIT_OBJECT:
-                        pUnit->uTypeData.pUnitDataObject->nShrineId = pInactiveUnitPrev->nShrineId;
+                        D2SetPortalLevelId(pUnit->uTypeData.pUnitDataObject, D2GetPortalLevelId(pInactiveUnitPrev));
                         break;
                 }
             }
@@ -1024,7 +1025,7 @@ void __fastcall RoomInit(::SGAMEDATA * pGame, ROOM * pRoom) {
                             }
                         }
                     } else {
-                        pUnit->uTypeData.pUnitDataObject->nShrineId = pInactiveUnitPrev->nShrineId;
+                        D2SetPortalLevelId(pUnit->uTypeData.pUnitDataObject, D2GetPortalLevelId(pInactiveUnitPrev));
                         pUnit->uSideData.pServerSide.bSparkChest = (uint8_t)pInactiveUnitPrev->nDropItemCode;
                         if (pInactiveUnitPrev->nLevelId) {
                             pUnit->dwDropItemCode = pInactiveUnitPrev->nLevelId;
@@ -1122,7 +1123,7 @@ static void __stdcall sSaveInactiveUnit(::SGAMEDATA * pGame, ::UNIT * pUnit) {
         }
 
         pRecord->nLevelId = pUnit->dwDropItemCode;
-        pRecord->nShrineId = pUnit->uTypeData.pUnitDataObject->nShrineId;
+        D2SetPortalLevelId(pRecord, D2GetPortalLevelId(pUnit->uTypeData.pUnitDataObject));
         break;
       }
 

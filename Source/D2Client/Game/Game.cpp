@@ -1964,7 +1964,8 @@ void __stdcall LoadActTiles(uint8_t nAct) {
     char szFilename[60];
     D2TileLibraryHashStrc* pTileLibrary;
     nAct++;
-    for (int nLvlTypeId = 0; nLvlTypeId < 0x24; nLvlTypeId++) {
+    const int nLvlTypes = D2Common::DATATBLS::LvlTbls::GetLvlTypesTxtCount();
+    for (int nLvlTypeId = 0; nLvlTypeId < nLvlTypes; nLvlTypeId++) {
       if (D2Common::DATATBLS::LvlTbls::LvlTypesCheckIfTypeIsAssignedToAct(nLvlTypeId, nAct)) {
         for (int nFileIndex = 0; nFileIndex < 0x20; nFileIndex++) {
           D2Common::DATATBLS::LvlTbls::GetLvlTypeFilename(nLvlTypeId, nFileIndex, (uint8_t*)szFilename);

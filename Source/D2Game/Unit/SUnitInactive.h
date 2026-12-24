@@ -105,7 +105,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2InactiveUnitRecordStrc {
     /* 0x20 */ int nUnitGUID;
     /* 0x24 */ int nDropItemCode;
     /* 0x28 */ uint8_t nShrineId;
-    /* 0x29 */ uint8_t field_0x29;
+    /* 0x29 */ uint8_t nDestLevelIdHigh; // D2UnitDataObjectStrc::nDestLevelIdHigh; padding in 1.14d
     /* 0x2A */ uint8_t field_0x2a;
     /* 0x2B */ uint8_t field_0x2b;
     /* 0x2C */ int nLevelId;

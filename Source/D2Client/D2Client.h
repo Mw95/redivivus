@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Game/D2Game.h"
@@ -2647,7 +2648,7 @@ struct D2ObjectRngShrines {
 struct D2ObjectControlStrc {
     /* 0x0000 */ D2SeedStrc sSeed; // Object control seed
     /* 0x0008 */ D2ObjectRngShrines sShrinesRng; // Shrine RNG buckets by effect class
-    /* 0x0048 */ struct D2ObjectRngStrc * aLevelsRng[1024]; // Per-level object RNG pointers indexed by level id (index 0 reserved)
+    /* 0x0048 */ struct D2ObjectRngStrc * aLevelsRng[D2_MAX_LEVELS]; // Per-level object RNG pointers indexed by level id (index 0 reserved)
     /* 0x1048 */ short aObjectTypeCount[100]; // Count of spawned objects per object class bucket
     /* 0x1110 */ struct D2ObjectControlSub0x1110 * pSub0x1110; // Waypoint activation history list head
 };

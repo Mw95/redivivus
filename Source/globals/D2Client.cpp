@@ -9,6 +9,7 @@
 #include "Source/D2Client/UI/ui.h"
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/D2Common.globals.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/D2ClientRoot.h"
 #include "Source/D2Client/UI/Button/ButtonImplementation.h"
@@ -1228,7 +1229,7 @@ char * gaLanguageNamesUnitSnd[15] = { // 1.14d: 0072a300
     (char*)"14"
 }; D2_GLOBAL_GUARD(gaLanguageNamesUnitSnd, "D2Client::UNIT::UnitSnd::gaLanguageNamesUnitSnd");
 
-int gaLevelAmbientMusicPlayedFlags[1024] = {}; D2_GLOBAL_GUARD(gaLevelAmbientMusicPlayedFlags, "D2Client::UNIT::UnitSnd::gaLevelAmbientMusicPlayedFlags");
+int gaLevelAmbientMusicPlayedFlags[D2_MAX_LEVELS] = {}; D2_GLOBAL_GUARD(gaLevelAmbientMusicPlayedFlags, "D2Client::UNIT::UnitSnd::gaLevelAmbientMusicPlayedFlags");
 
 // =============================================================================
 // Initialized scalars

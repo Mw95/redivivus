@@ -13,6 +13,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/globals/globals.h"
 
@@ -380,7 +381,7 @@ extern DC6 * gpMessageLogDC6;
 namespace D2Client::UNIT::UnitSnd {
 extern int gaUnitSoundIdsAmazon[11];
 extern char * gaLanguageNamesUnitSnd[15];
-extern int gaLevelAmbientMusicPlayedFlags[1024];
+extern int gaLevelAmbientMusicPlayedFlags[D2_MAX_LEVELS];
 extern int gnSoundLastInitTick;
 extern uint32_t gdwSoundChannelIndex;
 extern uint32_t gnSoundInitCooldown;

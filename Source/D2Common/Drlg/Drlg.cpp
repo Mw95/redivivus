@@ -30,6 +30,7 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Drlg/Drlg.data.h"
 #include "Source/D2Common/Drlg/OutPlace.data.h"
@@ -747,10 +748,19 @@ int __fastcall GetRoomByCoordsByLevel(DRLG * pDrlg, int32_t nX, int32_t nY) {
     return pLevel->eLevelId;
 }
 
+// A level up to D2_LAST_ORIGINAL_LEVEL belongs to an act by its id, as in 1.14d. A later one belongs
+// to the act its levels.txt row names (0 to 4); 1.14d put all of them in Act V.
 // 1.14d mac: 0014d4c7
 eAct __stdcall DrlgGetActNum(eD2LevelId eLevel) {
     // Static local variables (originally global data)
-    static int aActTownLevelId[6] = { 0x1, 0x28, 0x4b, 0x67, 0x6d, 0x400 }; D2_STATIC_GUARD(aActTownLevelId, "D2Common::Drlg::DrlgGetActNum::aActTownLevelId");
+    static int aActTownLevelId[6] = { 0x1, 0x28, 0x4b, 0x67, 0x6d, D2_MAX_LEVELS }; D2_STATIC_GUARD(aActTownLevelId, "D2Common::Drlg::DrlgGetActNum::aActTownLevelId");
+
+    if ((int)eLevel > D2_LAST_ORIGINAL_LEVEL) {
+      D2LevelsTxt* pLevelsTxt = DATATBLS::LvlTbls::LevelsGetLine(eLevel);
+      if (pLevelsTxt && (uint8_t)pLevelsTxt->Act < NUM_ACTS) {
+        return (eAct)pLevelsTxt->Act;
+      }
+    }
 
     int i = 1;
     do {

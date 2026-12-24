@@ -139,6 +139,7 @@
 #include "Source/Storm/Source/SFile.h"
 #include "Source/Storm/Source/SMem.h"
 #include "Source/Storm/StormRoot.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/Automap.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.inline.h"
@@ -179,7 +180,7 @@ typedef void (__fastcall *fpSUnitIterateCallback)(::SGAMEDATA * pGame, ::UNIT * 
 #endif
 
 // The table holds 1.14d's byte offsets of SGAMEDATA.pUnitList's rows (pUnitList at 0x1120). A
-// build whose SGAMEDATA is larger before pUnitList (more players, D2MaxPlayers.h; more acts,
+// build whose SGAMEDATA is larger before pUnitList (more players, D2MaxPlayers.h; more levels, D2MaxLevels.h; more acts,
 // D2NumActs.h) has them this much further on. 0 in 1.14d's layout.
 #define D2_UNIT_LIST_SHIFT ((int)offsetof(::SGAMEDATA, pUnitList) - 0x1120)
 static_assert(sizeof(void*) != 4 || offsetof(::SGAMEDATA, szGameName) == 0x2a, "SGAMEDATA: the x86 hash slots are reached from szGameName at 0x2a");
@@ -766,7 +767,7 @@ void __fastcall SetStaticPathRoomCoords(::UNIT * pUnit, ROOM * pRoom, int32_t nX
       exit(-1);
     }
 
-    const uint8_t nDestLevelId = pPortal->uTypeData.pUnitDataObject->nShrineId;
+    const uint32_t nDestLevelId = D2GetPortalLevelId(pPortal->uTypeData.pUnitDataObject);
     // codegen-chosen: the act number as an int, so each lookup indexes the act table afresh as the original does.
     const int32_t nActNo = D2Common::Drlg::DrlgGetActNum((eD2LevelId)nDestLevelId);
     const int32_t nX = pPortal->uTypeData.pUnitDataObject->nX;

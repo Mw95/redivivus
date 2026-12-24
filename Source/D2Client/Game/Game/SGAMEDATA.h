@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstdarg>
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Game/D2Game.h"
 #include "Source/Storm/H/stpl.h"
@@ -177,7 +178,7 @@ struct SGAMEDATA : public TSHashObject<SGAMEDATA, HASHKEY_NONE> {
     /* 0x00D0 */ D2SeedStrc pGameSeed;
     /* 0x00D8 */ struct D2InactiveUnitListStrc * pInactiveUnitList[5];
     /* 0x00EC */ uint32_t dwMonSeed;
-    /* 0x00F0 */ struct D2MonsterRegionStrc * pMonsterRegion[1024];
+    /* 0x00F0 */ struct D2MonsterRegionStrc * pMonsterRegion[D2_MAX_LEVELS]; // by level id (D2MaxLevels.h); the offsets after it are those of 1.14d's 1024
     /* 0x10F0 */ struct D2ObjectControlStrc * pObjectControl;
     /* 0x10F4 */ struct D2QuestControlStrc * hsQuestList;
     /* 0x10F8 */ struct D2UnitNodeStrc * pUnitNodes[TARGET_LISTNO_TOTAL]; // the players' lists, then the good and the neutral units' (D2MaxPlayers.h); the offsets after it are those of D2_MAX_PLAYERS 8
@@ -213,7 +214,7 @@ struct SGAMEDATA : public TSHashObject<SGAMEDATA, HASHKEY_NONE> {
 struct D2ObjectControlStrc {
     /* 0x0000 */ D2SeedStrc sSeed; // Object control seed
     /* 0x0008 */ D2ObjectRngShrines sShrinesRng; // Shrine RNG buckets by effect class
-    /* 0x0048 */ struct D2ObjectRngStrc * aLevelsRng[1024]; // Per-level object RNG pointers indexed by level id (index 0 reserved)
+    /* 0x0048 */ struct D2ObjectRngStrc * aLevelsRng[D2_MAX_LEVELS]; // Per-level object RNG pointers indexed by level id (index 0 reserved); the offsets after it are those of 1.14d's 1024
     /* 0x1048 */ short aObjectTypeCount[100]; // Count of spawned objects per object class bucket
     /* 0x1110 */ struct D2ObjectControlSub0x1110 * pSub0x1110; // Waypoint activation history list head
 };
@@ -233,7 +234,7 @@ namespace D2Client::GAME::Game {
 
 } // namespace D2Client::GAME::Game
 
-static_assert(sizeof(void*) != 4 || sizeof(::SGAMEDATA) == 0x1df4 + 4 * (D2_MAX_PLAYERS - 8), "SGAMEDATA: the 32-bit layout must be the 0x1df4 bytes 1.14d allocates (and a list more per player past eight)");
+static_assert(sizeof(void*) != 4 || sizeof(::SGAMEDATA) == 0x1df4 + 4 * (D2_MAX_PLAYERS - 8) + 4 * (D2_MAX_LEVELS - 1024), "SGAMEDATA: the 32-bit layout must be the 0x1df4 bytes 1.14d allocates (and a list more per player past eight, a region more per level past 1024)");
 static_assert(sizeof(void*) != 4 || offsetof(::SGAMEDATA, m_linktoslot) == 4, "SGAMEDATA: the slot link sits at 4, the reuse lists' link offset");
 static_assert(sizeof(void*) != 4 || offsetof(::SGAMEDATA, m_linktofull) == 0xc, "SGAMEDATA: the full-list link sits at 0xc");
 static_assert(sizeof(void*) != 4 || offsetof(::SGAMEDATA, bUpdateStatsTick) - offsetof(::SGAMEDATA, nPathCount) == 0x48, "SGAMEDATA: the path counters and their sample count are one 0x48-byte block");

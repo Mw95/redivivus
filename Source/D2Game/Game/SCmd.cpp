@@ -145,6 +145,7 @@
 #include "Source/Storm/Source/SFile.h"
 #include "Source/Storm/Source/SMem.h"
 #include "Source/Storm/StormRoot.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/Automap.h"
 #include "Source/D2Client/UI/Help.data.h"
@@ -622,9 +623,9 @@ void __fastcall SendWarpXY(SCLIENT * pClient, uint8_t nPacketId, int nUnitType, 
 // 1.14d mac: 001b0e8d
 void __fastcall SendMapReveal(SCLIENT * pClient, int nAreaId, uint16_t nTileX, uint16_t nTileY) {
     D2SCmdNewRoomStrc aPacket;
-    aPacket.nTileX = nTileX;
+    aPacket.nTileX = D2PackRoomTileX(nTileX, nAreaId);
     aPacket.nPacketId = '\a';
-    aPacket.nTileY = nTileY;
+    aPacket.nTileY = D2PackRoomTileY(nTileY, nAreaId);
     aPacket.nLevelId = (uint8_t)nAreaId;
     sQueuePacketForClient(pClient, &aPacket.nPacketId, 6);
 }
@@ -632,9 +633,9 @@ void __fastcall SendMapReveal(SCLIENT * pClient, int nAreaId, uint16_t nTileX, u
 // Server-to-client map hide. Opcode 0x08, 6 bytes.
 void __fastcall SendRemoveRoom(SCLIENT * pClient, int nLevelId, uint16_t nTileX, uint16_t nTileY) {
     D2SCmdRemoveRoomStrc aPacket;
-    aPacket.nTileX = nTileX;
+    aPacket.nTileX = D2PackRoomTileX(nTileX, nLevelId);
     aPacket.nPacketId = '\b';
-    aPacket.nTileY = nTileY;
+    aPacket.nTileY = D2PackRoomTileY(nTileY, nLevelId);
     aPacket.nLevelId = (uint8_t)nLevelId;
     sQueuePacketForClient(pClient, &aPacket.nPacketId, 6);
 }
@@ -1847,7 +1848,7 @@ void __fastcall SendItemAccept(SCLIENT * pClient, D2SCmdItemAcceptStrc * pPacket
 void __fastcall SendSetWarpDest(SCLIENT * pClient, ::UNIT * pUnit) {
     D2SCmdSetWarpDestStrc aPacket;
     aPacket.nPacketId = '`';
-    aPacket.nPortalFlags = D2Common::Units::GetObjectPortalFlags(pUnit);
+    aPacket.nPortalFlags = D2PackPortalFlags(D2Common::Units::GetObjectPortalFlags(pUnit), D2GetPortalLevelId(pUnit->uTypeData.pUnitDataObject));
     aPacket.bLevelId = pUnit->uTypeData.pUnitDataObject->nShrineId;
     aPacket.dwUnitGUID = UnitGetId(pUnit);
     sQueuePacketForClient(pClient, &aPacket.nPacketId, 7);

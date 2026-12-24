@@ -330,7 +330,7 @@ FrameScope::FrameScope(::SGAMEDATA * pGame) : m_pGame(pGame) {
     m_tUnits = GameUnits(pGame);
     m_aSeed.assign((const uint8_t *)&pGame->pGameSeed, (const uint8_t *)&pGame->pGameSeed + sizeof(pGame->pGameSeed));
     const int32_t nLevels = D2Common::ITEMS::Items::sgptDataTable->nTxtLevelsSize;
-    for (int32_t eLevel = 0; eLevel < nLevels && eLevel < 1024; eLevel++) {
+    for (int32_t eLevel = 0; eLevel < nLevels; eLevel++) {
         if (D2MonsterRegionStrc * pRegion = pGame->pMonsterRegion[eLevel]) {
             Region r;
             r.eLevel = eLevel;

@@ -5896,7 +5896,7 @@ int32_t __fastcall GetMonsterRegionBehaviorType(::SGAMEDATA * pGame, ::UNIT * pU
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
     D2MonsterRegionStrc* pRegionEntry = MonsterRegion::ReturnMonsterRegionEntryForLevel(pGame->pMonsterRegion, eLevel);
     if (pRegionEntry->nBehaviorType < 0) {
-      if ((int)eLevel < 0x28) {
+      if (D2Common::Drlg::DrlgGetActNum(eLevel) == ACT_I) {
         pRegionEntry->nBehaviorType = 0;
       } else {
         int32_t nBehaviorType = Seed::RollRange(&pUnit->sSeed, 0, 3);
