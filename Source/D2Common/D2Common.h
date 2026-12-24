@@ -4466,6 +4466,7 @@ uint8_t __stdcall GetNoPer(uint32_t nLevelId);
 uint8_t __stdcall LevelCanHaveMud(eD2LevelId eLevel);
 int32_t __stdcall LevelsGetMonLvlForDifficulty(eD2LevelId eLevel, eD2Difficulty nDifficulty, BOOL bIsExpansion);
 struct D2LevelDefsTxt * __fastcall LevelDefsGetLine(eD2LevelId eLevel);
+int32_t __stdcall GetLvlTypesTxtCount();
 BOOL __stdcall LvlTypesCheckIfTypeIsAssignedToAct(int32_t nLvlTypeId, char nAct);
 void __stdcall GetLvlTypeFilename(int32_t nLvlType, int32_t nFileIndex, uint8_t * szFilename);
 int32_t __fastcall GetRandomCellNo(int32_t eLevelType, int32_t nOrientation, int32_t nIndex, int32_t nSubIndex);
