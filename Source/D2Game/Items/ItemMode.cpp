@@ -206,10 +206,14 @@ D2MonStatsTxt * __fastcall GetMonsterData(::UNIT * pUnit) {
 // Server-side callback invoked when an item/stat modifier (op-function) changes a unit stat by (nOldValue old -> nNewValue new). Extracts the stat index from the eSkill packed param, looks up its ItemStatCost.txt line, and fires associated aura item-events. Switches on the affected stat: maxhp/maxmana/maxstamina proportionally rescales the current hitpoints/mana/stamina; item_addclassskills/addskill_tab/nonclassskill/singleskill grant or remove the granted skill (allocating, broadcasting via 0x21, updating passive/pet stats, deselecting if leveled to 0); state toggles a unit state and gfx; item_aura activates/deactivates a periodic aura; item_charged_skill adds/removes a charged item skill. Pure side-effects on pUnit's stats/skills/states.
 // @sourcefile .\ITEMS\ItemMode.cpp
 // 1.14d mac: 001b5af6
-void __fastcall StatsListExFuncCallback(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pItemOwner, eD2Skills eSkill, int nOldValue, int nNewValue) {
+void __fastcall StatsListExFuncCallback(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pItemOwner, eD2Skills eSkill, int64_t nOldValue64, int64_t nNewValue64) {
     if (!pGame || !pUnit) {
       return;
     }
+
+    // Only life needs more than the int32 that 1.14d passes here.
+    int nOldValue = D2ClampToInt32(nOldValue64);
+    int nNewValue = D2ClampToInt32(nNewValue64);
 
     eD2UnitStat eStat = (eD2UnitStat)((uint32_t)eSkill >> 0x10);
     D2ItemStatCostTxt* pStatCostTxt = (int)eStat >= 0 && (int)eStat < D2Common::ITEMS::Items::sgptDataTable->nNumStats ? D2Common::ITEMS::Items::sgptDataTable->pTxtItemStatCost + eStat : nullptr;
@@ -236,19 +240,19 @@ void __fastcall StatsListExFuncCallback(::SGAMEDATA * pGame, ::UNIT * pUnit, ::U
 
     switch (eStat) {
       case STATS_MAXHP:
-        if (nNewValue != nOldValue && nOldValue > 0) {
-          int32_t nHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+        if (nNewValue64 != nOldValue64 && nOldValue64 > 0) {
+          int64_t nHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
           if (nHitpoints > 0) {
-            if (nOldValue <= 0x100) {
-              nOldValue = 0x100;
+            if (nOldValue64 <= 0x100) {
+              nOldValue64 = 0x100;
             }
-            float fScaled = (float)nNewValue / nOldValue * nHitpoints;
-            int32_t nScaled = D2_FTOL(fScaled);
-            D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, min(max(nScaled, 1), nNewValue), 0);
+            float fScaled = (float)nNewValue64 / nOldValue64 * nHitpoints;
+            int64_t nScaled = (int64_t)fScaled;
+            D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, min(max(nScaled, (int64_t)1), nNewValue64), 0);
             if (UnitGetType(pUnit) == UNIT_MONSTER) {
               D2MonStatsTxt* pMonStatsTxt = GetMonsterData(pUnit);
               if (pMonStatsTxt && pMonStatsTxt->nRegenRate) {
-                D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HPREGEN, (nNewValue >> 8) * pMonStatsTxt->nRegenRate >> 4, 0);
+                D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HPREGEN, (nNewValue64 >> 8) * pMonStatsTxt->nRegenRate >> 4, 0);
               }
             }
           }
@@ -1700,12 +1704,12 @@ static void __stdcall sCheckCanPickup(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNI
 static void sCheckItemForPlayer(::UNIT * pUnit, int * pnSnapshot) {
     int32_t nOwnerGUID;
     eD2Skills eSkillId;
-    int nStatValue = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-    *pnSnapshot = nStatValue;
+    int64_t nStatValue = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+    *pnSnapshot = D2ClampToInt32(nStatValue);
     nStatValue = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MANA, 0);
-    pnSnapshot[1] = nStatValue;
+    pnSnapshot[1] = (int32_t)nStatValue;
     nStatValue = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_STAMINA, 0);
-    pnSnapshot[2] = nStatValue;
+    pnSnapshot[2] = (int32_t)nStatValue;
     D2SkillStrc* pSkill = D2Common::Units::GetLeftSkill(pUnit);
     if (pSkill) {
       nOwnerGUID = D2Common::Skills::SkillsGetItemId(pSkill);
@@ -2168,7 +2172,7 @@ BOOL __fastcall SpecialItemsBonuses(::SGAMEDATA * pGame, ::UNIT * pUnit, DWORD n
       SendStackableUsagePackets(pUnit, ".\\ITEMS\\ItemMode.cpp", 0x10e5);
       if (D2Common::QuestRecord::GetQuestState(pQuestRecord, QUEST_TheGoldenBird, QUESTSTATE_Step0x05)) {
         D2Common::QuestRecord::UnsetQuestState(pQuestRecord, QUEST_TheGoldenBird, QUESTSTATE_Step0x05);
-        D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_MAXHP, 0x1400, 0);
+        D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_MAXHP, 0x1400, 0);
         Quests::QUESTS::SendQuestState(pUnit, 0x12);
         sConsumeItem(pGame, pUnit, pItem);
         return 1;

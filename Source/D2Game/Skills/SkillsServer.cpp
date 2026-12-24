@@ -166,7 +166,6 @@
 #include "Source/Fog/Src/Safesock.h"
 #include "Source/D2Headers/D2UnitAccess.h"
 
-static_assert(sizeof(void*) != 4 || sizeof(D2DamageStrc) == 0x70, "D2DamageStrc is copied as 0x70 bytes");
 
 // The clamps use the Windows SDK min/max macros, as windef.h defines them for VC8.
 #ifndef min
@@ -734,22 +733,22 @@ uint32_t __fastcall CheckTargetFlags(::UNIT * pUnit, ::UNIT * pUnit2, uint32_t n
 // @sourcefile .\SKILLS\Skills.cpp
 // 1.14d mac: 00268164
 void __fastcall ClampHpManaStamina(::UNIT * pUnit) {
-    int32_t nMax = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
-    int32_t nCurrent = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+    int64_t nMax = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
+    int64_t nCurrent = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
     if (nCurrent > nMax) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nMax, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nMax, 0);
     }
 
     nMax = D2Common::Stats::StatsEx::GetMaxManaFromUnit(pUnit);
     int nCurrentValue = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MANA, 0);
     if (nCurrentValue > nMax) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MANA, nMax, 0);
+      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MANA, (int32_t)nMax, 0);
     }
 
     nMax = D2Common::Stats::StatsEx::GetMaxStaminaFromUnit(pUnit);
     nCurrentValue = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_STAMINA, 0);
     if (nCurrentValue > nMax) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_STAMINA, nMax, 0);
+      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_STAMINA, (int32_t)nMax, 0);
     }
 
     D2Common::Units::UpdateAnimSpeed(pUnit, ".\\SKILLS\\Skills.cpp", 0x10b);
@@ -1495,7 +1494,7 @@ void __fastcall SetSkillDataByEType(::UNIT * pUnitStrc, D2DamageStrc * nUnitLow,
 
 // Accumulates one elemental damage component (fire/lightning/magic/cold/poison/life-leech/mana-leech/stam-leech/stun/burn/freeze) into a D2DamageStrc event for pUnit. If eSkillType is RandomElement, rolls pUnit's seed to pick a random element from geSkillETypeTable and writes the resolved type back via pnSkillETypeOut. Sets dwHitClass and optionally outputs a hit-SFX id to pdwHitSfxOut.
 // 1.14d mac: 0026a800
-void __fastcall AppendDamageToUnitEvent(::UNIT * pUnit, D2DamageStrc * pEvent, eSkillEType eSkillType, int32_t randomizeValue, int32_t nDuration, uint32_t * pdwHitSfxOut, int * pnSkillETypeOut) {
+void __fastcall AppendDamageToUnitEvent(::UNIT * pUnit, D2DamageStrc * pEvent, eSkillEType eSkillType, int64_t randomizeValue, int32_t nDuration, uint32_t * pdwHitSfxOut, int * pnSkillETypeOut) {
     // Static local variables (originally global data)
     static int geSkillETypeTable[4] = { 0x1, 0x2, 0x4, 0x5 }; D2_STATIC_GUARD(geSkillETypeTable, "D2Game::SKILLS::SkillsServer::AppendDamageToUnitEvent::geSkillETypeTable");
 
@@ -1549,7 +1548,7 @@ void __fastcall AppendDamageToUnitEvent(::UNIT * pUnit, D2DamageStrc * pEvent, e
         pEvent->dwStamLeech += randomizeValue;
       break;
       case Stun:
-        pEvent->dwStunLen += randomizeValue + nDuration;
+        pEvent->dwStunLen += D2ClampToInt32(randomizeValue + nDuration);
       pEvent->dwHitClass = 0x60;
       break;
       case RandomElement | Fire:
@@ -1628,7 +1627,7 @@ BOOL __fastcall SrvStFuncKick(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skills eSk
     memset(&sDamage, 0, sizeof(sDamage));
     sDamage.wResultFlags = 9;
     sDamage.dwHitFlags = 2;
-    sDamage.dwPhysDamage = pSkillTxt->MinDam << D2_SHIFT_COUNT(pSkillTxt->HitShift);
+    sDamage.dwPhysDamage = (int64_t)pSkillTxt->MinDam << D2_SHIFT_COUNT(pSkillTxt->HitShift);
     sDamage.dwHitClass = 1;
     UNIT::SUnitDmg::DamageCalcAndApplyDamage(pGame, pUnit, pTarget, &sDamage, 0x80);
     return 1;
@@ -2694,10 +2693,10 @@ void __fastcall ApplyAllPassiveStates(::UNIT * pUnit) {
 
 static void __stdcall sCalcSkillMinMaxToHit(int * pnMinMaxToHit, ::UNIT * pUnit, eD2Skills eSkill) {
     int32_t nTotalLevel = D2Common::Skills::GetTotalSkillLevel(pUnit, eSkill);
-    int32_t nDamage = D2Common::Skills::CalcMinDamage(pUnit, eSkill, nTotalLevel, 1) >> 8;
-    *pnMinMaxToHit = nDamage;
-    int32_t nMaxDamage = D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nTotalLevel, 1) >> 8;
-    pnMinMaxToHit[1] = nMaxDamage;
+    int64_t nDamage = D2Common::Skills::CalcMinDamage(pUnit, eSkill, nTotalLevel, 1) >> 8;
+    *pnMinMaxToHit = D2ClampToInt32(nDamage);
+    int64_t nMaxDamage = D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nTotalLevel, 1) >> 8;
+    pnMinMaxToHit[1] = D2ClampToInt32(nMaxDamage);
     uint32_t nToHit = D2Common::Skills::CalcToHit(pUnit, eSkill, nTotalLevel);
     pnMinMaxToHit[2] = nToHit;
 }
@@ -2728,32 +2727,32 @@ void __thiscall CalcPetSkillDamage(::UNIT * pThis, int * pnDamageOut) {
 }
 
 // 1.14d mac: 0026e270
-int32_t __fastcall SetDamageOnEvent(::UNIT * pUnit, D2DamageStrc * pEvent, eD2Skills eSkill, int32_t nSkillLvl) {
+int64_t __fastcall SetDamageOnEvent(::UNIT * pUnit, D2DamageStrc * pEvent, eD2Skills eSkill, int32_t nSkillLvl) {
     D2SkillsTxt* pSkillsTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nNumSkills ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
     if (!pSkillsTxt) {
       return 0;
     }
 
     int32_t nSynergy = D2Common::Skills::GetElementalLength(pUnit, eSkill, nSkillLvl, 1);
-    int32_t nMinDamage = D2Common::Skills::MinDamage(pUnit, eSkill, nSkillLvl, 1);
-    int32_t nMaxDamage = D2Common::Skills::MaxDamage(pUnit, eSkill, nSkillLvl, 1);
-    int32_t nDamage = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nMaxDamage - nMinDamage) + nMinDamage;
+    int64_t nMinDamage = D2Common::Skills::MinDamage(pUnit, eSkill, nSkillLvl, 1);
+    int64_t nMaxDamage = D2Common::Skills::MaxDamage(pUnit, eSkill, nSkillLvl, 1);
+    int64_t nDamage = D2RollLife(&pUnit->sSeed, nMaxDamage - nMinDamage) + nMinDamage;
     AppendDamageToUnitEvent(pUnit, pEvent, (eSkillEType)pSkillsTxt->EType, nDamage, nSynergy, nullptr, nullptr);
     return nDamage;
 }
 
 // 1.14d mac: 0026e38b
-void __fastcall AddRandomSkillDamage(::UNIT * pUnit, int32_t * pDamageAccum, eD2Skills eSkill, int32_t nSkillLevel) {
+void __fastcall AddRandomSkillDamage(::UNIT * pUnit, D2DamageStrc * pDamage, eD2Skills eSkill, int32_t nSkillLevel) {
     D2SkillsTxt* pSkillsTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nNumSkills ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
     if (!pSkillsTxt) {
       return;
     }
 
-    int32_t nMinDamage = D2Common::Skills::CalcMinDamage(pUnit, eSkill, nSkillLevel, 0);
-    int32_t nMaxDamage = D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nSkillLevel, 0);
-    uint32_t nRandDamage = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nMaxDamage - nMinDamage);
+    int64_t nMinDamage = D2Common::Skills::CalcMinDamage(pUnit, eSkill, nSkillLevel, 0);
+    int64_t nMaxDamage = D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nSkillLevel, 0);
+    int64_t nRandDamage = D2RollLife(&pUnit->sSeed, nMaxDamage - nMinDamage);
     nRandDamage += nMinDamage;
-    pDamageAccum[2] += nRandDamage;
+    pDamage->dwPhysDamage += nRandDamage;
 }
 
 uint32_t __fastcall GetWeaponClassBitfield(::UNIT * pUnit) {

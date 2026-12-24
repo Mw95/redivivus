@@ -1908,10 +1908,10 @@ int32_t __stdcall GetBeltType(UNIT * pUnit) {
 
 // 1.14d mac: 0019107b
 int32_t __stdcall GetCurrentLifePercentage(UNIT * pUnit) {
-    int nCurHp = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) >> 8;
-    int32_t nMaxHp = Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
+    int64_t nCurHp = Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) >> 8;
+    int64_t nMaxHp = Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) >> 8;
     if (nMaxHp) {
-      return nCurHp * 100 / nMaxHp;
+      return (int32_t)(nCurHp * 100 / nMaxHp);
     }
 
     return 0;
@@ -2663,11 +2663,11 @@ BOOL __stdcall IsInMovingModeEx(UNIT * pUnit) {
 // 1.14d mac: 00192703
 uint32_t __stdcall GetHealingCost(UNIT * nMpDeficit) {
     UNIT* pUnit = nMpDeficit;
-    uint32_t nMaxHp = Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
+    int64_t nMaxHp = Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
     uint32_t nMaxMp = Stats::StatsEx::GetMaxManaFromUnit(pUnit);
-    uint32_t nHp = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+    int64_t nHp = Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
     uint32_t nMp = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MANA, 0);
-    uint32_t nHpLack = 0;
+    int64_t nHpLack = 0;
     uint32_t nMpLack = 0;
     if (nMaxHp > nHp) {
       nHpLack = (nMaxHp - nHp) >> 8;

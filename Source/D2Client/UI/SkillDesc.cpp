@@ -244,7 +244,7 @@ static int ApplyAiCurseDivisor(int nValue) {
     return nDivisor > 0 ? nValue / nDivisor : nValue;
 }
 
-static void __stdcall sApplyPassiveFireMasteryDamage(D2SkillsTxt * pSkillsTxt, int32_t * nMinElemDamage, int32_t * nMaxElemDamage) {
+static void __stdcall sApplyPassiveFireMasteryDamage(D2SkillsTxt * pSkillsTxt, int64_t * nMinElemDamage, int64_t * nMaxElemDamage) {
     ::UNIT* pUnitEx = UNIT::Player::GetPlayerUnitUI();
     if (!(pSkillsTxt && pSkillsTxt->EType == ELEMENTAL_FIRE)) {
       return;
@@ -255,15 +255,15 @@ static void __stdcall sApplyPassiveFireMasteryDamage(D2SkillsTxt * pSkillsTxt, i
       return;
     }
 
-    int32_t nBaseDmg = *nMinElemDamage;
-    int32_t nBonus = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nBaseDmg, nMasteryPct, 100);
+    int64_t nBaseDmg = *nMinElemDamage;
+    int64_t nBonus = D2ApplyPercent64(nBaseDmg, nMasteryPct, 100);
     *nMinElemDamage = nBonus + nBaseDmg;
     nBaseDmg = *nMaxElemDamage;
-    nBonus = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nBaseDmg, nMasteryPct, 100);
+    nBonus = D2ApplyPercent64(nBaseDmg, nMasteryPct, 100);
     *nMaxElemDamage = nBonus + nBaseDmg;
 }
 
-static void __stdcall sApplyPassiveLightningMasteryDamage(D2SkillsTxt * pSkillsTxt, int32_t * nMinElemDamage, int32_t * nMaxElemDamage) {
+static void __stdcall sApplyPassiveLightningMasteryDamage(D2SkillsTxt * pSkillsTxt, int64_t * nMinElemDamage, int64_t * nMaxElemDamage) {
     ::UNIT* pUnit = UNIT::Player::GetPlayerUnitUI();
     if (!(pSkillsTxt && pSkillsTxt->EType == ELEMENTAL_LIGHTNING)) {
       return;
@@ -274,11 +274,11 @@ static void __stdcall sApplyPassiveLightningMasteryDamage(D2SkillsTxt * pSkillsT
       return;
     }
 
-    int32_t nBaseDmg = *nMinElemDamage;
-    int32_t nBonus = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nBaseDmg, nMasteryPct, 100);
+    int64_t nBaseDmg = *nMinElemDamage;
+    int64_t nBonus = D2ApplyPercent64(nBaseDmg, nMasteryPct, 100);
     *nMinElemDamage = nBonus + nBaseDmg;
     nBaseDmg = *nMaxElemDamage;
-    nBonus = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nBaseDmg, nMasteryPct, 100);
+    nBonus = D2ApplyPercent64(nBaseDmg, nMasteryPct, 100);
     *nMaxElemDamage = nBonus + nBaseDmg;
 }
 
@@ -425,16 +425,13 @@ static void __stdcall sCalcSkillElemDamage(::UNIT * pUnit, int * pnMinDmgAcc, in
     int nMinDmg;
     int nMaxDmg;
     if (pSkillDescTxt->EType == ELEMENTAL_POISON) {
-      // codegen-chosen: the raw minimum is stored through a reference to the minimum, as the original reuses its slot
-      int& nMinDmgRaw = nMinDmg;
       const int32_t nSynergyMul = D2Common::Skills::GetElementalLength(pUnit, (int)pSkillDescTxt->skill, nSkillLevel, 1);
       *pdwColorIdx = 2;
-      nMinDmgRaw = D2Common::Skills::MinDamage(pUnit, (int)pSkillDescTxt->skill, nSkillLevel, 1);
-      nMinDmg = nSynergyMul * nMinDmgRaw >> 8;
-      nMaxDmg = D2Common::Skills::MaxDamage(pUnit, (int)pSkillDescTxt->skill, nSkillLevel, 1) * nSynergyMul >> 8;
+      nMinDmg = D2ClampToInt32(D2Common::Skills::MinDamage(pUnit, (int)pSkillDescTxt->skill, nSkillLevel, 1) * nSynergyMul >> 8);
+      nMaxDmg = D2ClampToInt32(D2Common::Skills::MaxDamage(pUnit, (int)pSkillDescTxt->skill, nSkillLevel, 1) * nSynergyMul >> 8);
     } else {
-      nMinDmg = D2Common::Skills::MinDamage(pUnit, (int)pSkillDescTxt->skill, nSkillLevel, 1) >> 8;
-      nMaxDmg = D2Common::Skills::MaxDamage(pUnit, (int)pSkillDescTxt->skill, nSkillLevel, 1) >> 8;
+      nMinDmg = D2ClampToInt32(D2Common::Skills::MinDamage(pUnit, (int)pSkillDescTxt->skill, nSkillLevel, 1) >> 8);
+      nMaxDmg = D2ClampToInt32(D2Common::Skills::MaxDamage(pUnit, (int)pSkillDescTxt->skill, nSkillLevel, 1) >> 8);
     }
 
     if (pdwColorIdx) {
@@ -1183,8 +1180,8 @@ static D2_FORCEINLINE void SKILLDESC_AddPoisonDamage(::UNIT * pUnit, int * pnMax
     if (nPoisonMax) {
       int nMasteryPct = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_PASSIVE_POIS_MASTERY, 0);
       if (nMasteryPct) {
-        nPoisonMin += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nPoisonMin, nMasteryPct, 100);
-        nPoisonMax += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nPoisonMax, nMasteryPct, 100);
+        nPoisonMin += D2ClampToInt32(D2ApplyPercent64(nPoisonMin, nMasteryPct, 100));
+        nPoisonMax += D2ClampToInt32(D2ApplyPercent64(nPoisonMax, nMasteryPct, 100));
       }
 
       int nPoisonLength = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_SKILL_POISON_OVERRIDE_LENGTH, 0);
@@ -1251,8 +1248,8 @@ int __stdcall CalcElemDamageRange(::UNIT * pUnit, int * pnMinDamage, int * pnMax
       if (*pElemStatTable != ~STATS_STRENGTH) {
         int nMasteryPct = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, *pElemStatTable, 0);
         if (nMasteryPct) {
-          nElemMinDmg += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nElemMinDmg, nMasteryPct, 100);
-          nElemMaxDmg += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nElemMaxDmg, nMasteryPct, 100);
+          nElemMinDmg += D2ClampToInt32(D2ApplyPercent64(nElemMinDmg, nMasteryPct, 100));
+          nElemMaxDmg += D2ClampToInt32(D2ApplyPercent64(nElemMaxDmg, nMasteryPct, 100));
         }
       }
       if (nElemMinDmg >= nElemMaxDmg) {
@@ -1885,16 +1882,16 @@ void __fastcall DrawSkillDmgElemental(::UNIT * pUnit, D2SkillStrc * pSkill, D2Sk
     pUnitCopy = pUnitSaved;
     int32_t nSkillLvlSaved;
     nSkillLvlSaved = nSkillLevel;
-    int32_t nCalcResult;
+    int64_t nCalcResult;
     nCalcResult = D2Common::Skills::CalcMinDamage(pUnitSaved, (int)pSkillsTxtSaved->skill, nSkillLevel, 0);
-    nSkillLevel = nCalcResult >> 8;
+    nSkillLevel = (int32_t)(nCalcResult >> 8);
     nCalcResult = D2Common::Skills::CalcMaxDamage(pUnitCopy, (int)pSkillsTxtSaved->skill, nSkillLvlSaved, 0);
     int nSkillsTxt;
     nSkillsTxt = (int)(nCalcResult >> 8);
     nCalcResult = D2Common::Skills::MinDamage(pUnitCopy, (int)pSkillsTxtSaved->skill, nSkillLvlSaved, 1);
-    nSkillLevel += nCalcResult >> 8;
-    nSkillLvlSaved = D2Common::Skills::MaxDamage(pUnitCopy, (int)pSkillsTxtSaved->skill, nSkillLvlSaved, 1);
-    nSkillsTxt = nSkillsTxt + ((nSkillLvlSaved >> 8) - 0x30) + 48;
+    nSkillLevel += (int32_t)(nCalcResult >> 8);
+    nCalcResult = D2Common::Skills::MaxDamage(pUnitCopy, (int)pSkillsTxtSaved->skill, nSkillLvlSaved, 1);
+    nSkillsTxt = nSkillsTxt + ((int32_t)(nCalcResult >> 8) - 0x30) + 48;
     sAdjustDamageByType(pUnitCopy, &nSkillLevel, &nSkillsTxt, pSkillsTxtSaved->EType);
     nElemMaxCopy = nElemMaxDmg;
     nElemMinCopy = nElemMinDmg;
@@ -1938,18 +1935,14 @@ void __fastcall DrawSkillDmgWithElem(::UNIT * pUnit, D2SkillStrc * pSkill, D2Ski
     CalcElemDamageRange(pUnit, &nMinDamage, &nMaxDamage, (uint32_t*)&nElemType, pSkill);
     uint8_t byDmgShiftFactor = pSkillsTxt->SrcDam;
     if (byDmgShiftFactor != 0x80) {
-      nMinDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMinDamage, (uint32_t)byDmgShiftFactor, 0x80);
-      nMaxDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMaxDamage, (uint32_t)byDmgShiftFactor, 0x80);
+      nMinDamage = D2ClampToInt32(D2ApplyPercent64(nMinDamage, (uint32_t)byDmgShiftFactor, 0x80));
+      nMaxDamage = D2ClampToInt32(D2ApplyPercent64(nMaxDamage, (uint32_t)byDmgShiftFactor, 0x80));
     }
 
-    nDamageShifted = D2Common::Skills::CalcMinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0);
-    nMinDamage += nDamageShifted >> 8;
-    nDamageShifted = D2Common::Skills::CalcMaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0);
-    nMaxDamage += nDamageShifted >> 8;
-    nDamageShifted = D2Common::Skills::MinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
-    nMinDamage += nDamageShifted >> 8;
-    nDamageShifted = D2Common::Skills::MaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
-    nMaxDamage += nDamageShifted >> 8;
+    nMinDamage += (int32_t)(D2Common::Skills::CalcMinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8);
+    nMaxDamage += (int32_t)(D2Common::Skills::CalcMaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8);
+    nMinDamage += (int32_t)(D2Common::Skills::MinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1) >> 8);
+    nMaxDamage += (int32_t)(D2Common::Skills::MaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1) >> 8);
     sDrawDamageNumbers(nMinDamage, nMaxDamage, nElemType, nXLeft, nY, nXRight);
 }
 
@@ -2079,9 +2072,9 @@ void __fastcall CalcAuraDamageRange(::UNIT * pUnit, int * pnMinDamage, int * pnM
     if (D2Common::ITEMS::Items::ITEMSIsA(pUnit2, ITEMTYPE_MissilePotion)) {
       int nMissileId = D2Common::ITEMS::Items::GetItemsTxtMissileType(pUnit2);
       *pElemType = 0;
-      int nMin = D2Common::Units::Missile::GetMinDamage(nullptr, pUnit, nMissileId, 1);
+      int64_t nMin = D2Common::Units::Missile::GetMinDamage(nullptr, pUnit, nMissileId, 1);
       nMin += D2Common::Units::Missile::GetMinElemDamage(nullptr, pUnit, nMissileId, 1);
-      int nMax = D2Common::Units::Missile::GetMaxDamage(nullptr, pUnit, nMissileId, 1);
+      int64_t nMax = D2Common::Units::Missile::GetMaxDamage(nullptr, pUnit, nMissileId, 1);
       nMax += D2Common::Units::Missile::GetMaxElemDamage(nullptr, pUnit, nMissileId, 1);
       switch (D2Common::Units::Missile::GetElemTypeFromMissileId(nMissileId)) {
         case 5:
@@ -2110,8 +2103,8 @@ void __fastcall CalcAuraDamageRange(::UNIT * pUnit, int * pnMinDamage, int * pnM
       if (nMax <= nMin) {
         nMax = nMin;
       }
-      *pnMinDamage = nMin;
-      *pnMaxDamage = nMax;
+      *pnMinDamage = D2ClampToInt32(nMin);
+      *pnMaxDamage = D2ClampToInt32(nMax);
       return;
     }
 
@@ -2138,8 +2131,8 @@ void __fastcall CalcAuraDamageRange(::UNIT * pUnit, int * pnMinDamage, int * pnM
     if (D2Common::DATATBLS::ItemStats::StatsGetState(pUnit, UNIT_STATE_THROWINGMASTERY)) {
       nSkillBonus += D2Common::Skills::GetItemBonusDamage(pUnit, pUnit2, pSkill, 1);
     }
-    *pnMinDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercent(*pnMinDamage, nSkillBonus, 100);
-    *pnMaxDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercent(*pnMaxDamage, nSkillBonus, 100);
+    *pnMinDamage += D2ClampToInt32(D2ApplyPercent64(*pnMinDamage, nSkillBonus, 100));
+    *pnMaxDamage += D2ClampToInt32(D2ApplyPercent64(*pnMaxDamage, nSkillBonus, 100));
     if (*pnMaxDamage < *pnMinDamage) {
       *pnMaxDamage = *pnMinDamage;
     }
@@ -2214,8 +2207,8 @@ void __fastcall DrawSkillDmgAura(::UNIT * pUnit, D2SkillStrc * pSkill, D2SkillsT
       nBonusApplied = D2Common::Skills::GetItemBonusDamage(pUnit, nMinDamage, pSkill, 1);
     }
 
-    nMinDamage2 += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMinDamage2, nBonusApplied, 100);
-    nMaxDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMaxDamage, nBonusApplied, 100);
+    nMinDamage2 += D2ClampToInt32(D2ApplyPercent64(nMinDamage2, nBonusApplied, 100));
+    nMaxDamage += D2ClampToInt32(D2ApplyPercent64(nMaxDamage, nBonusApplied, 100));
     sAdjustDamageByType(pUnit, (int*)&nMinDamage2, &nMaxDamage, pSkillsTxt->EType);
     nWeaponUnit = nMaxDamage;
     if (nMaxDamage < nMinDamage2) {
@@ -2223,8 +2216,8 @@ void __fastcall DrawSkillDmgAura(::UNIT * pUnit, D2SkillStrc * pSkill, D2SkillsT
     }
 
     byDmgShiftFactor = pSkillsTxt->SrcDam;
-    nMinDamage2 = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMinDamage2, (uint32_t)byDmgShiftFactor, 0x80);
-    nMaxDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nWeaponUnit, (uint32_t)byDmgShiftFactor, 0x80);
+    nMinDamage2 = D2ClampToInt32(D2ApplyPercent64(nMinDamage2, (uint32_t)byDmgShiftFactor, 0x80));
+    nMaxDamage = D2ClampToInt32(D2ApplyPercent64(nWeaponUnit, (uint32_t)byDmgShiftFactor, 0x80));
     sCalcSkillElemDamage(pUnit, (int*)&nMinDamage2, &nMaxDamage, &nElemType, pSkillsTxt, nSkillLevel);
     sDrawDamageNumbers(nMinDamage2, nMaxDamage, nElemType, nXLeft, nY, nXRight);
 }
@@ -2280,8 +2273,8 @@ void __fastcall DrawSkillDmgComplex(::UNIT * pUnit, D2SkillStrc * pSkill, D2Skil
     int nPhysMaxDmg = 0;
     int32_t nPhysColorIdx = 0;
     CalcAuraDamageRange(pUnit, &nPhysMinDmg, &nPhysMaxDmg, &nPhysColorIdx, 0, 0, pSkill, 0, nullptr);
-    nPhysMinDmg = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nPhysMinDmg, nSrcDamage, 0x80);
-    nPhysMaxDmg = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nPhysMaxDmg, nSrcDamage, 0x80);
+    nPhysMinDmg = D2ClampToInt32(D2ApplyPercent64(nPhysMinDmg, nSrcDamage, 0x80));
+    nPhysMaxDmg = D2ClampToInt32(D2ApplyPercent64(nPhysMaxDmg, nSrcDamage, 0x80));
     int nElemMinDmg = 0;
     int nElemMaxDmg = 0;
     int32_t nElemColorIdx = 0;
@@ -2315,8 +2308,8 @@ void __fastcall DrawSkillDmgElem2H(::UNIT * pUnit, D2SkillStrc * pSkill, D2Skill
     int nMaxDamage = 0;
     uint32_t nElemType = sElemTypeToColorIndex((eD2ElementalDamageTypeDWORD)pSkillsTxt->EType);
     sDrawElemDamageWithRange(pUnit, &nMinDamage, &nMaxDamage, (int32_t*)&nElemType, pSkill, nullptr, (uint32_t)pSkillsTxt->SrcDam);
-    nMinDamage += D2Common::Skills::CalcMinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8;
-    nMaxDamage += D2Common::Skills::CalcMaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8;
+    nMinDamage += (int32_t)(D2Common::Skills::CalcMinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8);
+    nMaxDamage += (int32_t)(D2Common::Skills::CalcMaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8);
     if (pSkillsTxt->EType == ELEMENTAL_POISON) {
       const int32_t nLength = D2Common::Skills::GetElementalLength(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
       nMinDamage += D2Common::Skills::MinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1) * nLength >> 8;
@@ -2336,8 +2329,8 @@ void __fastcall DrawSkillDmgElem2H2(::UNIT * pUnit, D2SkillStrc * pSkill, D2Skil
 
     const int nSrcDam = pSkillsTxt->SrcDam;
     uint32_t nElemType = sElemTypeToColorIndex((eD2ElementalDamageTypeDWORD)pSkillsTxt->EType);
-    int nMinDamage = D2Common::Skills::CalcMinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8;
-    int nMaxDamage = D2Common::Skills::CalcMaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8;
+    int nMinDamage = D2ClampToInt32(D2Common::Skills::CalcMinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8);
+    int nMaxDamage = D2ClampToInt32(D2Common::Skills::CalcMaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 0) >> 8);
     SKILLDESC_AddWeaponDamageRatio(pUnit, &nMinDamage, &nMaxDamage, (int32_t*)&nElemType, nullptr, (uint32_t)nSrcDam, pSkill);
     if (pSkillsTxt->EType == ELEMENTAL_POISON) {
       const int32_t nLength = D2Common::Skills::GetElementalLength(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
@@ -2410,8 +2403,8 @@ void __fastcall DrawSkillDmgPoisonRange(::UNIT * pUnit, D2SkillStrc * pSkill, D2
       return;
     }
 
-    int32_t nMinDmgShifted = D2Common::Skills::MinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
-    int32_t nMaxDmgShifted = D2Common::Skills::MaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
+    int64_t nMinDmgShifted = D2Common::Skills::MinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
+    int64_t nMaxDmgShifted = D2Common::Skills::MaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
     uint32_t nElemType = sElemTypeToColorIndex((eD2ElementalDamageTypeDWORD)pSkillsTxt->EType);
     int32_t nSkillLevelTmp = nSkillLevel;
     uint32_t uDuration = D2Common::Skills::EvalDescCalcBytecode(pUnit, pSkillDescTxt->ddamCalc1, D2Common::Skills::SkillsGetType(pSkill, ".\\UI\\SkillDesc.cpp", 0xc2a), nSkillLevelTmp);
@@ -2424,7 +2417,7 @@ void __fastcall DrawSkillDmgPoisonRange(::UNIT * pUnit, D2SkillStrc * pSkill, D2
       uDurationMax = 1;
     }
 
-    sDrawDamageNumbers((int)(uDuration * nMinDmgShifted * 0x19) / (int)uDurationMax >> 8, (int)(uDuration * nMaxDmgShifted * 0x19) / (int)uDurationMax >> 8, nElemType, nXLeft, nY, nXRight);
+    sDrawDamageNumbers(D2ClampToInt32((int)uDuration * nMinDmgShifted * 0x19 / (int)uDurationMax >> 8), D2ClampToInt32((int)uDuration * nMaxDmgShifted * 0x19 / (int)uDurationMax >> 8), nElemType, nXLeft, nY, nXRight);
 }
 
 // 1.14d mac: 000e2768
@@ -2437,13 +2430,11 @@ void __fastcall DrawSkillDmgBow(::UNIT * pUnit, D2SkillStrc * pSkill, D2SkillsTx
     }
 
     uint8_t byDmgShift = pSkillsTxt->HitShift;
-    int32_t nMinDamage = pSkillsTxt->MinDam << D2_SHIFT_COUNT(byDmgShift);
-    int32_t nMaxDamage = pSkillsTxt->MaxDam << D2_SHIFT_COUNT(byDmgShift);
-    nMinDamage += D2Common::Skills::MinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
-    nMaxDamage += D2Common::Skills::MaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
+    const int64_t nMinDamageFixed = ((int64_t)pSkillsTxt->MinDam << D2_SHIFT_COUNT(byDmgShift)) + D2Common::Skills::MinDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
+    const int64_t nMaxDamageFixed = ((int64_t)pSkillsTxt->MaxDam << D2_SHIFT_COUNT(byDmgShift)) + D2Common::Skills::MaxDamage(pUnit, (int)pSkillsTxt->skill, nSkillLevel, 1);
     nSkillLevel = sElemTypeToColorIndex((eD2ElementalDamageTypeDWORD)pSkillsTxt->EType);
-    nMinDamage = nMinDamage * 0x4b >> 8;
-    nMaxDamage = nMaxDamage * 0x4b >> 8;
+    int32_t nMinDamage = D2ClampToInt32(nMinDamageFixed * 0x4b >> 8);
+    int32_t nMaxDamage = D2ClampToInt32(nMaxDamageFixed * 0x4b >> 8);
     sDrawElemDamageWithRange(pUnit, &nMinDamage, &nMaxDamage, &nSkillLevel, pSkill, nullptr, (uint32_t)pSkillsTxt->SrcDam);
     sDrawDamageNumbers(nMinDamage, nMaxDamage, nSkillLevel, nXLeft, nY, nXRight);
 }
@@ -2465,8 +2456,8 @@ void __fastcall DrawSkillDmgThrow(::UNIT * pUnit, D2SkillStrc * pSkill, D2Skills
     D2SkillStrc* pHolyShield = D2Common::Skills::GetSkillByIdAndOwner(pUnit, SKILL_HOLYSHIELD, -1);
     if (pHolyShield && D2Common::DATATBLS::ItemStats::StatsGetState(pUnit, UNIT_STATE_HOLYSHIELD)) {
       int nHolyShieldLevel = D2Common::Skills::SkillsGetLevel(pUnit, pHolyShield, 1);
-      nMinDamage += D2Common::Skills::CalcMinDamage(pUnit, SKILL_HOLYSHIELD, nHolyShieldLevel, 1) >> 8;
-      nMaxDamage += D2Common::Skills::CalcMaxDamage(pUnit, SKILL_HOLYSHIELD, nHolyShieldLevel, 1) >> 8;
+      nMinDamage += (int32_t)(D2Common::Skills::CalcMinDamage(pUnit, SKILL_HOLYSHIELD, nHolyShieldLevel, 1) >> 8);
+      nMaxDamage += (int32_t)(D2Common::Skills::CalcMaxDamage(pUnit, SKILL_HOLYSHIELD, nHolyShieldLevel, 1) >> 8);
     }
 
     int nColor = 0;
@@ -2542,8 +2533,8 @@ void __fastcall DrawSkillDmgKick(::UNIT * pUnit, D2SkillStrc * pSkill, D2SkillsT
         nPercent += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nPercent, nMastery, 100);
       }
     }
-    nMinDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nWeaponMin, nPercent, 100);
-    nMaxDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nWeaponMax, nPercent, 100);
+    nMinDamage += D2ClampToInt32(D2ApplyPercent64(nWeaponMin, nPercent, 100));
+    nMaxDamage += D2ClampToInt32(D2ApplyPercent64(nWeaponMax, nPercent, 100));
     nPercent = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[1], eSkill, nSkillLevel);
     if (nPercent) {
       int nMastery = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_PASSIVE_COLD_MASTERY, 0);
@@ -2551,8 +2542,8 @@ void __fastcall DrawSkillDmgKick(::UNIT * pUnit, D2SkillStrc * pSkill, D2SkillsT
         nPercent += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nPercent, nMastery, 100);
       }
     }
-    nMinDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nWeaponMin, nPercent, 100);
-    nMaxDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nWeaponMax, nPercent, 100);
+    nMinDamage += D2ClampToInt32(D2ApplyPercent64(nWeaponMin, nPercent, 100));
+    nMaxDamage += D2ClampToInt32(D2ApplyPercent64(nWeaponMax, nPercent, 100));
     nPercent = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[2], eSkill, nSkillLevel);
     if (nPercent) {
       int nMastery = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_PASSIVE_LTNG_MASTERY, 0);
@@ -2560,8 +2551,8 @@ void __fastcall DrawSkillDmgKick(::UNIT * pUnit, D2SkillStrc * pSkill, D2SkillsT
         nPercent += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nPercent, nMastery, 100);
       }
     }
-    nMinDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nWeaponMin, nPercent, 100);
-    nMaxDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nWeaponMax, nPercent, 100);
+    nMinDamage += D2ClampToInt32(D2ApplyPercent64(nWeaponMin, nPercent, 100));
+    nMaxDamage += D2ClampToInt32(D2ApplyPercent64(nWeaponMax, nPercent, 100));
     if (!nColor) {
       nColor = 3;
     }
@@ -2634,8 +2625,8 @@ void __fastcall DrawSkillDmgConversion(::UNIT * pUnit, D2SkillStrc * pSkill, D2S
 
     eD2Skills eSkill = (eD2Skills)pSkillsTxt->skill;
     int32_t nElemType = 0;
-    int nMinDmg = D2Common::Skills::CalcMinDamage(pUnit, eSkill, nSkillLevel, 1) >> 8;
-    int nMaxDmg = D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nSkillLevel, 1) >> 8;
+    int nMinDmg = D2ClampToInt32(D2Common::Skills::CalcMinDamage(pUnit, eSkill, nSkillLevel, 1) >> 8);
+    int nMaxDmg = D2ClampToInt32(D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nSkillLevel, 1) >> 8);
     int nConversionBonus = GetAuraBonusDamage();
     nConversionBonus += (int32_t)D2Common::Skills::GetSkillRange(eSkill, nSkillLevel);
     if (nConversionBonus) {
@@ -2646,8 +2637,8 @@ void __fastcall DrawSkillDmgConversion(::UNIT * pUnit, D2SkillStrc * pSkill, D2S
     int nKickMaxDmg = 0;
     int32_t nKickBonusPct = nConversionBonus;
     D2Common::Skills::CalcKickDamage(pUnit, &nKickMinDmg, &nKickMaxDmg, &nKickBonusPct);
-    nKickMinDmg += nMinDmg + D2Common::DATATBLS::DataTbls::D2ApplyPercent(nKickMinDmg, nKickBonusPct, 100) + D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMinDmg, nConversionBonus, 100);
-    nKickMaxDmg += nMaxDmg + D2Common::DATATBLS::DataTbls::D2ApplyPercent(nKickMaxDmg, nKickBonusPct, 100) + D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMaxDmg, nConversionBonus, 100);
+    nKickMinDmg += nMinDmg + D2ClampToInt32(D2ApplyPercent64(nKickMinDmg, nKickBonusPct, 100)) + D2ClampToInt32(D2ApplyPercent64(nMinDmg, nConversionBonus, 100));
+    nKickMaxDmg += nMaxDmg + D2ClampToInt32(D2ApplyPercent64(nKickMaxDmg, nKickBonusPct, 100)) + D2ClampToInt32(D2ApplyPercent64(nMaxDmg, nConversionBonus, 100));
     int nAuraMinDmg = 0;
     int nAuraMaxDmg = 0;
     AccumulateAuraBonusDmg(pUnit, &nAuraMinDmg, &nAuraMaxDmg, (uint32_t*)&nElemType);
@@ -2675,23 +2666,23 @@ void __fastcall DrawSkillDmgSummon(::UNIT * pUnit, D2SkillStrc * pSkill, D2Skill
 
     eD2Skills eSkillId = (eD2Skills)pSkillsTxt->skill;
     uint32_t nElemType = sElemTypeToColorIndex((eD2ElementalDamageTypeDWORD)pSkillsTxt->EType);
-    int32_t nMinDmgShifted = D2Common::Skills::CalcMinDamage(pUnit, eSkillId, nSkillLevel, 0) >> 8;
-    int32_t nMaxDmgShifted = D2Common::Skills::CalcMaxDamage(pUnit, eSkillId, nSkillLevel, 0) >> 8;
+    int32_t nMinDmgShifted = D2ClampToInt32(D2Common::Skills::CalcMinDamage(pUnit, eSkillId, nSkillLevel, 0) >> 8);
+    int32_t nMaxDmgShifted = D2ClampToInt32(D2Common::Skills::CalcMaxDamage(pUnit, eSkillId, nSkillLevel, 0) >> 8);
     int32_t nAuraBonusDmg = GetAuraBonusDamage();
     int nMaxDamage = 0;
     int nMinDamage = 0;
     int32_t nKickBonusPct = nAuraBonusDmg;
     D2Common::Skills::CalcKickDamage(pUnit, &nMaxDamage, &nMinDamage, &nKickBonusPct);
-    int32_t nKickMinBonus = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMaxDamage, nKickBonusPct, 100);
-    nMaxDamage += nKickMinBonus + nMinDmgShifted + D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMinDmgShifted, nAuraBonusDmg, 100);
-    int32_t nKickMaxBonus = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMinDamage, nKickBonusPct, 100);
-    nMinDamage += nKickMaxBonus + nMaxDmgShifted + D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMaxDmgShifted, nAuraBonusDmg, 100);
+    int32_t nKickMinBonus = D2ClampToInt32(D2ApplyPercent64(nMaxDamage, nKickBonusPct, 100));
+    nMaxDamage += nKickMinBonus + nMinDmgShifted + D2ClampToInt32(D2ApplyPercent64(nMinDmgShifted, nAuraBonusDmg, 100));
+    int32_t nKickMaxBonus = D2ClampToInt32(D2ApplyPercent64(nMinDamage, nKickBonusPct, 100));
+    nMinDamage += nKickMaxBonus + nMaxDmgShifted + D2ClampToInt32(D2ApplyPercent64(nMaxDmgShifted, nAuraBonusDmg, 100));
     nMinDmgShifted = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkillId, nSkillLevel);
     nMaxDmgSaved = nMaxDamage;
-    nMaxDmgShifted = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMaxDamage, nMinDmgShifted, 100);
+    nMaxDmgShifted = D2ClampToInt32(D2ApplyPercent64(nMaxDamage, nMinDmgShifted, 100));
     nMinDmgBonusSaved = nMinDamage;
     nMaxDamage = nMaxDmgSaved + nMaxDmgShifted;
-    nMinDmgShifted = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMinDamage, nMinDmgShifted, 100);
+    nMinDmgShifted = D2ClampToInt32(D2ApplyPercent64(nMinDamage, nMinDmgShifted, 100));
     nMinDamage = nMinDmgBonusSaved + nMinDmgShifted;
     pInvSaved = pUnit->pInventory;
     if (pInvSaved) {
@@ -2846,18 +2837,18 @@ static inline BOOL __stdcall sDamgeTypeToText(uint16_t * wszText, int32_t nMinDa
 
 // 1.14d mac: 000e0b48
 static BOOL __stdcall sDescLineAAppendDamageType(::UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, uint16_t * wszText, D2SkillsTxt * pSkillsTxt, uint16_t wDmgTypeLocaleId) {
-    int32_t nMinDmg = D2Common::Skills::MinDamage(pUnit, nSkillId, nSkillLevel, 1);
-    int32_t nMaxDmg = D2Common::Skills::MaxDamage(pUnit, nSkillId, nSkillLevel, 1);
+    int64_t nMinDmg = D2Common::Skills::MinDamage(pUnit, nSkillId, nSkillLevel, 1);
+    int64_t nMaxDmg = D2Common::Skills::MaxDamage(pUnit, nSkillId, nSkillLevel, 1);
     if (!nMinDmg && !nMaxDmg) {
       return 0;
     }
 
-    return sDamgeTypeToText(wszText, nMinDmg >> 8, wDmgTypeLocaleId, nMaxDmg >> 8, (uint32_t)pSkillsTxt->EType);
+    return sDamgeTypeToText(wszText, D2ClampToInt32(nMinDmg >> 8), wDmgTypeLocaleId, D2ClampToInt32(nMaxDmg >> 8), (uint32_t)pSkillsTxt->EType);
 }
 
 static BOOL __stdcall sDescLineMissileDamage(::UNIT * pUnit, uint16_t * wszText, uint16_t wDmgTypeLocaleId, int32_t nMissileId, int32_t nLevel) {
-    int32_t nMinElemDmg = D2Common::Units::Missile::GetMinElemDamage(nullptr, pUnit, nMissileId, nLevel) >> 8;
-    int32_t nMaxElemDmg = D2Common::Units::Missile::GetMaxElemDamage(nullptr, pUnit, nMissileId, nLevel) >> 8;
+    int32_t nMinElemDmg = D2ClampToInt32(D2Common::Units::Missile::GetMinElemDamage(nullptr, pUnit, nMissileId, nLevel) >> 8);
+    int32_t nMaxElemDmg = D2ClampToInt32(D2Common::Units::Missile::GetMaxElemDamage(nullptr, pUnit, nMissileId, nLevel) >> 8);
     if (!nMinElemDmg && !nMaxElemDmg) {
       return 0;
     }
@@ -2874,10 +2865,10 @@ static BOOL __stdcall sDescLineElemDamage(::UNIT * pUnit, uint16_t * wszText, in
     }
 
     char szFormattedA[32];
-    int nMin = D2Common::Skills::CalcMinDamage(pUnit, eSkill, nSkillLevel, 0) >> 8;
-    int nMax = D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nSkillLevel, 0) >> 8;
-    nMin += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMin, nPercentBonus, 100) + nFlatBonus;
-    nMax += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMax, nPercentBonus, 100) + nFlatBonus;
+    int nMin = D2ClampToInt32(D2Common::Skills::CalcMinDamage(pUnit, eSkill, nSkillLevel, 0) >> 8);
+    int nMax = D2ClampToInt32(D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nSkillLevel, 0) >> 8);
+    nMin += D2ClampToInt32(D2ApplyPercent64(nMin, nPercentBonus, 100)) + nFlatBonus;
+    nMax += D2ClampToInt32(D2ApplyPercent64(nMax, nPercentBonus, 100)) + nFlatBonus;
     if (!nMin && !nMax) {
       return 0;
     }
@@ -2944,18 +2935,18 @@ static int __stdcall sFormatMissileDamage(uint16_t wDmgTypeStringId, uint16_t * 
 static void __stdcall sDescLineMissileDamage2(::UNIT * pOwner, uint16_t * wszText, D2SkillsTxt * pSkillsTxt, int32_t nMissileId, int32_t nLevel) {
     uint8_t byElemType;
     uint16_t wElemLocaleId;
-    int32_t nMinDmgRaw;
+    int64_t nMinDmgRaw;
     int nMaxDamage;
     int nMaxDmgRaw;
-    int nOwner;
-    int32_t nMinElemRaw = D2Common::Units::Missile::GetMinElemDamage(nullptr, pOwner, nMissileId, nLevel);
+    int64_t nOwner;
+    int64_t nMinElemRaw = D2Common::Units::Missile::GetMinElemDamage(nullptr, pOwner, nMissileId, nLevel);
     nMinElemRaw *= 0x4b;
     nMinDmgRaw = D2Common::Units::Missile::GetMaxElemDamage(nullptr, pOwner, nMissileId, nLevel);
-    nOwner = (int)(nMinDmgRaw * 0x4b);
+    nOwner = nMinDmgRaw * 0x4b;
     sApplyPassiveFireMasteryDamage(pSkillsTxt, &nMinElemRaw, &nOwner);
     sApplyPassiveLightningMasteryDamage(pSkillsTxt, &nMinElemRaw, &nOwner);
-    nMaxDmgRaw = nMinElemRaw >> 8; // steer-ok: folded into the call, 004ec620 drops from MATCH to OUR-1 (measured)
-    nMaxDamage = nOwner >> 8;
+    nMaxDmgRaw = D2ClampToInt32(nMinElemRaw >> 8); // steer-ok: folded into the call, 004ec620 drops from MATCH to OUR-1 (measured)
+    nMaxDamage = D2ClampToInt32(nOwner >> 8);
     byElemType = D2Common::Units::Missile::GetElemTypeFromMissileId(nMissileId);
     switch (byElemType) {
       case 2:
@@ -2986,15 +2977,15 @@ static void __stdcall sDescLineMissileDamage2(::UNIT * pOwner, uint16_t * wszTex
 
 // codegen-chosen: parameter order unit, text, skill, level; each bound scaled as it is read
 static int __stdcall sDescLine1BAppendDamage(::UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, uint16_t * wszText) {
-    const int32_t nMinDmgScaled = D2Common::Skills::MinDamage(pUnit, eSkillId, nSkillLevel, 1) * 0x4b >> 8;
-    const int32_t nMaxDmgScaled = D2Common::Skills::MaxDamage(pUnit, eSkillId, nSkillLevel, 1) * 0x4b >> 8;
+    const int32_t nMinDmgScaled = D2ClampToInt32(D2Common::Skills::MinDamage(pUnit, eSkillId, nSkillLevel, 1) * 0x4b >> 8);
+    const int32_t nMaxDmgScaled = D2ClampToInt32(D2Common::Skills::MaxDamage(pUnit, eSkillId, nSkillLevel, 1) * 0x4b >> 8);
     return sFormatMissileDamage(0x10a1, wszText, nMinDmgScaled, nMaxDmgScaled);
 }
 
 static void __stdcall sDescLine1ASkillDamage(::UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, uint16_t * wszText, D2SkillsTxt * pSkillsTxt) {
     uint16_t wDmgTypeStringId;
-    int32_t nMinDmgRaw = D2Common::Skills::MinDamage(pUnit, eSkillId, nSkillLevel, 1);
-    int32_t nMaxDmgRaw = D2Common::Skills::MaxDamage(pUnit, eSkillId, nSkillLevel, 1);
+    int64_t nMinDmgRaw = D2Common::Skills::MinDamage(pUnit, eSkillId, nSkillLevel, 1);
+    int64_t nMaxDmgRaw = D2Common::Skills::MaxDamage(pUnit, eSkillId, nSkillLevel, 1);
     nMinDmgRaw = nMinDmgRaw * 0x19 >> 8;
     nMaxDmgRaw = nMaxDmgRaw * 0x19 >> 8;
     switch (pSkillsTxt->EType) {
@@ -3021,7 +3012,7 @@ static void __stdcall sDescLine1ASkillDamage(::UNIT * pUnit, int32_t eSkillId, i
       break;
     }
 
-    sFormatMissileDamage(wDmgTypeStringId, wszText, nMinDmgRaw, nMaxDmgRaw);
+    sFormatMissileDamage(wDmgTypeStringId, wszText, D2ClampToInt32(nMinDmgRaw), D2ClampToInt32(nMaxDmgRaw));
 }
 
 // 1.14d mac: 000e1852
@@ -3232,8 +3223,8 @@ static BOOL __stdcall sDescLineSkillElemCalc(::UNIT * pUnit, uint16_t * pOutText
       if (nPercent <= -90) {
         nPercent = -90;
       }
-      nMin += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMin, nPercent, 100);
-      nMax += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMax, nPercent, 100);
+      nMin += D2ClampToInt32(D2ApplyPercent64(nMin, nPercent, 100));
+      nMax += D2ClampToInt32(D2ApplyPercent64(nMax, nPercent, 100));
     }
 
     sDamgeTypeToText(pOutText, nMin, 0x10a0, nMax, 0);
@@ -3320,8 +3311,8 @@ static BOOL __stdcall DescLineSkillSynergies(::UNIT * pUnit, uint16_t * wszText,
       if (nPercent <= -90) {
         nPercent = -90;
       }
-      nMinDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMinDamage, nPercent, 100);
-      nMaxDamage += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMaxDamage, nPercent, 100);
+      nMinDamage += D2ClampToInt32(D2ApplyPercent64(nMinDamage, nPercent, 100));
+      nMaxDamage += D2ClampToInt32(D2ApplyPercent64(nMaxDamage, nPercent, 100));
     }
 
     sDamgeTypeToText(wszText, nMinDamage, 0x10a0, nMaxDamage, 0);
@@ -3613,12 +3604,12 @@ static uint32_t __fastcall sDescLineBSignedFormat(uint16_t * wszText, D2SkillsTx
 
 static int __stdcall sDescLineEPerLevelBonus(::UNIT * pUnit, uint16_t * wszText, D2SkillsTxt * pSkillsTxt, int32_t nSkillId, int32_t nSkillLevel) {
     int32_t nLength = D2Common::Skills::GetElementalLength(pUnit, nSkillId, nSkillLevel, 0);
-    int32_t nMinDamage = D2Common::Skills::MinDamage(pUnit, nSkillId, nSkillLevel, 1);
-    int32_t nMaxDamage = D2Common::Skills::MaxDamage(pUnit, nSkillId, nSkillLevel, 1);
+    int64_t nMinDamage = D2Common::Skills::MinDamage(pUnit, nSkillId, nSkillLevel, 1);
+    int64_t nMaxDamage = D2Common::Skills::MaxDamage(pUnit, nSkillId, nSkillLevel, 1);
     nMinDamage = nMinDamage * nLength >> 8;
     nMaxDamage = nMaxDamage * nLength >> 8;
     sFormatValueWithSign(wszText, 0x2b0e, nLength, 0);
-    sDamgeTypeToText(wszText, nMinDamage, 0, nMaxDamage, pSkillsTxt->EType);
+    sDamgeTypeToText(wszText, D2ClampToInt32(nMinDamage), 0, D2ClampToInt32(nMaxDamage), pSkillsTxt->EType);
     return 1;
 }
 
@@ -3978,8 +3969,8 @@ BOOL __fastcall ProcessDescLine(::UNIT * pUnit, uint16_t * pwszOutput, D2SkillsT
         break;
       case 49:
       {
-        int nMinDamage = D2Common::Skills::CalcMinDamage(pUnit, eSkill, nSkillLevel, 1) >> 8;
-        int nMaxDamage = D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nSkillLevel, 1) >> 8;
+        int nMinDamage = D2ClampToInt32(D2Common::Skills::CalcMinDamage(pUnit, eSkill, nSkillLevel, 1) >> 8);
+        int nMaxDamage = D2ClampToInt32(D2Common::Skills::CalcMaxDamage(pUnit, eSkill, nSkillLevel, 1) >> 8);
         sFormatDamageMinMax(nTextA, pwszOutput, 1, nMinDamage, nMaxDamage, 1);
         break;
       }

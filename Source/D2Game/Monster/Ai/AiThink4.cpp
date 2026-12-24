@@ -1194,7 +1194,7 @@ void __fastcall ThinkSuccubus(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParamStrc
       }
 
       if (pMonStats->aSkill[2] > 0) {
-        if (D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pTarget) > D2Common::Stats::StatsEx::GetMaxManaFromUnit(pTarget) || !pTarget || UnitGetType(pTarget) != UNIT_PLAYER) {
+        if (D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pTarget) > D2Common::Stats::StatsEx::GetMaxManaFromUnit(pTarget) || !pTarget || UnitGetType(pTarget) != UNIT_PLAYER) {
           UnitCastSkill(pGame, pUnit, pMonStats->aSkMode[2], pMonStats->aSkill[2], pTarget, 0, 0);
           return;
         }
@@ -1249,7 +1249,7 @@ void __fastcall ThinkSuccubusWitch(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiPara
         UnitCastSkill(pGame, pUnit, pMonStats->aSkMode[1], (int)pMonStats->aSkill[1], pTarget, 0, 0);
         return;
       }
-      if (pMonStats->aSkill[2] > 0 && (D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pTarget) > D2Common::Stats::StatsEx::GetMaxManaFromUnit(pTarget) || UnitGetType(pTarget) != UNIT_PLAYER)) {
+      if (pMonStats->aSkill[2] > 0 && (D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pTarget) > D2Common::Stats::StatsEx::GetMaxManaFromUnit(pTarget) || UnitGetType(pTarget) != UNIT_PLAYER)) {
         UnitCastSkill(pGame, pUnit, pMonStats->aSkMode[2], (int)pMonStats->aSkill[2], pTarget, 0, 0);
         return;
       }
@@ -4187,7 +4187,7 @@ uint32_t __fastcall QuestNpcInitQuestPhase(::SGAMEDATA * pGame, ::UNIT * pUnit, 
       bCoordsStored = (*pfnStoreCoordsFunc)(pGame, pUnit);
       if (!bCoordsStored) {
         (*pfnInitFunc)(pGame, pUnit);
-        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, 0, 0);
+        D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, 0, 0);
         nPos = D2Common::Units::UnitGetGameY(pUnit);
         CommandSkillAtPosition(pGame, pUnit, MMODE_DEAD, D2Common::Units::UnitGetGameX(pUnit), nPos);
       }
@@ -4259,7 +4259,7 @@ void __fastcall ThinkNpcOutOfTown(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParam
           }
 
           (*pfnGameMechanicQuest)(pGame, pUnit);
-          D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, 0, 0);
+          D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, 0, 0);
           nDistToTarget = D2Common::Units::UnitGetGameY(pUnit);
           CommandSkillAtPosition(pGame, pUnit, MMODE_DEAD, D2Common::Units::UnitGetGameX(pUnit), nDistToTarget);
           return;
@@ -4757,13 +4757,13 @@ int32_t __fastcall CalcRiskAncientsAndDiablo(::SGAMEDATA * pGameStrc, ::UNIT * p
       nPlayerColdRes = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_COLDRESIST, 0);
     }
     int nResistRisk = (nPlayerColdRes + (nPlayerDr + nPlayerMagicRes * 2) * 4 + nPlayerLightRes + nPlayerFireRes) / 0xf; // steer-ok: the original divides the resist sum by 15 here, before the damage stat calls (005e85ce)
-    int nMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_MAXDAMAGE, 0);
-    int nFireMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_FIREMAXDAM, 0);
-    int nLightMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_LIGHTMAXDAM, 0);
-    int nMagicMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_MAGICMAXDAM, 0);
-    int nColdMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_COLDMAXDAM, 0);
-    int nPoisonMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_POISONMAXDAM, 0) >> 8;
-    int nDamageRisk = (nPoisonMaxDmg + nColdMaxDmg + nMagicMaxDmg + nLightMaxDmg + nFireMaxDmg + nMaxDmg) / 2; // steer-ok: the original halves the damage sum here, before the cold-state call (005e8639)
+    int64_t nMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_MAXDAMAGE, 0);
+    int64_t nFireMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_FIREMAXDAM, 0);
+    int64_t nLightMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_LIGHTMAXDAM, 0);
+    int64_t nMagicMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_MAGICMAXDAM, 0);
+    int64_t nColdMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_COLDMAXDAM, 0);
+    int64_t nPoisonMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_POISONMAXDAM, 0) >> 8;
+    int64_t nDamageRisk = (nPoisonMaxDmg + nColdMaxDmg + nMagicMaxDmg + nLightMaxDmg + nFireMaxDmg + nMaxDmg) / 2; // steer-ok: the original halves the damage sum here, before the cold-state call (005e8639)
     int nColdRisk = D2Common::DATATBLS::ItemStats::StatsGetState(pTarget, UNIT_STATE_COLD) ? 100 : 0;
     int nLowLifeRisk = D2Common::Units::GetCurrentLifePercentage(pTarget) < 0x14 ? 100 : 0;
     int nLeftSkillLevel;
@@ -4806,13 +4806,13 @@ int32_t __fastcall CalcRiskAncientsAndDiablo(::SGAMEDATA * pGameStrc, ::UNIT * p
       }
     }
 
-    int nRet = (nLowLifeRisk * 3 + nResistRisk + (nRangeRisk + nArenaRiskBonus) * 5 + (nAttackRankRisk + nColdRisk * 2 + nDamageRisk) * 2) / 0x16;
+    int64_t nRet = (nLowLifeRisk * 3 + nResistRisk + (nRangeRisk + nArenaRiskBonus) * 5 + (nAttackRankRisk + nColdRisk * 2 + nDamageRisk) * 2) / 0x16;
     if (nRet) {
-      return nRet;
+      return D2ClampToInt32(nRet);
     }
 
     nRet = 1;
-    return nRet;
+    return D2ClampToInt32(nRet);
 }
 
 // Server-side Diablo (act boss) AI action selector; structurally identical to the Baal variant. Builds a 17-slot skill-weight table selected by melee-range vs wall-collision vs ranged branch, then biases weights by target fire/light resist, life%, cold state, difficulty (nChaosArenaRadius), distance, whether the target casts a feared mass-spell (Blizzard/Meteor/FireWall/ImmolationArrow above level threshold) and Chaos-Sanctuary arena positioning (pChaosArenaData marker). Zeroes weights for actions Diablo can't cast at the position, sums and seed-RNG weighted-picks. Returns the chosen action index (0..16, mapping to spell/move helpers), 0x10 if path blocked with no target, 0xb fallback. Returns nArgs[0] immediately if a queued decision override is set.
@@ -7359,8 +7359,8 @@ void __fastcall ThinkCycleOfLife(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParamS
 
     switch (!pUnit ? -1 : UnitGetClass(pUnit)) {
       case 0x1aa: {
-        int nLife = D2Common::Stats::StatsEx::StatsGetCurrentStat(pOwner, STATS_HITPOINTS, 0); // steer-ok: the original reads the owner's life before its maximum
-        if (nLife >= D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pOwner)) {
+        int64_t nLife = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pOwner, STATS_HITPOINTS, 0); // steer-ok: the original reads the owner's life before its maximum
+        if (nLife >= D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pOwner)) {
           bOwnerNeedsHeal = FALSE;
         }
         break;

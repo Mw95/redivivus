@@ -847,8 +847,8 @@ void __fastcall ThinkBaboon(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParamStrc *
       pMonsterAiGeneral->nArgs[1] = 0;
       pMonsterAiGeneral->nArgs[0] = nRetreatTicks;
       if (!nRetreatTicks || nLifePct > 0x4b) {
-        int nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HPREGEN, 0); // steer-ok: the original reads hpregen before pushing the SetUnitStat arguments
-        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HPREGEN, nHpRegen - pMonsterAiGeneral->nArgs[2], 0);
+        int64_t nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HPREGEN, 0); // steer-ok: the original reads hpregen before pushing the SetUnitStat arguments
+        D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HPREGEN, nHpRegen - pMonsterAiGeneral->nArgs[2], 0);
       }
       if (!bEngagedInCombat) {
         if (nLifePct > 0x4b) {
@@ -898,11 +898,11 @@ void __fastcall ThinkBaboon(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParamStrc *
     if (IsMonsterAttacking(pUnit)) {
       if (nLifePct < pMonStats->aip[0][pGame->bDifficultyLevel] && (int)D2Common::Seed::UnitGetModuloFromSeed(pSeed, 100) < 0x32) {
         pMonsterAiGeneral->nArgs[0] = D2Common::Seed::UnitGetModuloFromSeed(pSeed, 5) + 2;
-        int nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HPREGEN, 0);
+        int64_t nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HPREGEN, 0);
         if (nHpRegen) {
-          int nRegenBonus = pMonStats->aip[4][pGame->bDifficultyLevel] * nHpRegen / 8;
+          int32_t nRegenBonus = D2ClampToInt32(pMonStats->aip[4][pGame->bDifficultyLevel] * nHpRegen / 8);
           pMonsterAiGeneral->nArgs[2] = nRegenBonus;
-          D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HPREGEN, nRegenBonus + nHpRegen, 0);
+          D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HPREGEN, nRegenBonus + nHpRegen, 0);
         } else {
           pMonsterAiGeneral->nArgs[2] = 0;
         }
@@ -1685,12 +1685,12 @@ void __fastcall ThinkMummy(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParamStrc * 
       return 0;
     }
 
-    int32_t nDistance = D2Common::Stats::StatsEx::StatsGetAlignment(pCandidate);
+    int64_t nDistance = D2Common::Stats::StatsEx::StatsGetAlignment(pCandidate);
     if (!(nDistance != ALIGNMENT_GOOD && FlagBit_D2UnitStrc_eUnitFlags_1(pCandidate))) {
       return 0;
     }
 
-    int bIsAlly = D2Common::DATATBLS::ItemStats::StatesHasUdeadFlagState(pCandidate);
+    int64_t bIsAlly = D2Common::DATATBLS::ItemStats::StatesHasUdeadFlagState(pCandidate);
     if (bIsAlly) {
       return 0;
     }
@@ -1725,8 +1725,8 @@ void __fastcall ThinkMummy(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParamStrc * 
       }
     }
 
-    bIsAlly = D2Common::Stats::StatsEx::StatsGetCurrentStat(pCandidate, STATS_HITPOINTS, 0);
-    nDistance = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pCandidate);
+    bIsAlly = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pCandidate, STATS_HITPOINTS, 0);
+    nDistance = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pCandidate);
     if (nDistance != bIsAlly && UnitGetMode(pCandidate) != MMODE_DEATH) {
       pScan->nMatchCount++;
       pScan->pDamagedAlly = pCandidate;
@@ -1927,16 +1927,16 @@ BOOL __fastcall ShrinkCollisionSize(::SGAMEDATA * pGame, ::UNIT * pUnit) {
 // 1.14d mac: 0029129b
 ::UNIT * __fastcall FindLowHpTarget(::SGAMEDATA * dwUnused, ::UNIT * pUnit, ::UNIT * pCandidate, D2AiLowLifeScanStrc * pScan) {
     int32_t nDist;
-    int nCurrentHp;
-    int32_t nMaxHp;
+    int64_t nCurrentHp;
+    int64_t nMaxHp;
     if (pCandidate && (UnitGetType(pCandidate) == UNIT_MONSTER || UnitGetType(pCandidate) == UNIT_PLAYER) && pUnit != pCandidate) {
       BOOL bIsDead;
       bIsDead = D2Common::Monsters::MONSTERS::CheckIfMonsterIsDead(pCandidate);
       if (!bIsDead) {
         nDist = GetDistanceBetween(pUnit, pCandidate);
         if (nDist <= pScan->nBestDistance) {
-          nCurrentHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pCandidate, STATS_HITPOINTS, 0);
-          nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pCandidate);
+          nCurrentHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pCandidate, STATS_HITPOINTS, 0);
+          nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pCandidate);
           if (nCurrentHp <= nMaxHp / 100 * pScan->nLifePctThreshold) {
             pScan->pBestUnit = pCandidate;
             pScan->nBestDistance = nDist;
@@ -2831,8 +2831,8 @@ void __fastcall BatDemonAiHandleThrowCompletion(::SGAMEDATA * pGame, ::UNIT * pU
 // 1.14d mac: 00293cd7
 void __fastcall ThinkBatDemon(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParamStrc * pAiParam) {
     BOOL bEngagedInCombat;
-    int nHpRegen;
-    int nCurHpRegen;
+    int64_t nHpRegen;
+    int64_t nCurHpRegen;
     D2AiGeneralStrc* pMonsterAiGeneral;
     pMonsterAiGeneral = pAiParam->ptAi;
     int nDistToTarget;
@@ -2853,10 +2853,10 @@ void __fastcall ThinkBatDemon(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParamStrc
       RestartAiThink(pGame, pUnit, 8);
       pMonsterAiGeneral->nArgs[0] = 1;
       pMonsterAiGeneral->nArgs[1] = 0;
-      nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HPREGEN, 0);
+      nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HPREGEN, 0);
       if (nHpRegen) {
-        pMonsterAiGeneral->nArgs[2] = pMonStats->aip[4][pGame->bDifficultyLevel] * nHpRegen / 8;
-        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HPREGEN, nHpRegen + pMonsterAiGeneral->nArgs[2], 0);
+        pMonsterAiGeneral->nArgs[2] = D2ClampToInt32(pMonStats->aip[4][pGame->bDifficultyLevel] * nHpRegen / 8);
+        D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HPREGEN, nHpRegen + pMonsterAiGeneral->nArgs[2], 0);
         return;
       }
 
@@ -2867,8 +2867,8 @@ void __fastcall ThinkBatDemon(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiParamStrc
       if (1 < pMonsterAiGeneral->nArgs[1]) {
         if (bInCombat || nDistToTarget < 7 || IsMonsterAttacking(pUnit) || (nDistToTarget < 0xe && nAiState > 0x32)) {
           if (pMonsterAiGeneral->nArgs[2]) {
-            nCurHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HPREGEN, 0);
-            D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HPREGEN, nCurHpRegen - pMonsterAiGeneral->nArgs[2], 0);
+            nCurHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HPREGEN, 0);
+            D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HPREGEN, nCurHpRegen - pMonsterAiGeneral->nArgs[2], 0);
           }
 
           ChangeModeAndTargetUnit(pGame, pUnit, MMODE_SKILL2, nullptr);
@@ -4006,7 +4006,7 @@ void __fastcall ThinkZakarumPriest(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiPara
 ::UNIT * __fastcall CollectMephistoTargetInfo(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pTarget, D2AiMephistoScanStrc * pScan) {
     uint32_t bCanAttack;
     int32_t nDistance;
-    int nHitpoints;
+    int64_t nHitpoints;
     if (pUnit != pTarget) {
       BOOL bIsDead;
       bIsDead = UnitIsDead(pTarget);
@@ -4024,10 +4024,10 @@ void __fastcall ThinkZakarumPriest(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiPara
               pScan->nNearestDistance = nDistance;
             }
 
-            nHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_HITPOINTS, 0) >> 8;
+            nHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_HITPOINTS, 0) >> 8;
             if (nHitpoints < pScan->nWeakestLife) {
               pScan->pWeakestUnit = pTarget;
-              pScan->nWeakestLife = nHitpoints;
+              pScan->nWeakestLife = (int32_t)nHitpoints;
             }
             if (nDistance < pScan->nNearestWhenPlayerDistance && pUnit && UnitGetType(pUnit) == UNIT_PLAYER) {
               pScan->pNearestWhenPlayer = pTarget;

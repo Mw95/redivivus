@@ -328,19 +328,19 @@ uint32_t __thiscall RollAttackHit(void * pThis, ::UNIT * pUnit, ::UNIT * pUnit1)
 
 // Rolls a random elemental damage value for a missile unit. Reads max damage (eStat) and min damage (eUnitStat) stats from the unit; if an optional bonus-percent stat (eUnitStatEx) is provided, scales both bounds by that percentage. Returns a random value in [scaledMin, scaledMax] using the unit's seed, or 0 if max is less than 1 or min is 0.
 // 1.14d mac: 001cb7f7
-static int32_t __stdcall sRollElementalDamage(::UNIT * pUnit, eD2UnitStat eUnitStat, eD2UnitStat eUnitStatEx, eD2UnitStat eStat) {
-    int nMax = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, eStat, 0);
+static int64_t __stdcall sRollElementalDamage(::UNIT * pUnit, eD2UnitStat eUnitStat, eD2UnitStat eUnitStatEx, eD2UnitStat eStat) {
+    int64_t nMax = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, eStat, 0);
     if (nMax <= 0) {
       return 0;
     }
 
-    int nMin = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, eUnitStat, 0);
+    int64_t nMin = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, eUnitStat, 0);
     if (nMin <= 0) {
       return 0;
     }
 
     if (nMin > nMax) {
-      int nSwap = nMin;
+      int64_t nSwap = nMin;
       nMin = nMax;
       nMax = nSwap;
     }
@@ -348,12 +348,12 @@ static int32_t __stdcall sRollElementalDamage(::UNIT * pUnit, eD2UnitStat eUnitS
     if (eUnitStatEx != ~STATS_STRENGTH) {
       int nPercent = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, eUnitStatEx, 0);
       if (nPercent) {
-        nMin += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMin, nPercent, 100);
-        nMax += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMax, nPercent, 100);
+        nMin += D2ApplyPercent64(nMin, nPercent, 100);
+        nMax += D2ApplyPercent64(nMax, nPercent, 100);
       }
     }
 
-    return D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nMax - nMin) + nMin;
+    return D2RollLife(&pUnit->sSeed, nMax - nMin) + nMin;
 }
 
 // MISSILE DAMAGE PACKET ASSEMBLY: Fills the caller's D2DamageStrc (memset 0x70, then +8 physical, +0x10 fire, +0x14/+0x18 burn, +0x1c lightning,
@@ -370,35 +370,35 @@ static int32_t __stdcall sRollElementalDamage(::UNIT * pUnit, eD2UnitStat eUnitS
 // Registers: pGame (ECX) and pOwner (EDX) are passed by every caller but not read.
 // 1.14d mac: 001cb3a0
 void __fastcall SetDamage(::SGAMEDATA * pGame, ::UNIT * pOwner, ::UNIT * pUnit, ::UNIT * pTarget, D2DamageStrc * pDamage) {
-    int nPhysDamage;
-    uint32_t dwTmp;
+    int64_t nPhysDamage;
+    int64_t dwTmp;
     int nUnused;
     D2StatStrc aStatBonusValues[128];
     int nMonType;
     int nDamage;
     D2DamageStrc* pDamageOut = pDamage;
     memset(pDamage, 0, sizeof(*pDamage));
-    int nStatValue = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MAXDAMAGE, 0);
+    int64_t nStatValue = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MAXDAMAGE, 0);
     if (nStatValue <= 0) {
       nPhysDamage = 0;
     } else {
-      int nMinDamage = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MINDAMAGE, 0);
+      int64_t nMinDamage = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MINDAMAGE, 0);
       if (nMinDamage <= 0) {
         nPhysDamage = 0;
       } else {
         if (nMinDamage > nStatValue) {
-          int nSwap = nMinDamage;
+          int64_t nSwap = nMinDamage;
           nMinDamage = nStatValue;
           nStatValue = nSwap;
         }
 
-        dwTmp = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nStatValue - nMinDamage);
+        dwTmp = D2RollLife(&pUnit->sSeed, nStatValue - nMinDamage);
         nPhysDamage = dwTmp + nMinDamage;
       }
     }
 
     pDamage->dwPhysDamage = nPhysDamage;
-    int32_t nElemDamage = sRollElementalDamage(pUnit, STATS_FIREMINDAM, STATS_PASSIVE_FIRE_MASTERY, STATS_FIREMAXDAM);
+    int64_t nElemDamage = sRollElementalDamage(pUnit, STATS_FIREMINDAM, STATS_PASSIVE_FIRE_MASTERY, STATS_FIREMAXDAM);
     pDamage->dwFireDmg = nElemDamage;
     nElemDamage = sRollElementalDamage(pUnit, STATS_MAGICMINDAM, STATS_PASSIVE_MAG_MASTERY, STATS_MAGICMAXDAM);
     pDamage->dwMagDamage = nElemDamage;
@@ -426,9 +426,9 @@ void __fastcall SetDamage(::SGAMEDATA * pGame, ::UNIT * pOwner, ::UNIT * pUnit, 
     nElemDamage = sRollElementalDamage(pUnit, STATS_BURNINGMIN, STATS_PASSIVE_FIRE_MASTERY, STATS_BURNINGMAX);
     pDamage->dwBurnDmg = nElemDamage;
     nStatValue = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_FIRELENGTH, 0);
-    pDamage->dwBurnLen = nStatValue;
+    pDamage->dwBurnLen = (int32_t)nStatValue;
     nStatValue = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_STUNLENGTH, 0);
-    pDamage->dwStunLen = nStatValue;
+    pDamage->dwStunLen = (int32_t)nStatValue;
     if (pTarget) {
       BOOL bIsUndead;
       nDamage = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_DAMAGEPERCENT, 0);
@@ -492,7 +492,7 @@ void __fastcall SetDamage(::SGAMEDATA * pGame, ::UNIT * pOwner, ::UNIT * pUnit, 
 
 // Server-side: computes one missile's damage component and writes it into pMissileDamageData, dispatched on the missile's elemental type (from GetElemTypeFromMissileId of pUnit->nClassId). NONE=physical: rolls min/max, applies damage% plus demon/undead bonuses vs pTarget (floored at -90%), and deadly-strike (sets flag bit 0x2000, doubles max). FIRE/LIGHT/MAGIC/COLD/POISON/BURNING/FREEZE roll element damage with the matching mastery stat and store min/max + length/count fields. LIFEDRAIN/MANADRAIN/STAMDRAIN/STUN pull the corresponding drain/stun stat. Returns the computed damage value (poison/burning return min*25). Field naming in the struct appears offset/reused across cases (noted).
 // 1.14d mac: 001cb9df
-int32_t __fastcall CalcElementalDamage(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pTarget, D2DamageStrc * pDamage) {
+int64_t __fastcall CalcElementalDamage(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pTarget, D2DamageStrc * pDamage) {
     if (!pUnit) {
       return 0;
     }
@@ -512,7 +512,7 @@ int32_t __fastcall CalcElementalDamage(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UN
             nDamagePercent = -90;
           }
 
-          const int nPhysDamage = pDamage->dwPhysDamage;
+          const int64_t nPhysDamage = pDamage->dwPhysDamage;
           pDamage->dwPhysDamage = nPhysDamage * nDamagePercent / 100 + nPhysDamage;
         }
 
@@ -598,7 +598,7 @@ void __fastcall SetDamageByElementType(::SGAMEDATA * pGame, ::UNIT * pMissile, :
 }
 
 // Writes a damage value into the correct elemental field of a D2DamageStrc based on the elemental type of the missile unit. Resolves the elemental type via GetElemTypeFromMissileId on the missile's class ID, then sets the appropriate damage field (physical, fire, lightning, magic, cold, poison, life-leech, mana-leech, stamina-leech, stun, burning, or freeze). For cold, poison, and burning, also zeroes the corresponding duration field if the damage value is zero or negative.
-void __fastcall SetElementalDamageField(int32_t nMissileUnit, ::UNIT * pMissile, int32_t nUnused, D2DamageStrc * pDamageStruct, int32_t nDamage) {
+void __fastcall SetElementalDamageField(int32_t nMissileUnit, ::UNIT * pMissile, int32_t nUnused, D2DamageStrc * pDamageStruct, int64_t nDamage) {
     if (!pMissile) {
       return;
     }
@@ -644,7 +644,7 @@ void __fastcall SetElementalDamageField(int32_t nMissileUnit, ::UNIT * pMissile,
         pDamageStruct->dwStamLeech = nDamage;
       return;
       case ELEMENTAL_STUN:
-        pDamageStruct->dwStunLen = nDamage;
+        pDamageStruct->dwStunLen = D2ClampToInt32(nDamage);
       return;
       case ELEMENTAL_BURNING:
         pDamageStruct->dwBurnDmg = nDamage;
@@ -662,7 +662,7 @@ void __fastcall SetElementalDamageField(int32_t nMissileUnit, ::UNIT * pMissile,
     }
 }
 
-int __fastcall GetElementalDamageField(int32_t nUnused1, ::UNIT * pMissile, int32_t nUnused2, D2DamageStrc * pDamageStruct, int32_t nUnused3) {
+int64_t __fastcall GetElementalDamageField(int32_t nUnused1, ::UNIT * pMissile, int32_t nUnused2, D2DamageStrc * pDamageStruct, int32_t nUnused3) {
     if (!pMissile) {
       return 0;
     }
@@ -748,7 +748,7 @@ void __fastcall ClearDamageStruct(::SGAMEDATA * pGameStrc, ::UNIT * nMissileId, 
 
 // Adds nBonusDamage bonus to the D2MissileDamageDataStrc field that corresponds to the missile's elemental type (derived from its class ID). Dispatches on ELEMENTAL_NONE/FIRE/LIGHTNING/MAGIC/COLD/POISON/LIFEDRAIN/MANADRAIN/STAMDRAIN/STUN/BURNING/FREEZE, mapping each to the appropriate min/max/length/count field.
 // 1.14d mac: 001cbed8
-void __fastcall AddElementalDamageBonus(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pTarget, D2DamageStrc * pDamage, int32_t nBonusDamage) {
+void __fastcall AddElementalDamageBonus(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pTarget, D2DamageStrc * pDamage, int64_t nBonusDamage) {
     if (!pUnit) {
       return;
     }
@@ -783,7 +783,7 @@ void __fastcall AddElementalDamageBonus(::SGAMEDATA * pGame, ::UNIT * pUnit, ::U
         pDamage->dwStamLeech += nBonusDamage;
       return;
       case ELEMENTAL_STUN:
-        pDamage->dwStunLen += nBonusDamage;
+        pDamage->dwStunLen += D2ClampToInt32(nBonusDamage);
       return;
       case ELEMENTAL_BURNING:
         pDamage->dwBurnDmg += nBonusDamage;
@@ -1348,18 +1348,18 @@ BOOL __fastcall SrvHitFuncHealTarget(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT
         if (pSkillTxt) {
           int32_t nMinHeal = D2Common::Skills::D2GetSkillCalc(pOwnerUnit, pSkillTxt->calc[0], eSkill, nSkillLevel) << 8;
           int32_t nMaxHeal = D2Common::Skills::D2GetSkillCalc(pOwnerUnit, pSkillTxt->calc[1], eSkill, nSkillLevel) << 8;
-          int32_t nHealAmount = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nMaxHeal - nMinHeal) + nMinHeal;
+          int64_t nHealAmount = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nMaxHeal - nMinHeal) + nMinHeal;
           if (nHealAmount <= 0) {
             nHealAmount = sRollElementalDamage(pUnit, STATS_MINDAMAGE, ~STATS_STRENGTH, STATS_MAXDAMAGE);
           }
 
-          int nNewHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_HITPOINTS, 0) + nHealAmount;
-          int nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pTarget);
+          int64_t nNewHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_HITPOINTS, 0) + nHealAmount;
+          int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pTarget);
           if (nNewHp >= nMaxHp) {
             nNewHp = nMaxHp;
           }
 
-          D2Common::Stats::StatsEx::SetUnitStat(pTarget, STATS_HITPOINTS, nNewHp, 0);
+          D2Common::Stats::StatsEx::SetUnitStat64(pTarget, STATS_HITPOINTS, nNewHp, 0);
           if (pMissileTxt->ProgOverlay > 0) {
             D2Common::Units::SetOverlay(pTarget, (int)pMissileTxt->ProgOverlay, 0);
           }
@@ -2798,8 +2798,8 @@ BOOL __fastcall SrvHitFuncSpawnSpreadSubMissiles(::SGAMEDATA * pGame, ::UNIT * p
 
 // 1.14d mac: 001d3a6c
 BOOL __fastcall SrvHitFuncLeechHpToOwner(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pTarget) {
-    int32_t nMaxHp;
-    int nClassId;
+    int64_t nMaxHp;
+    int64_t nClassId;
     D2DamageStrc sDamage;
     int nMissileId;
     D2MissilesTxt* pMissileTxt = pUnit && (nMissileId = UnitGetClass(pUnit)) >= 0 && nMissileId < D2Common::ITEMS::Items::sgptDataTable->nTxtMissilesSize ? D2Common::ITEMS::Items::sgptDataTable->pTxtMissiles + nMissileId : nullptr;
@@ -2809,17 +2809,17 @@ BOOL __fastcall SrvHitFuncLeechHpToOwner(::SGAMEDATA * pGame, ::UNIT * pUnit, ::
 
     ::UNIT* pOwner = UNIT::SUnit::GetOwnerUnit(pGame, pUnit);
     if (pOwner && pTarget) {
-      uint32_t uTotalDamage;
+      int64_t uTotalDamage;
       memset(&sDamage, 0, sizeof(sDamage));
       uTotalDamage = CalcElementalDamage(pGame, pUnit, pTarget, &sDamage);
-      nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pOwner);
-      nClassId = D2Common::Stats::StatsEx::StatsGetCurrentStat(pOwner, STATS_HITPOINTS, 0);
-      nClassId += (int)uTotalDamage < 0 ? 0 : uTotalDamage;
+      nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pOwner);
+      nClassId = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pOwner, STATS_HITPOINTS, 0);
+      nClassId += uTotalDamage < 0 ? 0 : uTotalDamage;
       if (nClassId >= nMaxHp) {
         nClassId = nMaxHp;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pOwner, STATS_HITPOINTS, nClassId, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pOwner, STATS_HITPOINTS, nClassId, 0);
       return pMissileTxt->CollideKill != '\0' ? 3 : 2;
     }
 
@@ -3044,7 +3044,7 @@ BOOL __fastcall SrvHitFuncCastScatterMissiles(::SGAMEDATA * pGame, ::UNIT * pUni
 // On-hit handler that heals pTarget by a random amount in [minHeal, maxHeal] derived from CalcMinDamage/CalcMaxDamage for the missile's skill+level. Caps HP at the target's max HP and applies ProgOverlay if the target was not already full. Returns CollideKill flag from missiles.txt (1 if missile should die on hit, else TRUE).
 // 1.14d mac: 001d42ab
 BOOL __fastcall SrvHitFuncHealTargetRandom(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pTarget) {
-    int nClassId;
+    int64_t nClassId;
     D2MissilesTxt* pMissileTxt;
     if (!pUnit || (nClassId = UnitGetClass(pUnit), nClassId < 0) || nClassId >= D2Common::ITEMS::Items::sgptDataTable->nTxtMissilesSize) {
       pMissileTxt = nullptr;
@@ -3060,17 +3060,17 @@ BOOL __fastcall SrvHitFuncHealTargetRandom(::SGAMEDATA * pGame, ::UNIT * pUnit, 
     }
 
     eD2Skills eSkill = D2Common::Units::Missile::GetSkillId(pUnit);
-    int32_t nMaxHp = D2Common::Units::Missile::GetLevel(pUnit);
+    int64_t nMaxHp = D2Common::Units::Missile::GetLevel(pUnit);
     D2SkillsTxt* pSkillsTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nNumSkills ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
     if (!pSkillsTxt) {
       return 1;
     }
 
-    int32_t nMinHeal = D2Common::Skills::CalcMinDamage(UNIT::SUnit::GetOwnerUnit(pGame, pUnit), eSkill, nMaxHp, 1);
-    nMaxHp = D2Common::Skills::CalcMaxDamage(UNIT::SUnit::GetOwnerUnit(pGame, pUnit), eSkill, nMaxHp, 1);
-    int nHeal = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nMaxHp - nMinHeal) + nMinHeal;
-    nClassId = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_HITPOINTS, 0);
-    nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pTarget);
+    int64_t nMinHeal = D2Common::Skills::CalcMinDamage(UNIT::SUnit::GetOwnerUnit(pGame, pUnit), eSkill, (int32_t)nMaxHp, 1);
+    nMaxHp = D2Common::Skills::CalcMaxDamage(UNIT::SUnit::GetOwnerUnit(pGame, pUnit), eSkill, (int32_t)nMaxHp, 1);
+    int64_t nHeal = D2RollLife(&pUnit->sSeed, nMaxHp - nMinHeal) + nMinHeal;
+    nClassId = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_HITPOINTS, 0);
+    nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pTarget);
     if (nClassId != nMaxHp && pMissileTxt->ProgOverlay > 0) {
       D2Common::Units::SetOverlay(pTarget, (int)pMissileTxt->ProgOverlay, 0);
     }
@@ -3080,7 +3080,7 @@ BOOL __fastcall SrvHitFuncHealTargetRandom(::SGAMEDATA * pGame, ::UNIT * pUnit, 
       nClassId = nMaxHp;
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pTarget, STATS_HITPOINTS, nClassId, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pTarget, STATS_HITPOINTS, nClassId, 0);
     return (uint32_t)(pMissileTxt->CollideKill != '\0');
 }
 
@@ -3562,7 +3562,7 @@ void __fastcall SrvDmgFuncPhysToElementalByCalc1(::SGAMEDATA * pGame, ::UNIT * p
       return;
     }
 
-    int32_t uConversionPct = D2Common::Units::Missile::EvalMissileCalc(pUnit, UNIT::SUnit::GetOwnerUnit(pGame, pUnit), pMissilesTxt->DmgCalc1, -1, -1);
+    int64_t uConversionPct = D2Common::Units::Missile::EvalMissileCalc(pUnit, UNIT::SUnit::GetOwnerUnit(pGame, pUnit), pMissilesTxt->DmgCalc1, -1, -1);
     if (uConversionPct <= 0) {
       return;
     }
@@ -3570,8 +3570,8 @@ void __fastcall SrvDmgFuncPhysToElementalByCalc1(::SGAMEDATA * pGame, ::UNIT * p
       uConversionPct = 100;
     }
 
-    int32_t nElemDamage = pDamage->dwPhysDamage;
-    uConversionPct = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nElemDamage, uConversionPct, 100);
+    int64_t nElemDamage = pDamage->dwPhysDamage;
+    uConversionPct = D2ApplyPercent64(nElemDamage, uConversionPct, 100);
     if (uConversionPct >= nElemDamage) {
       uConversionPct = nElemDamage;
     }
@@ -3596,7 +3596,7 @@ void __fastcall SrvDmgFuncRecalcElementalWithClear(::SGAMEDATA * pGame, ::UNIT *
       nPercent = 100;
     }
 
-    int32_t nDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(pDamage->dwPhysDamage, nPercent, 100);
+    int64_t nDamage = D2ApplyPercent64(pDamage->dwPhysDamage, nPercent, 100);
     if (nDamage >= pDamage->dwPhysDamage) {
       nDamage = pDamage->dwPhysDamage;
     }
@@ -3669,12 +3669,12 @@ void __fastcall SrvDmgFuncElementalBonusVsUndeadDemon(::SGAMEDATA * pGame, ::UNI
       return;
     }
 
-    int32_t nElemDamage = CalcElementalDamage(pGame, pUnit, pTarget, pDamage);
+    int64_t nElemDamage = CalcElementalDamage(pGame, pUnit, pTarget, pDamage);
     if (pMissilesTxt->dParam1 > 0) {
-      int32_t nBonusDamage;
+      int64_t nBonusDamage;
       nClassId = D2Common::Monsters::MONSTERS::IsMonsterUndead(pTarget);
       if (nClassId) {
-        nBonusDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nElemDamage, pMissilesTxt->dParam1, 100);
+        nBonusDamage = D2ApplyPercent64(nElemDamage, pMissilesTxt->dParam1, 100);
         AddElementalDamageBonus(pGame, pUnit, pTarget, pDamage, nBonusDamage);
       }
     }
@@ -3687,7 +3687,7 @@ void __fastcall SrvDmgFuncElementalBonusVsUndeadDemon(::SGAMEDATA * pGame, ::UNI
       return;
     }
 
-    nElemDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nElemDamage, pMissilesTxt->dParam2, 100);
+    nElemDamage = D2ApplyPercent64(nElemDamage, pMissilesTxt->dParam2, 100);
     AddElementalDamageBonus(pGame, pUnit, pTarget, pDamage, nElemDamage);
 }
 
@@ -3805,7 +3805,7 @@ void __fastcall SrvDmgFuncSynergyCappedPoisonLength(::SGAMEDATA * pGame, ::UNIT 
 
 // 1.14d mac: 001d5894
 void __fastcall SrvDmgFuncScaleByDamagePctThenElemBonus(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pTarget, D2DamageStrc * pDamage) {
-    int nMaxDamage;
+    int64_t nMaxDamage;
     if (!(pTarget && UnitGetType(pTarget) == UNIT_MONSTER)) {
       return;
     }
@@ -5565,8 +5565,8 @@ int __fastcall SrvDoFuncVolcano(::SGAMEDATA * pGame, ::UNIT * pUnit) {
 // 1.14d mac: 001cf667
 int __fastcall SrvDoFuncRecyclerDelay(::SGAMEDATA * pGame, ::UNIT * pUnit) {
     int nSkillLevel;
-    int nValue;
-    int nMaxValue;
+    int64_t nValue;
+    int64_t nMaxValue;
     short int nProgOverlay;
     D2MissilesTxt* pMissileTxt = GetMissleByIdInline(GetClassIdInline(pUnit));
     if (!pMissileTxt) {
@@ -5586,15 +5586,15 @@ int __fastcall SrvDoFuncRecyclerDelay(::SGAMEDATA * pGame, ::UNIT * pUnit) {
 
     nSkillLevel = D2Common::Units::Missile::GetLevel(pUnit);
     if (D2Common::Units::Missile::GetRemainingFrames(pUnit) == pMissileTxt->Param1) {
-      nValue = D2Common::Stats::StatsEx::StatsGetCurrentStat(pOwner, STATS_HITPOINTS, 0) >> 8;
-      nMaxValue = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pOwner) >> 8;
+      nValue = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pOwner, STATS_HITPOINTS, 0) >> 8;
+      nMaxValue = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pOwner) >> 8;
       if (nValue < nMaxValue) {
-        nValue += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMaxValue, D2Common::Skills::D2GetSkillCalc(pOwner, pSkillTxt->calc[0], eSkill, nSkillLevel), 100);
+        nValue += D2ApplyPercent64(nMaxValue, D2Common::Skills::D2GetSkillCalc(pOwner, pSkillTxt->calc[0], eSkill, nSkillLevel), 100);
         if (nValue >= nMaxValue) {
           nValue = nMaxValue;
         }
 
-        D2Common::Stats::StatsEx::SetUnitStat(pOwner, STATS_HITPOINTS, nValue << 8, 0);
+        D2Common::Stats::StatsEx::SetUnitStat64(pOwner, STATS_HITPOINTS, nValue << 8, 0);
         nProgOverlay = pMissileTxt->ProgOverlay;
         if (nProgOverlay > 0 && (int)nProgOverlay < D2Common::ITEMS::Items::sgptDataTable->nTxtOverlaySize) {
           D2Common::Units::SetOverlay(pOwner, (int)nProgOverlay, 0);

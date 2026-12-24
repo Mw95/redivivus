@@ -445,7 +445,7 @@ BOOL __fastcall SrvDoFuncInferno(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skills 
 // Static Field per-target callback, passed to ApplyAreaEffect by SrvDoFuncStatic (005c98d0, SkillSor.cpp). Takes a percent of the target's current HP (never below 1, at least the minimum in arg[0]; skipped when HP is at or under the max-HP percent in arg[2]) and applies it as elemental damage from the caster.
 // 1.14d mac: 0026fdd3
 uint32_t __fastcall ApplyStaticFieldToUnit(D2SkillCallbackContextStrc * pContext, ::UNIT * pUnit) {
-    int nHpDrain;
+    int64_t nHpDrain;
     D2DamageStrc sDamage;
     eD2UnitStat eStatType;
     eSkillEType eElemType;
@@ -453,21 +453,21 @@ uint32_t __fastcall ApplyStaticFieldToUnit(D2SkillCallbackContextStrc * pContext
     ::UNIT* pAttackerUnit = pContext->pUnit;
     int* pDmgEvent = (int*)pContext->pCallbackArg;
     ::UNIT* pVictimSaved = pUnit;
-    int nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+    int64_t nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
     nHp >>= 8;
     if (nHp < 1) {
       return 0;
     }
     if (pDmgEvent[2]) {
-      int32_t nMaxHpThreshold;
-      nMaxHpThreshold = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
-      nMaxHpThreshold = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMaxHpThreshold, pDmgEvent[2], 100);
+      int64_t nMaxHpThreshold;
+      nMaxHpThreshold = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) >> 8;
+      nMaxHpThreshold = D2ApplyPercent64(nMaxHpThreshold, pDmgEvent[2], 100);
       if (nHp <= nMaxHpThreshold) {
         return 0;
       }
     }
 
-    nHpDrain = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nHp, pDmgEvent[1], 100);
+    nHpDrain = D2ApplyPercent64(nHp, pDmgEvent[1], 100);
     if (nHp - nHpDrain < 1) {
       nHpDrain = nHp - 1;
     }
@@ -484,7 +484,7 @@ uint32_t __fastcall ApplyStaticFieldToUnit(D2SkillCallbackContextStrc * pContext
     if ((int)eStatType >= 0) {
       int nResist = D2Common::Stats::StatsEx::StatsGetCurrentStat(pVictimSaved, eStatType, 0);
       if (nResist < 0) {
-        nHpDrain = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nHpDrain, 100, 100 - nResist);
+        nHpDrain = D2ApplyPercent64(nHpDrain, 100, 100 - nResist);
       }
     }
 
@@ -565,7 +565,7 @@ BOOL __fastcall SrvDoFuncTelekenis(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skill
 
         D2DamageStrc sDamage;
         memset(&sDamage, 0, sizeof(sDamage));
-        SkillsServer::AddRandomSkillDamage(pUnit, &sDamage.dwHitFlags, eSkill, nSkillLvl);
+        SkillsServer::AddRandomSkillDamage(pUnit, &sDamage, eSkill, nSkillLvl);
         SkillsServer::SetDamageOnEvent(pUnit, &sDamage, eSkill, nSkillLvl);
         sDamage.wResultFlags |= pSkillTxt->ResultFlags;
         sDamage.dwHitFlags |= pSkillTxt->HitFlags;
@@ -1061,35 +1061,35 @@ BOOL __fastcall ItemEventSorAuraManaAbsorb(::SGAMEDATA * pGame, uint32_t nUnitEv
     // Static local variables (originally global data)
     static D2ManaAbsorbFieldStrc gnAuraManaAbsorbIndex[8] = {
     {
-        /* .nDamageFieldOffset = */ 0x8,
+        /* .nDamageFieldOffset = */ offsetof(D2DamageStrc, dwPhysDamage),
         /* .bSecondary = */ 0x0
     },
     {
-        /* .nDamageFieldOffset = */ 0x10,
+        /* .nDamageFieldOffset = */ offsetof(D2DamageStrc, dwFireDmg),
         /* .bSecondary = */ 0x0
     },
     {
-        /* .nDamageFieldOffset = */ 0x1c,
+        /* .nDamageFieldOffset = */ offsetof(D2DamageStrc, dwLtngDamage),
         /* .bSecondary = */ 0x0
     },
     {
-        /* .nDamageFieldOffset = */ 0x24,
+        /* .nDamageFieldOffset = */ offsetof(D2DamageStrc, dwColdDmg),
         /* .bSecondary = */ 0x0
     },
     {
-        /* .nDamageFieldOffset = */ 0x20,
+        /* .nDamageFieldOffset = */ offsetof(D2DamageStrc, dwMagDamage),
         /* .bSecondary = */ 0x0
     },
     {
-        /* .nDamageFieldOffset = */ 0x38,
+        /* .nDamageFieldOffset = */ offsetof(D2DamageStrc, dwLifeLeech),
         /* .bSecondary = */ 0x1
     },
     {
-        /* .nDamageFieldOffset = */ 0x3c,
+        /* .nDamageFieldOffset = */ offsetof(D2DamageStrc, dwManaLeech),
         /* .bSecondary = */ 0x1
     },
     {
-        /* .nDamageFieldOffset = */ 0x40,
+        /* .nDamageFieldOffset = */ offsetof(D2DamageStrc, dwStamLeech),
         /* .bSecondary = */ 0x1
     }
 }; D2_STATIC_GUARD(gnAuraManaAbsorbIndex, "D2Game::SKILLS::SkillSor::ItemEventSorAuraManaAbsorb::gnAuraManaAbsorbIndex");
@@ -1129,10 +1129,10 @@ BOOL __fastcall ItemEventSorAuraManaAbsorb(::SGAMEDATA * pGame, uint32_t nUnitEv
     for (int nEntry = 0; nEntry < (int)_countof(gnAuraManaAbsorbIndex); ++nEntry) {
       const D2ManaAbsorbFieldStrc* pAbsorbEntry = &gnAuraManaAbsorbIndex[nEntry];
       if (!pAbsorbEntry->bSecondary || bNotMonsterOnly) {
-        int32_t* pnDamageField = (int32_t*)((char*)pDamage + pAbsorbEntry->nDamageFieldOffset);
-        const int32_t nValue = *pnDamageField;
+        int64_t* pnDamageField = (int64_t*)((char*)pDamage + pAbsorbEntry->nDamageFieldOffset);
+        const int64_t nValue = *pnDamageField;
         if (nValue > 0) {
-          int32_t nAbsorbAmt = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nValue, nAbsorbPct, 100);
+          int64_t nAbsorbAmt = D2ApplyPercent64(nValue, nAbsorbPct, 100);
           const int32_t nManaCap = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nCurMana, 0x10, nManaPerDamage);
           if (nAbsorbAmt >= nManaCap) {
             nAbsorbAmt = nManaCap;
@@ -1140,7 +1140,7 @@ BOOL __fastcall ItemEventSorAuraManaAbsorb(::SGAMEDATA * pGame, uint32_t nUnitEv
 
           nAbsorbedTotal += nAbsorbAmt;
           *pnDamageField = nValue - nAbsorbAmt;
-          nCurMana -= D2Common::DATATBLS::DataTbls::D2ApplyPercent(nAbsorbAmt, nManaPerDamage, 0x10);
+          nCurMana -= D2ApplyPercent64(nAbsorbAmt, nManaPerDamage, 0x10);
           nCurMana = nCurMana > 0 ? nCurMana : 0;
         }
       }

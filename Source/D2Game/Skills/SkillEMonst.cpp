@@ -66,7 +66,7 @@ void __fastcall ApplyReflectedDamage(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT
 
     D2DamageStrc sDamage;
     memset(&sDamage, 0, sizeof(sDamage));
-    sDamage.dwPhysDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(pCombatEntry->dwPhysDamage, nPercent, 100);
+    sDamage.dwPhysDamage = D2ApplyPercent64(pCombatEntry->dwPhysDamage, nPercent, 100);
     sDamage.dwHitClass = 0x8d;
     sDamage.wResultFlags = 0x4021;
     UNIT::SUnitDmg::DamageApplyDamageToUnit(pGame, pAttacker, pUnit, 1, &sDamage);
@@ -229,7 +229,7 @@ BOOL __fastcall SrvStFuncSuckBlood(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skill
     memset(&sDamage, 0, sizeof(sDamage));
     SkillsServer::CalcToHitAndApply(pGameLocal, pUnit, pTargetUnit, pSkillRecord, eSkill, nSkillLvl, &sDamage, 0);
     if ((uint8_t)sDamage.wResultFlags & 1) {
-      int32_t nCalcResult;
+      int64_t nCalcResult;
       sDamage.dwHitFlags |= 2;
       sDamage.dwHitFlags |= pSkillRecord->HitFlags;
       if (pSkillRecord->HitClass) {
@@ -238,7 +238,7 @@ BOOL __fastcall SrvStFuncSuckBlood(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skill
 
       UNIT::SUnitDmg::SkillCalcDamageForEvent(pGameLocal, pUnit, pTargetUnit, eSkill, nSkillLvl, &sDamage);
       nCalcResult = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillRecord->calc[0], eSkill, nSkillLvl);
-      nCalcResult = D2Common::DATATBLS::DataTbls::D2ApplyPercent(sDamage.dwPhysDamage, nCalcResult, 100);
+      nCalcResult = D2ApplyPercent64(sDamage.dwPhysDamage, nCalcResult, 100);
       sDamage.dwPhysDamage += nCalcResult;
       nLifeLeech = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillRecord->calc[1], eSkill, nSkillLvl);
       nCalcResult = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillRecord->calc[2], eSkill, nSkillLvl);
@@ -284,12 +284,12 @@ BOOL __fastcall SrvDoFuncSuckBlood(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skill
         }
       }
 
-      int nLife = D2Common::Stats::StatsEx::StatsGetCurrentStat(pOwner, STATS_HITPOINTS, 0);
-      int nMaxLife = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pOwner);
-      int nAmount = min((int)pDamage->dwPhysDamage, D2Common::Stats::StatsEx::StatsGetCurrentStat(pTargetUnit, STATS_HITPOINTS, 0)); // steer-ok: windef.h min/max macros
-      nLife += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nAmount, D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTable->calc[0], eSkill, nSkillLvl), 100);
+      int64_t nLife = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pOwner, STATS_HITPOINTS, 0);
+      int64_t nMaxLife = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pOwner);
+      int64_t nAmount = min(pDamage->dwPhysDamage, D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTargetUnit, STATS_HITPOINTS, 0)); // steer-ok: windef.h min/max macros
+      nLife += D2ApplyPercent64(nAmount, D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTable->calc[0], eSkill, nSkillLvl), 100);
       nLife = min(max(1, nLife), nMaxLife); // steer-ok: windef.h min/max macros
-      D2Common::Stats::StatsEx::SetUnitStat(pOwner, STATS_HITPOINTS, nLife, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pOwner, STATS_HITPOINTS, nLife, 0);
     }
 
     UNIT::SUnitDmg::DamageProcessCombatQueueEntry(pGame, pUnit, pTargetUnit, 0);
@@ -782,7 +782,7 @@ BOOL __fastcall SrvDoFuncAreaExplosionAttack(::SGAMEDATA * pGame, ::UNIT * pUnit
         sDamage.dwHitClass = pSkillRecord->HitClass;
       }
 
-      SkillsServer::AddRandomSkillDamage(pUnit, &sDamage.dwHitFlags, eSkill, nSkillLvl);
+      SkillsServer::AddRandomSkillDamage(pUnit, &sDamage, eSkill, nSkillLvl);
       SkillsServer::SetDamageOnEvent(pUnit, &sDamage, eSkill, nSkillLvl);
       nAuraRange = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillRecord->aurarangecalc, eSkill, nSkillLvl);
       SkillsServer::ApplyAreaDamage(pGame, pUnit, 0, 0, nAuraRange, &sDamage, 0);
@@ -1087,18 +1087,18 @@ int __fastcall ProcessBloodMana(::UNIT * pUnit, int32_t nHpCost) {
     D2SkillsTxt* pSkillRecord;
     D2StatListExStrc* pBloodManaStatList = D2Common::Stats::StatsEx::GetStatsByState(pUnit, UNIT_STATE_BLOOD_MANA);
     int32_t nSkillId = D2Common::Stats::StatsEx::GetSkillId(pBloodManaStatList);
-    int32_t nCurrentHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+    int64_t nCurrentHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
     if (nCurrentHp >= nHpCost) {
-      int nCurrentHpAfter;
-      D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_HITPOINTS, -nHpCost, 0);
+      int64_t nCurrentHpAfter;
+      D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_HITPOINTS, -nHpCost, 0);
       if (nSkillId < 0 || nSkillId >= D2Common::ITEMS::Items::sgptDataTable->nNumSkills) {
         pSkillRecord = 0;
       } else {
         pSkillRecord = D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + nSkillId;
       }
 
-      nCurrentHpAfter = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-      if (nCurrentHpAfter < pSkillRecord->Param[4] * 0x100) {
+      nCurrentHpAfter = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+      if (nCurrentHpAfter < (int64_t)pSkillRecord->Param[4] * 0x100) {
         pBloodManaStatList = D2Common::Stats::StatsEx::GetStatsByState(pUnit, UNIT_STATE_BLOOD_MANA);
         if (pBloodManaStatList) {
           D2Common::Stats::StatsEx::RemoveAndRecalc(pUnit, pBloodManaStatList);
@@ -1115,7 +1115,7 @@ int __fastcall ProcessBloodMana(::UNIT * pUnit, int32_t nHpCost) {
       D2Common::Stats::StatsEx::FreeStatList(&pBloodManaStatList->sStatList);
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, 0x100, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, 0x100, 0);
     return 0;
 }
 

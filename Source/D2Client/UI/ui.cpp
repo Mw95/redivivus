@@ -3178,8 +3178,8 @@ int32_t __fastcall GetMonsterHpBarValue(::UNIT * pUnit) {
         if (!nMaxHp) {
           nBarValue = 0x80;
         } else {
-          const int32_t nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-          nBarValue = min(max((nHp << 7) / nMaxHp, 2), 0x80);
+          const int64_t nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+          nBarValue = (int32_t)min(max((nHp << 7) / nMaxHp, 2), 0x80);
         }
       }
       return nBarValue;

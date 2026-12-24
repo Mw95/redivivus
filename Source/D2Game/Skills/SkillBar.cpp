@@ -87,7 +87,7 @@ BOOL __fastcall SrvStFuncStrikeWithAuraState(::SGAMEDATA * pGame, ::UNIT * pUnit
     UNIT::SUnitDmg::DamageCalcAndApplyDamage(pGame, pUnit, pTarget, &sDamage, bySrcDam);
     D2DamageStrc* pCombatQueueEntry = UNIT::SUnitDmg::DamageFindCombatEntry(pUnit, pTarget);
     if (pCombatQueueEntry) {
-      pCombatQueueEntry->dwPhysDamage += D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[1], eSkill, nSkillLvl) << 8;
+      pCombatQueueEntry->dwPhysDamage += (int64_t)D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[1], eSkill, nSkillLvl) << 8;
     }
 
     short int eAuraState = pSkillsTxt->wAuraState;

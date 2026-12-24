@@ -150,7 +150,7 @@ using ::D2Common::Units::GetTypeInline;
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2InactiveUnitListStrc) == 0x18, "D2_NEW_AT(D2InactiveUnitListStrc): the 32-bit layout must be the 0x18 bytes 1.14d allocates");
 
-static_assert(sizeof(void*) != 4 || sizeof(::D2InactiveMonsterRecordStrc) == 0x5c, "D2_NEW_AT(D2InactiveMonsterRecordStrc): the 32-bit layout must be the 0x5c bytes 1.14d allocates");
+static_assert(sizeof(void*) != 4 || sizeof(::D2InactiveMonsterRecordStrc) == 0x68, "D2InactiveMonsterRecordStrc: the 32-bit layout is the 0x5c bytes 1.14d allocates plus the wider life and damage (D2LifeDamage.h)");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2InactiveUnitRecordStrc) == 0x34, "D2_NEW_AT(D2InactiveUnitRecordStrc): the 32-bit layout must be the 0x34 bytes 1.14d allocates");
 
@@ -668,8 +668,8 @@ static void __stdcall sDeactivateMonster(::SGAMEDATA * pGame, ::UNIT * pUnit) {
     }
 
     pInactiveRec->nExperience = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_EXPERIENCE, 0);
-    pInactiveRec->nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
-    pInactiveRec->nHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+    pInactiveRec->nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
+    pInactiveRec->nHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
     pInactiveRec->eLevelId = D2Game::Monster::GetMonsterArea(pUnit);
     uint8_t* pbyUModList = Monsters::GetMonUModList(pUnit);
     if (pbyUModList) {
@@ -808,11 +808,11 @@ static void __stdcall sRoomInitMonsters(::SGAMEDATA * pGame, ROOM * pRoom) {
           Ai::AiGeneral::ReplaceMinionList(pGame, pMonster, pRecord->nOwnerId, UNIT_MONSTER, pRecord->nTypeFlags & 8, pRecord->nTypeFlags & 0x10, pRecord->pMinionList);
           D2Common::Stats::StatsEx::SetUnitStat(pMonster, STATS_EXPERIENCE, pRecord->nExperience, 0);
           if ((uint32_t)(pGame->dwGameFrame - pRecord->nGameFrame) >= 7500) {
-            D2Common::Stats::StatsEx::SetUnitStat(pMonster, STATS_MAXHP, pRecord->nMaxHp, 0);
-            D2Common::Stats::StatsEx::SetUnitStat(pMonster, STATS_HITPOINTS, pRecord->nMaxHp, 0);
+            D2Common::Stats::StatsEx::SetUnitStat64(pMonster, STATS_MAXHP, pRecord->nMaxHp, 0);
+            D2Common::Stats::StatsEx::SetUnitStat64(pMonster, STATS_HITPOINTS, pRecord->nMaxHp, 0);
           } else {
-            D2Common::Stats::StatsEx::SetUnitStat(pMonster, STATS_MAXHP, pRecord->nMaxHp, 0);
-            D2Common::Stats::StatsEx::SetUnitStat(pMonster, STATS_HITPOINTS, pRecord->nHitpoints, 0);
+            D2Common::Stats::StatsEx::SetUnitStat64(pMonster, STATS_MAXHP, pRecord->nMaxHp, 0);
+            D2Common::Stats::StatsEx::SetUnitStat64(pMonster, STATS_HITPOINTS, pRecord->nHitpoints, 0);
           }
 
           D2Game::Monster::AI::AttachCorrectAiFuncToMonster(pGame, pMonster, GetAiGeneralInline(pMonster), pRecord->nAiCmdType);

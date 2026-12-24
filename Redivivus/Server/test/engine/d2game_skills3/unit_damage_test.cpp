@@ -119,9 +119,9 @@ TEST_CASE("skills3: DamageCalcOffensiveDamage moves the conversion share of phys
     // least 50 frames of its length and poison getting an eighth.
     struct Row {
         uint8_t nType;
-        int D2DamageStrc::*pField;
+        int64_t D2DamageStrc::*pField;
         int nDivisor;
-        int D2DamageStrc::*pLength;
+        int64_t D2DamageStrc::*pLength;
     };
     const Row aRows[] = {
         {ELEMENTAL_FIRE, &D2DamageStrc::dwFireDmg, 1, nullptr},

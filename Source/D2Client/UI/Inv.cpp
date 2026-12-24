@@ -1719,8 +1719,8 @@ void __stdcall PrintfBuffer(::UNIT * pUnit, uint16_t * wszText) {
       }
 
       int nColor = 0;
-      int nMissileMin = D2Common::Units::Missile::GetMinElemDamage(nullptr, pPlayer, nMinDamage, 1);
-      nMaxDamage = D2Common::Units::Missile::GetMaxElemDamage(nullptr, pPlayer, nMinDamage, 1);
+      int64_t nMissileMin = D2Common::Units::Missile::GetMinElemDamage(nullptr, pPlayer, nMinDamage, 1);
+      int64_t nMissileMax = D2Common::Units::Missile::GetMaxElemDamage(nullptr, pPlayer, nMinDamage, 1);
       D2Lang::Unicode::UNISYS::strcpy(wszLine, D2Lang::StrTable::strtable::StrGetStringByIndex(0xd8b));
       ui::AppendAsWideChar(wszLine, 0);
 
@@ -1733,7 +1733,7 @@ void __stdcall PrintfBuffer(::UNIT * pUnit, uint16_t * wszText) {
           }
 
           nMissileMin /= nFrames;
-          nMaxDamage /= nFrames;
+          nMissileMax /= nFrames;
           break;
         }
         case 4:
@@ -1748,14 +1748,14 @@ void __stdcall PrintfBuffer(::UNIT * pUnit, uint16_t * wszText) {
       }
 
       nMissileMin += D2Common::Units::Missile::GetMinDamage(nullptr, pPlayer, nMinDamage, 1);
-      int nMissileMax = nMaxDamage + D2Common::Units::Missile::GetMaxDamage(nullptr, pPlayer, nMinDamage, 1);
+      nMissileMax += D2Common::Units::Missile::GetMaxDamage(nullptr, pPlayer, nMinDamage, 1);
       nMissileMin >>= 8;
       nMissileMax >>= 8;
       if (nMissileMax <= nMissileMin) {
         nMissileMax = nMissileMin;
       }
 
-      Storm::Source::SSTR::SStrPrintf(szValue, sizeof(szValue), "%i", nMissileMin);
+      Storm::Source::SSTR::SStrPrintf(szValue, sizeof(szValue), "%i", D2ClampToInt32(nMissileMin));
       D2Lang::Unicode::UNISYS::win2Unicode(wszValue, szValue, 9);
       ui::AppendAsWideChar(wszValue, nColor);
       D2Lang::Unicode::UNISYS::toUnicode(wszLine, pwszSpace);
@@ -1763,7 +1763,7 @@ void __stdcall PrintfBuffer(::UNIT * pUnit, uint16_t * wszText) {
       if (nMissileMin != nMissileMax) {
         D2Lang::Unicode::UNISYS::toUnicode(wszLine, pwszSpace);
         D2Lang::Unicode::UNISYS::toUnicode(wszLine, D2Lang::StrTable::strtable::StrGetStringByIndex(0xd88));
-        Storm::Source::SSTR::SStrPrintf(szValue, sizeof(szValue), "%i", nMissileMax);
+        Storm::Source::SSTR::SStrPrintf(szValue, sizeof(szValue), "%i", D2ClampToInt32(nMissileMax));
         D2Lang::Unicode::UNISYS::win2Unicode(wszValue, szValue, 9);
         ui::AppendAsWideChar(wszValue, nColor);
         D2Lang::Unicode::UNISYS::toUnicode(wszLine, pwszSpace);
@@ -5430,7 +5430,7 @@ static void sDrawHirelingStats(::UNIT * pUnit) {
       switch (gaHirelingStatRows[nRow * 5 + 4]) {
         case STATS_HITPOINTS: {
           const int nMaxLife = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
-          int nLife = GAME::RosterPets::GetRosterPerHPPercent(D2Common::Units::GetGUID(pUnit)) * nMaxLife / 100;
+          int nLife = (int)((int64_t)GAME::RosterPets::GetRosterPerHPPercent(D2Common::Units::GetGUID(pUnit)) * nMaxLife / 100);
           if (!UNIT::CUnit::IsActive(pUnit) && nLife < 0) {
             nLife = 1;
           }
@@ -5489,8 +5489,8 @@ static void sDrawHirelingStats(::UNIT * pUnit) {
             nDamagePercent = -90;
           }
 
-          int nMin = (nMinPercent + nDamagePercent + 100) * nValue / 100 + nFlatDamage;
-          int nMax = (nMaxPercent + nDamagePercent + 100) * nMaxDamage / 100 + nFlatDamage;
+          int nMin = D2ClampToInt32((int64_t)(nMinPercent + nDamagePercent + 100) * nValue / 100 + nFlatDamage);
+          int nMax = D2ClampToInt32((int64_t)(nMaxPercent + nDamagePercent + 100) * nMaxDamage / 100 + nFlatDamage);
 
           struct {
             eD2UnitStat eMinStat;
@@ -5526,9 +5526,9 @@ static void sDrawHirelingStats(::UNIT * pUnit) {
               nLength = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_POISONLENGTH, 0) / nCount;
             }
 
-            nMin += nLength * nValue >> 8;
+            nMin += (int32_t)((int64_t)nLength * nValue >> 8);
             nColor = 2;
-            nMax += nLength * nFlatDamage >> 8;
+            nMax += (int32_t)((int64_t)nLength * nFlatDamage >> 8);
           }
 
           Storm::Source::SSTR::SStrPrintf(szStatText, sizeof(szStatText), "%d-%d", nMin, nMax);

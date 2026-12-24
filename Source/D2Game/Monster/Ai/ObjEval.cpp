@@ -247,13 +247,13 @@ using ::D2Common::Units::GetXPosFromDynamicPathUnitInline;
 using ::D2Common::Units::GetYPosFromDynamicPathUnitInline;
 using ::D2Common::Units::GetAnimModeInline;
 
-static uint32_t sCalcTrapDamage(::UNIT * pUnit, ::UNIT * pVictim, uint32_t nMinD, uint32_t nMaxD, uint32_t nHitRoll) {
+static int64_t sCalcTrapDamage(::UNIT * pUnit, ::UNIT * pVictim, int64_t nMinD, int64_t nMaxD, uint32_t nHitRoll) {
     if (nMinD > nMaxD) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x14);
       exit(-1);
     }
 
-    uint32_t nDamage = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nMaxD - nMinD + 0x100) + nMinD;
+    int64_t nDamage = D2RollLife(&pUnit->sSeed, nMaxD - nMinD + 0x100) + nMinD;
     int nClassId;
     if (!pUnit) {
       nClassId = -1;
@@ -262,7 +262,7 @@ static uint32_t sCalcTrapDamage(::UNIT * pUnit, ::UNIT * pVictim, uint32_t nMinD
     }
 
     D2ObjectsTxt* pObjectData = D2Common::DATATBLS::ObjectTbls::ObjectsGetLine(nClassId);
-    uint32_t nResult = (uint8_t)pObjectData->bDamage * nDamage / 100;
+    int64_t nResult = (uint8_t)pObjectData->bDamage * nDamage / 100;
     if (!pObjectData->bDamage) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1b);
       exit(-1);
@@ -293,18 +293,18 @@ void __fastcall CalcCounterAttackDamage(::SGAMEDATA * pGame, ::UNIT * pUnit, ::U
       exit(-1);
     }
 
-    int nVictimHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pEnemy, STATS_HITPOINTS, 0);
-    int nDmgMax = max(nVictimHp >> 5, 1); // steer-ok: windef.h min/max macros
+    int64_t nVictimHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pEnemy, STATS_HITPOINTS, 0);
+    int64_t nDmgMax = max(nVictimHp >> 5, 1); // steer-ok: windef.h min/max macros
 
-    uint32_t nDmgMin = nVictimHp >> 3;
-    if ((uint32_t)(nVictimHp >> 3) <= nDmgMax + 1) {
+    int64_t nDmgMin = nVictimHp >> 3;
+    if ((nVictimHp >> 3) <= nDmgMax + 1) {
       nDmgMin = nDmgMax + 1;
     }
 
     nVictimHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pEnemy, STATS_LEVEL, 0);
-    uint8_t nBase = (uint8_t)(D2Common::Seed::RandomRandomNumberSelector(pSeed, nVictimHp >> 2) + nVictimHp);
+    uint8_t nBase = (uint8_t)(D2RollLife(pSeed, nVictimHp >> 2) + nVictimHp);
     nVictimHp = (nBase - (D2Common::Stats::StatsEx::StatsGetCurrentStat(pEnemy, STATS_DEXTERITY, 0) >> 1) * 5 - nVictimHp) * 2 - D2Common::Stats::StatsEx::StatsGetCurrentStat(pEnemy, STATS_ARMORCLASS, 0) + 0x7d;
-    uint32_t nTrapDamageRoll;
+    int64_t nTrapDamageRoll;
     if (nVictimHp < 0x41) {
       nVictimHp = 0x41;
     }

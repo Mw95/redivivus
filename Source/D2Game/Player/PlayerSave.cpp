@@ -1371,8 +1371,8 @@ int __fastcall OldSaveGameLoadingPart5(::SGAMEDATA * pGame, ::UNIT * pUnit, uint
 
     const int nBytesConsumed = frame.nStoredCount * 4 + 5;
     if (GAME::Arena::IsArenaLevel(pGame)) {
-      const int32_t nMaxLife = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nMaxLife, 0);
+      const int64_t nMaxLife = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nMaxLife, 0);
       const int32_t nMaxMana = D2Common::Stats::StatsEx::GetMaxManaFromUnit(pUnit);
       D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MANA, nMaxMana, 0);
     }
@@ -2083,7 +2083,7 @@ static int32_t __stdcall sOldSaveGameLoadingPart8(::UNIT * pUnit, uint8_t * pdwR
 
           ITEMS::ItemMode::RecalcAndRefreshInventory(pGame, pMerc, 0, 0);
           ITEMS::ItemMode::OnInventoryRefreshed(pGame, pMerc, 0);
-          D2Common::Stats::StatsEx::SetUnitStat(pMerc, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pMerc), 0);
+          D2Common::Stats::StatsEx::SetUnitStat64(pMerc, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pMerc), 0);
           Monster::MonsterAI::SendMercPackets(pGame, pUnit, 1);
           *pnBytesConsumed = pdwReadPos + nItemBytes - pStart;
         }
@@ -2189,7 +2189,7 @@ int32_t __fastcall SeverLoadFromOldSavegame(::SGAMEDATA * pGame, SCLIENT * pClie
       return nResult;
     }
 
-    const int32_t nHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+    const int64_t nHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
     const int32_t nMana = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MANA, 0);
     int32_t nGold = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_GOLD, 0);
     if (nGold < 0 || nGold > D2Common::Units::GetInventoryGoldLimit(pUnit)) {
@@ -2248,7 +2248,7 @@ int32_t __fastcall SeverLoadFromOldSavegame(::SGAMEDATA * pGame, SCLIENT * pClie
       }
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nHitpoints, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nHitpoints, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MANA, nMana, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ATTACKRATE, 100, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_VELOCITYPERCENT, 100, 0);

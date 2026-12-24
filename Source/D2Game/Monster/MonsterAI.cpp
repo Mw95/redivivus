@@ -63,37 +63,37 @@ void __fastcall SendMercPackets(::SGAMEDATA * pGame, ::UNIT * pPlayer, int32_t n
       return;
     }
 
-    uint32_t nStatVal = D2Common::Stats::StatsEx::StatsGetCurrentStat(pMerc, STATS_LEVEL, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0xc, nStatVal);
+    int64_t nStatVal = D2Common::Stats::StatsEx::StatsGetCurrentStat(pMerc, STATS_LEVEL, 0);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0xc, (int32_t)nStatVal);
     nStatVal = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_STRENGTH, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0, nStatVal);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0, (int32_t)nStatVal);
     nStatVal = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_DEXTERITY, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 2, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_MAXHP, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 7, nStatVal);
-    nStatVal = D2Common::Stats::StatsEx::StatsGetCurrentStat(pMerc, STATS_HITPOINTS, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 6, nStatVal);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 2, (int32_t)nStatVal);
+    nStatVal = D2Common::Stats::StatsEx::GetUnitStat64(pMerc, STATS_MAXHP, 0);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 7, D2ClampToInt32(nStatVal));
+    nStatVal = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pMerc, STATS_HITPOINTS, 0);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 6, D2ClampToInt32(nStatVal));
     nStatVal = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_ARMORCLASS, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x1f, nStatVal);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x1f, (int32_t)nStatVal);
     nStatVal = D2Common::Stats::StatsEx::StatsGetCurrentStat(pMerc, STATS_EXPERIENCE, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0xd, nStatVal);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0xd, (int32_t)nStatVal);
     nStatVal = D2Common::Stats::StatsEx::StatsGetCurrentStat(pMerc, STATS_NEXTEXP, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x1e, nStatVal);
-    int32_t nStatTmp = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_SECONDARY_MINDAMAGE, 0);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x1e, (int32_t)nStatVal);
+    int64_t nStatTmp = D2Common::Stats::StatsEx::GetUnitStat64(pMerc, STATS_SECONDARY_MINDAMAGE, 0);
     int32_t nSecondaryStatVal;
-    nStatTmp += (int32_t)D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_MINDAMAGE, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x15, nStatTmp);
-    nStatTmp = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_SECONDARY_MAXDAMAGE, 0);
-    nStatTmp += (int32_t)D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_MAXDAMAGE, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x16, nStatTmp);
+    nStatTmp += D2Common::Stats::StatsEx::GetUnitStat64(pMerc, STATS_MINDAMAGE, 0);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x15, D2ClampToInt32(nStatTmp));
+    nStatTmp = D2Common::Stats::StatsEx::GetUnitStat64(pMerc, STATS_SECONDARY_MAXDAMAGE, 0);
+    nStatTmp += D2Common::Stats::StatsEx::GetUnitStat64(pMerc, STATS_MAXDAMAGE, 0);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x16, D2ClampToInt32(nStatTmp));
     nStatVal = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_FIRERESIST, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x27, nStatVal);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x27, (int32_t)nStatVal);
     nStatVal = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_LIGHTRESIST, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x29, nStatVal);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x29, (int32_t)nStatVal);
     nStatVal = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_COLDRESIST, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x2b, nStatVal);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x2b, (int32_t)nStatVal);
     nStatVal = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_POISONRESIST, 0);
-    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x2d, nStatVal);
+    UNIT::SUnitMsg::QueueUnitStat(pMerc, 0x2d, (int32_t)nStatVal);
 }
 
 // Recomputes a hireling/mercenary's stats for a target level. Resolves the player's merc pet (EPETTYPE_HIREABLE) if pMerc is null; if nLevel==0 uses merc level+1. Sets STATS_LEVEL, looks up the hireling.txt row for the merc type/level, and derives nextexp/experience, str/dex (min 10), maxhp/hitpoints (min 0x2800), armorclass, secondary min/max damage, tohit, the four resistances, and hpregen by interpolating the txt base + per-level columns over (level - row.level). Finally grants up to 6 innate skills (clamped 1..0x20) gated by reqlevel/skill mode. Asserts pGame/pPlayer non-null and pPlayer is UNIT_PLAYER (halts otherwise).
@@ -151,8 +151,8 @@ void __fastcall MercApplyLevelStats(::SGAMEDATA * pGame, ::UNIT * pPlayer, ::UNI
 
     int nHitpoints = (pHirelingTxt->hp << 8) + nLevelUps * (pHirelingTxt->hpPerlvl << 8);
     nHitpoints = nHitpoints < 0x2800 ? 0x2800 : nHitpoints;
-    D2Common::Stats::StatsEx::SetUnitStat(pMerc, STATS_MAXHP, nHitpoints, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pMerc, STATS_HITPOINTS, nHitpoints, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pMerc, STATS_MAXHP, nHitpoints, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pMerc, STATS_HITPOINTS, nHitpoints, 0);
 
     int nDefense = pHirelingTxt->defense + nLevelUps * pHirelingTxt->defPerlvl;
     nDefense = nDefense < 0 ? 0 : nDefense;
@@ -160,11 +160,11 @@ void __fastcall MercApplyLevelStats(::SGAMEDATA * pGame, ::UNIT * pPlayer, ::UNI
 
     int nMinDamage = pHirelingTxt->dmgMin + nLevelUps * pHirelingTxt->dmgPerlvl / 8;
     nMinDamage = nMinDamage < 0 ? 0 : nMinDamage;
-    D2Common::Stats::StatsEx::SetUnitStat(pMerc, STATS_SECONDARY_MINDAMAGE, nMinDamage, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pMerc, STATS_SECONDARY_MINDAMAGE, nMinDamage, 0);
 
     int nMaxDamage = pHirelingTxt->dmgMax + nLevelUps * pHirelingTxt->dmgPerlvl / 8;
     nMaxDamage = nMaxDamage < 1 ? 1 : nMaxDamage;
-    D2Common::Stats::StatsEx::SetUnitStat(pMerc, STATS_SECONDARY_MAXDAMAGE, nMaxDamage, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pMerc, STATS_SECONDARY_MAXDAMAGE, nMaxDamage, 0);
 
     int nAttackRating = pHirelingTxt->ar + nLevelUps * pHirelingTxt->arPerlvl;
     nAttackRating = nAttackRating < 0 ? 0 : nAttackRating;
@@ -177,9 +177,9 @@ void __fastcall MercApplyLevelStats(::SGAMEDATA * pGame, ::UNIT * pPlayer, ::UNI
     D2Common::Stats::StatsEx::SetUnitStat(pMerc, STATS_COLDRESIST, nResist, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pMerc, STATS_POISONRESIST, nResist, 0);
 
-    int nHpRegen = D2Common::Stats::StatsEx::GetUnitStat(pMerc, STATS_MAXHP, 0) / 2000;
+    int64_t nHpRegen = D2Common::Stats::StatsEx::GetUnitStat64(pMerc, STATS_MAXHP, 0) / 2000;
     nHpRegen = nHpRegen < 0 ? 0 : nHpRegen;
-    D2Common::Stats::StatsEx::SetUnitStat(pMerc, STATS_HPREGEN, nHpRegen, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pMerc, STATS_HPREGEN, nHpRegen, 0);
 
     for (int i = 0; i < (int)(sizeof(pHirelingTxt->nSkillId) / sizeof(pHirelingTxt->nSkillId[0])); i++) {
       if ((int)pHirelingTxt->nSkillId[i] <= 0 || (int)pHirelingTxt->nSkillId[i] >= D2Common::ITEMS::Items::sgptDataTable->nNumSkills || (char)pHirelingTxt->bSkillMode[i] >= 16) {

@@ -1758,7 +1758,7 @@ struct DllRecorder {
         *pfn = (T)(void *)GetProcAddress(hDll, szName);
     }
     bool Open(const std::string & sPath) {
-        hDll = LoadLibraryA("redivivus_recorder.dll");
+        hDll = LoadLibraryA("redivivus_recorder_tree.dll");
         if (!hDll) {
             return false;
         }
@@ -1881,7 +1881,7 @@ TEST_CASE_FIXTURE(ReplayIsolation, "replay: the recorder DLL records what the tr
     const std::string sLog = Record(&nFrames, &nBytes, &t, "tree");
     REQUIRE(!sLog.empty());
     const std::string sDll = Record<DllRecorder>(&nDllFrames, &nDllBytes, &tDll, "dll");
-    REQUIRE_MESSAGE(!sDll.empty(), "redivivus_recorder.dll did not load or open (build the redivivus_recorder target)");
+    REQUIRE_MESSAGE(!sDll.empty(), "redivivus_recorder_tree.dll did not load or open (build the redivivus_recorder_tree target)");
     CHECK(nDllFrames == nFrames);
     CHECK(tDll.nUnknownFunctions == 0);
     Replay::LogHeader a, b;
@@ -1969,7 +1969,7 @@ TEST_CASE_FIXTURE(ReplayIsolation, "replay: the recorder DLL logs no clock read 
     std::string sError;
     {
         DllRecorder d;
-        REQUIRE_MESSAGE(d.Open(sPath), "redivivus_recorder.dll did not load or open (build the redivivus_recorder target)");
+        REQUIRE_MESSAGE(d.Open(sPath), "redivivus_recorder_tree.dll did not load or open (build the redivivus_recorder_tree target)");
         Session s;
         REQUIRE(s.Join("replay-dll-turn"));
         d.FrameZero(s.pGame);

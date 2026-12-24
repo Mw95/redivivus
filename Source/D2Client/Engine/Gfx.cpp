@@ -1224,7 +1224,7 @@ static uint8_t sGetUnitHealthBarColor(::UNIT * pUnit) {
       return gbHealthBarColorGreen;
     }
 
-    const int nHpPercent = 100 * D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) / nMaxHp;
+    const int nHpPercent = (int)(100 * D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) / nMaxHp);
     if (nHpPercent < 33) {
       return gbHealthBarColorRed;
     }

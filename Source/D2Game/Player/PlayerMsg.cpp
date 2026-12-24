@@ -880,17 +880,17 @@ void __fastcall SendAttributeUpdate(::UNIT * pUnit, int nStatId, uint32_t dwStat
 
 // The health-potion stat list's regen per frame, with the null guard the original's accessor keeps.
 // codegen-chosen: forced-inline null-guarded accessor at the expanded site
-static D2_FORCEINLINE int GetHPRegenPerFrameInline(D2StatListExStrc * pStatList) {
+static D2_FORCEINLINE int64_t GetHPRegenPerFrameInline(D2StatListExStrc * pStatList) {
     if (pStatList) {
-      return D2Common::Stats::StatsEx::GetBaseStatValue(pStatList, STATS_HPREGEN, 0);
+      return D2Common::Stats::StatsEx::GetBaseStatValue64(pStatList, STATS_HPREGEN, 0);
     }
 
     return 0;
 }
 
 static uint8_t sGetHPRegen(::UNIT * pUnit) {
-    const int nHP = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-    const int nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
+    const int64_t nHP = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+    const int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) >> 8;
     D2StatListExStrc* pHpPotStatList = D2Common::Stats::StatsEx::GetStatsByState(pUnit, UNIT_STATE_HEALTHPOT);
     if (!pHpPotStatList || !nMaxHp) {
       return 0;
@@ -952,13 +952,13 @@ BOOL __fastcall SendLifeManaStaminaLocationUpdate(::UNIT * pUnit, ::UNIT * pUnit
       return 0;
     }
 
-    int32_t nCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) >> 8;
-    int32_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
+    int64_t nCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) >> 8;
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) >> 8;
     if (nMaxHp <= 0) {
       return 0;
     }
 
-    int32_t nHpDiff = (uint16_t)pBasics->health - nCurHp;
+    int64_t nHpDiff = (uint16_t)pBasics->health - nCurHp;
     if (nHpDiff < 0) {
       nHpDiff = -nHpDiff;
     }
@@ -987,6 +987,8 @@ BOOL __fastcall SendLifeManaStaminaLocationUpdate(::UNIT * pUnit, ::UNIT * pUnit
     uint32_t dwExperience = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_EXPERIENCE, 0);
     uint8_t hpregen = sGetHPRegen(pUnit);
     uint8_t mpregen = sGetMPRegen(pUnit);
+    const int64_t nPacketLifeMax = 0x7fff;
+    const uint16_t nPacketLife = (uint16_t)(nCurHp > nPacketLifeMax ? nPacketLifeMax : nCurHp);
     BOOL bUpdated = 1;
     if (pBasics->hpRegen == hpregen && pBasics->mpRegen == mpregen) {
       if (pBasics->health == (uint16_t)nCurHp && pBasics->mana == (uint16_t)nCurMana) {
@@ -1014,10 +1016,16 @@ BOOL __fastcall SendLifeManaStaminaLocationUpdate(::UNIT * pUnit, ::UNIT * pUnit
           GAME::SCmd::SendPlayerCommonStatChangeSmall(pClient, (uint16_t)nCurStamina, (uint16_t)nUnitPosX, (uint16_t)nUnitPosY, byVelX, byVelY);
         }
       } else {
-        GAME::SCmd::SendPlayerCommonStatChangeMedium(pClient, (uint16_t)nCurHp, (uint16_t)nCurMana, (uint16_t)nCurStamina, (uint16_t)nUnitPosX, (uint16_t)nUnitPosY, byVelX, byVelY);
+        GAME::SCmd::SendPlayerCommonStatChangeMedium(pClient, nPacketLife, (uint16_t)nCurMana, (uint16_t)nCurStamina, (uint16_t)nUnitPosX, (uint16_t)nUnitPosY, byVelX, byVelY);
       }
     } else {
-      GAME::SCmd::SendPlayerCommonStatChangeBig(pClient, (uint16_t)nCurHp, (uint16_t)nCurMana, (uint16_t)nCurStamina, hpregen, mpregen, (uint16_t)nUnitPosX, (uint16_t)nUnitPosY, byVelX, byVelY);
+      GAME::SCmd::SendPlayerCommonStatChangeBig(pClient, nPacketLife, (uint16_t)nCurMana, (uint16_t)nCurStamina, hpregen, mpregen, (uint16_t)nUnitPosX, (uint16_t)nUnitPosY, byVelX, byVelY);
+    }
+
+    // The vitals packets have 15 bits for the life. More than that follows as the plain stat, which any
+    // 1.14d client takes; a forced update repeats it, since the cached life is only 16 bits.
+    if (nCurHp > nPacketLifeMax && (bForceUpdate || pBasics->health != (uint16_t)nCurHp)) {
+      GAME::SCmd::SendSetAttribute(pClient, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0));
     }
 
     if (bUpdated) {
@@ -3839,7 +3847,7 @@ eD2ServerIncomingStatus __fastcall ReceiveResurrect(::SGAMEDATA * pGame, ::UNIT 
     }
 
     SCLIENT* pClient = UNIT::SUnit::UnitGetClientDebug(pUnit, ".\\PLAYER\\PlrMsg.cpp", 0x11e3);
-    uint32_t nStatVal = GAME::Clients::ClientTestFlag(pClient, SAVE_FLAG_HARDCORE);
+    int64_t nStatVal = GAME::Clients::ClientTestFlag(pClient, SAVE_FLAG_HARDCORE);
     if (nStatVal) {
       GAME::Server::DisconnectClient(pGame, pClient, '\x03');
       return SERVERSTATUS_OK;
@@ -3847,13 +3855,13 @@ eD2ServerIncomingStatus __fastcall ReceiveResurrect(::SGAMEDATA * pGame, ::UNIT 
 
     BOOL bArena = GAME::Arena::GetResurrectLevelOverride(pGame, pUnit);
     SKILLS::SkillsServer::ApplyAllPassiveStates(pUnit);
-    nStatVal = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
+    nStatVal = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
     uint32_t nValue = D2Common::Stats::StatsEx::GetMaxManaFromUnit(pUnit);
     uint32_t nMaxStamina = D2Common::Stats::StatsEx::GetMaxStaminaFromUnit(pUnit);
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nStatVal, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nStatVal, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MANA, nValue, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_STAMINA, nMaxStamina, 0);
-    SendAttributeUpdate(pUnit, 6, nStatVal, pUnit);
+    SendAttributeUpdate(pUnit, 6, D2ClampToInt32(nStatVal), pUnit);
     SendAttributeUpdate(pUnit, 8, nValue, pUnit);
     SendAttributeUpdate(pUnit, 10, nMaxStamina, pUnit);
     pUnit->eUnitFlags |= UNITFLAG_TARGETABLE;
@@ -3869,13 +3877,13 @@ eD2ServerIncomingStatus __fastcall ReceiveResurrect(::SGAMEDATA * pGame, ::UNIT 
     pSkill = D2Common::Units::GetLeftSkill(pUnit);
     if (pSkill) {
       nStatVal = D2Common::Skills::SkillsGetItemId(pSkill);
-      SKILLS::SkillsServer::SelectSkill(pUnit, 1, D2Common::Skills::SkillsGetType(pSkill, ".\\PLAYER\\PlrMsg.cpp", 0x1209), nStatVal);
+      SKILLS::SkillsServer::SelectSkill(pUnit, 1, D2Common::Skills::SkillsGetType(pSkill, ".\\PLAYER\\PlrMsg.cpp", 0x1209), (int32_t)nStatVal);
     }
 
     pSkill = D2Common::Units::GetRightSkill(pUnit);
     if (pSkill) {
       nStatVal = D2Common::Skills::SkillsGetItemId(pSkill);
-      SKILLS::SkillsServer::SelectSkill(pUnit, 0, D2Common::Skills::SkillsGetType(pSkill, ".\\PLAYER\\PlrMsg.cpp", 0x120e), nStatVal);
+      SKILLS::SkillsServer::SelectSkill(pUnit, 0, D2Common::Skills::SkillsGetType(pSkill, ".\\PLAYER\\PlrMsg.cpp", 0x120e), (int32_t)nStatVal);
     }
 
     return SERVERSTATUS_OK;

@@ -463,7 +463,7 @@ static BOOL sPlrModesDrainStamina(::UNIT * pUnit) {
 // inline, it is a real function with two call sites. Provenance: 1.14d 0057f330..0057f38e, .\PLAYER\PlrModes.cpp literal at 0057f34f.
 // 1.14d mac: 001fec98
 static void sPlrModesClearModeAndSetDead(::SGAMEDATA * pGame, ::UNIT * pUnit) {
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, 0, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, 0, 0);
     D2Common::Stats::StatsEx::RecalcAfterRemove(pUnit);
     D2Common::DATATBLS::ItemStats::StatesFilterStatesByContext(pUnit, 0);
     SCLIENT* pClient = UNIT::SUnit::UnitGetClientDebug(pUnit, ".\\PLAYER\\PlrModes.cpp", 0x234);
@@ -1284,9 +1284,9 @@ uint8_t __fastcall PlrModesGetHpPercent128(::UNIT * pUnit) {
       return 0x80;
     }
 
-    int nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) >> 8;
-    int32_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
-    int nMaxHpShifted = nMaxHp;
+    int64_t nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) >> 8;
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) >> 8;
+    int64_t nMaxHpShifted = nMaxHp;
     if (nMaxHpShifted > 0 && nHp < nMaxHpShifted) {
       return (uint8_t)((nHp << 7) / nMaxHpShifted);
     }
@@ -1296,13 +1296,13 @@ uint8_t __fastcall PlrModesGetHpPercent128(::UNIT * pUnit) {
 
 // Per-tick HP regeneration tick for a player unit. Reads STATS_HPREGEN; if zero returns early. Adds regen to current HP capped at txt-max; if the max is exceeded and the player has a healthpot state-list, removes and frees it. Enforces a floor of 0x100. Writes the new HP via SetUnitStat, then computes a 7-bit HP-percent and sends packet 0xAB to the client only if the change exceeds 4 units from the last sent value.
 static BOOL sPlrModesRegenHp(::UNIT * pUnit) {
-    int nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HPREGEN, 0);
+    int64_t nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HPREGEN, 0);
     if (!nHpRegen) {
       return 1;
     }
 
-    int nNewHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-    int nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
+    int64_t nNewHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
     nNewHp += nHpRegen;
     if (nNewHp > nMaxHp) {
       nNewHp = nMaxHp;
@@ -1316,12 +1316,12 @@ static BOOL sPlrModesRegenHp(::UNIT * pUnit) {
       nNewHp = 0x100;
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nNewHp, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nNewHp, 0);
     uint8_t nLastSentHpPct = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_LAST_SENT_HP_PCT, 0);
     uint8_t nNewHpPct128;
     if (pUnit) {
-      int nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) >> 8;
-      int nMax = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
+      int64_t nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) >> 8;
+      int64_t nMax = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) >> 8;
       if (nMax > 0 && nHp < nMax) {
         nNewHpPct128 = (nHp << 7) / nMax;
       } else {

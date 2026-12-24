@@ -434,7 +434,7 @@ void __fastcall UpdateLifeAndArea(DWORD nRosterGUID, int32_t nHpPercent, uint16_
       return;
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pRosterUnit, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pRosterUnit) * nHpPercent / 100, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pRosterUnit, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pRosterUnit) * nHpPercent / 100, 0);
 }
 
 // 1.14d mac: 000769a3

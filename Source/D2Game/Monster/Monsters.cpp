@@ -1247,26 +1247,10 @@ void __fastcall MonumodRollNameSeed(::UNIT * pUnit, int32_t nIndex, BOOL bUnique
 
 // 1.14d mac: 001e69da
 static void sIncreaseMonsterHp(::UNIT * pUnit, uint32_t nUmodConstant) {
-    int nHpBonus;
-    int nBaseHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
-    if (nBaseHp > 0x100000) {
-      if (nBaseHp >> 4 < 100) {
-        nHpBonus = (int)((int64_t)nBaseHp * (int64_t)(int)nUmodConstant / 100);
-      } else {
-        nHpBonus = nBaseHp / 100 * (int)nUmodConstant;
-      }
-    } else if ((int)nUmodConstant > 0x10000) {
-      if ((int)nUmodConstant >> 4 < 100) {
-        nHpBonus = (int)((int64_t)nBaseHp * (int64_t)(int)nUmodConstant / 100);
-      } else {
-        nHpBonus = (int)nUmodConstant / 100 * nBaseHp;
-      }
-    } else {
-      nHpBonus = nBaseHp * (int)nUmodConstant / 100;
-    }
-
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXHP, nBaseHp + nHpBonus, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nBaseHp + nHpBonus, 0);
+    int64_t nBaseHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
+    int64_t nHpBonus = D2ApplyPercent64(nBaseHp, (int)nUmodConstant, 100);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXHP, nBaseHp + nHpBonus, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nBaseHp + nHpBonus, 0);
 }
 
 // 1.14d mac: 001e51e3
@@ -1301,7 +1285,7 @@ void __fastcall MonumodApplyHpBonus(::UNIT * pUnit, int32_t nIndex, BOOL bUnique
 
     nUmodConst = GetUmodConstant(nUmodConstIdx);
     sIncreaseMonsterHp(pUnit, nUmodConst);
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HPREGEN, 0, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HPREGEN, 0, 0);
 }
 
 // 1.14d mac: 001e52c1
@@ -1438,9 +1422,9 @@ void __fastcall MonumodApplyGhostly(::UNIT * pUnit, int32_t nIndex, BOOL bUnknow
     }
 
     int nColdDamage = pMonLvl->DM[nLvlDmgBase * 3 + nDifficulty];
-    int nColdMaxDam = GetUmodConstant(nDifficulty + UMODCONST_GHOSTLY_COLD_MAX_PCT) * nColdDamage / 100; // steer-ok: the original computes the max cold damage before the min-damage GetUmodConstant call
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_COLDMINDAM, GetUmodConstant(nDifficulty + UMODCONST_GHOSTLY_COLD_MIN_PCT) * nColdDamage / 100, 0);
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_COLDMAXDAM, nColdMaxDam, 0);
+    int64_t nColdMaxDam = (int64_t)GetUmodConstant(nDifficulty + UMODCONST_GHOSTLY_COLD_MAX_PCT) * nColdDamage / 100; // steer-ok: the original computes the max cold damage before the min-damage GetUmodConstant call
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_COLDMINDAM, (int64_t)GetUmodConstant(nDifficulty + UMODCONST_GHOSTLY_COLD_MIN_PCT) * nColdDamage / 100, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_COLDMAXDAM, nColdMaxDam, 0);
     D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_COLDLENGTH, 0x96, 0);
 }
 
@@ -1877,8 +1861,8 @@ void __fastcall FireEnchanted(::UNIT * pUnit, int32_t nIndex, BOOL bUnique) {
     int nMaxDamage;
     UMOD_ENCHANT_DAMAGE(pGame, pUnit, bUnique, nDifficulty, bIsMultiplayer, nLevel, nMinDamage, nMaxDamage);
 
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_FIREMINDAM, nMinDamage, 0);
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_FIREMAXDAM, nMaxDamage, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_FIREMINDAM, nMinDamage, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_FIREMAXDAM, nMaxDamage, 0);
     MagicResist(pUnit, nIndex, bUnique);
 }
 
@@ -1905,8 +1889,8 @@ void __fastcall LightningEnchanted(::UNIT * pUnit, int32_t nIndex, BOOL bUnique)
     int nMaxDamage;
     UMOD_ENCHANT_DAMAGE(pGame, pUnit, bUnique, nDifficulty, bIsMultiplayer, nLevel, nMinDamage, nMaxDamage);
 
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_LIGHTMINDAM, nMinDamage, 0);
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_LIGHTMAXDAM, nMaxDamage, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_LIGHTMINDAM, nMinDamage, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_LIGHTMAXDAM, nMaxDamage, 0);
     MagicResist(pUnit, nIndex, bUnique);
 }
 
@@ -1935,8 +1919,8 @@ void __fastcall ColdEnchanted(::UNIT * pUnit, int32_t nIndex, BOOL bUnique) {
     int nMaxDamage;
     UMOD_ENCHANT_DAMAGE(pGame, pUnit, bUnique, nDifficulty, bIsMultiplayer, nLevel, nMinDamage, nMaxDamage);
 
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_COLDMINDAM, nMinDamage, 0);
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_COLDMAXDAM, nMaxDamage, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_COLDMINDAM, nMinDamage, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_COLDMAXDAM, nMaxDamage, 0);
     D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_COLDLENGTH, nLevel * 5 + 100, 0);
     MagicResist(pUnit, nIndex, bUnique);
 }
@@ -1964,8 +1948,8 @@ void __fastcall PoisonEnchanted(::UNIT * pUnit, int32_t nIndex, BOOL bUnique) {
     int nMaxDamage;
     UMOD_ENCHANT_DAMAGE(pGame, pUnit, bUnique, nDifficulty, bIsMultiplayer, nLevel, nMinDamage, nMaxDamage);
 
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_POISONMINDAM, nMinDamage, 0);
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_POISONMAXDAM, nMaxDamage, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_POISONMINDAM, nMinDamage, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_POISONMAXDAM, nMaxDamage, 0);
     D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_POISONLENGTH, (nLevel * 5 + 0x96) * 2, 0);
     MagicResist(pUnit, nIndex, bUnique);
 }
@@ -2187,14 +2171,12 @@ void __fastcall OnDeathScheduleDelayed(::SGAMEDATA * pGame, ::UNIT * pUnit, uint
 // Server-side handler for a monster corpse explosion (Necromancer Corpse Explosion skill or similar). Spawns a MISSILE_MONSTERCORPSEEXPLODE at the corpse's position, scales damage from MonStats using difficulty-dependent CEDamagePercent (Normal -25%, Nightmare -33%, Hell -87.5% reduction), then applies AoE physical damage around the origin via DamageApplyAreaOfEffectDamage.
 // 1.14d mac: 001e6e99
 void __fastcall CorpseExplode(::SGAMEDATA * pGame, ::UNIT * pUnit, uint32_t nUnused1, int32_t nUnused2) {
-    int64_t nDivResult;
     D2DamageStrc sDamage;
     D2MonStatsInitStrc sMonStats;
     int32_t bIsMultiplayer;
     int32_t nPosY;
     int32_t nPosX;
     int nUnusedLocal;
-    int nMinDamage;
     UNIT_TYPE eUnitType = UnitGetType(pUnit);
     if (eUnitType == UNIT_OBJECT || (int)eUnitType > 3 && (int)eUnitType <= 5) {
       nPosX = pUnit->pPath.pStaticPath->nPosX;
@@ -2228,29 +2210,18 @@ void __fastcall CorpseExplode(::SGAMEDATA * pGame, ::UNIT * pUnit, uint32_t nUnu
       return;
     }
 
-    uint32_t nDamageAdjusted = D2Common::DATATBLS::DataTbls::D2ApplyPercent(sMonStats.nMaxHP, pDiffLevels->MonsterCEDamagePercent, 100);
+    int64_t nDamageAdjusted = D2ApplyPercent64(sMonStats.nMaxHP, pDiffLevels->MonsterCEDamagePercent, 100);
     eD2Difficulty byDifficulty = pGame->bDifficultyLevel;
     if (byDifficulty == DIFFICULTY_NORMAL) {
-      nDamageAdjusted -= (int)nDamageAdjusted / 4;
+      nDamageAdjusted -= nDamageAdjusted / 4;
     } else if (byDifficulty == DIFFICULTY_NIGHTMARE) {
-      nDamageAdjusted += (int)nDamageAdjusted / -3;
+      nDamageAdjusted += nDamageAdjusted / -3;
     } else if (byDifficulty == DIFFICULTY_HELL) {
-      nDamageAdjusted = (int)nDamageAdjusted / 8;
+      nDamageAdjusted = nDamageAdjusted / 8;
     }
 
-    if ((int)nDamageAdjusted > 0x100000) {
-      if ((int)(nDamageAdjusted & -16) < 0x640) {
-        nDivResult = (int64_t)(int)nDamageAdjusted * 0x3c;
-        nDivResult = nDivResult / 100;
-        nMinDamage = (int)nDivResult;
-      } else {
-        nMinDamage = (int)nDamageAdjusted / 100 * 0x3c;
-      }
-    } else {
-      nMinDamage = (int)(nDamageAdjusted * 0x3c) / 100;
-    }
-
-    int nDamageRoll = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nDamageAdjusted - nMinDamage) + nMinDamage;
+    const int64_t nMinDamage = D2ApplyPercent64(nDamageAdjusted, 60, 100);
+    const int64_t nDamageRoll = D2RollLife(&pUnit->sSeed, nDamageAdjusted - nMinDamage) + nMinDamage;
     memset(&sDamage, 0, sizeof(sDamage));
     sDamage.dwPhysDamage = nDamageRoll << 6;
     sDamage.dwFireDmg = nDamageRoll << 6;
@@ -2524,14 +2495,14 @@ void __fastcall OnDeathKillOwnerAndMinions(::SGAMEDATA * pGame, ::UNIT * pUnit, 
 
 // 1.14d mac: 001e7a2c
 void __fastcall UmodAddBaseDamageBonus(::SGAMEDATA * dwUnused1, ::UNIT * pUnit, uint32_t dwUnused2, int32_t dwUnused3) {
-    int nMinDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MINDAMAGE, 0);
-    int nMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MAXDAMAGE, 0);
+    int64_t nMinDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MINDAMAGE, 0);
+    int64_t nMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MAXDAMAGE, 0);
     if (!(nMaxDmg > 0 && (!pUnit || UnitGetClass(pUnit) != 0x10f))) {
       return;
     }
 
-    nMinDmg += D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_SECONDARY_MINDAMAGE, 0) - 1;
-    nMaxDmg += D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_SECONDARY_MAXDAMAGE, 0) - 1;
+    nMinDmg += D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_SECONDARY_MINDAMAGE, 0) - 1;
+    nMaxDmg += D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_SECONDARY_MAXDAMAGE, 0) - 1;
     if (nMinDmg < 0) {
       nMinDmg = 0;
     }
@@ -2540,8 +2511,8 @@ void __fastcall UmodAddBaseDamageBonus(::SGAMEDATA * dwUnused1, ::UNIT * pUnit, 
     }
 
     D2StatListExStrc* pStatsEx = D2Common::Stats::StatsEx::GetStatsByFlags(pUnit, 1);
-    D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MINDAMAGE, nMinDmg, 0);
-    D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MAXDAMAGE, nMaxDmg, 0);
+    D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MINDAMAGE, nMinDmg, 0);
+    D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MAXDAMAGE, nMaxDmg, 0);
 }
 
 // 1.14d mac: 001e7b2c
@@ -2550,8 +2521,8 @@ void __fastcall ScaleMissileDamageByOwner(::SGAMEDATA * pGame, ::UNIT * pUnit, u
       return;
     }
 
-    int nMinDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MINDAMAGE, 0);
-    int nMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MAXDAMAGE, 0);
+    int64_t nMinDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MINDAMAGE, 0);
+    int64_t nMaxDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MAXDAMAGE, 0);
     if (nMaxDmg <= 0) {
       return;
     }
@@ -2561,9 +2532,9 @@ void __fastcall ScaleMissileDamageByOwner(::SGAMEDATA * pGame, ::UNIT * pUnit, u
       return;
     }
 
-    int nSecondaryScale = D2Common::Stats::StatsEx::StatsGetCurrentStat(pOwner, STATS_SECONDARY_MINDAMAGE, 0);
+    int64_t nSecondaryScale = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pOwner, STATS_SECONDARY_MINDAMAGE, 0);
     nMinDmg = nMinDmg - 0x100 + nSecondaryScale * 0x100;
-    nSecondaryScale = D2Common::Stats::StatsEx::StatsGetCurrentStat(pOwner, STATS_SECONDARY_MAXDAMAGE, 0);
+    nSecondaryScale = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pOwner, STATS_SECONDARY_MAXDAMAGE, 0);
     nMaxDmg = nMaxDmg - 0x100 + nSecondaryScale * 0x100;
     if (nMinDmg < 0) {
       nMinDmg = 0;
@@ -2572,8 +2543,8 @@ void __fastcall ScaleMissileDamageByOwner(::SGAMEDATA * pGame, ::UNIT * pUnit, u
       nMaxDmg = 0;
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MINDAMAGE, nMinDmg, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXDAMAGE, nMaxDmg, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MINDAMAGE, nMinDmg, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXDAMAGE, nMaxDmg, 0);
 }
 
 // Spawns the Burning Dead Archer / Afflicted bug-lightning death-bolt salvo on unit death. Fires 4 directional pairs (8 total) of MISSILE_BUGLIGHTNING using offsets from gaMissileOffsets_BugLightningX/Y, with InitChargedBoltPath as the init callback. Level is taken from STATS_LEVEL; dwUnused1/dwUnused2 are ignored (death-event signature padding).
@@ -3057,35 +3028,35 @@ void __fastcall UmodSetLevelAndAttackRating(::SGAMEDATA * pGame, ::UNIT * pUnit,
     D2StatListExStrc* pStatsEx = D2Common::Stats::StatsEx::GetStatsByFlags(pUnit, 1);
     switch (D2Common::Units::GetClassIdInline(pUnit)) {
       case 0x146:
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MINDAMAGE, 0, 0);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MAXDAMAGE, 0, 0);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_FIREMINDAM, nMonLevel >> 1, 0);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_FIREMAXDAM, 3 * nMonLevel >> 1, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MINDAMAGE, 0, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MAXDAMAGE, 0, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_FIREMINDAM, nMonLevel >> 1, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_FIREMAXDAM, 3 * nMonLevel >> 1, 0);
         break;
 
       case 0x147:
       case 0x148:
         {
           const int nMinDamage = D2_MIN(nMonLevel, (nMonLevel >> 1) + 1);
-          D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MINDAMAGE, nMinDamage, 0);
-          D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MAXDAMAGE, nMonLevel, 0);
+          D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MINDAMAGE, nMinDamage, 0);
+          D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MAXDAMAGE, nMonLevel, 0);
           break;
         }
 
       case 0x149:
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MINDAMAGE, 0, 0);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MAXDAMAGE, 0, 0);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_POISONMINDAM, nMonLevel, 0);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_POISONMAXDAM, 2 * nMonLevel, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MINDAMAGE, 0, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MAXDAMAGE, 0, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_POISONMINDAM, nMonLevel, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_POISONMAXDAM, 2 * nMonLevel, 0);
         D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_POISONLENGTH, 2 * nMonLevel, 0);
         break;
 
       case 0x14a:
       case 0x171:
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MINDAMAGE, 0, 0);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_MAXDAMAGE, 0, 0);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_LIGHTMINDAM, nMonLevel >> 1, 0);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, STATS_LIGHTMAXDAM, 3 * nMonLevel >> 1, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MINDAMAGE, 0, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_MAXDAMAGE, 0, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_LIGHTMINDAM, nMonLevel >> 1, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatsEx, STATS_LIGHTMAXDAM, 3 * nMonLevel >> 1, 0);
         break;
     }
 }
@@ -3805,8 +3776,8 @@ void __fastcall RecalculateCombatStats(::UNIT * pUnit, int32_t eMode) {
       nPlayerBonus = CalcCorpseBombDamage(pGame, nPlayerCount);
     }
 
-    int32_t nMinDamage;
-    int32_t nMaxDamage;
+    int64_t nMinDamage;
+    int64_t nMaxDamage;
     int32_t nToHit;
     switch (eMode) {
       default:
@@ -3857,8 +3828,8 @@ void __fastcall RecalculateCombatStats(::UNIT * pUnit, int32_t eMode) {
       nToHit += nToHit * nPlayerBonus / 128;
     }
 
-    D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_MINDAMAGE, nMinDamage, 0);
-    D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_MAXDAMAGE, nMaxDamage, 0);
+    D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_MINDAMAGE, nMinDamage, 0);
+    D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_MAXDAMAGE, nMaxDamage, 0);
     D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_TOHIT, nToHit, 0);
     for (int32_t i = 0; i < (int32_t)_countof(pMonStats->aElMode); ++i) {
       if (pMonStats->aElMode[i] > 0 && eMode == pMonStats->aElMode[i]) {
@@ -3866,8 +3837,8 @@ void __fastcall RecalculateCombatStats(::UNIT * pUnit, int32_t eMode) {
           D2MonStatsInitStrc sMonStatsInit;
           memset(&sMonStatsInit, 0, sizeof(sMonStatsInit));
           D2Common::DATATBLS::MonsterTbls::CalcLevelScaledStats(D2Common::Units::GetClassId(pUnit), bMultiplayer, nDifficulty, D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_LEVEL, 0), 0x40 + i, &sMonStatsInit);
-          int32_t nElemMin = sMonStatsInit.nElMinD;
-          int32_t nElemMax = sMonStatsInit.nElMaxD;
+          int64_t nElemMin = sMonStatsInit.nElMinD;
+          int64_t nElemMax = sMonStatsInit.nElMaxD;
           int32_t nElemLength = sMonStatsInit.nElDur;
           if (pGame->fExpansion && nPlayerBonus) {
             nElemMin += nElemMin * nPlayerBonus / 128;
@@ -3885,45 +3856,45 @@ void __fastcall RecalculateCombatStats(::UNIT * pUnit, int32_t eMode) {
 
           switch (nElemType) {
             case ELEMENTAL_FIRE:
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_FIREMINDAM, nElemMin, 0);
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_FIREMAXDAM, nElemMax, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_FIREMINDAM, nElemMin, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_FIREMAXDAM, nElemMax, 0);
               break;
             case ELEMENTAL_LIGHTNING:
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_LIGHTMINDAM, nElemMin, 0);
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_LIGHTMAXDAM, nElemMax, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_LIGHTMINDAM, nElemMin, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_LIGHTMAXDAM, nElemMax, 0);
               break;
             case ELEMENTAL_MAGIC:
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_MAGICMINDAM, nElemMin, 0);
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_MAGICMAXDAM, nElemMax, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_MAGICMINDAM, nElemMin, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_MAGICMAXDAM, nElemMax, 0);
               break;
             case ELEMENTAL_COLD:
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_COLDMINDAM, nElemMin, 0);
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_COLDMAXDAM, nElemMax, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_COLDMINDAM, nElemMin, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_COLDMAXDAM, nElemMax, 0);
               D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_COLDLENGTH, nElemLength, 0);
               break;
             case ELEMENTAL_POISON:
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_POISONMINDAM, 10 * nElemMin, 0);
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_POISONMAXDAM, 10 * nElemMax, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_POISONMINDAM, 10 * nElemMin, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_POISONMAXDAM, 10 * nElemMax, 0);
               D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_POISONLENGTH, 2 * nElemLength, 0);
               break;
             case ELEMENTAL_LIFEDRAIN:
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_LIFEDRAINMINDAM, nElemMin, 0);
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_LIFEDRAINMAXDAM, nElemMax, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_LIFEDRAINMINDAM, D2ClampToInt32(nElemMin), 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_LIFEDRAINMAXDAM, D2ClampToInt32(nElemMax), 0);
               break;
             case ELEMENTAL_MANADRAIN:
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_MANADRAINMINDAM, nElemMin, 0);
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_MANADRAINMAXDAM, nElemMax, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_MANADRAINMINDAM, D2ClampToInt32(nElemMin), 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_MANADRAINMAXDAM, D2ClampToInt32(nElemMax), 0);
               break;
             case ELEMENTAL_STAMDRAIN:
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_STAMDRAINMINDAM, nElemMin, 0);
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_STAMDRAINMAXDAM, nElemMax, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_STAMDRAINMINDAM, D2ClampToInt32(nElemMin), 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_STAMDRAINMAXDAM, D2ClampToInt32(nElemMax), 0);
               break;
             case ELEMENTAL_STUN:
               D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_STUNLENGTH, nElemLength, 0);
               break;
             case ELEMENTAL_BURNING:
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_BURNINGMIN, nElemMin, 0);
-              D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_BURNINGMAX, nElemMax, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_BURNINGMIN, nElemMin, 0);
+              D2Common::Stats::StatsEx::D2AddStatToStatsListEx64(pStatList, STATS_BURNINGMAX, nElemMax, 0);
               D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_FIRELENGTH, nElemLength, 0);
               break;
           }
@@ -4024,9 +3995,9 @@ uint8_t __fastcall GetHpPercent128(::UNIT * pUnit) {
       return 0x80;
     }
 
-    int nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) >> 8;
-    int32_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
-    int nMaxHpShifted = nMaxHp;
+    int64_t nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) >> 8;
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) >> 8;
+    int64_t nMaxHpShifted = nMaxHp;
     if (nMaxHpShifted > 0 && nHp < nMaxHpShifted) {
       return (uint8_t)((nHp << 7) / nMaxHpShifted);
     }

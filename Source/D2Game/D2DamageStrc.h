@@ -13,43 +13,46 @@
 #include <cstdio>
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/D2LifeDamage.h"
 
 // Data types
 #ifndef D2_DEFINED_D2DamageStrc
 #define D2_DEFINED_D2DamageStrc
 struct D2DamageStrc {
-    /* 0x00 */ int dwHitFlags;
-    /* 0x04 */ uint16_t wResultFlags;
-    /* 0x06 */ short wExtra;
-    /* 0x08 */ int dwPhysDamage;
-    /* 0x0C */ int dwEnDmgPct;
-    /* 0x10 */ int dwFireDmg;
-    /* 0x14 */ int dwBurnDmg;
-    /* 0x18 */ int dwBurnLen;
-    /* 0x1C */ int dwLtngDamage;
-    /* 0x20 */ int dwMagDamage;
-    /* 0x24 */ int dwColdDmg;
-    /* 0x28 */ int dwPoisDamage;
-    /* 0x2C */ int dwPoisLength;
-    /* 0x30 */ int dwColdLength;
-    /* 0x34 */ int dwFrzLength;
-    /* 0x38 */ int dwLifeLeech;
-    /* 0x3C */ int dwManaLeech;
-    /* 0x40 */ int dwStamLeech;
-    /* 0x44 */ int dwStunLen;
-    /* 0x48 */ int dwAbsLife;
-    /* 0x4C */ int dwDmgTotal;
-    /* 0x50 */ int dwAuraStatValue2;
-    /* 0x54 */ int dwPiercePct;
-    /* 0x58 */ int dwDamageRate;
-    /* 0x5C */ int dwAuraStatValue5;
-    /* 0x60 */ int dwHitClass;
-    /* 0x64 */ uint8_t nHitClassActiveSet;
-    /* 0x65 */ uint8_t nConvType;
-    /* 0x66 */ uint8_t nReserved66;
-    /* 0x67 */ uint8_t nReserved67;
-    /* 0x68 */ int dwConvPct;
-    /* 0x6C */ int nOverlay;
+    // The amounts and lengths are 64 bit (D2LifeDamage.h); 1.14d has an int in each and 0x70 bytes in
+    // all.
+    int dwHitFlags;
+    uint16_t wResultFlags;
+    short wExtra;
+    D2LifeField dwPhysDamage;
+    int dwEnDmgPct;
+    D2LifeField dwFireDmg;
+    D2LifeField dwBurnDmg;
+    D2LifeField dwBurnLen;
+    D2LifeField dwLtngDamage;
+    D2LifeField dwMagDamage;
+    D2LifeField dwColdDmg;
+    D2LifeField dwPoisDamage;
+    D2LifeField dwPoisLength;
+    D2LifeField dwColdLength;
+    D2LifeField dwFrzLength;
+    D2LifeField dwLifeLeech;
+    D2LifeField dwManaLeech;
+    D2LifeField dwStamLeech;
+    D2LifeField dwStunLen;
+    D2LifeField dwAbsLife;
+    D2LifeField dwDmgTotal;
+    int dwAuraStatValue2;
+    int dwPiercePct;
+    int dwDamageRate;
+    int dwAuraStatValue5;
+    int dwHitClass;
+    uint8_t nHitClassActiveSet;
+    uint8_t nConvType;
+    uint8_t nReserved66;
+    uint8_t nReserved67;
+    int dwConvPct;
+    int nOverlay;
 };
 
 #endif // D2_DEFINED_D2DamageStrc

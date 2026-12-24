@@ -305,7 +305,7 @@ static void __fastcall KillMonsterInstantly(::UNIT * pUnitStrc, D2QuestDataStrc 
 
     D2Common::PATH::DynamicPath::ZeroPathPointsSize(pUnitStrc->pPath.pDynamicPath);
     GAME::Event::RemoveUnitTimersByType(pQuestData->pGame, pUnitStrc, UNITEVENTCALLBACK_AITHINK, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pUnitStrc, STATS_HITPOINTS, 0, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnitStrc, STATS_HITPOINTS, 0, 0);
     Monster::MonsterMode::MonmodeInitModeChange(pUnitStrc, MMODE_DEAD, &sKillInfo);
     sKillInfo.nTargetX = 0;
     sKillInfo.nTargetY = 0;
