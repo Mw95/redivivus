@@ -20,6 +20,7 @@
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Client/Unit/Missile.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/npcmenu.data.h"
 #include "Source/D2Client/Unit/Object.data.h"
@@ -1404,13 +1405,7 @@ void __fastcall WaypointHandleActivation(D2SCmdSetWarpDestStrc * pCmd) {
       exit(-1);
     }
 
-    uint8_t bLevelId = pCmd->bLevelId;
-    if (bLevelId > 0xff) {
-      Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x562);
-      exit(-1);
-    }
-
-    pSrcPortal->uTypeData.pUnitDataObject->nShrineId = bLevelId;
+    D2SetPortalLevelId(pSrcPortal->uTypeData.pUnitDataObject, D2UnpackPortalLevelId(pCmd->bLevelId, pCmd->nPortalFlags));
     uint8_t byPortalFlags = D2Common::Units::GetObjectPortalFlags(pSrcPortal);
     if (pCmd->nPortalFlags & 2) {
       byPortalFlags |= 2;

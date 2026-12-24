@@ -143,6 +143,7 @@
 #include "Source/Storm/Source/SFile.h"
 #include "Source/Storm/Source/SMem.h"
 #include "Source/Storm/StormRoot.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/Automap.h"
 #include "Source/D2Client/Unit/Missile.h"
@@ -1855,12 +1856,12 @@ int32_t __fastcall SetPeriodicStatOrSkillTimer(::SGAMEDATA * pGame, ::UNIT * pUn
 
       pRoom = D2Common::Units::UnitGetRoom(pUnit);
       eD2LevelId eLevelIdLocal = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
-      if (!((int)eLevelIdLocal <= 0xff)) {
+      if ((int)eLevelIdLocal >= D2_MAX_LEVELS) {
         Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe2b);
         exit(-1);
       }
 
-      pNewPortal->uTypeData.pUnitDataObject->nShrineId = (uint8_t)eLevelIdLocal;
+      D2SetPortalLevelId(pNewPortal->uTypeData.pUnitDataObject, eLevelIdLocal);
       byPortalFlags = D2Common::Units::GetObjectPortalFlags(pNewPortal);
       byPortalFlags |= 3;
       D2Common::Units::SetObjectPortalFlags(pNewPortal, byPortalFlags);

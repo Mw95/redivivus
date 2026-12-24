@@ -4180,7 +4180,7 @@ struct D2UnitDataObjectStrc {
     /* 0x00 */ struct D2ObjectsTxt * pTxtObjectsLine; // Pointer to Objects.txt record
     /* 0x04 */ uint8_t nShrineId; // Shrine ID / interaction type; on a portal object it is the destination level id (DrawUnitUnderMouse passes it to GetLevelNameByLevelId)
     /* 0x05 */ uint8_t nPortalFlags; // Portal flags, get/set in GetObjectPortalFlags/SetObjectPortalFlags
-    /* 0x06 */ uint8_t pad0x06; // Alignment padding before pTxtShrinesLine pointer
+    /* 0x06 */ uint8_t nDestLevelIdHigh; // On a portal object, bits 8 and up of the destination level id (D2MaxLevels.h); padding in 1.14d
     /* 0x07 */ uint8_t pad0x07; // Alignment padding before pTxtShrinesLine pointer
     /* 0x08 */ struct D2ShrinesTxt * pTxtShrinesLine; // Pointer to Shrines.txt record
     /* 0x0C */ int32_t nActivatingPlayerGUID; // Player GUID+1 who activated shrine (0=inactive). Set by OperateFuncActivateShrine, cleared by ObjmodeDeactivateShrine. Sent via 0x4D UnitCastSkill packet.

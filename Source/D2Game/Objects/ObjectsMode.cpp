@@ -2731,7 +2731,7 @@ BOOL __fastcall OperateFuncPortal(D2ObjectOperateFnArg * pObjectParam) {
         return 0;
       }
 
-      eD2LevelId eLevelId = (eD2LevelId)pObjectParam->sArg.hObject->uTypeData.pUnitDataObject->nShrineId;
+      eD2LevelId eLevelId = (eD2LevelId)D2GetPortalLevelId(pObjectParam->sArg.hObject->uTypeData.pUnitDataObject);
       D2LevelDefsTxt* pTxtLevelDefs = D2Common::DATATBLS::LvlTbls::LevelDefsGetLine(eLevelId);
       if (!pTxtLevelDefs) {
         UNIT::SUnit::InitUpdateEventAttachEventSound(pObjectParam->hPlayer, 0x13, pObjectParam->hPlayer);
@@ -2757,7 +2757,7 @@ BOOL __fastcall OperateFuncPortal(D2ObjectOperateFnArg * pObjectParam) {
     ROOM* pRoom;
     POINT ptDest;
     if (!pPairedPortal) {
-      eD2LevelId eLevelId = (eD2LevelId)pObjectParam->sArg.hObject->uTypeData.pUnitDataObject->nShrineId;
+      eD2LevelId eLevelId = (eD2LevelId)D2GetPortalLevelId(pObjectParam->sArg.hObject->uTypeData.pUnitDataObject);
       int nSpawnX;
       int nSpawnY;
       pRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(pObjectParam->sArg.pGame->pAct[D2Common::Drlg::DrlgGetActNum(eLevelId)], eLevelId, 0, &nSpawnX, &nSpawnY, 3);
@@ -2843,7 +2843,7 @@ BOOL __fastcall OperateFuncActivatePortalObject(D2ObjectOperateFnArg * pObjectPa
           break;
 
         case 0x179:
-          eLevel = (eD2LevelId)pVictim->uTypeData.pUnitDataObject->nShrineId;
+          eLevel = (eD2LevelId)D2GetPortalLevelId(pVictim->uTypeData.pUnitDataObject);
           break;
       }
     }
@@ -3296,12 +3296,12 @@ void __fastcall ObjmodeFinalizePortalLink(::SGAMEDATA * pGame, ::UNIT * pOwner, 
       exit(-1);
     }
 
-    if ((uint8_t)dwParam2 > 0xff) {
+    if ((uint32_t)dwParam2 >= D2_MAX_LEVELS) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x11ec);
       exit(-1);
     }
 
-    pBluePortal->uTypeData.pUnitDataObject->nShrineId = (uint8_t)dwParam2;
+    D2SetPortalLevelId(pBluePortal->uTypeData.pUnitDataObject, dwParam2);
     uint8_t byPortalFlags = D2Common::Units::GetObjectPortalFlags(pBluePortal);
     byPortalFlags |= 1;
     D2Common::Units::SetObjectPortalFlags(pBluePortal, byPortalFlags);
