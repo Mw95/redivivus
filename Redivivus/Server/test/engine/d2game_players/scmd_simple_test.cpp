@@ -198,6 +198,15 @@ TEST_CASE("d2game scmd: control stats pick 0x1D, 0x1E or 0x1F by the value") {
     CHECK(c.Take() == Bytes().u8(0x1f).u8(0xfe).u32(0xffff).a);
 }
 
+// Redivivus: 1.14d halts here. docs/stat-limit.md.
+TEST_CASE("d2game scmd: a control stat past a byte is named by 0x1E and set by 0x1F, both on 0xFF") {
+    Capture c;
+    SCmd::SendSetAttribute(&c.sClient, 0xff, 7);
+    CHECK(c.Take() == Bytes().u8(0x1e).u8(0xff).u16(0xff).u8(0x1f).u8(0xff).u32(7).a);
+    SCmd::SendSetAttribute(&c.sClient, 0x2bc, 0x12345678);
+    CHECK(c.Take() == Bytes().u8(0x1e).u8(0xff).u16(0x2bc).u8(0x1f).u8(0xff).u32(0x12345678).a);
+}
+
 TEST_CASE("d2game scmd: gold uses 0x19 for a small gain and the gold stat otherwise") {
     Capture c;
     // 0x19 carries a gain of 1..254; anything else is stat 14 (gold) through 0x1D/0x1E/0x1F.

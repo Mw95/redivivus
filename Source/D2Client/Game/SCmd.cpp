@@ -235,6 +235,7 @@
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
+#include "Source/D2Common/Stats/StatIdStream.inline.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Game/Skills/SkillAss.h"
@@ -2144,7 +2145,9 @@ void __fastcall SCmdPreloadMonster(char * pBytes) {
 
 // Server→client handler for stat-set/add opcodes 0x19–0x1F targeting the local player. Opcodes 0x19–0x1B add gold or experience (delta from bytes 1–4, varying width); 0x1C sets experience outright; 0x1D–0x1F set an arbitrary stat (id=byte 1, value bytes 2+, byte/word/dword). Calls SetUnitStat then sHandleStatChangeEffect to apply side-effects (level-up UI, sound, etc.).
 // 1.14d mac: 000780ef
+// Redivivus: a stat id past a byte comes as two packets (SendSetAttribute), 0x1E and then 0x1F on STAT_ATTRIBUTE_ESCAPE.
 void __fastcall SCmdStatChangeControlGoldByteDelta(char * pBytes) {
+    static int nExtendedStatId = STATS_NONE; D2_STATIC_GUARD(nExtendedStatId, "D2Client::GAME::SCmd::SCmdStatChangeControlGoldByteDelta::nExtendedStatId");
     uint8_t nPacketId = *pBytes; // steer-ok: the original reads the packet id on entry, before UnitGetControlUnit; folded OUR-2
     uint32_t nValue = 0;
     int nStatId = -1;
@@ -2178,10 +2181,21 @@ void __fastcall SCmdStatChangeControlGoldByteDelta(char * pBytes) {
       case 0x1e:
         nValue = *(uint16_t*)(pBytes + 2);
         nStatId = (uint8_t)pBytes[1];
+        if (nStatId == STAT_ATTRIBUTE_ESCAPE) {
+          nExtendedStatId = nValue;
+          return;
+        }
         break;
       case 0x1f:
         nValue = *(uint32_t*)(pBytes + 2);
         nStatId = (uint8_t)pBytes[1];
+        if (nStatId == STAT_ATTRIBUTE_ESCAPE) {
+          nStatId = nExtendedStatId;
+          nExtendedStatId = STATS_NONE;
+          if (nStatId < 0 || nStatId >= D2Common::ITEMS::Items::sgptDataTable->nNumStats) {
+            return;
+          }
+        }
         break;
     }
 
@@ -2584,7 +2598,7 @@ void __fastcall SCmdItemUpdateStat(char * pBytes) {
     }
 
     const uint8_t bSigned = Fog::BitBuffer::ReadUnsigned(&bitBuf, 1);
-    const eD2UnitStat eStatId = Fog::BitBuffer::ReadUnsigned(&bitBuf, 9);
+    const eD2UnitStat eStatId = D2Common::Stats::ReadStatIdInline(&bitBuf);
     uint32_t nStatValue;
     if (!Fog::BitBuffer::ReadUnsigned(&bitBuf, 1)) {
       nStatValue = Fog::BitBuffer::ReadUnsigned(&bitBuf, 8);
@@ -3256,8 +3270,8 @@ void __fastcall SCmdUnitStateOnValEx(D2SCmdUnitStateOnValExStrc * pBytes) {
     UNIT::PlrSkills::StatesSetStateOnUnit(pFoundUnit, eState);
     Fog::BitBuffer::InitBitBuffer(&bitBuffer, pBytes->aBitStream, pBytes->nPacketSize - 8);
     D2StatListExStrc* pStatList = 0;
-    int32_t eUnitStat = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 9);
-    /* Parse Content */ while (eUnitStat < 0x1ff) {
+    int32_t eUnitStat = D2Common::Stats::ReadStatIdInline(&bitBuffer);
+    /* Parse Content */ while (eUnitStat != STATS_NONE) {
       eD2Skills eSkill;
       if (eUnitStat < 0) {
         return;
@@ -3288,7 +3302,7 @@ void __fastcall SCmdUnitStateOnValEx(D2SCmdUnitStateOnValExStrc * pBytes) {
       }
 
       pStatList = UNIT::PlrSkills::D2GSHandleAddSTatUnit(pFoundUnit, pStatList, eState, eUnitStat, eSkill, nStatParam);
-      eUnitStat = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 9);
+      eUnitStat = D2Common::Stats::ReadStatIdInline(&bitBuffer);
     }
 
     UNIT::PlrSkills::StatesDispatchSetFunc(pFoundUnit, eState);
@@ -3329,8 +3343,8 @@ void __fastcall SCmdUnitStateAllEx(D2SCmdUnitStateAllExStrc * pBytes) {
       nStatParam = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 1);
       if (nStatParam) {
         pStatList = 0;
-        eUnitStat = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 9);
-        while (eUnitStat < 0x1ff) {
+        eUnitStat = D2Common::Stats::ReadStatIdInline(&bitBuffer);
+        while (eUnitStat != STATS_NONE) {
           if (eUnitStat < 0) {
             return;
           }
@@ -3360,7 +3374,7 @@ void __fastcall SCmdUnitStateAllEx(D2SCmdUnitStateAllExStrc * pBytes) {
           }
 
           pStatList = UNIT::PlrSkills::D2GSHandleAddSTatUnit(pUnit, pStatList, eState, eUnitStat, eSkill, nStatParam);
-          eUnitStat = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 9);
+          eUnitStat = D2Common::Stats::ReadStatIdInline(&bitBuffer);
         }
       }
 
@@ -3500,7 +3514,7 @@ void __fastcall sSCmd_NewMonsterEx(char * pPacketData) {
     }
 
     D2StatListExStrc* pStatList = nullptr;
-    for (int nStat = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 9); nStat < 0x1ff; nStat = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 9)) {
+    for (int nStat = D2Common::Stats::ReadStatIdInline(&bitBuffer); nStat != STATS_NONE; nStat = D2Common::Stats::ReadStatIdInline(&bitBuffer)) {
       if (nStat < 0 || nStat >= D2Common::ITEMS::Items::sgptDataTable->nNumStats) {
         return;
       }

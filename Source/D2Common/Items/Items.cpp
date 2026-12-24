@@ -59,6 +59,7 @@
 #include "Source/D2Common/DataTbls/ItemTbls.inline.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.inline.h"
 #include "Source/D2Common/Items/Items.inline.h"
+#include "Source/D2Common/Stats/StatIdStream.inline.h"
 #include "Source/D2Common/Stats/SkillDesc.inline.h"
 #include "Source/D2Common/Skills/Skills.inline.h"
 #include "Source/D2Common/Units/Units.inline.h"
@@ -1110,7 +1111,7 @@ int32_t __fastcall CalcChargedSkillPriceModifier(UNIT * pUnit, int32_t nMultipli
     return nCost;
 }
 
-// Adds an item's stat-driven cost to its three prices. Copies the item's stats (up to 511), and for each nonzero stat (shifted by ItemStatCost valshift) takes cost multiply/add from its ItemStatCost row by encode: 1 = SkillsTxt costmult/costadd of the stat's skill, 2/3 = same for a charged skill (packed sub-index), 4 = ITEMMODS_CalculateRepairCost min/max average, otherwise ItemStatCost multiply/add. The per-stat cost scales the incoming sell price (>>10), buy price (>>12 for skill encodes, >>10 otherwise) and repair price (>>10); each sum is divided by nDivisor and added to *pnSellPrice, *pnBuyPrice and *pnRepairPrice.
+// Adds an item's stat-driven cost to its three prices. Copies the item's stats (up to MAX_STATS), and for each nonzero stat (shifted by ItemStatCost valshift) takes cost multiply/add from its ItemStatCost row by encode: 1 = SkillsTxt costmult/costadd of the stat's skill, 2/3 = same for a charged skill (packed sub-index), 4 = ITEMMODS_CalculateRepairCost min/max average, otherwise ItemStatCost multiply/add. The per-stat cost scales the incoming sell price (>>10), buy price (>>12 for skill encodes, >>10 otherwise) and repair price (>>10); each sum is divided by nDivisor and added to *pnSellPrice, *pnBuyPrice and *pnRepairPrice.
 // Provenance: 1.14d asm 00628e70; sole caller CalcTransactionCost 0062f81a passes (pItem, &nSellPrice, &nBuyPrice, &nRepairPrice, nMaxStack).
 // 1.14d mac: 00171d23
 void __fastcall AddStatCostsToPrices(UNIT * pItem, int * pnSellPrice, int * pnBuyPrice, int * pnRepairPrice, uint32_t nDivisor) {
@@ -1128,7 +1129,7 @@ void __fastcall AddStatCostsToPrices(UNIT * pItem, int * pnSellPrice, int * pnBu
     }
 
     D2ItemStatCostTxt* pStatCostTxt = nullptr;
-    D2StatStrc aStatBuf[511];
+    D2StatStrc aStatBuf[MAX_STATS];
     struct {
       uint32_t nPeriod;
       int nMin;
@@ -1145,7 +1146,7 @@ void __fastcall AddStatCostsToPrices(UNIT * pItem, int * pnSellPrice, int * pnBu
     } tLoop;
     tLoop.nRepairCostSum = 0;
 
-    nStatCount = Stats::StatsEx::CopyStatsToBuffer2(pItem, aStatBuf, 511);
+    nStatCount = Stats::StatsEx::CopyStatsToBuffer2(pItem, aStatBuf, _countof(aStatBuf));
     for (tLoop.nStatIdx = 0; tLoop.nStatIdx < nStatCount; ++tLoop.nStatIdx) {
       eUnitStat = (eD2UnitStat)aStatBuf[tLoop.nStatIdx].uKey.sKey.wStatIndex;
       nStatVal = Stats::StatsEx::GetStatBonusFromLists(pItem, eUnitStat, (uint32_t)(uint16_t)aStatBuf[tLoop.nStatIdx].uKey.sKey.wSubIndex);
@@ -4165,8 +4166,8 @@ static int32_t __stdcall DeserializeFromBitBuffer(UNIT * pUnit, D2BitBufferStrc 
         }
 
         eD2UnitStat eLastStatId = -1;
-        eStatId = BitManipReadInline(pBitBuffer, 9);
-        if (eStatId != 0x1ff) {
+        eStatId = Stats::ReadStatIdInline(pBitBuffer);
+        if (eStatId != STATS_NONE) {
           do {
             if (eStatId == STATS_STRENGTH && eLastStatId == STATS_STRENGTH) {
               bError = 1;
@@ -4455,7 +4456,7 @@ static int32_t __stdcall DeserializeFromBitBuffer(UNIT * pUnit, D2BitBufferStrc 
                 sDeserializeSingleStat(pBitBuffer, pStatsEx, pStatCostTxt, eStatId, nFileVersion, nStatIndex);
                 break;
             }
-          } while ((eStatId = BitManipReadInline(pBitBuffer, 9)) != 0x1ff);
+          } while ((eStatId = Stats::ReadStatIdInline(pBitBuffer)) != STATS_NONE);
         }
 
         if (nFileVersion <= 0x5c) {
@@ -5632,8 +5633,8 @@ static D2_FORCEINLINE uint16_t ITEMS_GetRunewordNameInline(UNIT * pUnit) {
 // codegen-chosen: static, as its only caller is SerializeItemToBitBuffer below; external
 // linkage moves its register allocation.
 static void __stdcall SerializeComplexItem(UNIT * pItemUnit, D2BitBufferStrc * pBitBuffer, D2StatListExStrc * pStatListEx, uint32_t bIncludeNorm) {
-    D2StatStrc aStat[511];
-    int anStatSeenValues[511];
+    D2StatStrc aStat[MAX_STATS];
+    int anStatSeenValues[MAX_STATS];
     BOOL bQualityReset = FALSE;
 
     ITEMS_WriteBitsInline(pBitBuffer, ITEMS_GetItemVersionInline(pItemUnit), 10);
@@ -5920,7 +5921,7 @@ NoRecord:
             continue;
           }
 
-          ITEMS_WriteBitsInline(pBitBuffer, nStatId, 9);
+          Stats::WriteStatIdInline(pBitBuffer, nStatId);
           if (nStatId <= (int)STATS_FIREMINDAM) {
             if (nStatId != STATS_FIREMINDAM) {
               if (nStatId == STATS_ITEM_MAXDAMAGE_PERCENT) {
@@ -5996,7 +5997,7 @@ NoRecord:
       }
 
       if (nList < 0 || pStatList || bRuneword) {
-        ITEMS_WriteBitsInline(pBitBuffer, 0x1ff, 9);
+        Stats::WriteStatListEndInline(pBitBuffer);
       }
     }
 }
