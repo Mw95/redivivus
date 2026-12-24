@@ -6,6 +6,7 @@
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/D2OriginalLimits.h"
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
@@ -221,6 +222,18 @@ D2ObjectsTxt * __stdcall ObjectsGetLine(int32_t nIndex) {
     }
 
     return sgtObjectDataTable.pTxtObjects + nIndex;
+}
+
+int32_t __stdcall GetObjectsSize() {
+    return sgtObjectDataTable.nObjectCount;
+}
+
+BOOL __stdcall IsPresetObjectsTxtRow(int32_t nPresetClassId) {
+    if (nPresetClassId >= NUM_OBJECTS && nPresetClassId < OBJECTPRESET_RESERVED_END) {
+      return FALSE;
+    }
+
+    return nPresetClassId >= 0 && nPresetClassId < sgtObjectDataTable.nObjectCount;
 }
 
 // 1.14d mac: 0014acef

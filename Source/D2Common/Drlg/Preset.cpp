@@ -1959,7 +1959,7 @@ static void __stdcall sBuildPresetArea(D2DrlgMapStrc * pDrlgMap, DRLG_LEVEL * pL
 
     if (bScan) {
       for (D2PresetUnitStrc* pPresetUnit = pFile->pPresetUnit; pPresetUnit; pPresetUnit = pPresetUnit->pPresetUnitNext) {
-        if (pPresetUnit->eType == UNIT_OBJECT && pPresetUnit->nClassId < 0x23d && DATATBLS::ObjectTbls::ObjectsGetLine(pPresetUnit->nClassId)->SubClass & 0x40) {
+        if (pPresetUnit->eType == UNIT_OBJECT && DATATBLS::ObjectTbls::IsPresetObjectsTxtRow(pPresetUnit->nClassId) && DATATBLS::ObjectTbls::ObjectsGetLine(pPresetUnit->nClassId)->SubClass & 0x40) {
           int nGridX;
           int nGridY;
           if (bSingleRoom) {

@@ -493,7 +493,7 @@ void __fastcall FrreeTimer(::SGAMEDATA * pGame, void * * ppTimerList) {
     D2_FREE_POOL_AT(pGame->pMemoryPool, ppTimerList, ".\\OBJECTS\\Objects.cpp", 0x1d1);
 }
 
-// Server-side initializer for a freshly created object unit. Looks up the unit's ObjectsTxt record, assigns its GUID, clears the sparkly-chest flag, and sets/clears CANBEATTACKED and TARGETABLE unit flags from the txt (IsAttackable / Selectable[animMode]). Validates class id < 0x23d and anim mode < 8 (halts via ErrorManager otherwise). Clears the unit's timer list, then dispatches to the per-object init function in the sgInitTable table (index = ObjectsTxt.bInitFunction, bounds-checked < 0x50, IsBadCodePtr-guarded) passing a D2ObjectInitFnArg with game/room/x/y/seed/txt. Rolls a 1-in-0xe seed chance to put a not-yet-preoperated PreOperate object into mode 2, and allocates+attaches a timer arg. Inputs: pGame, pUnit, nUnitGUID, pRoom, nX, nY.
+// Server-side initializer for a freshly created object unit. Looks up the unit's ObjectsTxt record, assigns its GUID, clears the sparkly-chest flag, and sets/clears CANBEATTACKED and TARGETABLE unit flags from the txt (IsAttackable / Selectable[animMode]). Validates class id < the Objects.txt row count and anim mode < 8 (halts via ErrorManager otherwise). Clears the unit's timer list, then dispatches to the per-object init function in the sgInitTable table (index = ObjectsTxt.bInitFunction, bounds-checked < 0x50, IsBadCodePtr-guarded) passing a D2ObjectInitFnArg with game/room/x/y/seed/txt. Rolls a 1-in-0xe seed chance to put a not-yet-preoperated PreOperate object into mode 2, and allocates+attaches a timer arg. Inputs: pGame, pUnit, nUnitGUID, pRoom, nX, nY.
 void __fastcall InitObject(::SGAMEDATA * pGame, ::UNIT * pUnit, int32_t nUnitGUID, ROOM * pRoom, int32_t nX, int32_t nY) {
     // Static local variables (originally global data)
     static D2ObjectsInitFnFunc sgInitTable[80] = {
@@ -612,7 +612,7 @@ void __fastcall InitObject(::SGAMEDATA * pGame, ::UNIT * pUnit, int32_t nUnitGUI
     pUnit->uTypeData.pUnitDataObject->nShrineId = 0;
     const int32_t nClassId = UnitGetClass(pUnit);
     GAME::Event::ClearTimerList(pGame, pUnit);
-    if ((uint16_t)nClassId >= NUM_OBJECTS) {
+    if ((uint16_t)nClassId >= D2Common::DATATBLS::ObjectTbls::GetObjectsSize()) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x260);
       exit(-1);
     }
@@ -2216,7 +2216,7 @@ static void sRemapClassIdFromParm(::UNIT * pUnit) {
     D2ObjectsTxt* pObjectsTxt = D2Common::DATATBLS::ObjectTbls::ObjectsGetLine(nClassId);
     int nParmClassId = pObjectsTxt->Param[1];
     int nNewClassId = 0x54;
-    if (nParmClassId && nParmClassId < 0x23d) {
+    if (nParmClassId && nParmClassId < D2Common::DATATBLS::ObjectTbls::GetObjectsSize()) {
       nNewClassId = nParmClassId;
     }
 
