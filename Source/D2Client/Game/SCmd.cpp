@@ -60,6 +60,7 @@
 #include "Source/D2Client/Unit/UnitMode.h"
 #include "Source/D2Client/Unit/UnitSnd.h"
 #include "Source/D2Client/Warden/WardenClient.h"
+#include "Source/D2Common/DataTbls/StateWire.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2BitBufferStrc.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
@@ -3229,12 +3230,12 @@ void __fastcall SCmdCopyRunewordRecord(char * pBytes) {
 
 // 1.14d mac: 0007a046
 void __fastcall SCmdSetUnitState(D2SCmdUnitStateOnExStrc * pBytes) {
-    ::UNIT* pUnit = UNIT::CUnit::UnitGetFromId(pBytes->dwUnitGUID, (UNIT_TYPE)pBytes->nUnitType);
+    ::UNIT* pUnit = UNIT::CUnit::UnitGetFromId(pBytes->dwUnitGUID, D2Common::DATATBLS::StateWire::UnpackUnitType(pBytes->nUnitType));
     if (!pUnit) {
       return;
     }
 
-    eD2States eState = pBytes->nStateId;
+    eD2States eState = D2Common::DATATBLS::StateWire::UnpackState(pBytes->nUnitType, pBytes->nStateId);
     UNIT::PlrSkills::StatesSetStateOnUnit(pUnit, eState);
     UNIT::PlrSkills::StatesDispatchSetFunc(pUnit, eState);
 }
@@ -3247,12 +3248,12 @@ void __fastcall SCmdUnitStateOnValEx(D2SCmdUnitStateOnValExStrc * pBytes) {
     D2ItemStatCostTxt* pItemStatCost;
     D2BitBufferStrc bitBuffer;
     uint8_t nSendBits;
-    ::UNIT* pFoundUnit = UNIT::CUnit::UnitGetFromId(pBytes->nUnitGUID, (UNIT_TYPE)pBytes->nUnitType);
+    ::UNIT* pFoundUnit = UNIT::CUnit::UnitGetFromId(pBytes->nUnitGUID, D2Common::DATATBLS::StateWire::UnpackUnitType(pBytes->nUnitType));
     if (!pFoundUnit) {
       return;
     }
 
-    eD2States eState = (eD2States)pBytes->nStateId;
+    eD2States eState = D2Common::DATATBLS::StateWire::UnpackState(pBytes->nUnitType, pBytes->nStateId);
     UNIT::PlrSkills::StatesSetStateOnUnit(pFoundUnit, eState);
     Fog::BitBuffer::InitBitBuffer(&bitBuffer, pBytes->aBitStream, pBytes->nPacketSize - 8);
     D2StatListExStrc* pStatList = 0;
@@ -3296,12 +3297,12 @@ void __fastcall SCmdUnitStateOnValEx(D2SCmdUnitStateOnValExStrc * pBytes) {
 
 // 1.14d mac: 0007a226
 void __fastcall SCmdUnitStateOffEx(D2SCmdUnitStateOffExStrc * pBytes) {
-    ::UNIT* pUnit = UNIT::CUnit::UnitGetFromId(pBytes->dwUnitGUID, (UNIT_TYPE)pBytes->nUnitType);
+    ::UNIT* pUnit = UNIT::CUnit::UnitGetFromId(pBytes->dwUnitGUID, D2Common::DATATBLS::StateWire::UnpackUnitType(pBytes->nUnitType));
     if (!pUnit) {
       return;
     }
 
-    eD2States eState = pBytes->nStateId;
+    eD2States eState = D2Common::DATATBLS::StateWire::UnpackState(pBytes->nUnitType, pBytes->nStateId);
     UNIT::PlrSkills::StatesDispatchRemFunc(pUnit, eState);
     UNIT::PlrSkills::RemoveStateFromUnit(pUnit, eState);
 }
@@ -3322,8 +3323,10 @@ void __fastcall SCmdUnitStateAllEx(D2SCmdUnitStateAllExStrc * pBytes) {
     }
 
     Fog::BitBuffer::InitBitBuffer(&bitBuffer, pBytes->aBitStream, pBytes->nPacketSize - 7);
-    int32_t eState = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 8);
-    while (eState < 0xff) {
+    const int nIdBits = D2Common::DATATBLS::StateWire::ListIdBits();
+    const int nEndMarker = D2Common::DATATBLS::StateWire::ListEndMarker();
+    int32_t eState = Fog::BitBuffer::ReadUnsigned(&bitBuffer, nIdBits);
+    while (eState < nEndMarker) {
       uint32_t nStatParam;
       UNIT::PlrSkills::StatesSetStateOnUnit(pUnit, eState);
       nStatParam = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 1);
@@ -3365,7 +3368,7 @@ void __fastcall SCmdUnitStateAllEx(D2SCmdUnitStateAllExStrc * pBytes) {
       }
 
       UNIT::PlrSkills::StatesDispatchSetFunc(pUnit, eState);
-      eState = Fog::BitBuffer::ReadUnsigned(&bitBuffer, 8);
+      eState = Fog::BitBuffer::ReadUnsigned(&bitBuffer, nIdBits);
     }
 }
 

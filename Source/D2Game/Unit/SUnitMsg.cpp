@@ -23,6 +23,7 @@
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/ItemStats.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
+#include "Source/D2Common/DataTbls/StateWire.h"
 #include "Source/D2Common/Drlg/ACT.h"
 #include "Source/D2Common/Drlg/Preset.h"
 #include "Source/D2Common/Inventory/Inventory.h"
@@ -436,7 +437,7 @@ void __fastcall PlayerSendStateListToClient(::UNIT * pUnit, SCLIENT * pClient) {
         if (Fog::BitBuffer::GetNextPositon(&sBitBuffer) + 7 >= 219) {
           break;
         }
-        Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, eState, 8);
+        Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, eState, D2Common::DATATBLS::StateWire::ListIdBits());
         D2StatListExStrc* pStatList = D2Common::Stats::StatsEx::GetStatsByState(pUnit, eState);
         if (pStatList) {
           const int nStatCount = D2Common::Stats::StatsEx::CopyStatsToBuffer(pStatList, aStats, 16);
@@ -473,7 +474,7 @@ void __fastcall PlayerSendStateListToClient(::UNIT * pUnit, SCLIENT * pClient) {
         nBit = Fog::SMem::GetLowestSetBitIndex(aStateFlags[i]);
       }
     }
-    Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, LAST_STATE_MARKER, 8);
+    Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, D2Common::DATATBLS::StateWire::ListEndMarker(), D2Common::DATATBLS::StateWire::ListIdBits());
     const int nSize = Fog::BitBuffer::GetNextPositon(&sBitBuffer) + 7;
     sPacket.nPacketSize = nSize;
     GAME::SCmd::SendAddUnit0xA8SetState(pClient, &sPacket.nPacketId, nSize);
@@ -511,7 +512,7 @@ void __fastcall PlayerSendStateDeltaToClient(::UNIT * pUnit, SCLIENT * pClient) 
                 D2SCmdUnitStateOnValExStrc sPacket;
                 D2BitBufferStrc sBitBuffer;
                 sPacket.nPacketId = 0xa8;
-                sPacket.nUnitType = (uint8_t)eUnitType;
+                sPacket.nUnitType = D2Common::DATATBLS::StateWire::PackUnitType(eUnitType, eState);
                 sPacket.nUnitGUID = nUnitGUID;
                 sPacket.nStateId = (uint8_t)eState;
                 Fog::BitBuffer::InitBitBuffer(&sBitBuffer, sPacket.aBitStream, sizeof(sPacket.aBitStream));

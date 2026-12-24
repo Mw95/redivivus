@@ -23,6 +23,7 @@
 #include "Source/D2Client/Unit/Item.h"
 #include "Source/D2Client/Unit/MonUnique.h"
 #include "Source/D2Client/Unit/Monster.h"
+#include "Source/D2Common/DataTbls/StateWire.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/Collision.h"
 #include "Source/D2Common/D2BitBufferStrc.h"
@@ -2214,7 +2215,7 @@ void __fastcall SendDataTableUpdate(SCLIENT * pClient, bool bUnknown, int16_t nT
 void __fastcall SendUnitStateOnEx(SCLIENT * pClient, uint8_t byUnitType, uint32_t nUnitGUID, uint32_t dwStateId) {
     D2SCmdUnitStateOnExStrc aPacket;
     aPacket.dwUnitGUID = nUnitGUID;
-    aPacket.nUnitType = byUnitType;
+    aPacket.nUnitType = D2Common::DATATBLS::StateWire::PackUnitType(byUnitType, dwStateId);
     aPacket.nPacketId = 0xa7;
     aPacket.nStateId = (uint8_t)dwStateId;
     sQueuePacketForClient(pClient, &aPacket.nPacketId, 7);
@@ -2223,7 +2224,7 @@ void __fastcall SendUnitStateOnEx(SCLIENT * pClient, uint8_t byUnitType, uint32_
 void __fastcall SendUnitStateOffEx(SCLIENT * pClient, uint8_t byUnitType, uint32_t nUnitGUID, uint32_t dwStateId) {
     D2SCmdUnitStateOffExStrc aPacket;
     aPacket.dwUnitGUID = nUnitGUID;
-    aPacket.nUnitType = byUnitType;
+    aPacket.nUnitType = D2Common::DATATBLS::StateWire::PackUnitType(byUnitType, dwStateId);
     aPacket.nPacketId = 0xa9;
     aPacket.nStateId = (uint8_t)dwStateId;
     sQueuePacketForClient(pClient, &aPacket.nPacketId, 7);

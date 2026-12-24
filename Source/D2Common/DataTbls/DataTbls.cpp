@@ -1862,7 +1862,7 @@ void __fastcall AllocTxtStates(D2PoolManagerStrc * pMemory) {
     };
     MonsterTbls::sgtDataTables.pTxtStatesLink = Fog::Src::Excel::CreateTxtLinkStrc(".\\DATATBLS\\DataTbls.cpp", 0x6c7);
     MonsterTbls::sgtDataTables.pTxtStates = (D2StatesTxt*)CompileTxt(pMemory, "states", states, &MonsterTbls::sgtDataTables.nStates, 0x3c);
-    if (MonsterTbls::sgtDataTables.nStates >= 0x100) {
+    if (MonsterTbls::sgtDataTables.nStates > MAX_STATES) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x6c9);
       exit(-1);
     }
