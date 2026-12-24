@@ -841,6 +841,7 @@ set(D2_MODULE_D2Common_UNITS
     Source/D2Common/Composit/Composit.cpp  # 0064efe0, 1 run
     Source/D2Common/Path/Step.cpp  # 0064fad0, 1 run
     Source/D2Common/DataTbls/MonsterTbls.cpp  # 00650eb0, 4 runs
+    Source/D2Common/DataTbls/NpcMenuTbls.cpp
     Source/D2Common/Units/UnitFinds.cpp  # 0065a590, 1 run
     Source/D2Common/DataTbls/TokTbls.cpp  # 0065adc0, 2 runs
     Source/D2Common/DataTbls/InvTbls.cpp  # 0065b660, 1 run

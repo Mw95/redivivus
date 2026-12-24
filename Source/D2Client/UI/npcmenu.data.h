@@ -56,7 +56,7 @@ extern D2SpeechBankStrc gaNpcSpeechLarzuk[12];
 extern D2SpeechBankStrc gaNpcSpeechMalah[16];
 extern D2SpeechBankStrc gaNpcSpeechNihlathak[12];
 extern D2SpeechBankStrc gaNpcSpeechQualKehk[11];
-extern D2NPCSpeechStrc D2NPCSpeech[46];
+extern D2NPCSpeechStrc D2NPCSpeech[47]; // the last is FillAddedNpcSpeech's, past D2NPCSpeechCount
 extern int D2NPCSpeechCount;
 extern DC6 * gpNpcMenuShopInventoryDC6;
 

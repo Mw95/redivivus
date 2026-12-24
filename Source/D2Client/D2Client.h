@@ -3966,7 +3966,7 @@ namespace D2Client::GAME::Game {
 extern char gszTypeNameSGameData[16];
 } // namespace D2Client::GAME::Game
 namespace D2Client::NPC {
-extern struct D2NpcMenuOptions D2NpcMenuOptions[48];
+extern struct D2NpcMenuOptions D2NpcMenuOptions[49];
 } // namespace D2Client::NPC
 namespace D2Client::UI::Chat {
 extern int gnLanguageCode;

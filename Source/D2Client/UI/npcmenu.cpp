@@ -29,6 +29,7 @@
 #include "Source/D2Client/Unit/UnitSnd.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/NpcMenuTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Game/D2Game.h"
@@ -782,7 +783,7 @@ D2SpeechBankStrc gaNpcSpeechDrognan[12] = { // 1.14d: 007259c0
     }
 }; D2_GLOBAL_GUARD(gaNpcSpeechDrognan, "gaNpcSpeechDrognan");
 namespace D2Client::NPC {
-int D2NpcMenuOptionsCount = 0x30; D2_GLOBAL_GUARD(D2NpcMenuOptionsCount, "D2Client::NPC::D2NpcMenuOptionsCount");
+int D2NpcMenuOptionsCount = 0x31; D2_GLOBAL_GUARD(D2NpcMenuOptionsCount, "D2Client::NPC::D2NpcMenuOptionsCount");
 } // namespace D2Client::NPC
 D2SpeechBankStrc gaNpcSpeechGreiz[14] = { // 1.14d: 00725a78
     {
@@ -2448,7 +2449,7 @@ D2SpeechBankStrc gaNpcSpeechQualKehk[11] = { // 1.14d: 007267a8
         /* .nPlayerClass = */ 0x3
     }
 }; D2_GLOBAL_GUARD(gaNpcSpeechQualKehk, "gaNpcSpeechQualKehk");
-D2NPCSpeechStrc D2NPCSpeech[46] = {
+D2NPCSpeechStrc D2NPCSpeech[47] = {
     {
         /* .nNpcID = */ 0x94,
         /* .nAct = */ 0x0,
@@ -3000,10 +3001,23 @@ D2NPCSpeechStrc D2NPCSpeech[46] = {
         /* .bActPortal = */ false,
         /* .bNoIntro = */ false,
         /* .bGreeting = */ '\x01'
+    },
+    {
+        // The gossip of the npcmenu.txt NPC last talked to (FillAddedNpcSpeech).
+        /* .nNpcID = */ -1,
+        /* .nAct = */ 0x0,
+        /* .pBank = */ nullptr,
+        /* .nCount = */ 0x0,
+        /* .nGossip = */ 0x0,
+        /* .bSpoken = */ false,
+        /* .bUpdated = */ '\x00',
+        /* .bActPortal = */ false,
+        /* .bNoIntro = */ true,
+        /* .bGreeting = */ '\x00'
     }
 }; D2_GLOBAL_GUARD(D2NPCSpeech, "D2NPCSpeech");
 namespace D2Client::NPC {
-struct D2NpcMenuOptions D2NpcMenuOptions[48] = {
+struct D2NpcMenuOptions D2NpcMenuOptions[49] = {
     {
         /* .nNpcId = */ 0x94,
         /* .nOptionsCount = */ 0x3,
@@ -3339,6 +3353,14 @@ struct D2NpcMenuOptions D2NpcMenuOptions[48] = {
         /* .nOptionStringId = */ { 0xd35, 0x0, 0x0, 0x0, 0x0 },
         /* .nOptionCallback = */ { &D2Client::UI::npcmenu::TalkOptionCallback, nullptr, nullptr, nullptr, nullptr },
         /* .bEnabled = */ 0x0
+    },
+    {
+        // The menu of the npcmenu.txt NPC last talked to (sFillAddedNpcMenu).
+        /* .nNpcId = */ -1,
+        /* .nOptionsCount = */ 0x1,
+        /* .nOptionStringId = */ { 0x0, 0x0, 0x0, 0x0, 0x0 },
+        /* .nOptionCallback = */ { nullptr, nullptr, nullptr, nullptr, nullptr },
+        /* .bEnabled = */ 0x1
     }
 }; D2_GLOBAL_GUARD(D2NpcMenuOptions, "D2Client::NPC::D2NpcMenuOptions");
 } // namespace D2Client::NPC
@@ -4561,7 +4583,7 @@ BOOL __fastcall CalcItemTransactionCost(::UNIT * pUnit, int32_t nTransactionMode
       ::UNIT* pNpc = UINPCMenuGetActive();
       const uint32_t nNpcClassId = !pNpc ? -1 : UnitGetClass(pNpc);
       D2Common::DATATBLS::ItemTbls::ItemsGetLine(nItemClassId);
-      switch (nNpcClassId) {
+      switch ((uint32_t)D2Common::DATATBLS::NpcMenuTbls::GetVendorClass(nNpcClassId)) {
         case 0xf4:
         case 0xf5:
         case 0x109:
@@ -4953,8 +4975,9 @@ int __fastcall ShopAction(::UNIT * pUnit, ::UNIT * pItem, DWORD dwSell, DWORD un
     }
 
     const int nNpcId = UnitGetClass(pNpc);
+    const int nVendorClass = D2Common::DATATBLS::NpcMenuTbls::GetVendorClass(nNpcId);
     if (_3) {
-      switch (nNpcId) {
+      switch (nVendorClass) {
         case 0x9a:
         case 0xb2:
         case 0xfd:
@@ -4987,7 +5010,7 @@ int __fastcall ShopAction(::UNIT * pUnit, ::UNIT * pItem, DWORD dwSell, DWORD un
       sgUIState.nPendingUnk = unk;
       sgUIState.nPendingItemCost = dwItemCost;
       if (dwSell == 1) {
-        switch (nNpcId) {
+        switch (nVendorClass) {
           case 0x9a:
           case 0xb2:
           case 0xfd:
@@ -6649,6 +6672,32 @@ int __stdcall EnableTyraelTravelToHarrogathOption() {
     return 1;
 }
 
+// Fills the last menu row for an NPC that npcmenu.txt adds, where the lookups by class then find it.
+static void sFillAddedNpcMenu(int32_t nNpcClassId) {
+    const D2NpcMenuTxt* pNpcMenu = D2Common::DATATBLS::NpcMenuTbls::GetLine(nNpcClassId);
+    if (!pNpcMenu) {
+      return;
+    }
+
+    struct D2NpcMenuOptions* pMenu = &NPC::D2NpcMenuOptions[NPC::D2NpcMenuOptionsCount - 1];
+    int nOptions = 0;
+    if (pNpcMenu->aGossip[0]) {
+      pMenu->nOptionStringId[nOptions] = 0xd35; // TalkMenu
+      pMenu->nOptionCallback[nOptions++] = TalkOptionCallback;
+    }
+    if (pNpcMenu->bTrade) {
+      pMenu->nOptionStringId[nOptions] = pNpcMenu->bRepair ? 0xd06 : 0xd44; // NPCMenuTradeRepair, NPCMenuTrade
+      pMenu->nOptionCallback[nOptions++] = TradeOptionCallback;
+    }
+    if (pNpcMenu->bGamble) {
+      pMenu->nOptionStringId[nOptions] = 0xd46;
+      pMenu->nOptionCallback[nOptions++] = OpenNpcShop;
+    }
+
+    pMenu->nNpcId = nNpcClassId;
+    pMenu->nOptionsCount = nOptions + 1; // the cancel line counts
+}
+
 // 1.14d mac: 000c7347
 static void __stdcall sHandleMenuSelection(::UNIT * pUnit, int32_t bReopenMenu) {
     // Static local variables (originally global data)
@@ -6748,6 +6797,7 @@ static void __stdcall sHandleMenuSelection(::UNIT * pUnit, int32_t bReopenMenu) 
     sgUIState.nCurrentInteractedNpcClassId = UnitGetClass(pUnit);
     pUnit->eUnitFlags &= ~UNITFLAG_TARGETABLE;
     int nNpcClassId = UnitGetClass(pUnit);
+    sFillAddedNpcMenu(nNpcClassId);
     sCheckQuestDependentCallbacks(gaNpcMenuQuestCallbackTable, nNpcClassId, sgUIState.pBitBuffer, gNPCMenuSelectionPtrTable);
     if (sgUIState.nNpcSoundIndex) {
       if (sgUIState.nNpcClassId) {
