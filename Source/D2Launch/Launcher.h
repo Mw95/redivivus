@@ -31,7 +31,7 @@ struct D2OogErrorDataStrc {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Launch)
 D2_PACKED_BEGIN struct __attribute__((packed)) D2SaveFileBufferStrc {
     /* 0x000 */ D2SaveFileHeaderStrc sHeader;
-    /* 0x14F */ uint8_t abTail[7857];
+    /* 0x14F */ uint8_t abTail[CHARACTER_SAVE_SIZE - sizeof(D2SaveFileHeaderStrc)];
 }; D2_PACKED_END
 
 #endif // D2_MODULE_D2Launch

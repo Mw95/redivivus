@@ -135,7 +135,7 @@ std::vector<uint8_t> TestPlayer::Drain() {
 }
 
 std::vector<uint8_t> TestPlayer::Save() const {
-    std::vector<uint8_t> aSave(0x2000);
+    std::vector<uint8_t> aSave(CHARACTER_SAVE_SIZE);
     int nSize = 0;
     const int nResult = D2Game::PLAYER::PlayerSave2::CreateSaveFile(pGame, pUnit, aSave.data(), &nSize, (int32_t)aSave.size(), 0, 0);
     if (nResult != 0 || nSize <= 0) {

@@ -313,6 +313,9 @@ void __fastcall SendSaveFile(int32_t bAnimate) {
     // codegen-chosen: counted for loops; the tail length is the size less the whole chunks
     uint8_t* pSrcByte = pReadPtr;
     const int nTotalChunks = (int)nFileSize / 0xff;
+    // The bar takes two seconds a step. 1.14d steps it for every chunk, 32 for its largest save; a larger
+    // one shares the same 32 steps out, so that it loads no slower.
+    const int nChunksPerStep = nTotalChunks <= 32 ? 1 : (nTotalChunks + 31) / 32;
     for (int nChunkIndex = 0; nChunkIndex < nTotalChunks; nChunkIndex++) {
       sPacket.nId = 'l';
       sPacket.nTotalSize = nFileSize;
@@ -324,7 +327,7 @@ void __fastcall SendSaveFile(int32_t bAnimate) {
       D2Net::SRC::Client::SendPacketAfterChecks(0x106, 0, (char*)&sPacket);
       gnD2GSBytesSentTotal += 0x106;
       gnD2GSPacketsSentTotal++;
-      if (bAnimate) {
+      if (bAnimate && nChunkIndex % nChunksPerStep == 0) {
         LoadingAnimateProgressBar(nChunkIndex, nTotalChunks);
       }
     }

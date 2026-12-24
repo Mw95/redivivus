@@ -116,7 +116,7 @@ typedef uint64_t rd_request_id;
 #define RD_CHAR_NAME_MAX      16
 #define RD_ACCOUNT_NAME_MAX   48
 #define RD_AREA_NAME_MAX      128 /* bytes of rd_player_info.area_name, including the NUL */
-#define RD_CHARACTER_SAVE_MAX 8192 /* bytes of .d2s the engine accepts for one character */
+#define RD_CHARACTER_SAVE_MAX 24576 /* bytes of .d2s the engine accepts for one character */
 
 /* Games one process can run at once. Fog keeps eight memory-pool managers, one of them the
  * global one, and every game takes one; an eighth game would halt the process, so the

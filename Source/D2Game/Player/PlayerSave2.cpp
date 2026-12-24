@@ -30,6 +30,13 @@
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
+#ifndef D2_ALLOC_POOL_AT
+#define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
+#endif
+#ifndef D2_FREE_POOL_AT
+#define D2_FREE_POOL_AT(pPool, p, szFile, nLine) Fog::Memory::FreeServerMemory((pPool), (p), (szFile), (nLine), 0)
+#endif
+
 
 namespace D2Game::PLAYER::PlayerSave2 {
 
@@ -546,10 +553,14 @@ BOOL __fastcall SaveGolemItems(::SGAMEDATA * pGame, ::UNIT * pUnit, char * * ppW
 // Explicit GuardStack(0) tail on success, GuardStack(nItemsSpaceAvail) on failure - an int error code propagated from whichever Save* sub-step failed.
 // 1.14d mac: 0020bbf9
 int __fastcall CreateSaveFile(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t * pSaveBuffer, int * nStartOffset, int32_t nBufferSize, int32_t bUseTradeCopy, int32_t bCheckCanSave) {
-    uint8_t aBuffer[0x8000];
+    // The sizing pass's scratch, four times the limit as in 1.14d. From the game's pool: 1.14d has it on
+    // the stack, where four times today's limit is more than the Mac build's 64 KB threads have.
+    const int nScratchSize = 4 * CHARACTER_SAVE_SIZE;
+    uint8_t* const pScratch = (uint8_t*)D2_ALLOC_POOL_AT(pGame->pMemoryPool, nScratchSize, ".\\PLAYER\\PlrSave2.cpp", 0);
+    uint8_t* const pScratchEnd = pScratch + nScratchSize;
     uint8_t* pEnd = pSaveBuffer + nBufferSize;
     uint8_t* pSection = pSaveBuffer;
-    uint8_t* pBuffer = aBuffer;
+    uint8_t* pBuffer = pScratch;
     *nStartOffset = 0;
     int nResult;
     if (!pUnit || UnitGetType(pUnit) != UNIT_PLAYER) {
@@ -561,13 +572,13 @@ int __fastcall CreateSaveFile(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t * pSa
         && !(nResult = SaveStats(pGame, pUnit, &pSection, pEnd))
         && !(nResult = SaveSkills(pGame, pUnit, &pSection, pEnd))) {
       int nRemaining = pEnd - pSection;
-      if (!(nResult = SaveItems(pGame, pUnit, &pBuffer, &aBuffer[sizeof(aBuffer)], bUseTradeCopy, bCheckCanSave, 1))) {
-        int nItemsSize = pBuffer - aBuffer;
-        if (!(nResult = SaveCorpseItems(pGame, pUnit, &pBuffer, &aBuffer[sizeof(aBuffer)], bCheckCanSave, 1))
+      if (!(nResult = SaveItems(pGame, pUnit, &pBuffer, pScratchEnd, bUseTradeCopy, bCheckCanSave, 1))) {
+        int nItemsSize = pBuffer - pScratch;
+        if (!(nResult = SaveCorpseItems(pGame, pUnit, &pBuffer, pScratchEnd, bCheckCanSave, 1))
             && (!pGame->fExpansion
-                || !(nResult = SaveMercItems(pGame, pUnit, &pBuffer, &aBuffer[sizeof(aBuffer)], bCheckCanSave, 1))
-                && !(nResult = SaveGolemItems(pGame, pUnit, (char**)&pBuffer, &aBuffer[sizeof(aBuffer)], bCheckCanSave, 1)))) {
-          int nBufferUsed = pBuffer - aBuffer;
+                || !(nResult = SaveMercItems(pGame, pUnit, &pBuffer, pScratchEnd, bCheckCanSave, 1))
+                && !(nResult = SaveGolemItems(pGame, pUnit, (char**)&pBuffer, pScratchEnd, bCheckCanSave, 1)))) {
+          int nBufferUsed = pBuffer - pScratch;
           uint8_t* pItemsEnd = nBufferUsed <= nRemaining ? pEnd : pSection + (nItemsSize - nBufferUsed + nRemaining);
           if (!(nResult = SaveItems(pGame, pUnit, &pSection, pItemsEnd, bUseTradeCopy, bCheckCanSave, 0))
               && !(nResult = SaveCorpseItems(pGame, pUnit, &pSection, pEnd, bCheckCanSave, 0))
@@ -578,12 +589,14 @@ int __fastcall CreateSaveFile(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t * pSa
             *nStartOffset = nSize;
             ((D2SaveFileHeaderStrc*)pSaveBuffer)->nFileSize = nSize;
             ((D2SaveFileHeaderStrc*)pSaveBuffer)->dwChecksum = Fog::Save::CalcChecksum(pSaveBuffer, nSize);
+            D2_FREE_POOL_AT(pGame->pMemoryPool, pScratch, ".\\PLAYER\\PlrSave2.cpp", 0);
             return 0;
           }
         }
       }
     }
 
+    D2_FREE_POOL_AT(pGame->pMemoryPool, pScratch, ".\\PLAYER\\PlrSave2.cpp", 0);
     *nStartOffset = 0;
     return nResult;
 }
