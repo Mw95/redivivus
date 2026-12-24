@@ -25,8 +25,8 @@ namespace SE = D2Common::Stats::StatsEx;
 
 namespace {
 
-// The stat table with nRows rows until the end of the scope: the loaded rows, then copies of
-// nTemplate's. Without the MPQs every row is zero.
+// The stat table with nRows rows until the end of the scope: the loaded rows below
+// STAT_ID_ESCAPE, then copies of nTemplate's. Without the MPQs every row is zero.
 struct TableOfRows {
     D2DataTableTxtStrc * t;
     int nOldRows;
@@ -40,7 +40,7 @@ struct TableOfRows {
             tRow = pOldTable[nTemplate];
         }
         aRows.assign((size_t)nRows, tRow);
-        for (int i = 0; i < nOldRows && i < nRows; i++) {
+        for (int i = 0; i < nOldRows && i < nRows && i < STAT_ID_ESCAPE; i++) {
             aRows[(size_t)i] = pOldTable[i];
         }
         t->nNumStats = nRows;
