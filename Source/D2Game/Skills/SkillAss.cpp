@@ -1579,7 +1579,7 @@ void __fastcall ClearAllChargeUpStates(::UNIT * pUnit) {
     BOOL _bHasChargeUpState;
     bool bHasChargeUpState;
     D2StatListExStrc* pStatList;
-    uint32_t aStateBitWords[8];
+    uint32_t aStateBitWords[MAX_STATE_BLOCKS];
     eD2States eState;
     _bHasChargeUpState = D2Common::DATATBLS::ItemStats::StatesHasRemHitFlagState(pUnit);
     if (!_bHasChargeUpState) {

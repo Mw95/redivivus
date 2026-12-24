@@ -75,6 +75,7 @@ enum : int {
     JUNGLE_MAX_ATTACH = 3,
     LANGUAGE_ENGLISH = 0,
     LAST_STATE_MARKER = 0xff,
+    LAST_WIDE_STATE_MARKER = 0xfff, // ours: ends the state list when States.txt has more than 0xff rows
     LAST_STAT_MARKER = 0x1ff,
     LEVEL_TYPE_NONE = 0,
     LEVEL_VIS_MAX = 8,
@@ -112,7 +113,8 @@ enum : int {
     MAX_QUEST_STATUS = 0x29,
     MAX_SHOW_ITEMS = 0x20,
     MAX_SOUND_PATH = 0x50,
-    MAX_STATE_BLOCKS = 8,
+    MAX_STATES = 0xfff, // 1.14d: 0xff
+    MAX_STATE_BLOCKS = 128, // 1.14d: 8
     MAX_STATS = 0x1ff,
     MAX_STEP_LEN = 10,
     MAX_TEXTBOX_COLUMNS = 5,
