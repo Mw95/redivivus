@@ -1399,11 +1399,11 @@ int SortItemDescPriority(const D2ItemStatCostDescPriorityStrc * pEntry1, const D
     return (uint32_t)(pEntry1->nDescPriority != pEntry2->nDescPriority);
 }
 
-// Builds the itemstatcost.txt field-descriptor array (52 columns) and compiles it into the in-memory ItemStatCost table via DataTbls::CompileTxt (record size 0x144), enforcing a max of 0x1FF stats (fatal error otherwise). Then post-processes op-relationships: clears each stat's aOpBaseDependents arrays to -1, derives the charged-skill-level bit count (clamped 1..8, default 6) and its mask, and for every stat with an op walks its op-base/op-stat references to populate the dependency graph (aOpBaseDependents, aOpRelations, bHasOpBaseDependencies/bHasOp4Or5Dependency flags) plus special-case stat flag bits. Finally collects stats with a nonzero descpriority, qsorts them via SortItemDescPriority, and allocates/stores the sorted pItemStatCostDescPriority list. __fastcall, pMemory in ECX.
+// Builds the itemstatcost.txt field-descriptor array (52 columns) and compiles it into the in-memory ItemStatCost table via DataTbls::CompileTxt (record size 0x144), enforcing a max of MAX_STATS stats (fatal error otherwise). Then post-processes op-relationships: clears each stat's aOpBaseDependents arrays to -1, derives the charged-skill-level bit count (clamped 1..8, default 6) and its mask, and for every stat with an op walks its op-base/op-stat references to populate the dependency graph (aOpBaseDependents, aOpRelations, bHasOpBaseDependencies/bHasOp4Or5Dependency flags) plus special-case stat flag bits. Finally collects stats with a nonzero descpriority, qsorts them via SortItemDescPriority, and allocates/stores the sorted pItemStatCostDescPriority list. __fastcall, pMemory in ECX.
 // @sourcefile .\DATATBLS\ItemTbls.cpp
 // 1.14d mac: 00143eeb
 void __fastcall AllocTxtItemstatcost(D2PoolManagerStrc * pMemory) {
-    D2ItemStatCostDescPriorityStrc aDescPrioritySort[511];
+    D2ItemStatCostDescPriorityStrc aDescPrioritySort[MAX_STATS];
     D2BinFieldInputStrc aFieldDefinitions[52] = {
       {"stat", FIELDTYPE_NAME_I_WORD, 0, 0, &MonsterTbls::sgtDataTables.pTxtItemStatCostLink},
       {"send bits", FIELDTYPE_CHAR, 0, 8, 0},

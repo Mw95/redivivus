@@ -150,6 +150,7 @@
 #include "Source/D2Client/UI/Help.data.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
+#include "Source/D2Common/Stats/StatIdStream.inline.h"
 #include "Source/D2Game/Ai/AiGeneral.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
 #include "Source/D2Game/Skills/SkillAss.h"
@@ -713,10 +714,21 @@ void __fastcall SendExperience(SCLIENT * pClient, uint32_t nCurrentExp, uint32_t
 }
 
 // Server-to-client attribute update (life, mana, stamina). Size-based opcode: 0x1D (3 bytes), 0x1E (4), 0x1F (6). The attribute id is 16-bit: 0053be46 is CMP DX,0xff, not a byte compare, so typing it from DL truncated the range check that selects the opcode.
+// Redivivus: 1.14d halts on an id of 0xff and up. A mod's character stats lie there, so they go out as two packets it never sends: 0x1E on STAT_ATTRIBUTE_ESCAPE names the stat, then 0x1F on STAT_ATTRIBUTE_ESCAPE sets it.
 void __fastcall SendSetAttribute(SCLIENT * pClient, uint16_t nAttributeId, uint32_t nValue) {
-    if (nAttributeId >= 0xff) {
-      Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x3cb);
-      exit(-1);
+    if (nAttributeId >= STAT_ATTRIBUTE_ESCAPE) {
+      uint8_t aStatPacket[4];
+      aStatPacket[0] = 0x1e;
+      aStatPacket[1] = STAT_ATTRIBUTE_ESCAPE;
+      *(uint16_t*)&aStatPacket[2] = nAttributeId;
+      sQueuePacketForClient(pClient, aStatPacket, 4);
+
+      D2SCmdStatChangeControlDwordStrc aValuePacket;
+      aValuePacket.nPacketId = 0x1f;
+      aValuePacket.nStatId = STAT_ATTRIBUTE_ESCAPE;
+      aValuePacket.dwValue = nValue;
+      sQueuePacketForClient(pClient, &aValuePacket.nPacketId, 6);
+      return;
     }
 
     if (nValue < 0xff) {
@@ -1464,7 +1476,7 @@ void __fastcall SendItemWeaponSwitch(SCLIENT * pClient, ::UNIT * pUnit, ::UNIT *
     SendItemUnitEx(pClient, pUnit, pItem, 0x17, eItemFlag, 0);
 }
 
-// Sends opcode 0x3E item-stat-update packet to pClient. Encodes unit GUID, equipped flag, stat ID (9 bits), stat value (variable size), and stat layer/count (8 or 16 bits) into a bit-buffer inside a 34-byte stack packet, then sends it.
+// Sends opcode 0x3E item-stat-update packet to pClient. Encodes unit GUID, equipped flag, stat ID (WriteStatIdInline), stat value (variable size), and stat layer/count (8 or 16 bits) into a bit-buffer inside a 34-byte stack packet, then sends it.
 // 1.14d mac: 001b2ed2
 void __fastcall SendUpdateItemStats(SCLIENT * pClient, ::UNIT * pUnit, char bIsEquipped, int32_t nStatId, uint32_t nStatValue, uint16_t nStatLayerOrCount) {
     uint32_t dwUnitGUID;
@@ -1482,7 +1494,7 @@ void __fastcall SendUpdateItemStats(SCLIENT * pClient, ::UNIT * pUnit, char bIsE
 
     Server::ServerCmd::WriteValueBySize(&bitBuf, dwUnitGUID);
     Fog::BitBuffer::WriteValueToBitBuffer(&bitBuf, (uint32_t)(bIsEquipped != '\0'), 1);
-    Fog::BitBuffer::WriteValueToBitBuffer(&bitBuf, nStatId, 9);
+    D2Common::Stats::WriteStatIdInline(&bitBuf, nStatId);
     Server::ServerCmd::WriteValueBySize(&bitBuf, nStatValue);
     if (nStatLayerOrCount < 0x100) {
       Fog::BitBuffer::WriteValueToBitBuffer(&bitBuf, 0, 1);
@@ -2413,7 +2425,7 @@ void __fastcall SendAddMonster(SCLIENT * pClient, ::UNIT * pUnit) {
               Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, 1, 1);
             }
 
-            Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, nStat, 9);
+            D2Common::Stats::WriteStatIdInline(&bitBuffer, nStat);
             if (pItemStatCostTxt->bSendParamBits) {
               Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, nLayer, pItemStatCostTxt->bSendParamBits);
             }
@@ -2423,7 +2435,7 @@ void __fastcall SendAddMonster(SCLIENT * pClient, ::UNIT * pUnit) {
         }
 
         if (bStatsSent) {
-          Fog::BitBuffer::WriteValueToBitBuffer(&bitBuffer, 0x1ff, 9);
+          D2Common::Stats::WriteStatListEndInline(&bitBuffer);
           goto send_packet;
         }
 

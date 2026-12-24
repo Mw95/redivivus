@@ -113,7 +113,8 @@ enum : int {
     MAX_SHOW_ITEMS = 0x20,
     MAX_SOUND_PATH = 0x50,
     MAX_STATE_BLOCKS = 8,
-    MAX_STATS = 0x1ff,
+    MAX_STATS = 0x1000, // Redivivus: 0x1ff in 1.14d (MAX_STATS_CLASSIC); at most 0x7fff, ids are kept in shorts
+    MAX_STATS_CLASSIC = 0x1ff, // Redivivus: the rows 9-bit stat ids have room for
     MAX_STEP_LEN = 10,
     MAX_TEXTBOX_COLUMNS = 5,
     MAX_TEXT_LIST_NODES = 8,
@@ -206,6 +207,10 @@ enum : int {
     STATEFLAG_PROGRESSIVE = 4,
     STATS_NONE = -1,
     STATS_UNITSTATS_FLAG = 31,
+    STAT_ATTRIBUTE_ESCAPE = 0xff, // Redivivus: the attribute id of a stat past a byte (SendSetAttribute)
+    STAT_ID_BITS = 9,
+    STAT_ID_ESCAPE = 0x1fe, // Redivivus: a longer id follows (StatIdStream.inline.h)
+    STAT_ID_EXTENDED_BITS = 16, // Redivivus
     STEP_ARRAY_LENGTH = 128,
     SUPERUNIQUE_NONE = 0xffff,
     SYM_EOL = '\n',

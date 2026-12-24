@@ -26,6 +26,7 @@
 #include "Source/D2Game/Game/Server.data.h"
 #include "Source/D2Game/Quests/QUESTS.inline.h"
 #include "Source/D2Common/Items/Items.inline.h"
+#include "Source/D2Common/Stats/StatIdStream.inline.h"
 #include "Source/D2Headers/D2UnitAccess.h"
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
@@ -334,10 +335,10 @@ int32_t __fastcall SaveNPC(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t * * pSta
     return 0;
 }
 
-// Serialises a player's stat list into the save-file bit-stream. Writes the 0x6667 stat-section header, then iterates CopyStatsToBuffer output: for each stat with a non-zero csvbits entry in ItemStatCost.txt, clamps the value to the csvbits width (signed or unsigned per ITEMSTATCOSTFLAG_CSVSIGNED), writes the 9-bit stat ID, optional csvparam-width sub-index, and csvbits-width value via Fog::BitBuffer. Terminates the stream with the 0x1FF sentinel. Updates *pStartAddress to the byte after the last written bit. Returns 0 on success, 1 if the buffer is already full.
+// Serialises a player's stat list into the save-file bit-stream. Writes the 0x6667 stat-section header, then iterates CopyStatsToBuffer output: for each stat with a non-zero csvbits entry in ItemStatCost.txt, clamps the value to the csvbits width (signed or unsigned per ITEMSTATCOSTFLAG_CSVSIGNED), writes the stat ID (WriteStatIdInline), optional csvparam-width sub-index, and csvbits-width value via Fog::BitBuffer. Terminates the stream with the 0x1FF sentinel. Updates *pStartAddress to the byte after the last written bit. Returns 0 on success, 1 if the buffer is already full.
 // 1.14d mac: 0020b4ed
 BOOL __fastcall SaveStats(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t * * pStartAddress, uint8_t * pEndAddress) {
-    D2StatStrc aStats[512];
+    D2StatStrc aStats[MAX_STATS];
     D2BitBufferStrc bitBuf;
     uint8_t* pSection = *pStartAddress;
     uint8_t* pData = pSection + 2;
@@ -365,7 +366,7 @@ BOOL __fastcall SaveStats(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t * * pStar
               }
             }
 
-            Fog::BitBuffer::WriteValueToBitBuffer(&bitBuf, nStatId, 9);
+            D2Common::Stats::WriteStatIdInline(&bitBuf, nStatId);
             if (pStatCostTxt->bCSaveParamBits) {
               Fog::BitBuffer::WriteValueToBitBuffer(&bitBuf, nLayer, (uint8_t)pStatCostTxt->bCSaveParamBits);
             }
@@ -376,7 +377,7 @@ BOOL __fastcall SaveStats(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t * * pStar
       }
     }
 
-    Fog::BitBuffer::WriteValueToBitBuffer(&bitBuf, 0x1ff, 9);
+    D2Common::Stats::WriteStatListEndInline(&bitBuf);
     *pStartAddress = pData + Fog::BitBuffer::GetNextPositon(&bitBuf);
     return 0;
 }
@@ -893,7 +894,7 @@ int __fastcall LoadPlayerIntro(::SGAMEDATA * pGameStrc, ::UNIT * pUnit, short * 
     return 0;
 }
 
-// Deserializes the long-form stat bitstream from a character save buffer into a unit's stat list. Expects a 0x6667 magic header at *ppReadPos. Reads 9-bit stat IDs followed by optional sub-index (csvparam bits) and value (csvbits wide, signed or unsigned per ITEMSTATCOSTFLAG_CSVSIGNED) until stat ID >= 0x1FE (terminator). Applies each stat via SetUnitStat. Advances *ppReadPos past the stream on success; returns 0 on success, 0x12 on bad header or invalid stat.
+// Deserializes the long-form stat bitstream from a character save buffer into a unit's stat list. Expects a 0x6667 magic header at *ppReadPos. Reads stat IDs (ReadStatIdInline) followed by optional sub-index (csvparam bits) and value (csvbits wide, signed or unsigned per ITEMSTATCOSTFLAG_CSVSIGNED) until the terminator. Applies each stat via SetUnitStat. Advances *ppReadPos past the stream on success; returns 0 on success, 0x12 on bad header or invalid stat.
 // 1.14d mac: 0020c65c
 int __fastcall ReadStatsLong(::SGAMEDATA * pGame, ::UNIT * pUnit, short * * ppReadPos, short * pEndBuf, uint32_t nFileVersion) {
     uint8_t* pData = (uint8_t*)*ppReadPos;
@@ -909,7 +910,7 @@ int __fastcall ReadStatsLong(::SGAMEDATA * pGame, ::UNIT * pUnit, short * * ppRe
 
     D2BitBufferStrc bitBuf;
     Fog::BitBuffer::InitBitBuffer(&bitBuf, pData, (uint32_t)((uint8_t*)pEndBuf - pData));
-    for (eD2UnitStat eUnitStat = (eD2UnitStat)Fog::BitBuffer::ReadUnsigned(&bitBuf, 9); (int)eUnitStat < 0x1ff; eUnitStat = (eD2UnitStat)Fog::BitBuffer::ReadUnsigned(&bitBuf, 9)) {
+    for (eD2UnitStat eUnitStat = D2Common::Stats::ReadStatIdInline(&bitBuf); eUnitStat != STATS_NONE; eUnitStat = D2Common::Stats::ReadStatIdInline(&bitBuf)) {
       D2ItemStatCostTxt* pStatCostTxt = D2Common::ITEMS::Items::TXT_ItemStatCost_GetLineInline(eUnitStat);
       if (!pStatCostTxt || (uint8_t)pStatCostTxt->bCSaveBits <= 0) {
         return 0x12;

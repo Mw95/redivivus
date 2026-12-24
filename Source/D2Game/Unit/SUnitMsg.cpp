@@ -120,6 +120,7 @@
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/DataTbls/DataTbls.inline.h"
 #include "Source/D2Common/Items/Items.inline.h"
+#include "Source/D2Common/Stats/StatIdStream.inline.h"
 #include "Source/D2Headers/D2MinMax.h"
 #include "Source/D2Game/Game/Server.data.h"
 #include "Source/D2Game/Monster/Ai/AI.h"
@@ -456,14 +457,14 @@ void __fastcall PlayerSendStateListToClient(::UNIT * pUnit, SCLIENT * pClient) {
                     nValue = D2_MIN(D2_MAX(nValue, 0), (1 << pItemStatCost->bSendBits) - 1);
                   }
                 }
-                Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, nStatId, 9);
+                D2Common::Stats::WriteStatIdInline(&sBitBuffer, nStatId);
                 if (pItemStatCost->bSendParamBits) {
                   Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, nLayer, pItemStatCost->bSendParamBits);
                 }
                 Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, nValue, pItemStatCost->bSendBits);
               }
             }
-            Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, LAST_STAT_MARKER, 9);
+            D2Common::Stats::WriteStatListEndInline(&sBitBuffer);
           } else {
             Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, 0, 1);
           }
@@ -529,14 +530,14 @@ void __fastcall PlayerSendStateDeltaToClient(::UNIT * pUnit, SCLIENT * pClient) 
                         nValue = D2_MIN(D2_MAX(nValue, 0), (1 << pItemStatCost->bSendBits) - 1);
                       }
                     }
-                    Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, nStatId, 9);
+                    D2Common::Stats::WriteStatIdInline(&sBitBuffer, nStatId);
                     if (pItemStatCost->bSendParamBits) {
                       Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, nLayer, pItemStatCost->bSendParamBits);
                     }
                     Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, nValue, pItemStatCost->bSendBits);
                   }
                 }
-                Fog::BitBuffer::WriteValueToBitBuffer(&sBitBuffer, LAST_STAT_MARKER, 9);
+                D2Common::Stats::WriteStatListEndInline(&sBitBuffer);
                 const int nPacketSize = Fog::BitBuffer::GetNextPositon(&sBitBuffer) + 8;
                 sPacket.nPacketSize = (uint8_t)nPacketSize;
                 GAME::SCmd::SendAddUnit0xA8SetState(pClient, &sPacket.nPacketId, nPacketSize);
