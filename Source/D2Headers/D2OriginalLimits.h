@@ -174,6 +174,7 @@ enum : int {
     NUM_SNOW_SHAPES = 8,
     NUM_THINK_TYPES = 18,
     NUM_UI = 0x26,
+    OBJECTPRESET_RESERVED_END = 0x247, // map presets: 0x23d is no object, 0x23e..0x246 are InitUnitObject's makers
     OBJECTCLASS_PORTALPERMANENT = 0x3c,
     OBJECTCLASS_ROGUESTAKEDCORPSE2 = 0x3a,
     OBJECTCLASS_TOWNPORTAL = 0x3b,

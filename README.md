@@ -75,6 +75,7 @@ Copy `build/d2.exe` next to `Game.exe` in your Diablo II folder and run `d2.exe 
 |[docs/build-targets.md](docs/build-targets.md)|macOS, iOS, Linux, the server and every other target|
 |[docs/original-compilers.md](docs/original-compilers.md)|building with the compilers that built the original|
 |[docs/testing.md](docs/testing.md)|the test programs|
+|[docs/modding-limits.md](docs/modding-limits.md)|what a mod can add to the data tables|
 
 It can still crash, rarely. Please attach the crash report to an
 [issue](https://github.com/jaenster/redivivus/issues).

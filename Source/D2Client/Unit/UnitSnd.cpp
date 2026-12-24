@@ -3391,14 +3391,19 @@ void __stdcall StopAllCombatSounds(::UNIT * pUnit) {
     }
 }
 
+// The object's row in the built-in sound table. Objects.txt rows a mod adds past it have no sounds of their own.
+static ESOUND * sGetObjectSoundTable(DWORD nClassId) {
+    return nClassId < _countof(gaUnitSoundTableByClassIdExtra) ? gaUnitSoundTableByClassIdExtra[nClassId] : nullptr;
+}
+
 static ESOUND __stdcall sGetModeChangeSound(int32_t nPrevMode, ::UNIT * pUnit, int32_t nNewMode) {
     DWORD nClassId = sGetSndUnitClassId(pUnit);
-    if (nClassId >= NUM_OBJECTS || nNewMode >= NUM_OBJECTMODES) {
+    if (nClassId >= (DWORD)D2Common::DATATBLS::ObjectTbls::GetObjectsSize() || nNewMode >= NUM_OBJECTMODES) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe72);
       exit(-1);
     }
 
-    ESOUND* pSoundTable = gaUnitSoundTableByClassIdExtra[nClassId];
+    ESOUND* pSoundTable = sGetObjectSoundTable(nClassId);
     if (!pSoundTable) {
       return ESOUND_NONE;
     }
@@ -3428,12 +3433,12 @@ static ESOUND sGetSpecialSoundByMode(::UNIT * pUnit, int32_t nMode) {
 }; D2_STATIC_GUARD(gaUnitSoundTableSpecialMode, "D2Client::UNIT::UnitSnd::sGetSpecialSoundByMode::gaUnitSoundTableSpecialMode");
 
     DWORD nSndClassId = sGetSndUnitClassId(pUnit);
-    if (nSndClassId >= NUM_OBJECTS || nMode >= NUM_OBJECTMODES) {
+    if (nSndClassId >= (DWORD)D2Common::DATATBLS::ObjectTbls::GetObjectsSize() || nMode >= NUM_OBJECTMODES) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe86);
       exit(-1);
     }
 
-    ESOUND* pSoundTable = gaUnitSoundTableByClassIdExtra[nSndClassId];
+    ESOUND* pSoundTable = sGetObjectSoundTable(nSndClassId);
     if (!pSoundTable) {
       return ESOUND_NONE;
     }
@@ -4100,12 +4105,12 @@ void __fastcall MuteOrUnmuteUnitSounds(::UNIT * pUnit, int32_t nMuteDelta) {
       }
     } else if (nUnitType == 2) {
       eUnitClass = sGetSndUnitClassId(pUnit);
-      if (eUnitClass >= NUM_OBJECTS) {
+      if (eUnitClass >= (DWORD)D2Common::DATATBLS::ObjectTbls::GetObjectsSize()) {
         Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1213);
         exit(-1);
       }
 
-      peSoundTable = gaUnitSoundTableByClassIdExtra[eUnitClass];
+      peSoundTable = sGetObjectSoundTable(eUnitClass);
       if (peSoundTable) {
         nSoundTableIdx = 0;
         do {

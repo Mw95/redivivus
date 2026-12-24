@@ -2378,7 +2378,7 @@ void __fastcall FreeWarpUnits(::SGAMEDATA * pGame) {
     ::UNIT* pUnit = nullptr;
     switch (eUnitType) {
       case UNIT_OBJECT:
-        if (nClassId > 0x23d) {
+        if (nClassId > 0x23d && !D2Common::DATATBLS::ObjectTbls::IsPresetObjectsTxtRow(nClassId)) {
           pUnit = Objects::InitUnitObject(pGame, pRoom, nClassId, nX, nY, bInitItem);
           break;
         }

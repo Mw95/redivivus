@@ -157,6 +157,11 @@ namespace D2Common::DATATBLS::ObjectTbls {
 
 // Function declarations
 struct D2ObjectsTxt * __stdcall ObjectsGetLine(int32_t nIndex);
+// The number of Objects.txt rows loaded. Mods may add rows past 1.14d's NUM_OBJECTS.
+int32_t __stdcall GetObjectsSize();
+// TRUE when a map preset's object class id names an Objects.txt row. The ids from NUM_OBJECTS up to
+// OBJECTPRESET_RESERVED_END never do: maps use them for "no object" and the random shrine, chest and tomb portal makers.
+BOOL __stdcall IsPresetObjectsTxtRow(int32_t nPresetClassId);
 // Returns the D2ObjGroupTxt record at the given index, or NULL if the index is out of range (>= nTxtObjGroupSize).
 struct D2ObjGroupTxt * __stdcall GetObjGroupTxtRecord(int32_t nIndex);
 struct D2ShrinesTxt * __stdcall ShrinesGetLine(int32_t nIndex);

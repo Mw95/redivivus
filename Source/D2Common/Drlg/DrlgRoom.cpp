@@ -282,7 +282,7 @@ static DRLG_ROOM * __stdcall sFindWaypointRoomAndCoords(int * pX, int * pY, DRLG
       return pRoomEx;
     }
 
-    while (pPresetUnit->eType != UNIT_OBJECT || pPresetUnit->nClassId >= 0x23d || (pObjectTxt = DATATBLS::ObjectTbls::ObjectsGetLine(pPresetUnit->nClassId) , !(pObjectTxt->SubClass & 0x40U))) {
+    while (pPresetUnit->eType != UNIT_OBJECT || !DATATBLS::ObjectTbls::IsPresetObjectsTxtRow(pPresetUnit->nClassId) || (pObjectTxt = DATATBLS::ObjectTbls::ObjectsGetLine(pPresetUnit->nClassId) , !(pObjectTxt->SubClass & 0x40U))) {
       pPresetUnit = pPresetUnit->pPresetUnitNext;
       if (!pPresetUnit) {
         return pRoomEx;
