@@ -74,6 +74,7 @@ Copy `build/d2.exe` next to `Game.exe` in your Diablo II folder and run `d2.exe 
 |[docs/building-x64.md](docs/building-x64.md)|the 64-bit Windows build and the video DLL replacements|
 |[docs/build-targets.md](docs/build-targets.md)|macOS, iOS, Linux, the server and every other target|
 |[docs/original-compilers.md](docs/original-compilers.md)|building with the compilers that built the original|
+|[docs/level-limits.md](docs/level-limits.md)|levels and level types in mods: how many, and how to add them|
 |[docs/testing.md](docs/testing.md)|the test programs|
 
 It can still crash, rarely. Please attach the crash report to an
