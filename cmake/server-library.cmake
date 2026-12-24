@@ -280,29 +280,40 @@ if(D2_SERVER_LIB_SETUP)
     # host that is not this tree: the original 1.14d Game.exe through a patch DLL. The serializer,
     # the log and the schema's layouts, and no game code: the host fills in the txt tables and the
     # function addresses (Redivivus/Replay/ReplayHost.h). 32-bit Windows only, like Game.exe.
+    # Game.exe's structures are narrower than this tree's where life and damage are held
+    # (Source/D2Headers/D2LifeDamage.h), so the DLL is built with D2_ORIGINAL_LAYOUT and the schema of
+    # those layouts. redivivus_recorder_tree is the same DLL over this tree's layouts: the engine test
+    # records a session of its own game through it (replay_test.cpp), from beside the exe.
     if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
-        add_library(redivivus_recorder SHARED EXCLUDE_FROM_ALL
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/recorder/RecorderDll.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayClock.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayClockWin32.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayHost.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayLog.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayMigrate.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplaySchemaDesc.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplaySession.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayStale.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayState.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayWidth.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/generated/ReplaySchema.gen.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/generated/ReplaySchemaHistory.gen.cpp"
-            "${CMAKE_SOURCE_DIR}/Redivivus/Replay/generated/ReplayFunctions.gen.cpp")
-        cmake_language(CALL ${D2_SERVER_LIB_SETUP} redivivus_recorder)
-        target_include_directories(redivivus_recorder PRIVATE "${CMAKE_SOURCE_DIR}")
-        target_link_libraries(redivivus_recorder PRIVATE redivivus_zstd)
-        set_target_properties(redivivus_recorder PROPERTIES PREFIX "" OUTPUT_NAME redivivus_recorder)
-        target_link_options(redivivus_recorder PRIVATE -static -static-libgcc -static-libstdc++)
-        # The engine test records a session through it too (replay_test.cpp), from beside the exe.
-        add_dependencies(redivivus_engine_test redivivus_recorder)
+        foreach(_recorder redivivus_recorder redivivus_recorder_tree)
+            if(_recorder STREQUAL "redivivus_recorder")
+                set(_recorder_schema "${CMAKE_SOURCE_DIR}/Redivivus/Replay/recorder/ReplaySchemaOriginal.gen.cpp")
+            else()
+                set(_recorder_schema "${CMAKE_SOURCE_DIR}/Redivivus/Replay/generated/ReplaySchema.gen.cpp")
+            endif()
+            add_library(${_recorder} SHARED EXCLUDE_FROM_ALL
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/recorder/RecorderDll.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayClock.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayClockWin32.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayHost.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayLog.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayMigrate.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplaySchemaDesc.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplaySession.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayStale.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayState.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/ReplayWidth.cpp"
+                "${_recorder_schema}"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/generated/ReplaySchemaHistory.gen.cpp"
+                "${CMAKE_SOURCE_DIR}/Redivivus/Replay/generated/ReplayFunctions.gen.cpp")
+            cmake_language(CALL ${D2_SERVER_LIB_SETUP} ${_recorder})
+            target_include_directories(${_recorder} PRIVATE "${CMAKE_SOURCE_DIR}")
+            target_link_libraries(${_recorder} PRIVATE redivivus_zstd)
+            set_target_properties(${_recorder} PROPERTIES PREFIX "" OUTPUT_NAME ${_recorder})
+            target_link_options(${_recorder} PRIVATE -static -static-libgcc -static-libstdc++)
+        endforeach()
+        target_compile_definitions(redivivus_recorder PRIVATE D2_ORIGINAL_LAYOUT=1)
+        add_dependencies(redivivus_engine_test redivivus_recorder redivivus_recorder_tree)
     endif()
     include("${CMAKE_SOURCE_DIR}/cmake/tests.cmake")
     d2_add_test(redivivus_engine_test redivivus_engine_test DATA
@@ -321,6 +332,12 @@ if(D2_SERVER_LIB_SETUP)
                 "${CMAKE_SOURCE_DIR}/Redivivus/tools/replay-gen/replay-gen.ts" --check --src "${CMAKE_SOURCE_DIR}"
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
         set_tests_properties(replay_gen_check PROPERTIES SKIP_RETURN_CODE 77 LABELS unit)
+        # The same schema over 1.14d's layouts, which the recorder DLL is built with.
+        add_test(NAME replay_gen_check_original
+            COMMAND "${REDIVIVUS_NODE}" --experimental-strip-types --no-warnings
+                "${CMAKE_SOURCE_DIR}/Redivivus/tools/replay-gen/replay-gen.ts" --check --original --src "${CMAKE_SOURCE_DIR}"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        set_tests_properties(replay_gen_check_original PROPERTIES SKIP_RETURN_CODE 77 LABELS unit)
         # The descriptions of the schemas older logs were recorded with, read from those commits
         # (Redivivus/tools/replay-gen/schema-history.ts); skipped without the git history.
         add_test(NAME replay_schema_history_check
