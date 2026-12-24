@@ -268,26 +268,10 @@ static void sSetWaypointArea(int32_t nAct) {
     WaypointCurrentSelectedAct = nAct;
 }
 
-// One act's waypoint range: its level span, filled lazily with the lowest and highest waypoint numbers in it.
-D2_PACKED_BEGIN struct __attribute__((packed)) D2WaypointActRangeStrc {
-    /* 0x00 */ uint8_t bInitialized;
-    /* 0x01 */ eD2LevelId eFirstLevel;
-    /* 0x05 */ eD2LevelId eLastLevel;
-    /* 0x09 */ uint8_t nMinWaypoint;
-    /* 0x0A */ uint8_t nMaxWaypoint;
-}; D2_PACKED_END
-static_assert(sizeof(D2WaypointActRangeStrc) == 0xb, "D2WaypointActRangeStrc is 11 bytes");
-
+// The levels of the panel are the selected act's, in the order of their waypoint numbers. 1.14d took
+// each act's fixed range of level ids for it; the act of a level past 1.14d's is in levels.txt.
 // 1.14d mac: 000fbe19
 void __stdcall PopulateList() {
-    static D2WaypointActRangeStrc gaWaypointVisited[5] = {
-      {0, LEVEL_RogueEncampment, LEVEL_Tristram, 0xff, 0},
-      {0, LEVEL_LutGholein, LEVEL_ArcaneSanctuary, 0xff, 0},
-      {0, LEVEL_KurastDocktown, LEVEL_DuranceOfHateLevel3, 0xff, 0},
-      {0, LEVEL_ThePandemoniumFortress, LEVEL_RiverOfFlame, 0xff, 0},
-      {0, LEVEL_Harrogath, LEVEL_UberTristram, 0xff, 0},
-    }; D2_STATIC_GUARD(gaWaypointVisited, "D2Client::UI::Waypoint::PopulateList::gaWaypointVisited");
-
     MaximumAmountOfWaypointInSelectedAct = 0;
     NoOtherWaypointAvailableBool = 0;
     eD2LevelId eCurrentLevel = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(D2Common::Units::UnitGetRoom(UNIT::Player::GetPlayerUnitUI()));
@@ -301,43 +285,30 @@ void __stdcall PopulateList() {
       return;
     }
 
-    if (!gaWaypointVisited[WaypointCurrentSelectedAct].bInitialized) {
-      gaWaypointVisited[WaypointCurrentSelectedAct].bInitialized = 1;
-      for (int eLevel = gaWaypointVisited[WaypointCurrentSelectedAct].eFirstLevel; eLevel <= (int)gaWaypointVisited[WaypointCurrentSelectedAct].eLastLevel; ++eLevel) {
-        int16_t nWaypointId;
-        if (D2Common::Waypoints::WaypointRecordConvertLevelId(eLevel, &nWaypointId)) {
-          uint8_t nWaypoint = (uint8_t)nWaypointId;
-          if (gaWaypointVisited[WaypointCurrentSelectedAct].nMinWaypoint == 0xff) {
-            gaWaypointVisited[WaypointCurrentSelectedAct].nMinWaypoint = nWaypoint;
-          }
-
-          gaWaypointVisited[WaypointCurrentSelectedAct].nMaxWaypoint = nWaypoint > gaWaypointVisited[WaypointCurrentSelectedAct].nMaxWaypoint ? nWaypoint : gaWaypointVisited[WaypointCurrentSelectedAct].nMaxWaypoint;
-        }
+    eD2LevelId aeWaypointLevels[MAX_WAYPOINT_FIELDS] = {LEVEL_ID_NONE};
+    const int nLevels = D2Common::ITEMS::Items::sgptDataTable->nTxtLevelsSize;
+    for (int eLevel = 1; eLevel < nLevels; ++eLevel) {
+      int16_t nWaypointId;
+      if (D2Common::Waypoints::WaypointRecordConvertLevelId(eLevel, &nWaypointId) && nWaypointId < MAX_WAYPOINT_FIELDS && aeWaypointLevels[nWaypointId] == LEVEL_ID_NONE) {
+        aeWaypointLevels[nWaypointId] = eLevel;
       }
     }
 
-    for (int i = gaWaypointVisited[WaypointCurrentSelectedAct].nMinWaypoint; i <= gaWaypointVisited[WaypointCurrentSelectedAct].nMaxWaypoint; ++i) {
-      uint16_t nWaypointId = (uint16_t)i;
-      if (D2Common::Waypoints::WaypointRecordTestFlag(D2Client::Waypoint::pWaypoint, nWaypointId)) {
-        eD2LevelId eLevel;
-        if (D2Common::Waypoints::FindLevelIdByWaypointId(nWaypointId, &eLevel)) {
-          gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].eLevelId = eLevel;
-          if (eCurrentLevel == eLevel) {
-            gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].bActivated = 0;
-          } else {
-            ++NoOtherWaypointAvailableBool;
-            gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].bActivated = 1;
-          }
+    for (int nWaypointId = 0; nWaypointId < MAX_WAYPOINT_FIELDS; ++nWaypointId) {
+      const eD2LevelId eLevel = aeWaypointLevels[nWaypointId];
+      if (eLevel == LEVEL_ID_NONE || (uint32_t)D2Common::Drlg::DrlgGetActNum(eLevel) != WaypointCurrentSelectedAct) {
+        continue;
+      }
+      if (MaximumAmountOfWaypointInSelectedAct >= (int)_countof(gaWaypointListEntries)) {
+        break; // the panel has nine rows
+      }
 
-          ++MaximumAmountOfWaypointInSelectedAct;
-        }
-      } else {
-        eD2LevelId eLevel;
-        if (D2Common::Waypoints::FindLevelIdByWaypointId(nWaypointId, &eLevel)) {
-          gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].eLevelId = eLevel;
-          gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct].bActivated = 0;
-          ++MaximumAmountOfWaypointInSelectedAct;
-        }
+      D2WaypointListEntryStrc* pEntry = &gaWaypointListEntries[MaximumAmountOfWaypointInSelectedAct++];
+      pEntry->eLevelId = eLevel;
+      pEntry->bActivated = 0;
+      if (eLevel != eCurrentLevel && D2Common::Waypoints::WaypointRecordTestFlag(D2Client::Waypoint::pWaypoint, (uint16_t)nWaypointId)) {
+        ++NoOtherWaypointAvailableBool;
+        pEntry->bActivated = 1;
       }
     }
 }
