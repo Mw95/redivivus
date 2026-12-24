@@ -75,6 +75,7 @@ Copy `build/d2.exe` next to `Game.exe` in your Diablo II folder and run `d2.exe 
 |[docs/build-targets.md](docs/build-targets.md)|macOS, iOS, Linux, the server and every other target|
 |[docs/original-compilers.md](docs/original-compilers.md)|building with the compilers that built the original|
 |[docs/testing.md](docs/testing.md)|the test programs|
+|[docs/save-size-limit.md](docs/save-size-limit.md)|how large a character's save can get in a mod|
 
 It can still crash, rarely. Please attach the crash report to an
 [issue](https://github.com/jaenster/redivivus/issues).

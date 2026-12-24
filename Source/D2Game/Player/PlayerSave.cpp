@@ -828,13 +828,14 @@ uint32_t __fastcall CalcChecksum(D2SaveFileHeaderStrc * pSaveHeader, int32_t nSi
     return dwCrc;
 }
 
-// BNet character save handler. Builds 8KB save file in temp buffer, validates against existing save in database, optionally re-locks and saves character via BNet callback if changed. Copies to safe buffer on success.
+// BNet character save handler. Builds the save file (up to CHARACTER_SAVE_SIZE) in temp buffer, validates against existing save in database, optionally re-locks and saves character via BNet callback if changed. Copies to safe buffer on success.
 // @sourcefile .\PLAYER\PlrSave.cpp
 static BOOL __stdcall SaveToFileBnet(::SGAMEDATA * pGame, ::UNIT * pUnit, char * szCharName, char * szAccountName, BOOL bIsInteracting, uint32_t nToken, int32_t nUnused2, uint32_t nRealmId) {
     static int gnBnetSaveUnchangedCount; D2_STATIC_GUARD_BSS(gnBnetSaveUnchangedCount, "D2Game::PLAYER::PlayerSave::SaveToFileBnet::gnBnetSaveUnchangedCount");
 
-    // The packet: a 16-bit total size, then the save file.
-    uint8_t pPacket[0x2000];
+    // The packet: a 16-bit total size, then the save file. 1.14d's buffer has no room for the size
+    // word, so its largest save ran two bytes past the end.
+    uint8_t pPacket[sizeof(uint16_t) + CHARACTER_SAVE_SIZE];
     if (!gbSaveFileWritingEnabled) {
       return 0;
     }
@@ -842,7 +843,7 @@ static BOOL __stdcall SaveToFileBnet(::SGAMEDATA * pGame, ::UNIT * pUnit, char *
     int nPacketSize;
     {
       int nSaveSize = 0;
-      PlayerSave2::CreateSaveFile(pGame, pUnit, pPacket + sizeof(uint16_t), &nSaveSize, sizeof(pPacket), bIsInteracting, nUnused2);
+      PlayerSave2::CreateSaveFile(pGame, pUnit, pPacket + sizeof(uint16_t), &nSaveSize, sizeof(pPacket) - sizeof(uint16_t), bIsInteracting, nUnused2);
       if (nSaveSize <= 0) {
         return 0;
       }
@@ -954,7 +955,7 @@ static void __fastcall SaveToFile(::SGAMEDATA * pGame, ::UNIT * pUnit, int bUseT
     uint32_t dwCookieXor;
     uint32_t nSaveFileSize;
     uint32_t nSize;
-    uint8_t saveFileBuffer[8192];
+    uint8_t saveFileBuffer[CHARACTER_SAVE_SIZE];
     char szSaveDir[1024];
     char szFilePath[500];
     uint32_t nSecurityCookie;
@@ -964,7 +965,7 @@ static void __fastcall SaveToFile(::SGAMEDATA * pGame, ::UNIT * pUnit, int bUseT
       Fog::Source::SFile::GetAndCreateSavePath(szSaveDir, 0x400);
       sprintf(szFilePath, "%s%s.d2s", szSaveDir, pCharName);
       nSize = 0;
-      PlayerSave2::CreateSaveFile(pGame, pUnit, saveFileBuffer, (int*)&nSize, 0x2000, bUseTradeCopy, bCheckCanSave);
+      PlayerSave2::CreateSaveFile(pGame, pUnit, saveFileBuffer, (int*)&nSize, sizeof(saveFileBuffer), bUseTradeCopy, bCheckCanSave);
       nBytesWritten = nSize;
 #if !defined(_MSC_VER) || _MSC_VER >= 1900
       if ((int)nSize > 0 && gpfnSaveFileHook) {
@@ -986,7 +987,7 @@ static void __fastcall SaveToFile(::SGAMEDATA * pGame, ::UNIT * pUnit, int bUseT
 }
 
 static void __stdcall sSaveToBuffer(::SGAMEDATA * pGame, int32_t nSaveParam, ::UNIT * pUnit, SCLIENT * pClient) {
-    uint8_t charSaveBuffer[8192];
+    uint8_t charSaveBuffer[CHARACTER_SAVE_SIZE];
     uint32_t nSecurityCookie;
     D2SaveFileHeaderStrc* pExistingSave = GAME::Clients::GetSaveGame(pClient);
     if (pExistingSave) {
@@ -994,7 +995,7 @@ static void __stdcall sSaveToBuffer(::SGAMEDATA * pGame, int32_t nSaveParam, ::U
     }
 
     uint32_t nLength = 0;
-    PlayerSave2::CreateSaveFile(pGame, pUnit, charSaveBuffer, (int*)&nLength, 0x2000, nSaveParam, 0);
+    PlayerSave2::CreateSaveFile(pGame, pUnit, charSaveBuffer, (int*)&nLength, sizeof(charSaveBuffer), nSaveParam, 0);
     uint32_t nSizeSave = nLength;
     if ((int)nLength <= 0) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0xb32);
@@ -2298,7 +2299,7 @@ int32_t __fastcall LoadPlayerFromSaveFile(::SGAMEDATA * pGame, SCLIENT * pClient
 static int32_t __fastcall sReadAndLoadSaveFile(::SGAMEDATA * pGame, SCLIENT * pClient, char * charName, ::UNIT * * ppUnit, ROOM * pRoom, uint32_t nX, uint32_t nY) {
     char saveDirectory[1024];
     char saveFile[500];
-    uint8_t saveBuffer[0x2000];
+    uint8_t saveBuffer[CHARACTER_SAVE_SIZE];
     ::UNIT* pLoadedUnit = nullptr;
     int32_t nLoadResult = 0;
     *ppUnit = nullptr;

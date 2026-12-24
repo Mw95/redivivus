@@ -63,7 +63,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2GSMsg68GameLogonMultiStrc {
 D2_PACKED_BEGIN struct __attribute__((packed)) D2GSMsg6CUploadSaveStrc {
     /* 0x00 */ uint8_t nOpcode; // 0x6C
     /* 0x01 */ uint8_t nChunkSize;
-    /* 0x02 */ uint32_t dwTotalSize; // halts if >= 0x2000
+    /* 0x02 */ uint32_t dwTotalSize; // halts if > CHARACTER_SAVE_SIZE
     /* 0x06 */ uint8_t aData[0]; // nChunkSize bytes
 }; D2_PACKED_END
 
@@ -98,7 +98,7 @@ namespace D2Game::GAME::CCmd {
 // Function declarations
 // Module-private: no other module references these
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Game)
-// D2GS server-side dispatcher for the game-setup / session control packet family (opcodes 0x67..0x70, indexed by pPacket[1]-0x67). Reads the client id from pPacket[0] and routes: 0=GAMELOGON_SP (single-player create via CreateSingleplayerGame), 1=GAMELOGON_MULTI (token-first-game anti-cheat check, IsValidChecks then SrvJoinGame), 2=LEAVEGAME, 3=REQUESTHOSTEDGAMES, 4=JOINGAME (SrvJoinAct), 5=UPLOADSAVE (halts unrecoverably if save size >0x1fff), 6=PING (SendPong), 7=FINDME_6E, 9=force-disconnect (sets QServer nForceTimeoutDisconnect). Most branches gate the action behind a per-command validity/allowed check. Returns via Fog::Debug::GuardStack. pCritSec is the clients-list critical section (released on the force-disconnect path). NOTE: several gate booleans (bSetupCheckResult, bServerValidRequest, bFindMeCheckResult) read as uninitialized in decompile due to lost register-param/inlined-return storage.
+// D2GS server-side dispatcher for the game-setup / session control packet family (opcodes 0x67..0x70, indexed by pPacket[1]-0x67). Reads the client id from pPacket[0] and routes: 0=GAMELOGON_SP (single-player create via CreateSingleplayerGame), 1=GAMELOGON_MULTI (token-first-game anti-cheat check, IsValidChecks then SrvJoinGame), 2=LEAVEGAME, 3=REQUESTHOSTEDGAMES, 4=JOINGAME (SrvJoinAct), 5=UPLOADSAVE (halts unrecoverably if save size > CHARACTER_SAVE_SIZE), 6=PING (SendPong), 7=FINDME_6E, 9=force-disconnect (sets QServer nForceTimeoutDisconnect). Most branches gate the action behind a per-command validity/allowed check. Returns via Fog::Debug::GuardStack. pCritSec is the clients-list critical section (released on the force-disconnect path). NOTE: several gate booleans (bSetupCheckResult, bServerValidRequest, bFindMeCheckResult) read as uninitialized in decompile due to lost register-param/inlined-return storage.
 // @sourcefile .\GAME\CCmd.cpp
 // Registers: pPacket in ECX; nPacketSize in EDX (the received length) is passed but not read.
 void __fastcall ProcessClientMessageGameSetup(struct D2GSClientMsgEnvelopeStrc * pPacket, int32_t nPacketSize);

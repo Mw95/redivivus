@@ -34,7 +34,7 @@ enum : int {
     CELFILE_NUMGAMEDIRECTIONS = 0x40,
     CELFILE_SERIALIZED = 1,
     CELFILE_VERSION = 6,
-    CHARACTER_SAVE_SIZE = 0x2000,
+    CHARACTER_SAVE_SIZE = 0x6000, // 1.14d: 0x2000; the most bytes one .d2s can have (docs/save-size-limit.md)
     CHAT_MAX_CHAR_LENGTH = 0x100,
     CMD_ATTACK = 1,
     CMD_HOME = 10,

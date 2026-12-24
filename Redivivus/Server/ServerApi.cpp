@@ -869,6 +869,8 @@ RD_SERVER_API rd_result RD_CALL rd_game_get_ex(rd_server * pServer, rd_game_id n
     return RD_OK;
 }
 
+static_assert(RD_CHARACTER_SAVE_MAX == CHARACTER_SAVE_SIZE, "the header names the engine's own save limit");
+
 static rd_result QueueDelivery(rd_server * pServer, rd_request_id nRequestId, const uint8_t * pData, uint32_t nSize, bool bRefuse) {
     if (!IsServer(pServer)) {
         return RD_ERR_INVALID_ARGUMENT;

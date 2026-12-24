@@ -1305,9 +1305,9 @@ static bool sInitCopyInventoryForTrade(::SGAMEDATA * pGame, ::UNIT * pUnitStrc) 
     D2UnitDataPlayerStrc* pPlayerData = D2Common::Units::UnitGetPlayerInfo(pUnitStrc);
     if (!pPlayerData->hTrade) {
       D2TradeRecordStrc* pCopy = D2_NEW_POOL_AT(pGame->pMemoryPool, D2TradeRecordStrc, ".\\PLAYER\\PlrTrade.cpp", 0x806);
-      void* pSaveBuffer = D2_ALLOC_POOL_AT(pGame->pMemoryPool, 0x2000, ".\\PLAYER\\PlrTrade.cpp", 0x807);
+      void* pSaveBuffer = D2_ALLOC_POOL_AT(pGame->pMemoryPool, CHARACTER_SAVE_SIZE, ".\\PLAYER\\PlrTrade.cpp", 0x807);
       pCopy->pSaveBuffer = pSaveBuffer;
-      int32_t pCopyInventory = PlayerSave::GetCopyInventory(pGame, pUnitStrc, (uint16_t*)pSaveBuffer, 0x2000, 0, 0, 0);
+      int32_t pCopyInventory = PlayerSave::GetCopyInventory(pGame, pUnitStrc, (uint16_t*)pSaveBuffer, CHARACTER_SAVE_SIZE, 0, 0, 0);
       pCopy->nSaveLen = pCopyInventory;
       if (pCopyInventory <= 0) {
         Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", (void*)Fog::Src::ErrorManager::GetInstructionPointer(), 0x809);
@@ -1391,7 +1391,7 @@ void __fastcall TradeRestoreInventoryFromBackup(::SGAMEDATA * pGame, ::UNIT * pU
       }
 
       GAME::Event::RemoveUnitTimersByType(pGame, pUnit, UNITEVENTCALLBACK_PERIODICSTATS, 0);
-      PlayerSave::PlrSaveDispatchItemLoadByFormat(pGame, pUnit, pTradeRecord->pSaveBuffer, 0x60, 0x2000, 0, (uint32_t*)&pSavePtr);
+      PlayerSave::PlrSaveDispatchItemLoadByFormat(pGame, pUnit, pTradeRecord->pSaveBuffer, 0x60, CHARACTER_SAVE_SIZE, 0, (uint32_t*)&pSavePtr);
       iInvPage = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_GOLD, 0);
       uD2UnitMode t1_c1 = pUnit->eAnimMode;
       if (!(iInvPage > 0 && t1_c1.ePlayerMode != PMODE_DEATH && t1_c1.ePlayerMode != PMODE_DEAD)) {

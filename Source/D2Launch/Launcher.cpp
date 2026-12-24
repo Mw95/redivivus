@@ -785,7 +785,7 @@ struct D2SaveFileHeaderV47Strc {
 };
 static_assert(offsetof(D2SaveFileHeaderV47Strc, abAppearance2) == 0x36, "the 0x47 .d2s header layout");
 
-// Loads character appearance data from a .d2s save file for display in character selection. Reads up to 8KB from the save file, validates the magic number (0xaa55aa55), extracts equipment and visual data based on save file version (pre-0x5c vs 0x5c-0x60), and writes encoded appearance info to output buffer including class, level, and equipped items. Returns 1 on success, 0 on failure.
+// Loads character appearance data from a .d2s save file for display in character selection. Reads up to CHARACTER_SAVE_SIZE bytes from the save file, validates the magic number (0xaa55aa55), extracts equipment and visual data based on save file version (pre-0x5c vs 0x5c-0x60), and writes encoded appearance info to output buffer including class, level, and equipped items. Returns 1 on success, 0 on failure.
 uint32_t __fastcall LoadCharacterAppearanceFromD2s(char * szCharacterName, uint8_t * pOutputBuffer) {
     uint32_t nResult = 0;
     if (!*szCharacterName) {
@@ -884,7 +884,7 @@ BOOL __fastcall UpdateSaveFileToExpansion(char * szCharname) {
       return 0;
     }
 
-    Fog::Source::SFile::ReadFileThunk(hFile, &sSaveFile, 0x2000, &__frame0.dwBytesRead, (LPOVERLAPPED)0x0);
+    Fog::Source::SFile::ReadFileThunk(hFile, &sSaveFile, sizeof(sSaveFile), &__frame0.dwBytesRead, (LPOVERLAPPED)0x0);
     if (__frame0.dwBytesRead < 8 || sSaveFile.sHeader.dwHeader != 0xaa55aa55) {
       return 0;
     }
