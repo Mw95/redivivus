@@ -925,7 +925,7 @@ struct D2EscMenuUIFlagStrc {
 #ifndef D2_DEFINED_D2GameNpcArrayStrc
 #define D2_DEFINED_D2GameNpcArrayStrc
 struct D2GameNpcArrayStrc {
-    /* 0x00 */ D2GameNpcStrc pNpc[64];
+    /* 0x00 */ D2GameNpcStrc pNpc[64]; // more slots follow when monstats.txt has 64 or more NPCs (AllocNpcControl)
 };
 #endif // D2_DEFINED_D2GameNpcArrayStrc
 #ifndef D2_DEFINED_D2GameNpcControlStrc
@@ -3966,7 +3966,7 @@ namespace D2Client::GAME::Game {
 extern char gszTypeNameSGameData[16];
 } // namespace D2Client::GAME::Game
 namespace D2Client::NPC {
-extern struct D2NpcMenuOptions D2NpcMenuOptions[48];
+extern struct D2NpcMenuOptions D2NpcMenuOptions[49];
 } // namespace D2Client::NPC
 namespace D2Client::UI::Chat {
 extern int gnLanguageCode;

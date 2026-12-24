@@ -26,6 +26,7 @@
 #include "Source/D2Common/DataTbls/ItemStats.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
+#include "Source/D2Common/DataTbls/NpcMenuTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/Drlg/ACT.h"
 #include "Source/D2Common/Drlg/D2DrlgDeleteStrc.h"
@@ -1457,7 +1458,8 @@ int32_t __fastcall ProcessRepair(::SGAMEDATA * pGame, ::UNIT * pUnit, DWORD nNpc
       return 1;
     }
 
-    if (UnitGetClass(pNpcUnit) != 0x101 && UnitGetClass(pNpcUnit) != 0x9a && UnitGetClass(pNpcUnit) != 0xb2 && UnitGetClass(pNpcUnit) != 0x1ff && UnitGetClass(pNpcUnit) != 0xfd) {
+    const int32_t nVendorClass = D2Common::DATATBLS::NpcMenuTbls::GetVendorClass(UnitGetClass(pNpcUnit));
+    if (nVendorClass != 0x101 && nVendorClass != 0x9a && nVendorClass != 0xb2 && nVendorClass != 0x1ff && nVendorClass != 0xfd) {
       GAME::SCmd::SendNpcTransaction(SUnit::UnitGetClientDebug(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x9d2), 0x2a, 9, D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_GOLD, 0), -1, 0);
       return 1;
     }
@@ -1970,7 +1972,8 @@ void __fastcall OnInteractHeal(::SGAMEDATA * pGame, ::UNIT * pPlayer, ::UNIT * p
       return;
     }
     const int nNpcClassId = UnitGetClass(pNpc);
-    if (nNpcClassId == 0x94 || nNpcClassId == 0x201 || nNpcClassId == 0xb0 || nNpcClassId == 0xb2 || nNpcClassId == 0x195 || nNpcClassId == 0xff) {
+    const D2NpcMenuTxt* pNpcMenu = D2Common::DATATBLS::NpcMenuTbls::GetLine(nNpcClassId);
+    if (nNpcClassId == 0x94 || nNpcClassId == 0x201 || nNpcClassId == 0xb0 || nNpcClassId == 0xb2 || nNpcClassId == 0x195 || nNpcClassId == 0xff || (pNpcMenu && pNpcMenu->bHeal)) {
       HealByPlayerByNPC(pGame, pPlayer, pNpc);
     }
 }
@@ -2521,6 +2524,18 @@ int __fastcall UseMenu(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2QuestState pQStat
     BOOL bSingleInteract = FALSE;
     if (D2Game::Monster::MonsterAI::CountMonstersByAi(pNpc->uTypeData.ptMonsterInfo->pMonsterAi) == 1) {
       bSingleInteract = TRUE;
+    }
+
+    // An NPC that npcmenu.txt adds: menu 1 is trade, menu 2 gamble, and it has no other.
+    const D2NpcMenuTxt* pNpcMenu = D2Common::DATATBLS::NpcMenuTbls::GetLine(nNpcClassId);
+    if (pNpcMenu) {
+      const bool bTrade = pQState == QUESTSTATE_RewardAwaits && pNpcMenu->bTrade;
+      const bool bGamble = pQState == QUESTSTATE_Step0x02 && pNpcMenu->bGamble;
+      if (bTrade || bGamble) {
+        D2Game::Monster::MonsterAI::NpcStateMoveState1To2(pNpc, pUnit);
+        HandleTradeAction(pGame, pUnit, pNpc, (SCLIENT*)(intptr_t)bSingleInteract, bGamble);
+      }
+      return 0;
     }
 
     if (pQState == QUESTSTATE_RewardAwaits) {
