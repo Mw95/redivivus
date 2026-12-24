@@ -153,6 +153,7 @@
 #include "Source/Storm/Source/SFile.h"
 #include "Source/Storm/Source/SMem.h"
 #include "Source/Storm/StormRoot.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/Automap.h"
 #include "Source/D2Client/UI/QuestLog.h"
@@ -547,7 +548,7 @@ void __fastcall ObjmodeDispatchChestType(::SGAMEDATA * pGame, ::UNIT * pUnit) {
       return;
     }
     if (bAttributes == 8) {
-      if ((int)eLevelId >= 0x4b) {
+      if (D2Common::Drlg::DrlgGetActNum(eLevelId) >= ACT_III) {
         /* FARPROC lpfn for IsBadCodePtr */ bBadCallback = IsBadCodePtr((FARPROC)sgObjectTrapHandlers[OBJECT_TRAPPEDFIREBOLT]);
         if (bBadCallback) {
           Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x161);
@@ -558,7 +559,7 @@ void __fastcall ObjmodeDispatchChestType(::SGAMEDATA * pGame, ::UNIT * pUnit) {
         return;
       }
     } else if (bAttributes == 3) {
-      if ((int)eLevelId < 0x28 && eLevelId != LEVEL_TowerCellarLevel5) {
+      if (D2Common::Drlg::DrlgGetActNum(eLevelId) == ACT_I && eLevelId != LEVEL_TowerCellarLevel5) {
         /* FARPROC lpfn for IsBadCodePtr */ bBadCallback = IsBadCodePtr((FARPROC)sgObjectTrapHandlers[OBJECT_TRAPPEDFIREBOLT]);
         if (bBadCallback) {
           Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x16c);
@@ -568,7 +569,7 @@ void __fastcall ObjmodeDispatchChestType(::SGAMEDATA * pGame, ::UNIT * pUnit) {
         (*sgObjectTrapHandlers[OBJECT_TRAPPEDFIREBOLT])(pGame, pUnit);
         return;
       }
-    } else if ((bAttributes == 1 || bAttributes == 4) && (int)eLevelId < 0x28) {
+    } else if ((bAttributes == 1 || bAttributes == 4) && D2Common::Drlg::DrlgGetActNum(eLevelId) == ACT_I) {
       /* FARPROC lpfn for IsBadCodePtr */ bBadCallback = IsBadCodePtr((FARPROC)sgObjectTrapHandlers[OBJECT_TRAPPEDFIREBOLT]);
       if (bBadCallback) {
         Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x176);
