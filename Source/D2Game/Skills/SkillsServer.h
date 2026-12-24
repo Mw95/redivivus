@@ -185,7 +185,7 @@ BOOL __fastcall D2UpdateState(struct UNIT * pUnit, eD2States eState, int32_t bRe
 // Sets skill data by entry type. The second parameter is a whole 32-bit value in EDX; typed from DL alone it was truncated to a byte.
 void __fastcall SetSkillDataByEType(struct UNIT * pUnitStrc, struct D2DamageStrc * nUnitLow, uint32_t dwValue, uint32_t nSkillId);
 // Accumulates one elemental damage component (fire/lightning/magic/cold/poison/life-leech/mana-leech/stam-leech/stun/burn/freeze) into a D2DamageStrc event for pUnit. If eSkillType is RandomElement, rolls pUnit's seed to pick a random element from geSkillETypeTable and writes the resolved type back via pnSkillETypeOut. Sets dwHitClass and optionally outputs a hit-SFX id to pdwHitSfxOut.
-void __fastcall AppendDamageToUnitEvent(struct UNIT * pUnit, struct D2DamageStrc * pEvent, eSkillEType eSkillType, int32_t randomizeValue, int32_t nDuration, uint32_t * pdwHitSfxOut, int * pnSkillETypeOut);
+void __fastcall AppendDamageToUnitEvent(struct UNIT * pUnit, struct D2DamageStrc * pEvent, eSkillEType eSkillType, int64_t randomizeValue, int32_t nDuration, uint32_t * pdwHitSfxOut, int * pnSkillETypeOut);
 BOOL __fastcall SrvStFuncAttack(::SGAMEDATA * pGame, struct UNIT * pUnit, eD2Skills eSkill, int32_t nSkillLvl);
 BOOL __fastcall SrvStFuncThrow(::SGAMEDATA * pGame, struct UNIT * pUnit, eD2Skills eSkill, int32_t nSkillLvl);
 BOOL __fastcall SrvStFuncKick(::SGAMEDATA * pGame, struct UNIT * pUnit, eD2Skills eSkill, int32_t nSkillLvl);
@@ -231,8 +231,8 @@ BOOL __fastcall IsSkillEquipped(struct UNIT * pUnit, eD2Skills eSkill);
 // @sourcefile .\SKILLS\Skills.cpp
 void __fastcall ApplyAllPassiveStates(struct UNIT * pUnit);
 void __thiscall CalcPetSkillDamage(struct UNIT * pThis, int * pnDamageOut);
-int32_t __fastcall SetDamageOnEvent(struct UNIT * pUnit, struct D2DamageStrc * pEvent, eD2Skills eSkill, int32_t nSkillLvl);
-void __fastcall AddRandomSkillDamage(struct UNIT * pUnit, int32_t * pDamageAccum, eD2Skills eSkill, int32_t nSkillLevel);
+int64_t __fastcall SetDamageOnEvent(struct UNIT * pUnit, struct D2DamageStrc * pEvent, eD2Skills eSkill, int32_t nSkillLvl);
+void __fastcall AddRandomSkillDamage(struct UNIT * pUnit, struct D2DamageStrc * pDamage, eD2Skills eSkill, int32_t nSkillLevel);
 uint32_t __fastcall GetWeaponClassBitfield(struct UNIT * pUnit);
 void __fastcall InitAnimTimerPercent(struct UNIT * pUnit, int32_t nPercent);
 BOOL __fastcall ForceAttackTarget(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pTarget);

@@ -137,7 +137,7 @@ void __fastcall SunitDmgDebugTraceAvoidRoll(::SGAMEDATA * pGame, ::UNIT * pUnit,
 
 // @wasnamed nullsub - one name on two different functions.
 // @evidence RET 0x1C (c2 1c 00) - seven dword arguments; its one caller also loads ECX (pGame) and EDX (pAttacker).
-void __fastcall DebugTraceElementalResist(::SGAMEDATA * pGame, ::UNIT * pAttacker, ::UNIT * pUnit, uint32_t nPrevDamage, uint32_t nResist, uint32_t nDamageReduction, uint32_t nDamage, char * szElementName, uint32_t dwUnused) {
+void __fastcall DebugTraceElementalResist(::SGAMEDATA * pGame, ::UNIT * pAttacker, ::UNIT * pUnit, int64_t nPrevDamage, uint32_t nResist, int64_t nDamageReduction, int64_t nDamage, char * szElementName, uint32_t dwUnused) {
 
 }
 
@@ -147,7 +147,7 @@ void __fastcall DebugTraceElementalResist(::SGAMEDATA * pGame, ::UNIT * pAttacke
 // D2Common::Unit::SUnitDmg::sDamageApplyElementalDamageWithResist, both __fastcall shaped
 // (ECX and EDX loaded, three dwords pushed). The _B suffix is a disambiguator, not a claim
 // about behaviour.
-void __fastcall DebugTraceElementalAbsorb(::SGAMEDATA * pGame, ::UNIT * pAttacker, ::UNIT * pUnit, uint32_t nAbsorbedDamage, char * szElementName) {
+void __fastcall DebugTraceElementalAbsorb(::SGAMEDATA * pGame, ::UNIT * pAttacker, ::UNIT * pUnit, int64_t nAbsorbedDamage, char * szElementName) {
 
 }
 

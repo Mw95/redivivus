@@ -67,6 +67,7 @@
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Headers/D2UnitAccess.h"
+#include "Source/D2Headers/D2LifeDamage.h"
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
@@ -1372,8 +1373,8 @@ int32_t __fastcall GetValueByLevelBreakpoints(int32_t nLevel, int * pLevelArray)
 }
 
 // 1.14d mac: 001887da
-static int32_t __stdcall sCalcBaseDamageFromStats(int32_t nType, UNIT * pUnit) {
-    int nDamage;
+static int64_t __stdcall sCalcBaseDamageFromStats(int32_t nType, UNIT * pUnit) {
+    int64_t nDamage;
     if (!pUnit || UnitGetType(pUnit) != UNIT_PLAYER) {
       nDamage = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_LEVEL, 0);
       nDamage *= 3;
@@ -1392,14 +1393,14 @@ static int32_t __stdcall sCalcBaseDamageFromStats(int32_t nType, UNIT * pUnit) {
 
 // Applies an Sorceress elemental mastery passive bonus to a base damage value. Given an element type (fire/lightning/cold/freeze/poison), reads the corresponding passive mastery stat from pUnit and scales nBaseDamage by that percentage via D2ApplyPercent. Returns the adjusted damage, or 0 if no mastery bonus or unrecognized element type.
 // 1.14d mac: 00188a8e
-static int32_t sApplyElementalMasteryBonus(eD2ElementalDamageTypeDWORD eElementType, int32_t nBaseDamage, UNIT * pUnit) {
+static int64_t sApplyElementalMasteryBonus(eD2ElementalDamageTypeDWORD eElementType, int64_t nBaseDamage, UNIT * pUnit) {
     int nMasteryBonus;
-    int32_t nAdjustedDamage;
+    int64_t nAdjustedDamage;
     switch (eElementType) {
       case ELEMENTAL_FIRE:
         nMasteryBonus = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_PASSIVE_FIRE_MASTERY, 0);
       if (nMasteryBonus) {
-        nAdjustedDamage = DATATBLS::DataTbls::D2ApplyPercent(nBaseDamage, nMasteryBonus, 100);
+        nAdjustedDamage = D2ApplyPercent64(nBaseDamage, nMasteryBonus, 100);
         return nAdjustedDamage;
       }
 
@@ -1407,7 +1408,7 @@ static int32_t sApplyElementalMasteryBonus(eD2ElementalDamageTypeDWORD eElementT
       case ELEMENTAL_LIGHTNING:
         nMasteryBonus = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_PASSIVE_LTNG_MASTERY, 0);
       if (nMasteryBonus) {
-        nAdjustedDamage = DATATBLS::DataTbls::D2ApplyPercent(nBaseDamage, nMasteryBonus, 100);
+        nAdjustedDamage = D2ApplyPercent64(nBaseDamage, nMasteryBonus, 100);
         return nAdjustedDamage;
       }
 
@@ -1417,7 +1418,7 @@ static int32_t sApplyElementalMasteryBonus(eD2ElementalDamageTypeDWORD eElementT
       case ELEMENTAL_FREEZE:
         nMasteryBonus = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_PASSIVE_COLD_MASTERY, 0);
       if (nMasteryBonus) {
-        nAdjustedDamage = DATATBLS::DataTbls::D2ApplyPercent(nBaseDamage, nMasteryBonus, 100);
+        nAdjustedDamage = D2ApplyPercent64(nBaseDamage, nMasteryBonus, 100);
         return nAdjustedDamage;
       }
 
@@ -1425,7 +1426,7 @@ static int32_t sApplyElementalMasteryBonus(eD2ElementalDamageTypeDWORD eElementT
       case ELEMENTAL_POISON:
         nMasteryBonus = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_PASSIVE_POIS_MASTERY, 0);
       if (nMasteryBonus) {
-        nAdjustedDamage = DATATBLS::DataTbls::D2ApplyPercent(nBaseDamage, nMasteryBonus, 100);
+        nAdjustedDamage = D2ApplyPercent64(nBaseDamage, nMasteryBonus, 100);
         return nAdjustedDamage;
       }
     }
@@ -1435,8 +1436,8 @@ static int32_t sApplyElementalMasteryBonus(eD2ElementalDamageTypeDWORD eElementT
 
 // Calculates the minimum elemental damage for a skill at a given level. Looks up the skill in sgptDataTable, computes base min damage from EMinLev breakpoints and EMin, then optionally evaluates the EDmgSymPerCalc formula via SKILLS_CompileSkillFormula, and if bApplyMastery is set, further scales by the caster's elemental mastery passive stat. Returns 0 if skill ID or level is invalid.
 // 1.14d mac: 00185a77
-int32_t __stdcall MinDamage(UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, BOOL bApplyMastery) {
-    int32_t nElemMasteryBonus;
+int64_t __stdcall MinDamage(UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, BOOL bApplyMastery) {
+    int64_t nElemMasteryBonus;
     D2SkillsTxt* pSkillTxt = eSkillId >= 0 && eSkillId < ITEMS::Items::sgptDataTable->nNumSkills ? ITEMS::Items::sgptDataTable->pTxtSkills + eSkillId : nullptr;
     if (!pSkillTxt) {
       return 0;
@@ -1445,7 +1446,7 @@ int32_t __stdcall MinDamage(UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel,
       return 0;
     }
 
-    int32_t nDamage = GetValueByLevelBreakpoints(nSkillLevel, pSkillTxt->EMinLev);
+    int64_t nDamage = GetValueByLevelBreakpoints(nSkillLevel, pSkillTxt->EMinLev);
     nDamage = nDamage + pSkillTxt->EMin << D2_SHIFT_COUNT(pSkillTxt->HitShift);
     uint32_t uCalcResult = pSkillTxt->EDmgSymPerCalc;
     if (uCalcResult != -1 && (nDamage > 0x100 || pSkillTxt->EMinLev[0]) && ITEMS::Items::sgptDataTable->pSkillsCode && uCalcResult < (uint32_t)ITEMS::Items::sgptDataTable->nSkillsCodeSize) {
@@ -1455,7 +1456,7 @@ int32_t __stdcall MinDamage(UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel,
       sCalcCtx.nSkillLevel = nSkillLevel;
       uCalcResult = Fog::Skills::EvaluateCalcExpression((uint32_t*)((uint8_t*)ITEMS::Items::sgptDataTable->pSkillsCode + uCalcResult), ITEMS::Items::sgptDataTable->nSkillsCodeSize - uCalcResult, (fnSkillCalcMethod)DescCalcCallbackEval, gaSkillCalcMethods, gnSkillCalcMethodCount, &sCalcCtx);
       if (uCalcResult) {
-        nElemMasteryBonus = DATATBLS::DataTbls::D2ApplyPercent(nDamage, uCalcResult, 100);
+        nElemMasteryBonus = D2ApplyPercent64(nDamage, (int32_t)uCalcResult, 100);
         nDamage += nElemMasteryBonus;
       }
     }
@@ -1468,8 +1469,8 @@ int32_t __stdcall MinDamage(UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel,
 }
 
 // 1.14d mac: 00185c08
-int32_t __stdcall MaxDamage(UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, int32_t bApplyElemBonus) {
-    int32_t nElemMasteryBonus;
+int64_t __stdcall MaxDamage(UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, int32_t bApplyElemBonus) {
+    int64_t nElemMasteryBonus;
     D2SkillsTxt* pSkillTxt = eSkillId >= 0 && eSkillId < ITEMS::Items::sgptDataTable->nNumSkills ? ITEMS::Items::sgptDataTable->pTxtSkills + eSkillId : nullptr;
     if (!pSkillTxt) {
       return 0;
@@ -1478,7 +1479,7 @@ int32_t __stdcall MaxDamage(UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel,
       return 0;
     }
 
-    int32_t nDamage = GetValueByLevelBreakpoints(nSkillLevel, pSkillTxt->EMaxLev);
+    int64_t nDamage = GetValueByLevelBreakpoints(nSkillLevel, pSkillTxt->EMaxLev);
     nDamage = nDamage + pSkillTxt->EMax << D2_SHIFT_COUNT(pSkillTxt->HitShift);
     uint32_t uCalcResult = pSkillTxt->EDmgSymPerCalc;
     if (uCalcResult != -1 && ITEMS::Items::sgptDataTable->pSkillsCode && uCalcResult < (uint32_t)ITEMS::Items::sgptDataTable->nSkillsCodeSize) {
@@ -1488,7 +1489,7 @@ int32_t __stdcall MaxDamage(UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel,
       sCalcCtx.nSkillLevel = nSkillLevel;
       uCalcResult = Fog::Skills::EvaluateCalcExpression((uint32_t*)((uint8_t*)ITEMS::Items::sgptDataTable->pSkillsCode + uCalcResult), ITEMS::Items::sgptDataTable->nSkillsCodeSize - uCalcResult, (fnSkillCalcMethod)DescCalcCallbackEval, gaSkillCalcMethods, gnSkillCalcMethodCount, &sCalcCtx);
       if (uCalcResult) {
-        nElemMasteryBonus = DATATBLS::DataTbls::D2ApplyPercent(nDamage, uCalcResult, 100);
+        nElemMasteryBonus = D2ApplyPercent64(nDamage, (int32_t)uCalcResult, 100);
         nDamage += nElemMasteryBonus;
       }
     }
@@ -2450,7 +2451,7 @@ uint32_t __stdcall EvalDescCalcValue(UNIT * pUnit, uint8_t byCalcType, eD2Skills
     D2SkillDescTxt* pSkillDescTxt = nullptr;
     int nIndex;
     int nMissileId;
-    int32_t nResult;
+    int64_t nResult;
     uint32_t nCalcIndex = byCalcType;
     switch (nCalcIndex) {
       case 0x0:
@@ -2740,7 +2741,7 @@ uint32_t __stdcall EvalDescCalcValue(UNIT * pUnit, uint8_t byCalcType, eD2Skills
         break;
     }
 
-    return nResult;
+    return D2ClampToInt32(nResult);
 }
 
 // 1.14d mac: 00186167
@@ -3193,7 +3194,7 @@ static BOOL sHasEnoughManaForSkill(UNIT * pUnitStrc, D2SkillStrc * pSkillStrc) {
 
     nManaCost = pData->lvlmana * nClampedLevel + (int)pData->mana << D2_SHIFT_COUNT(pData->manashift);
     if (DATATBLS::ItemStats::StatsGetState(pUnitStrc, UNIT_STATE_BLOOD_MANA)) {
-      return (uint32_t)(Stats::StatsEx::StatsGetCurrentStat(pUnitStrc, STATS_HITPOINTS, 0) >= nManaCost);
+      return (uint32_t)(Stats::StatsEx::StatsGetCurrentStat64(pUnitStrc, STATS_HITPOINTS, 0) >= nManaCost);
     }
     if (pData->srvdofunc == 0x74 && DATATBLS::ItemStats::StatsUnitIsDisguised(pUnitStrc)) {
       return 1;
@@ -3450,14 +3451,14 @@ void __stdcall AdjustSkillLevelBonus(UNIT * pUnit, eD2Skills eSkill, int32_t nDe
 
 // Calculates the minimum damage for a skill at a given level. For kick skills (skills.txt Kick flag, D2SkillsTxt byte +5 mask 0x2), derives base from STR+DEX-20 (player) or level×3 (non-player), floored at 1, returned as /4 shifted left 8. For other skills, optionally sources weapon min-damage (SrcDam scaled by percentage) using two-handed detection; adds MinDam txt value plus level-breakpoint bonus (MinLevDam). If DmgSymPerCalc is set, adds a skill-calc percentage bonus. Returns the result shifted left by HitShift bits.
 // 1.14d mac: 001885c4
-int32_t __stdcall CalcMinDamage(UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage) {
+int64_t __stdcall CalcMinDamage(UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage) {
     D2SkillsTxt* pSkillTxt = nSkillId >= 0 && nSkillId < ITEMS::Items::sgptDataTable->nNumSkills ? ITEMS::Items::sgptDataTable->pTxtSkills + nSkillId : nullptr;
     if (!pSkillTxt) {
       return 1;
     }
 
     if (pSkillTxt->aFlagBytes[1] & (uint8_t)Fog::BitBuffer::gdwBitMasks[1]) {
-      int32_t nDamage;
+      int64_t nDamage;
       if (pUnit && UnitGetType(pUnit) == UNIT_PLAYER) {
         nDamage = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_DEXTERITY, 0) + Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_STRENGTH, 0) - 20;
       } else {
@@ -3471,18 +3472,18 @@ int32_t __stdcall CalcMinDamage(UNIT * pUnit, int32_t nSkillId, int32_t nSkillLe
       return nDamage / 4 << 8;
     }
 
-    int32_t nDamage = 0;
+    int64_t nDamage = 0;
     if (pSkillTxt->SrcDam && bUseWeaponDamage) {
       UNIT* pWeapon = Units::GetWeaponBySkill(pUnit, 0);
-      int32_t nWeaponDamage;
+      int64_t nWeaponDamage;
       if (pWeapon) {
         if (INVENTORY::Inventory::GetWeaponHandedness(pUnit, pUnit->pInventory) == 2) {
           nWeaponDamage = Stats::StatsEx::GetMinDamageFromUnit(pWeapon, 1);
         } else {
-          nWeaponDamage = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MINDAMAGE, 0);
+          nWeaponDamage = Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MINDAMAGE, 0);
         }
       } else {
-        nWeaponDamage = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MINDAMAGE, 0);
+        nWeaponDamage = Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MINDAMAGE, 0);
       }
       nDamage = nWeaponDamage * pSkillTxt->SrcDam / 128;
     }
@@ -3492,7 +3493,7 @@ int32_t __stdcall CalcMinDamage(UNIT * pUnit, int32_t nSkillId, int32_t nSkillLe
     if (pSkillTxt->DmgSymPerCalc != -1) {
       int32_t nBonus = D2GetSkillCalc(pUnit, pSkillTxt->DmgSymPerCalc, nSkillId, nSkillLevel);
       if (nBonus) {
-        nDamage += DATATBLS::DataTbls::D2ApplyPercent(nDamage, nBonus, 100);
+        nDamage += D2ApplyPercent64(nDamage, nBonus, 100);
       }
     }
 
@@ -3501,28 +3502,28 @@ int32_t __stdcall CalcMinDamage(UNIT * pUnit, int32_t nSkillId, int32_t nSkillLe
 
 // Calculates the maximum damage for a skill at a given level. For kick skills (skills.txt Kick flag, D2SkillsTxt byte +5 mask 0x2), delegates to sCalcBaseDamageFromStats: STR+DEX-20 (player) or level×3, floored at 1, /3 shifted left 8. Otherwise, optionally scales weapon max damage by SrcDam (handling two-handed weapons), adds MaxLev breakpoint bonus and MaxDam base, optionally applies DmgSymPerCalc formula percent modifier, and finally left-shifts by HitShift. bUseWeaponDamage controls whether weapon damage contributes.
 // 1.14d mac: 0018887b
-int32_t __stdcall CalcMaxDamage(UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage) {
+int64_t __stdcall CalcMaxDamage(UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage) {
     D2SkillsTxt* pSkillTxt = nSkillId >= 0 && nSkillId < ITEMS::Items::sgptDataTable->nNumSkills ? ITEMS::Items::sgptDataTable->pTxtSkills + nSkillId : nullptr;
     if (!pSkillTxt) {
       return 2;
     }
 
-    int32_t nDamage = 0;
+    int64_t nDamage = 0;
     if (pSkillTxt->aFlagBytes[1] & (uint8_t)Fog::BitBuffer::gdwBitMasks[1]) {
       return sCalcBaseDamageFromStats(0, pUnit);
     }
 
     if (pSkillTxt->SrcDam && bUseWeaponDamage) {
       UNIT* pWeapon = Units::GetWeaponBySkill(pUnit, 0);
-      int32_t nWeaponDamage = 0;
+      int64_t nWeaponDamage = 0;
       if (pWeapon) {
         if (INVENTORY::Inventory::GetWeaponHandedness(pUnit, pUnit->pInventory) == 2) {
           nWeaponDamage = Stats::StatsEx::GetMaxDamageFromUnit(pWeapon, 24);
         } else {
-          nWeaponDamage = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MAXDAMAGE, 0);
+          nWeaponDamage = Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MAXDAMAGE, 0);
         }
       } else {
-        nWeaponDamage = Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MAXDAMAGE, 0);
+        nWeaponDamage = Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MAXDAMAGE, 0);
       }
       nDamage = nWeaponDamage * pSkillTxt->SrcDam / 128;
     }
@@ -3532,7 +3533,7 @@ int32_t __stdcall CalcMaxDamage(UNIT * pUnit, int32_t nSkillId, int32_t nSkillLe
     if (pSkillTxt->DmgSymPerCalc != -1) {
       int32_t nBonus = D2GetSkillCalc(pUnit, pSkillTxt->DmgSymPerCalc, nSkillId, nSkillLevel);
       if (nBonus) {
-        nDamage += DATATBLS::DataTbls::D2ApplyPercent(nDamage, nBonus, 100);
+        nDamage += D2ApplyPercent64(nDamage, nBonus, 100);
       }
     }
 

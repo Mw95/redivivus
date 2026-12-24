@@ -188,8 +188,8 @@ void __fastcall PlayerInitBaseStats(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_TOHIT, 0, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_TOBLOCK, 0, 0);
     nStatValue = (uint32_t)pCharStats->hpadd + (uint32_t)pCharStats->vit << 8;
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nStatValue, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXHP, nStatValue, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nStatValue, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXHP, nStatValue, 0);
     nStatValue = (uint32_t)pCharStats->_int << 8;
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MANA, nStatValue, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXMANA, nStatValue, 0);
@@ -235,11 +235,11 @@ void __fastcall PlayerStatsLevelUp(::SGAMEDATA * pGame, ::UNIT * pUnit) {
     const int nGained = nLevel - nPreviousLevel;
     if (nGained > 0) {
       D2CharStatsTxt* pCharStats = D2Common::DATATBLS::DataTbls::INV_GetCharStatsTxtLineInline(nClassId);
-      const int nMaxHp = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_MAXHP, 0) + (pCharStats->LifePerLevel * nGained << 6);
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXHP, nMaxHp, 0);
-      const int nMaxLife = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
-      if ((int)D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) > 0) {
-        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nMaxLife, 0);
+      const int64_t nMaxHp = D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_MAXHP, 0) + (pCharStats->LifePerLevel * nGained << 6);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXHP, nMaxHp, 0);
+      const int64_t nMaxLife = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
+      if (D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) > 0) {
+        D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nMaxLife, 0);
       }
 
       const int nMaxMana = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_MAXMANA, 0) + (pCharStats->ManaPerLevel * nGained << 6);
@@ -318,7 +318,7 @@ static void sPlayerAddVitalityStatPoints(int32_t nPoints, ::UNIT * pUnit) {
       return;
     }
 
-    int nMaxStat = UnitGetClass(pUnit);
+    int64_t nMaxStat = UnitGetClass(pUnit);
     D2CharStatsTxt* pCharStats = nMaxStat >= 0 && nMaxStat < D2Common::ITEMS::Items::sgptDataTable->nTxtCharStatsSize ? D2Common::ITEMS::Items::sgptDataTable->pTxtCharStats + nMaxStat : nullptr;
     if (!pCharStats) {
       return;
@@ -326,15 +326,15 @@ static void sPlayerAddVitalityStatPoints(int32_t nPoints, ::UNIT * pUnit) {
 
     D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_STATPTS, -nPoints, 0);
     D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_VITALITY, nPoints, 0);
-    D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_MAXHP, (uint32_t)pCharStats->LifePerVitality * nPoints * 0x40, 0);
+    D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_MAXHP, (int64_t)pCharStats->LifePerVitality * nPoints * 0x40, 0);
     if (nPoints > 0) {
-      D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_HITPOINTS, (uint32_t)pCharStats->LifePerVitality * nPoints * 0x40, 0);
+      D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_HITPOINTS, (int64_t)pCharStats->LifePerVitality * nPoints * 0x40, 0);
     }
 
-    nMaxStat = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MAXHP, 0);
-    int nCurStat = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+    nMaxStat = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_MAXHP, 0);
+    int64_t nCurStat = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
     if (nCurStat > nMaxStat) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nMaxStat, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nMaxStat, 0);
     }
 
     D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_MAXSTAMINA, (uint32_t)pCharStats->StaminaPerVitality * nPoints * 0x40, 0);
@@ -348,7 +348,7 @@ static void sPlayerAddVitalityStatPoints(int32_t nPoints, ::UNIT * pUnit) {
       return;
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_STAMINA, nMaxStat, 0);
+    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_STAMINA, (int32_t)nMaxStat, 0);
 }
 
 // 1.14d mac: 001fb076

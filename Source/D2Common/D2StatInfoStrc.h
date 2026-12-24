@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/D2LifeDamage.h"
 #include "Source/D2Common/Stats/StatsEx.h"
 
 struct D2StatStrc;
@@ -21,7 +22,7 @@ struct D2StatStrc;
 #ifndef D2_DEFINED_D2StatInfoStrc
 #define D2_DEFINED_D2StatInfoStrc
 struct D2StatInfoStrc {
-    /* 0x00 */ struct D2StatStrc * pStatInfo; // Pointer to sorted array of D2StatStrc
+    /* 0x00 */ struct D2StatEntryStrc * pStatInfo; // Pointer to sorted array of D2StatEntryStrc
     /* 0x04 */ short wStatCount; // Number of stats in array
     /* 0x06 */ short wStatCapacity; // Allocated capacity (grows by 4)
 };
@@ -35,6 +36,15 @@ union D2StatKeyUnion {
 };
 
 #endif // D2_DEFINED_D2StatKeyUnion
+#ifndef D2_DEFINED_D2StatEntryStrc
+#define D2_DEFINED_D2StatEntryStrc
+// A stat as the stat lists store it. 1.14d stores D2StatStrc here; the value is wider for life and
+// damage (D2LifeDamage.h). D2StatStrc stays the element of the buffers stats are copied out to.
+D2_PACKED_BEGIN struct __attribute__((packed)) D2StatEntryStrc {
+    /* 0x00 */ D2StatKeyUnion uKey; // stat key: halves or packed (see D2StatKeyUnion)
+    /* 0x04 */ D2LifeField nStatValue;
+}; D2_PACKED_END
+#endif // D2_DEFINED_D2StatEntryStrc
 #ifndef D2_DEFINED_D2StatStrc
 #define D2_DEFINED_D2StatStrc
 D2_PACKED_BEGIN struct __attribute__((packed)) D2StatStrc {

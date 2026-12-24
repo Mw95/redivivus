@@ -1346,8 +1346,8 @@ int32_t __stdcall GetTotalSkillLevel(struct UNIT * pUnit, eD2Skills eSkill);
 // Heart of skill scaling system.
 int32_t __stdcall CalcManaCost(eD2Skills eSkillId, int32_t nSkillLevel);
 // Calculates the minimum elemental damage for a skill at a given level. Looks up the skill in sgptDataTable, computes base min damage from EMinLev breakpoints and EMin, then optionally evaluates the EDmgSymPerCalc formula via SKILLS_CompileSkillFormula, and if bApplyMastery is set, further scales by the caster's elemental mastery passive stat. Returns 0 if skill ID or level is invalid.
-int32_t __stdcall MinDamage(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, BOOL bApplyMastery);
-int32_t __stdcall MaxDamage(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, int32_t bApplyElemBonus);
+int64_t __stdcall MinDamage(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, BOOL bApplyMastery);
+int64_t __stdcall MaxDamage(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, int32_t bApplyElemBonus);
 // Computes the synergy duration/length bonus for a skill at a given level. Uses the ELevLen breakpoint array (three tiers: levels 1-8, 9-16, 17+) to compute a scaled length offset added to ELen, then optionally evaluates ELenSymPerCalc formula for a percent modifier. Used to calculate e.g. cold duration granted by a synergy skill. Returns 0 if skill or level is invalid.
 int32_t __stdcall GetElementalLength(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, int32_t nUnused);
 int32_t __stdcall GetCharClassFromSkillId(int32_t eSkillId);
@@ -1404,9 +1404,9 @@ void __stdcall SetSkillLevelBonus(struct UNIT * pUnit, eD2Skills eSkill, int32_t
 // Adjusts the +skill-level bonus (nLevelBonus) for the given skill on a unit's innate skill list (owner GUID -1). Searches the unit's skill list for the matching skill; if absent and nDelta>0, allocates it (initializing nLevel to 0 and updating passive stats). Adds nDelta to nLevelBonus, clamping the result to a floor of 0. No-op for negative delta when the skill isn't present.
 void __stdcall AdjustSkillLevelBonus(struct UNIT * pUnit, eD2Skills eSkill, int32_t nDelta);
 // Calculates the minimum damage for a skill at a given level. For kick skills (skills.txt Kick flag, D2SkillsTxt byte +5 mask 0x2), derives base from STR+DEX-20 (player) or level×3 (non-player), floored at 1, returned as /4 shifted left 8. For other skills, optionally sources weapon min-damage (SrcDam scaled by percentage) using two-handed detection; adds MinDam txt value plus level-breakpoint bonus (MinLevDam). If DmgSymPerCalc is set, adds a skill-calc percentage bonus. Returns the result shifted left by HitShift bits.
-int32_t __stdcall CalcMinDamage(struct UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage);
+int64_t __stdcall CalcMinDamage(struct UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage);
 // Calculates the maximum damage for a skill at a given level. For kick skills (skills.txt Kick flag, D2SkillsTxt byte +5 mask 0x2), delegates to sCalcBaseDamageFromStats: STR+DEX-20 (player) or level×3, floored at 1, /3 shifted left 8. Otherwise, optionally scales weapon max damage by SrcDam (handling two-handed weapons), adds MaxLev breakpoint bonus and MaxDam base, optionally applies DmgSymPerCalc formula percent modifier, and finally left-shifts by HitShift. bUseWeaponDamage controls whether weapon damage contributes.
-int32_t __stdcall CalcMaxDamage(struct UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage);
+int64_t __stdcall CalcMaxDamage(struct UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage);
 // Initialises a unit's skill list with class default skills if not already populated. Checks whether the base Attack skill (skill 0, nOwnerGUID -1) is present; if not, allocates it plus all class-specific skills from CharStats.txt (up to 10 entries). Also ensures left and right skill slots are assigned, defaulting to Attack (left) and skill 0 (right) if unset.
 void __stdcall FillSkillsList(struct UNIT * pUnit);
 // Module-private: no other module references these

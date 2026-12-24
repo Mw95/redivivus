@@ -38,7 +38,6 @@ using ::D2Common::Units::GetTypeInline;
 
 using ::D2Common::Units::GetGUIDInline;
 
-static_assert(sizeof(void*) != 4 || sizeof(D2DamageStrc) == 0x70, "D2DamageStrc is copied as 0x70 bytes");
 
 #define DEFAULT_SECURITY_COOKIE 0xBB40E64E
 
@@ -61,7 +60,7 @@ void __fastcall ApplyBloodCost(::SGAMEDATA * pGame, ::UNIT * pUnit, uint32_t nSk
       return;
     }
 
-    int32_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
     memset(&sDamage, 0, sizeof(sDamage));
     sDamage.dwHitFlags |= 0x1000;
     sDamage.wResultFlags |= 4;
@@ -1061,10 +1060,10 @@ BOOL __fastcall ApplySummonBuffs(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * p
     }
 
     int32_t nHpPercent = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkill, nSkillLvl);
-    int32_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pSummon);
-    nMaxHp += D2ApplyPercentInline(nMaxHp, nHpPercent, 100);
-    D2Common::Stats::StatsEx::SetUnitStat(pSummon, STATS_MAXHP, nMaxHp, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pSummon, STATS_HITPOINTS, nMaxHp, 0);
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pSummon);
+    nMaxHp += D2ApplyPercent64(nMaxHp, nHpPercent, 100);
+    D2Common::Stats::StatsEx::SetUnitStat64(pSummon, STATS_MAXHP, nMaxHp, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pSummon, STATS_HITPOINTS, nMaxHp, 0);
 
     for (int i = 0; i < (int)_countof(pSkillsTxt->sumskill); i++) {
       if (pSkillsTxt->sumskill[i] > 0 && pSkillsTxt->sumskill[i] < D2Common::ITEMS::Items::sgptDataTable->nNumSkills) {
@@ -1259,7 +1258,7 @@ BOOL __fastcall SrvDoFuncCorpseExplosion(::SGAMEDATA * pGame, ::UNIT * pUnit, eD
       return 0;
     }
 
-    int nLife = D2Common::Stats::StatsEx::GetUnitStat(pCorpseTarget, STATS_MAXHP, 0);
+    int64_t nLife = D2Common::Stats::StatsEx::GetUnitStat64(pCorpseTarget, STATS_MAXHP, 0);
     if ((!pCorpseTarget ? NUM_UNITTYPE : UnitGetType(pCorpseTarget)) == UNIT_MONSTER) {
       int nGameType;
       if (!GAME_IsSinglePlayer(pGame)) {
@@ -1272,7 +1271,7 @@ BOOL __fastcall SrvDoFuncCorpseExplosion(::SGAMEDATA * pGame, ::UNIT * pUnit, eD
       memset(&sMonStats, 0, sizeof(sMonStats));
       const int nMonsterId = UnitGetClass(pCorpseTarget);
       D2Common::DATATBLS::MonsterTbls::CalcLevelScaledStats(nMonsterId, nGameType, (uint32_t)pGame->bDifficultyLevel, D2Common::Stats::StatsEx::StatsGetCurrentStat(pCorpseTarget, STATS_LEVEL, 0), 1, &sMonStats);
-      nLife = (sMonStats.nMinHP + sMonStats.nMaxHP) << 7;
+      nLife = ((int64_t)sMonStats.nMinHP + sMonStats.nMaxHP) << 7;
     }
 
     const int nX = D2Common::Units::UnitGetGameX(pCorpseTarget);
@@ -1280,13 +1279,13 @@ BOOL __fastcall SrvDoFuncCorpseExplosion(::SGAMEDATA * pGame, ::UNIT * pUnit, eD
     const int nRange = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillData->aurarangecalc, eSkill, nSkillLvl);
     const int nPhysicalRange = nRange / 2;
     const int nElementalRange = (nRange + 1) / 2;
-    const int nMinDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(D2Common::Skills::D2GetSkillCalc(pUnit, pSkillData->calc[0], eSkill, nSkillLvl), nLife, 100);
-    const int nMaxDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(D2Common::Skills::D2GetSkillCalc(pUnit, pSkillData->calc[1], eSkill, nSkillLvl), nLife, 100);
-    int nDamage = nMinDamage + D2Common::Seed::RandomRandomNumberSelector(&pCorpseTarget->sSeed, nMaxDamage - nMinDamage);
+    const int64_t nMinDamage = D2ApplyPercent64(D2Common::Skills::D2GetSkillCalc(pUnit, pSkillData->calc[0], eSkill, nSkillLvl), nLife, 100);
+    const int64_t nMaxDamage = D2ApplyPercent64(D2Common::Skills::D2GetSkillCalc(pUnit, pSkillData->calc[1], eSkill, nSkillLvl), nLife, 100);
+    int64_t nDamage = nMinDamage + D2RollLife(&pCorpseTarget->sSeed, nMaxDamage - nMinDamage);
     const int nTargetLevel = D2Common::Stats::StatsEx::StatsGetCurrentStat(pCorpseTarget, STATS_LEVEL, 0);
     const int nLevel = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_LEVEL, 0);
     if (nTargetLevel && nLevel < nTargetLevel) {
-      nDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nDamage, nLevel, nTargetLevel);
+      nDamage = D2ApplyPercent64(nDamage, nLevel, nTargetLevel);
     }
 
     D2DamageStrc damageEvent;
@@ -1298,8 +1297,8 @@ BOOL __fastcall SrvDoFuncCorpseExplosion(::SGAMEDATA * pGame, ::UNIT * pUnit, eD
     }
     if (nPct > 0 && pSkillData->EType != ELEMENTAL_NONE) {
       const int nElementalLength = D2Common::Skills::GetElementalLength(pUnit, eSkill, nSkillLvl, 1);
-      SkillsServer::AppendDamageToUnitEvent(pUnit, &damageEvent, (eSkillEType)pSkillData->EType, D2Common::DATATBLS::DataTbls::D2ApplyPercent(nDamage, nPct, 100), nElementalLength, 0, 0);
-      nDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nDamage, 100 - nPct, 100);
+      SkillsServer::AppendDamageToUnitEvent(pUnit, &damageEvent, (eSkillEType)pSkillData->EType, D2ApplyPercent64(nDamage, nPct, 100), nElementalLength, 0, 0);
+      nDamage = D2ApplyPercent64(nDamage, 100 - nPct, 100);
     }
 
     damageEvent.dwPhysDamage = nDamage;
@@ -1523,19 +1522,19 @@ BOOL __fastcall SrvDoFuncReviveCorpseCheck(::SGAMEDATA * pGame, ::UNIT * pUnit, 
     int32_t nTemp = UnitGetClass(pTarget);
     D2MonStatsInitStrc* pOutStats = &tMonStatsInit;
     D2Common::DATATBLS::MonsterTbls::CalcLevelScaledStats(nTemp, bMultiplayer, (uint32_t)pGame->bDifficultyLevel, D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_LEVEL, 0), 1, pOutStats);
-    int nValue = D2Common::Seed::RandomRandomNumberSelector(&pTarget->sSeed, tMonStatsInit.nMaxHP - tMonStatsInit.nMinHP + 1) + tMonStatsInit.nMinHP << 8;
-    D2Common::Stats::StatsEx::SetUnitStat(pTarget, STATS_MAXHP, nValue, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pTarget, STATS_HITPOINTS, nValue, 0);
+    int64_t nValue = (D2RollLife(&pTarget->sSeed, (int64_t)tMonStatsInit.nMaxHP - tMonStatsInit.nMinHP + 1) + tMonStatsInit.nMinHP) << 8;
+    D2Common::Stats::StatsEx::SetUnitStat64(pTarget, STATS_MAXHP, nValue, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pTarget, STATS_HITPOINTS, nValue, 0);
     int32_t nCasterLevel = D2Common::Stats::StatsEx::StatsGetCurrentStat(pCaster, STATS_LEVEL, 0);
     int nTargetLevel = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_LEVEL, 0);
     if (nTargetLevel && nCasterLevel < nTargetLevel) {
-      nTemp = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nValue, nCasterLevel, nTargetLevel);
-      if (nTemp < 1) {
-        nTemp = 1;
+      nValue = D2ApplyPercent64(nValue, nCasterLevel, nTargetLevel);
+      if (nValue < 1) {
+        nValue = 1;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pTarget, STATS_MAXHP, nTemp, 0);
-      D2Common::Stats::StatsEx::SetUnitStat(pTarget, STATS_HITPOINTS, nTemp, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pTarget, STATS_MAXHP, nValue, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pTarget, STATS_HITPOINTS, nValue, 0);
       D2Common::Stats::StatsEx::SetUnitStat(pTarget, STATS_LEVEL, nCasterLevel, 0);
     }
 
@@ -1779,20 +1778,20 @@ BOOL __fastcall SrvDoFuncPoisonExplosion(::SGAMEDATA * pGame, ::UNIT * pUnit, eD
 }
 
 // 1.14d mac: 00266dbe
-static int32_t sAddHitpoints(::UNIT * pUnit, int32_t nHpAmount) {
+static int64_t sAddHitpoints(::UNIT * pUnit, int64_t nHpAmount) {
     if (nHpAmount <= 0) {
       return 0;
     }
 
-    int nCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-    int32_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
+    int64_t nCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
     nCurHp += nHpAmount;
     if (nCurHp > nMaxHp) {
       nHpAmount += nMaxHp - nCurHp;
       nCurHp = nMaxHp;
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nCurHp, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nCurHp, 0);
     return nHpAmount;
 }
 
@@ -1840,7 +1839,7 @@ BOOL __fastcall ItemEventAuraThornsWithLifeSteal(::SGAMEDATA * pGame, uint32_t n
 
     D2DamageStrc sDamage;
     memset(&sDamage, 0, sizeof(sDamage));
-    sDamage.dwPhysDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(pDamage->dwPhysDamage, nDamagePercent, 100);
+    sDamage.dwPhysDamage = D2ApplyPercent64(pDamage->dwPhysDamage, nDamagePercent, 100);
     sDamage.wResultFlags |= pSkillTxt->ResultFlags | 0x20;
     sDamage.dwHitFlags |= pSkillTxt->HitFlags;
     sDamage.dwHitClass = pSkillTxt->HitClass;
@@ -1867,9 +1866,9 @@ BOOL __fastcall ItemEventAuraThornsWithLifeSteal(::SGAMEDATA * pGame, uint32_t n
       return 1;
     }
 
-    int32_t nBaseDamage = sDamage.dwPhysDamage;
+    int64_t nBaseDamage = sDamage.dwPhysDamage;
     if (nDrain != 100) {
-      nBaseDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(sDamage.dwPhysDamage, nDrain, 100);
+      nBaseDamage = D2ApplyPercent64(sDamage.dwPhysDamage, nDrain, 100);
     }
 
     ::UNIT* pOwner = Ai::AiGeneral::GetOwnerUnit(pUnit);
@@ -1877,12 +1876,12 @@ BOOL __fastcall ItemEventAuraThornsWithLifeSteal(::SGAMEDATA * pGame, uint32_t n
       return 1;
     }
 
-    int32_t nLifeSteal = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nBaseDamage, 20, 100);
+    int64_t nLifeSteal = D2ApplyPercent64(nBaseDamage, 20, 100);
     if (nLifeSteal <= 0) {
       return 1;
     }
     if (pOwner) {
-      nLifeSteal -= sAddHitpoints(pOwner, D2Common::DATATBLS::DataTbls::D2ApplyPercent(nLifeSteal, 50, 100));
+      nLifeSteal -= sAddHitpoints(pOwner, D2ApplyPercent64(nLifeSteal, 50, 100));
     }
 
     nLifeSteal -= sAddHitpoints(pUnit, nLifeSteal);
@@ -1943,10 +1942,10 @@ BOOL __fastcall ItemEventAuraHealTarget(::SGAMEDATA * pGame, uint32_t nUnitEvent
 
     uint32_t nOwnerGUID = D2Common::Stats::StatsEx::GetOwnerGUID(pStatList);
     ::UNIT* pAuraCaster = UNIT::SUnit::FindUnitFromTable(pGame, D2Common::Stats::StatsEx::GetOwnerType(pStatList), nOwnerGUID);
-    int32_t nHealCalc = D2Common::Skills::D2GetSkillCalc(pAuraCaster, pSkillTxt->calc[0], eSkill, nSkillLvlCast);
-    nHealCalc = D2Common::DATATBLS::DataTbls::D2ApplyPercent(pDamage->dwPhysDamage, nHealCalc, 100);
-    int nCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTargetUnit, STATS_HITPOINTS, 0);
-    int nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pTargetUnit);
+    int64_t nHealCalc = D2Common::Skills::D2GetSkillCalc(pAuraCaster, pSkillTxt->calc[0], eSkill, nSkillLvlCast);
+    nHealCalc = D2ApplyPercent64(pDamage->dwPhysDamage, nHealCalc, 100);
+    int64_t nCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTargetUnit, STATS_HITPOINTS, 0);
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pTargetUnit);
     if (nCurHp > 0 && nMaxHp > 0) {
       nCurHp += nHealCalc;
       if ((nCurHp < 1 ? 1 : nCurHp) < nMaxHp) {
@@ -1957,7 +1956,7 @@ BOOL __fastcall ItemEventAuraHealTarget(::SGAMEDATA * pGame, uint32_t nUnitEvent
         nCurHp = nMaxHp;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pTargetUnit, STATS_HITPOINTS, nCurHp, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pTargetUnit, STATS_HITPOINTS, nCurHp, 0);
       if (pSkillTxt->prgoverlay > 0 && pSkillTxt->prgoverlay < D2Common::ITEMS::Items::sgptDataTable->nTxtOverlaySize) {
         D2Common::Units::SetOverlay(pTargetUnit, pSkillTxt->prgoverlay, 0);
       }
@@ -1976,7 +1975,7 @@ BOOL __fastcall ItemEventBoneArmorAbsorb(::SGAMEDATA * pGame, uint32_t nUnitEven
     int32_t nValue;
     int nAbsorbDelta;
     short int nAuraStateId;
-    int nIncomingDmg;
+    int64_t nIncomingDmg;
     if (!pUnit) {
       return 0;
     }
@@ -2050,7 +2049,7 @@ BOOL __fastcall ItemEventBoneArmorAbsorb(::SGAMEDATA * pGame, uint32_t nUnitEven
 // 1.14d mac: 0026732d
 BOOL __fastcall ItemEventBloodGolemLifeSteal(::SGAMEDATA * pGame, uint32_t nUnitEvent, ::UNIT * pUnit, ::UNIT * pTarget, D2DamageStrc * pDamage, eD2Skills eSkill, int32_t nSkillLvl) {
     BOOL bIsDead;
-    int32_t nOwnerHealAmt;
+    int64_t nOwnerHealAmt;
     if (!pUnit || !pTarget || !pDamage) {
       return 0;
     }
@@ -2074,19 +2073,19 @@ BOOL __fastcall ItemEventBloodGolemLifeSteal(::SGAMEDATA * pGame, uint32_t nUnit
       }
     }
 
-    int32_t nLeechDmg = D2Common::Stats::StatsEx::StatsGetAlignment(pTarget);
+    int64_t nLeechDmg = D2Common::Stats::StatsEx::StatsGetAlignment(pTarget);
     if (nLeechDmg) {
       return 0;
     }
 
     nLeechDmg = pDamage->dwPhysDamage;
     if (byLifeStealPct != 100) {
-      nLeechDmg = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nLeechDmg, (uint32_t)byLifeStealPct, 100);
+      nLeechDmg = D2ApplyPercent64(nLeechDmg, (uint32_t)byLifeStealPct, 100);
     }
 
-    int nTargetHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_HITPOINTS, 0);
+    int64_t nTargetHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_HITPOINTS, 0);
     if (nLeechDmg >= nTargetHp) {
-      nLeechDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_HITPOINTS, 0);
+      nLeechDmg = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_HITPOINTS, 0);
     }
 
     ::UNIT* pOwnerUnit = Ai::AiGeneral::GetOwnerUnit(pUnit);
@@ -2107,14 +2106,14 @@ BOOL __fastcall ItemEventBloodGolemLifeSteal(::SGAMEDATA * pGame, uint32_t nUnit
       return 0;
     }
 
-    nLeechDmg = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nLeechDmg, nLeechPctCalc, 100);
+    nLeechDmg = D2ApplyPercent64(nLeechDmg, nLeechPctCalc, 100);
     if (nLeechDmg <= 0) {
       return 0;
     }
 
     nLeechPctCalc = D2Common::Skills::GetSkilParam2(eSkill);
     if (pOwnerUnit && nLeechPctCalc > 0) {
-      nOwnerHealAmt = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nLeechDmg, nLeechPctCalc, 100);
+      nOwnerHealAmt = D2ApplyPercent64(nLeechDmg, nLeechPctCalc, 100);
       nOwnerHealAmt = sAddHitpoints(pOwnerUnit, nOwnerHealAmt);
       nLeechDmg -= nOwnerHealAmt;
     }
@@ -2137,7 +2136,7 @@ using ::D2Common::Units::GetTypeInline;
 // Item-event callback that drains life from a revived necromancer minion back to its owner. Fires when pUnit is a monster with pDamage->dwDmgTotal damage dealt. Looks up the owner via GetOwnerUnit, checks owner is alive and above 0xFF HP, reads the monster's Skill1 leech rate from MonStats.txt via GetSkillParam4, subtracts a percentage of the dealt damage from owner HP (floor 0x100), and reduces the tracked damage value in pDamage.
 // 1.14d mac: 002676d5
 BOOL __fastcall ItemEventBloodGolemShareDamage(::SGAMEDATA * pGame, uint32_t nUnitEvent, ::UNIT * pUnit, ::UNIT * pTarget, D2DamageStrc * pDamage, eD2Skills eSkill, int32_t nSkillLvl) {
-    int32_t nDivisor;
+    int64_t nDivisor;
     if (!pUnit || !pDamage) {
       return 0;
     }
@@ -2160,21 +2159,21 @@ BOOL __fastcall ItemEventBloodGolemShareDamage(::SGAMEDATA * pGame, uint32_t nUn
       return 0;
     }
 
-    int nOwnerCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pOwner, STATS_HITPOINTS, 0);
+    int64_t nOwnerCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pOwner, STATS_HITPOINTS, 0);
     if (nOwnerCurHp < 0x100) {
       return 0;
     }
 
     D2MonStatsTxt* pMonStatsTxt = D2Common::DATATBLS::MonsterTbls::MonStatsGetLine(UnitGetClass(pUnit));
     if (pMonStatsTxt && pMonStatsTxt->aSkill[0] >= 0) {
-      int32_t nLeechAmt;
-      nLeechAmt = D2Common::DATATBLS::DataTbls::D2ApplyPercent(pDamage->dwDmgTotal, D2Common::DATATBLS::DataTbls::GetSkillParam4((int)pMonStatsTxt->aSkill[0]), 100);
+      int64_t nLeechAmt;
+      nLeechAmt = D2ApplyPercent64(pDamage->dwDmgTotal, D2Common::DATATBLS::DataTbls::GetSkillParam4((int)pMonStatsTxt->aSkill[0]), 100);
       nDivisor = nOwnerCurHp - nLeechAmt;
       if (nDivisor < 0x100) {
         nDivisor = 0x100;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pOwner, STATS_HITPOINTS, nDivisor, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pOwner, STATS_HITPOINTS, nDivisor, 0);
       pDamage->dwDmgTotal -= nLeechAmt;
       pDamage->dwDmgTotal = pDamage->dwDmgTotal <= 0 ? 0 : pDamage->dwDmgTotal;
       return 1;
@@ -2243,7 +2242,7 @@ static inline int SKILLNEC_IsBloodGolem(::UNIT * pUnit) {
 }
 
 // 1.14d mac: 00267a19
-int32_t __fastcall BloodGolemLifeLeech(::SGAMEDATA * pGame, ::UNIT * pUnit, int32_t nHealAmount) {
+int64_t __fastcall BloodGolemLifeLeech(::SGAMEDATA * pGame, ::UNIT * pUnit, int64_t nHealAmount) {
     if (!pUnit) {
       return nHealAmount;
     }
@@ -2256,12 +2255,12 @@ int32_t __fastcall BloodGolemLifeLeech(::SGAMEDATA * pGame, ::UNIT * pUnit, int3
       D2MonStatsTxt* pMonStatsTxt = D2Common::DATATBLS::MonsterTbls::MonStatsGetLine(UnitGetClass(pGolem));
       if (pMonStatsTxt && pMonStatsTxt->aSkill[0] >= 0) {
         const int nHealPct = D2Common::Skills::GetTxtSkillParam5((int)pMonStatsTxt->aSkill[0]);
-        const int nResult = nHealAmount - sAddHitpoints(pGolem, nHealPct * nHealAmount / 100);
+        const int64_t nResult = nHealAmount - sAddHitpoints(pGolem, nHealPct * nHealAmount / 100);
         return nResult;
       }
     } else {
-      const int nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pGolem);
-      D2Common::Stats::StatsEx::SetUnitStat(pGolem, STATS_HITPOINTS, nMaxHp, 0);
+      const int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pGolem);
+      D2Common::Stats::StatsEx::SetUnitStat64(pGolem, STATS_HITPOINTS, nMaxHp, 0);
     }
 
     return nHealAmount;

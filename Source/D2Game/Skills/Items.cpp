@@ -1121,8 +1121,8 @@ BOOL __fastcall RollSuperiorQualityMods(::UNIT * pUnit, D2ItemGenContextStrc * p
 // 1.14d mac: 001c9e53
 BOOL __fastcall ApplyCrudeQuality(::UNIT * pUnit, D2ItemGenContextStrc * pItemGenContext) {
     uint32_t nClassId;
-    int32_t nStatValue;
-    int nScaledStat;
+    int64_t nStatValue;
+    int64_t nScaledStat;
     BOOL bResult;
     D2LowQualityItemsTableStrc* pnLowQualCount = D2Common::DATATBLS::ItemTbls::LowQualityItemsGetTableInfo();
     if (!pUnit) {
@@ -1165,47 +1165,47 @@ BOOL __fastcall ApplyCrudeQuality(::UNIT * pUnit, D2ItemGenContextStrc * pItemGe
           nStatValue = 1;
         }
 
-        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_DURABILITY, nStatValue, 0);
+        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_DURABILITY, (int32_t)nStatValue, 0);
         D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXDURABILITY, nDurabilityThird, 0);
       }
     }
 
     nClassId = D2Common::ITEMS::Items::ITEMSIsA(pUnit, ITEMTYPE_WEAPON_TYPE);
     if (nClassId) {
-      nStatValue = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_MAXDAMAGE, 0);
+      nStatValue = D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_MAXDAMAGE, 0);
       nScaledStat = nStatValue * 0x4b / 100;
       if (nScaledStat < 2) {
         nScaledStat = 2;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXDAMAGE, nScaledStat, 0);
-      nStatValue = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_MINDAMAGE, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXDAMAGE, nScaledStat, 0);
+      nStatValue = D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_MINDAMAGE, 0);
       nScaledStat = nStatValue * 0x4b / 100;
       if (nScaledStat < 1) {
         nScaledStat = 1;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MINDAMAGE, nScaledStat, 0);
-      nStatValue = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_SECONDARY_MAXDAMAGE, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MINDAMAGE, nScaledStat, 0);
+      nStatValue = D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_SECONDARY_MAXDAMAGE, 0);
       nScaledStat = nStatValue * 0x4b / 100;
       if (nScaledStat < 2) {
         nScaledStat = 2;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_SECONDARY_MAXDAMAGE, nScaledStat, 0);
-      nStatValue = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_SECONDARY_MINDAMAGE, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_SECONDARY_MAXDAMAGE, nScaledStat, 0);
+      nStatValue = D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_SECONDARY_MINDAMAGE, 0);
       nScaledStat = nStatValue * 0x4b / 100;
       if (nScaledStat < 1) {
         nScaledStat = 1;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_SECONDARY_MINDAMAGE, nScaledStat, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_SECONDARY_MINDAMAGE, nScaledStat, 0);
       nStatValue = D2Common::ITEMS::Items::GetTxtItemTypesThrowable(pUnit);
       if (nStatValue) {
       nStatValue = ApplyPercentWithMinimum(D2Common::Stats::StatsEx::UnitGetStatValueUnchecked(pUnit, STATS_ITEM_THROW_MINDAMAGE, 0), 2, 0x4b);
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ITEM_THROW_MINDAMAGE, nStatValue, 0);
+      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ITEM_THROW_MINDAMAGE, (int32_t)nStatValue, 0);
       nScaledStat = ApplyPercentWithMinimum(D2Common::Stats::StatsEx::UnitGetStatValueUnchecked(pUnit, STATS_ITEM_THROW_MAXDAMAGE, 0), 1, 0x4b);
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ITEM_THROW_MAXDAMAGE, nScaledStat, 0);
+      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ITEM_THROW_MAXDAMAGE, (int32_t)nScaledStat, 0);
       }
       bResult = TRUE;
     } else {
@@ -1218,7 +1218,7 @@ BOOL __fastcall ApplyCrudeQuality(::UNIT * pUnit, D2ItemGenContextStrc * pItemGe
         nScaledStat = 1;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ARMORCLASS, nScaledStat, 0);
+      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ARMORCLASS, (int32_t)nScaledStat, 0);
       bResult = TRUE;
       }
     }
@@ -1230,8 +1230,8 @@ BOOL __fastcall ApplyCrudeQuality(::UNIT * pUnit, D2ItemGenContextStrc * pItemGe
 // 1.14d mac: 001ca1ec
 BOOL __fastcall ApplyCrudeQualityClassic(::UNIT * pUnit, D2ItemGenContextStrc * pItemGenContext) {
     uint32_t nClassId;
-    int32_t nStatValue;
-    int nScaledStat;
+    int64_t nStatValue;
+    int64_t nScaledStat;
     eD2UnitStat eUnitStat;
     D2LowQualityItemsTableStrc* pnLowQualCount;
     pnLowQualCount = D2Common::DATATBLS::ItemTbls::LowQualityItemsGetTableInfo();
@@ -1279,48 +1279,48 @@ BOOL __fastcall ApplyCrudeQualityClassic(::UNIT * pUnit, D2ItemGenContextStrc * 
           nStatValue = 1;
         }
 
-        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_DURABILITY, nStatValue, 0);
+        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_DURABILITY, (int32_t)nStatValue, 0);
         D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXDURABILITY, nDurabilityThird, 0);
       }
     }
 
     nClassId = D2Common::ITEMS::Items::ITEMSIsA(pUnit, ITEMTYPE_WEAPON_TYPE);
     if (nClassId) {
-      nStatValue = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_MAXDAMAGE, 0);
+      nStatValue = D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_MAXDAMAGE, 0);
       nScaledStat = nStatValue * 0x4b / 100;
       if (nScaledStat < 2) {
         nScaledStat = 2;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXDAMAGE, nScaledStat, 0);
-      nStatValue = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_MINDAMAGE, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXDAMAGE, nScaledStat, 0);
+      nStatValue = D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_MINDAMAGE, 0);
       nScaledStat = nStatValue * 0x4b / 100;
       if (nScaledStat < 1) {
         nScaledStat = 1;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MINDAMAGE, nScaledStat, 0);
-      nStatValue = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_SECONDARY_MAXDAMAGE, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MINDAMAGE, nScaledStat, 0);
+      nStatValue = D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_SECONDARY_MAXDAMAGE, 0);
       nScaledStat = nStatValue * 0x4b / 100;
       if (nScaledStat < 2) {
         nScaledStat = 2;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_SECONDARY_MAXDAMAGE, nScaledStat, 0);
-      nStatValue = D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_SECONDARY_MINDAMAGE, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_SECONDARY_MAXDAMAGE, nScaledStat, 0);
+      nStatValue = D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_SECONDARY_MINDAMAGE, 0);
       nScaledStat = nStatValue * 0x4b / 100;
       if (nScaledStat < 1) {
         nScaledStat = 1;
       }
 
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_SECONDARY_MINDAMAGE, nScaledStat, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_SECONDARY_MINDAMAGE, nScaledStat, 0);
       nStatValue = D2Common::ITEMS::Items::GetTxtItemTypesThrowable(pUnit);
       if (nStatValue) {
         nStatValue = ApplyPercentWithMinimum(D2Common::Stats::StatsEx::UnitGetStatValueUnchecked(pUnit, STATS_ITEM_THROW_MINDAMAGE, 0), 2, 0x4b);
-        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ITEM_THROW_MINDAMAGE, nStatValue, 0);
+        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ITEM_THROW_MINDAMAGE, (int32_t)nStatValue, 0);
         nScaledStat = ApplyPercentWithMinimum(D2Common::Stats::StatsEx::UnitGetStatValueUnchecked(pUnit, STATS_ITEM_THROW_MAXDAMAGE, 0), 1, 0x4b);
         eUnitStat = STATS_ITEM_THROW_MAXDAMAGE;
-        D2Common::Stats::StatsEx::SetUnitStat(pUnit, eUnitStat, nScaledStat, 0);
+        D2Common::Stats::StatsEx::SetUnitStat(pUnit, eUnitStat, (int32_t)nScaledStat, 0);
       }
     } else {
       nClassId = D2Common::ITEMS::Items::ITEMSIsA(pUnit, ITEMTYPE_AnyArmor);
@@ -1335,7 +1335,7 @@ BOOL __fastcall ApplyCrudeQualityClassic(::UNIT * pUnit, D2ItemGenContextStrc * 
       }
 
       eUnitStat = STATS_ARMORCLASS;
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, eUnitStat, nScaledStat, 0);
+      D2Common::Stats::StatsEx::SetUnitStat(pUnit, eUnitStat, (int32_t)nScaledStat, 0);
     }
 
     bResult = 1;

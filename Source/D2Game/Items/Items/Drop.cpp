@@ -359,16 +359,16 @@ static void sSetBaseDamageStats(::UNIT * pUnit) {
       exit(-1);
     }
     if (pItemStats->nMaxDam) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXDAMAGE, (uint32_t)pItemStats->nMaxDam, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXDAMAGE, (uint32_t)pItemStats->nMaxDam, 0);
     }
     if (pItemStats->nMinDam) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MINDAMAGE, (uint32_t)pItemStats->nMinDam, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MINDAMAGE, (uint32_t)pItemStats->nMinDam, 0);
     }
     if (pItemStats->n2HandMinDam) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_SECONDARY_MINDAMAGE, (uint32_t)pItemStats->n2HandMinDam, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_SECONDARY_MINDAMAGE, (uint32_t)pItemStats->n2HandMinDam, 0);
     }
     if (pItemStats->n2HandMaxDam) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_SECONDARY_MAXDAMAGE, (uint32_t)pItemStats->n2HandMaxDam, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_SECONDARY_MAXDAMAGE, (uint32_t)pItemStats->n2HandMaxDam, 0);
     }
     if (pItemStats->nMaxMisDam == '\0') {
       return;

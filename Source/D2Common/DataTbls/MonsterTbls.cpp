@@ -466,6 +466,11 @@ void __fastcall AllocTxtMonstats(D2PoolManagerStrc * pMemory) {
     AllocTransformArrays(sgtDataTables.nMonsterStats);
 }
 
+// A percentage of a MonLvl.txt life or damage column, in points. Limited to an int32 rather than wrapping.
+static int32_t D2MonsterStatPercent(int32_t nBase, int32_t nPercent, int32_t n100Percent) {
+    return D2ClampToInt32(D2ApplyPercent64(nBase, nPercent, n100Percent));
+}
+
 // Computes level/difficulty-scaled monster combat stats from monstats.txt + monlvl.txt into the caller-supplied pnOutStats[] array. Inputs: nMonStatsId (monstats row), bIsChampion (selects champion HP/AC/XP/TH/DM column triplet), nDifficultyIdx (0-2, clamped), nMonLevel (clamped to monlvl table), nStatFlags (bitmask 0x1..0x100 selecting which stat groups to fill: HP, AC, XP, to-hit/damage, elemental). Per the monstat noRatio flag, values are either taken raw from the monstats row or scaled against the monlvl base via D2ApplyPercent(base, percent, 100). Returns 1 on success, 0 if the monstats/monlvl row is out of range or null. Pure stat computation; no unit mutation.
 // 1.14d mac: 00147118
 BOOL __stdcall CalcLevelScaledStats(int32_t nMonStatsId, int32_t bIsChampion, uint32_t nDifficultyIdx, int32_t nMonLevel, uint32_t nStatFlags, D2MonStatsInitStrc * pOutStats) {
@@ -498,9 +503,9 @@ BOOL __stdcall CalcLevelScaledStats(int32_t nMonStatsId, int32_t bIsChampion, ui
         pOutStats->nMinHP = (int)pMonStatsTxt->aMinHP[nClampedDiff];
         pOutStats->nMaxHP = (int)pMonStatsTxt->aMaxHP[nClampedDiff];
       } else {
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->HP)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aMinHP[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->HP)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aMinHP[nClampedDiff], 100);
         pOutStats->nMinHP = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->HP)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aMaxHP[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->HP)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aMaxHP[nClampedDiff], 100);
         pOutStats->nMaxHP = nScaledStat;
       }
     }
@@ -528,9 +533,9 @@ BOOL __stdcall CalcLevelScaledStats(int32_t nMonStatsId, int32_t bIsChampion, ui
       } else {
         nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->TH)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA1TH[nClampedDiff], 100);
         pOutStats->nTH = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA1MinD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA1MinD[nClampedDiff], 100);
         pOutStats->nA1MinD = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA1MaxD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA1MaxD[nClampedDiff], 100);
         pOutStats->nA1MaxD = nScaledStat;
       }
     }
@@ -542,9 +547,9 @@ BOOL __stdcall CalcLevelScaledStats(int32_t nMonStatsId, int32_t bIsChampion, ui
       } else {
         nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->TH)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA2TH[nClampedDiff], 100);
         pOutStats->nTH = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA2MinD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA2MinD[nClampedDiff], 100);
         pOutStats->nA2MinD = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA2MaxD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aA2MaxD[nClampedDiff], 100);
         pOutStats->nA2MaxD = nScaledStat;
       }
     }
@@ -556,9 +561,9 @@ BOOL __stdcall CalcLevelScaledStats(int32_t nMonStatsId, int32_t bIsChampion, ui
       } else {
         nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->TH)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aS1TH[nClampedDiff], 100);
         pOutStats->nTH = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aS1MinD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aS1MinD[nClampedDiff], 100);
         pOutStats->nS1MinD = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aS1MaxD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aS1MaxD[nClampedDiff], 100);
         pOutStats->nS1MaxD = nScaledStat;
       }
     }
@@ -567,9 +572,9 @@ BOOL __stdcall CalcLevelScaledStats(int32_t nMonStatsId, int32_t bIsChampion, ui
         pOutStats->nS1MinD = (int)pMonStatsTxt->aEl1MinD[nClampedDiff];
         pOutStats->nS1MaxD = (int)pMonStatsTxt->aEl1MaxD[nClampedDiff];
       } else {
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl1MinD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl1MinD[nClampedDiff], 100);
         pOutStats->nElMinD = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl1MaxD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl1MaxD[nClampedDiff], 100);
         pOutStats->nElMaxD = nScaledStat;
       }
 
@@ -580,9 +585,9 @@ BOOL __stdcall CalcLevelScaledStats(int32_t nMonStatsId, int32_t bIsChampion, ui
         pOutStats->nS1MinD = (int)pMonStatsTxt->aEl2MinD[nClampedDiff];
         pOutStats->nS1MaxD = (int)pMonStatsTxt->aEl2MaxD[nClampedDiff];
       } else {
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl2MinD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl2MinD[nClampedDiff], 100);
         pOutStats->nElMinD = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl2MaxD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl2MaxD[nClampedDiff], 100);
         pOutStats->nElMaxD = nScaledStat;
       }
 
@@ -593,9 +598,9 @@ BOOL __stdcall CalcLevelScaledStats(int32_t nMonStatsId, int32_t bIsChampion, ui
         pOutStats->nS1MinD = (int)pMonStatsTxt->aEl3MinD[nClampedDiff];
         pOutStats->nS1MaxD = (int)pMonStatsTxt->aEl3MaxD[nClampedDiff];
       } else {
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl3MinD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl3MinD[nClampedDiff], 100);
         pOutStats->nElMinD = nScaledStat;
-        nScaledStat = DataTbls::D2ApplyPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl3MaxD[nClampedDiff], 100);
+        nScaledStat = D2MonsterStatPercent((&pMonLvlEntry->DM)[nChampionIdx][nClampedDiff], (int)pMonStatsTxt->aEl3MaxD[nClampedDiff], 100);
         pOutStats->nElMaxD = nScaledStat;
       }
 

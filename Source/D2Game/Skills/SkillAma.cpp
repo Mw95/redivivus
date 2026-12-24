@@ -318,8 +318,8 @@ BOOL __fastcall SrvStFuncMultiStrike(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Ski
 // Amazon lightning-damage strike-step. After a standard auto-hit check, rolls a random lightning damage value between MinDamage and MaxDamage, stores it in sDamage.dwLtngDamage, sets enhanced-damage bonus (calc[0]) and optional elemental conversion (calc[3]/EType), then applies via DamageCalcAndApplyDamage. Defaults SrcDam to 0x80 if zero.
 // 1.14d mac: 00246863
 BOOL __fastcall SrvStFuncLightningStrike(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skills eSkill, int32_t nSkillLvl) {
-    int32_t nMaxDmg;
-    uint32_t nDamageRoll;
+    int64_t nMaxDmg;
+    int64_t nDamageRoll;
     D2DamageStrc sDamage;
     D2SkillsTxt* pSkillsTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nNumSkills ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
     if (!pSkillsTxt) {
@@ -339,10 +339,10 @@ BOOL __fastcall SrvStFuncLightningStrike(::SGAMEDATA * pGame, ::UNIT * pUnit, eD
     memset(&sDamage, 0, sizeof(sDamage));
     sDamage.wResultFlags = UNIT::SUnitDmg::DamageCalcHitCheck(pGame, pUnit, pUnit2, 0, 0);
     if (sDamage.wResultFlags & 1U) {
-      int32_t nMinDmg;
+      int64_t nMinDmg;
       nMinDmg = D2Common::Skills::MinDamage(pUnit, eSkill, nSkillLvl, 1);
       nMaxDmg = D2Common::Skills::MaxDamage(pUnit, eSkill, nSkillLvl, 1);
-      nDamageRoll = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nMaxDmg - nMinDmg);
+      nDamageRoll = D2RollLife(&pUnit->sSeed, nMaxDmg - nMinDmg);
       sDamage.dwLtngDamage = nDamageRoll + nMinDmg;
       sDamage.dwEnDmgPct = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkill, nSkillLvl);
       if ((uint8_t)pSkillsTxt->EType > ELEMENTAL_NONE) {
@@ -923,10 +923,10 @@ BOOL __fastcall SrvDoFuncSummonDecoy(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Ski
     }
 
     D2Common::Units::StoreOwner(pSummon, pUnit);
-    int32_t nDecoyHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
-    nDecoyHp = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nDecoyHp, D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[2], eSkill, nSkillLvl), 100);
-    D2Common::Stats::StatsEx::SetUnitStat(pSummon, STATS_HITPOINTS, nDecoyHp, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pSummon, STATS_MAXHP, nDecoyHp, 0);
+    int64_t nDecoyHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
+    nDecoyHp = D2ApplyPercent64(nDecoyHp, D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[2], eSkill, nSkillLvl), 100);
+    D2Common::Stats::StatsEx::SetUnitStat64(pSummon, STATS_HITPOINTS, nDecoyHp, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pSummon, STATS_MAXHP, nDecoyHp, 0);
     const int nLevel = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_LEVEL, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pSummon, STATS_LEVEL, nLevel, 0);
     SkillNec::SetSummonBaseStats(pGame, pUnit, pSummon, 0, nSkillLvl);

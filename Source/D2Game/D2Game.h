@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstddef>
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/D2LifeDamage.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Headers/D2MaxPlayers.h"
 
@@ -263,38 +264,40 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2CreateMonsterUnitStrc {
 #ifndef D2_DEFINED_D2DamageStrc
 #define D2_DEFINED_D2DamageStrc
 struct D2DamageStrc {
-    /* 0x00 */ int dwHitFlags;
-    /* 0x04 */ uint16_t wResultFlags;
-    /* 0x06 */ short wExtra;
-    /* 0x08 */ int dwPhysDamage;
-    /* 0x0C */ int dwEnDmgPct;
-    /* 0x10 */ int dwFireDmg;
-    /* 0x14 */ int dwBurnDmg;
-    /* 0x18 */ int dwBurnLen;
-    /* 0x1C */ int dwLtngDamage;
-    /* 0x20 */ int dwMagDamage;
-    /* 0x24 */ int dwColdDmg;
-    /* 0x28 */ int dwPoisDamage;
-    /* 0x2C */ int dwPoisLength;
-    /* 0x30 */ int dwColdLength;
-    /* 0x34 */ int dwFrzLength;
-    /* 0x38 */ int dwLifeLeech;
-    /* 0x3C */ int dwManaLeech;
-    /* 0x40 */ int dwStamLeech;
-    /* 0x44 */ int dwStunLen;
-    /* 0x48 */ int dwAbsLife;
-    /* 0x4C */ int dwDmgTotal;
-    /* 0x50 */ int dwAuraStatValue2;
-    /* 0x54 */ int dwPiercePct;
-    /* 0x58 */ int dwDamageRate;
-    /* 0x5C */ int dwAuraStatValue5;
-    /* 0x60 */ int dwHitClass;
-    /* 0x64 */ uint8_t nHitClassActiveSet;
-    /* 0x65 */ uint8_t nConvType;
-    /* 0x66 */ uint8_t nReserved66;
-    /* 0x67 */ uint8_t nReserved67;
-    /* 0x68 */ int dwConvPct;
-    /* 0x6C */ int nOverlay;
+    // The amounts and lengths are 64 bit (D2LifeDamage.h); 1.14d has an int in each and 0x70 bytes in
+    // all.
+    int dwHitFlags;
+    uint16_t wResultFlags;
+    short wExtra;
+    D2LifeField dwPhysDamage;
+    int dwEnDmgPct;
+    D2LifeField dwFireDmg;
+    D2LifeField dwBurnDmg;
+    D2LifeField dwBurnLen;
+    D2LifeField dwLtngDamage;
+    D2LifeField dwMagDamage;
+    D2LifeField dwColdDmg;
+    D2LifeField dwPoisDamage;
+    D2LifeField dwPoisLength;
+    D2LifeField dwColdLength;
+    D2LifeField dwFrzLength;
+    D2LifeField dwLifeLeech;
+    D2LifeField dwManaLeech;
+    D2LifeField dwStamLeech;
+    D2LifeField dwStunLen;
+    D2LifeField dwAbsLife;
+    D2LifeField dwDmgTotal;
+    int dwAuraStatValue2;
+    int dwPiercePct;
+    int dwDamageRate;
+    int dwAuraStatValue5;
+    int dwHitClass;
+    uint8_t nHitClassActiveSet;
+    uint8_t nConvType;
+    uint8_t nReserved66;
+    uint8_t nReserved67;
+    int dwConvPct;
+    int nOverlay;
 };
 #endif // D2_DEFINED_D2DamageStrc
 #ifndef D2_DEFINED_D2DifficultyLevelsTxt
@@ -622,8 +625,8 @@ struct D2InactiveMonsterRecordStrc {
     /* 0x3E */ uint8_t field_0x3e;
     /* 0x3F */ uint8_t field_0x3f;
     /* 0x40 */ int nExperience;
-    /* 0x44 */ int nMaxHp;
-    /* 0x48 */ int nHitpoints;
+    /* 0x44 */ D2LifeField nMaxHp;
+    /* 0x48 */ D2LifeField nHitpoints;
     /* 0x4C */ int nAiArgument;
     /* 0x50 */ int nAiArgument2;
     /* 0x54 */ int nGameFrame;
@@ -725,37 +728,37 @@ struct D2MercForHire {
 #ifndef D2_DEFINED_D2MissileDamageDataStrc
 #define D2_DEFINED_D2MissileDamageDataStrc
 struct D2MissileDamageDataStrc {
-    /* 0x00 */ int nFlags;
-    /* 0x04 */ int nMinDamage;
-    /* 0x08 */ int nMaxDamage;
-    /* 0x0C */ int nFireMinDamage;
-    /* 0x10 */ int nFireMaxDamage;
-    /* 0x14 */ int nFireLength;
-    /* 0x18 */ int nLightMinDamage;
-    /* 0x1C */ int nLightMaxDamage;
-    /* 0x20 */ int nMagicMinDamage;
-    /* 0x24 */ int nMagicMaxDamage;
-    /* 0x28 */ int nColdMinDamage;
-    /* 0x2C */ int nColdMaxDamage;
-    /* 0x30 */ int nColdLength;
-    /* 0x34 */ int nPoisonMinDamage;
-    /* 0x38 */ int nPoisonMaxDamage;
-    /* 0x3C */ int nPoisonLength;
-    /* 0x40 */ int nPoisonCount;
-    /* 0x44 */ int nLifeDrainMinDamage;
-    /* 0x48 */ int nLifeDrainMaxDamage;
-    /* 0x4C */ int nManaDrainMinDamage;
-    /* 0x50 */ int nManaDrainMaxDamage;
-    /* 0x54 */ int nStaminaDrainMinDamage;
-    /* 0x58 */ int nStaminaDrainMaxDamage;
-    /* 0x5C */ int nStunLength;
-    /* 0x60 */ int nBurningMin;
-    /* 0x64 */ int nBurningMax;
-    /* 0x68 */ int nBurnLength;
-    /* 0x6C */ int nDemonDamagePercent;
-    /* 0x70 */ int nUndeadDamagePercent;
-    /* 0x74 */ int nDamageTargetAC;
-    /* 0x78 */ int nDamagePercent;
+    int nFlags;
+    D2LifeField nMinDamage;
+    D2LifeField nMaxDamage;
+    D2LifeField nFireMinDamage;
+    D2LifeField nFireMaxDamage;
+    int nFireLength;
+    D2LifeField nLightMinDamage;
+    D2LifeField nLightMaxDamage;
+    D2LifeField nMagicMinDamage;
+    D2LifeField nMagicMaxDamage;
+    D2LifeField nColdMinDamage;
+    D2LifeField nColdMaxDamage;
+    int nColdLength;
+    D2LifeField nPoisonMinDamage;
+    D2LifeField nPoisonMaxDamage;
+    int nPoisonLength;
+    int nPoisonCount;
+    D2LifeField nLifeDrainMinDamage;
+    D2LifeField nLifeDrainMaxDamage;
+    D2LifeField nManaDrainMinDamage;
+    D2LifeField nManaDrainMaxDamage;
+    D2LifeField nStaminaDrainMinDamage;
+    D2LifeField nStaminaDrainMaxDamage;
+    D2LifeField nStunLength;
+    D2LifeField nBurningMin;
+    D2LifeField nBurningMax;
+    int nBurnLength;
+    int nDemonDamagePercent;
+    int nUndeadDamagePercent;
+    int nDamageTargetAC;
+    int nDamagePercent;
 };
 #endif // D2_DEFINED_D2MissileDamageDataStrc
 #ifndef D2_DEFINED_D2ModeChangeStrc

@@ -52,7 +52,7 @@ void __fastcall Unknown1(::SGAMEDATA * pGame, struct UNIT * pUnit);
 struct D2MonStatsTxt * __fastcall GetMonsterData(struct UNIT * pUnit);
 // Server-side callback invoked when an item/stat modifier (op-function) changes a unit stat by (nOldValue old -> nNewValue new). Extracts the stat index from the eSkill packed param, looks up its ItemStatCost.txt line, and fires associated aura item-events. Switches on the affected stat: maxhp/maxmana/maxstamina proportionally rescales the current hitpoints/mana/stamina; item_addclassskills/addskill_tab/nonclassskill/singleskill grant or remove the granted skill (allocating, broadcasting via 0x21, updating passive/pet stats, deselecting if leveled to 0); state toggles a unit state and gfx; item_aura activates/deactivates a periodic aura; item_charged_skill adds/removes a charged item skill. Pure side-effects on pUnit's stats/skills/states.
 // @sourcefile .\ITEMS\ItemMode.cpp
-void __fastcall StatsListExFuncCallback(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pItemOwner, eD2Skills eSkill, int nOldValue, int nNewValue);
+void __fastcall StatsListExFuncCallback(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pItemOwner, eD2Skills eSkill, int64_t nOldValue64, int64_t nNewValue64);
 void __fastcall SendDropItemPacket(struct UNIT * pUnit, struct SCLIENT * pClient);
 void __fastcall PacketUpdateForClient(struct UNIT * pUnit, struct SCLIENT * pClient);
 // @sourcefile .\ITEMS\ItemMode.cpp

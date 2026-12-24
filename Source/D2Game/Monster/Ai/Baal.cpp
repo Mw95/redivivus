@@ -74,12 +74,12 @@ static int32_t __stdcall sRiskAssignmentBaal(::UNIT * pUnit, ::UNIT * pTarget, D
     int nMagicRes = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_MAGICRESIST, 0);
     int nColdRes = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_COLDRESIST, 0);
     int nRisk = (nColdRes + nLightRes + (nPhysRes + nMagicRes * 2) * 4 + nFireRes) / 0xf;
-    int nTotalMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_MAXDAMAGE, 0);
-    int nFireMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_FIREMAXDAM, 0);
-    int nLightMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_LIGHTMAXDAM, 0);
-    int nMagicMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_MAGICMAXDAM, 0);
-    int nColdMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_COLDMAXDAM, 0);
-    int nDamScore = ((D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_POISONMAXDAM, 0) >> 8) + nColdMaxDam + nMagicMaxDam + nLightMaxDam + nFireMaxDam + nTotalMaxDam) / 2;
+    int64_t nTotalMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_MAXDAMAGE, 0);
+    int64_t nFireMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_FIREMAXDAM, 0);
+    int64_t nLightMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_LIGHTMAXDAM, 0);
+    int64_t nMagicMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_MAGICMAXDAM, 0);
+    int64_t nColdMaxDam = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_COLDMAXDAM, 0);
+    int64_t nDamScore = ((D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_POISONMAXDAM, 0) >> 8) + nColdMaxDam + nMagicMaxDam + nLightMaxDam + nFireMaxDam + nTotalMaxDam) / 2;
     int nColdScore = D2Common::DATATBLS::ItemStats::StatsGetState(pTarget, UNIT_STATE_COLD) ? 100 : 0;
     int nLifeScore = D2Common::Units::GetCurrentLifePercentage(pTarget) < 0x14 ? 100 : 0;
     int nLeftSkillLevel = 0;
@@ -667,9 +667,9 @@ static bool __stdcall sSpawnClone(::SGAMEDATA * pGame, D2AiGeneralStrc * pAiGene
       Ai::AiGeneral::AssignMinionOwner(pGame, pUnit, D2Common::Units::GetGUIDInline(pUnit), D2Common::Units::GetTypeInline(pUnit), 1, 0);
       Ai::AiGeneral::AddMinionToList(pGame, pUnit, pClone);
       Ai::AiGeneral::AssignMinionOwner(pGame, pClone, D2Common::Units::GetGUIDInline(pUnit), D2Common::Units::GetTypeInline(pUnit), 1, 0);
-      D2Common::Stats::StatsEx::SetUnitStat(pClone, STATS_MAXHP, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) / 3, 0);
-      D2Common::Stats::StatsEx::SetUnitStat(pClone, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) / 3, 0);
-      D2Common::Stats::StatsEx::SetUnitStat(pClone, STATS_HPREGEN, 0, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pClone, STATS_MAXHP, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) / 3, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pClone, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) / 3, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pClone, STATS_HPREGEN, 0, 0);
       D2Common::Units::StoreOwner(pClone, pUnit);
       D2Common::Units::StoreOwner(pUnit, pClone);
       UNIT::SUnit::InitUpdateEventAttachEventSound(pUnit, 0x10, nullptr);
@@ -734,7 +734,7 @@ void __fastcall ExecuteAction(::SGAMEDATA * pGame, ::UNIT * pUnit, D2AiGeneralSt
           return;
         }
 
-        if (pMonStats->aSkill[5] > 0 && (D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pTarget) > D2Common::Stats::StatsEx::GetMaxManaFromUnit(pTarget) || UnitGetType(pTarget) != UNIT_PLAYER)) {
+        if (pMonStats->aSkill[5] > 0 && (D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pTarget) > D2Common::Stats::StatsEx::GetMaxManaFromUnit(pTarget) || UnitGetType(pTarget) != UNIT_PLAYER)) {
           UnitCastSkill(pGame, pUnit, pMonStats->aSkMode[5], pMonStats->aSkill[5], pTarget, 0, 0);
         } else if (pMonStats->aSkill[6] > 0 && UnitGetType(pTarget) == UNIT_PLAYER) {
           UnitCastSkill(pGame, pUnit, pMonStats->aSkMode[6], pMonStats->aSkill[6], pTarget, 0, 0);

@@ -102,14 +102,14 @@ int32_t __stdcall GetTargetY(struct UNIT * pUnit);
 // Writes all damage stats from a D2MissileDamageDataStrc onto a missile unit via SetUnitStat. Covers physical, fire, lightning, magic, cold, poison, life/mana/stamina drain, stun, burning, demon/undead damage%, target-AC, and bypass flags. Also copies damage-vs-montype bonus layers from the caster (pUnit) to the missile if pUnit is non-null.
 void __stdcall SetDamageStats(struct UNIT * pUnit, struct UNIT * pMissile, struct D2MissileDamageDataStrc * pMissileDamageData, int32_t nLevel);
 // Returns the minimum physical damage for a missile at a given level. Resolves nMissileId and nLevel from the pUnit missile if not provided. Looks up D2MissilesTxt base MinDamage + level breakpoint bonus (MinLevDam1), optionally scales by DmgSymPerCalc calc expression, then shifts result left by HitShift. Returns 0 for non-missile units or invalid missile IDs.
-int32_t __stdcall GetMinDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
+int64_t __stdcall GetMinDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
 // Returns the maximum physical damage for a missile at a given level. Mirrors GetMinDamage but uses MaxDamage + MaxLevDam1 from D2MissilesTxt. Optionally scales by DmgSymPerCalc, then shifts by HitShift. Returns 0 for non-missile units or invalid missile IDs.
-int32_t __stdcall GetMaxDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
+int64_t __stdcall GetMaxDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
 uint8_t __stdcall GetElemTypeFromMissileId(int32_t nMissileId);
 // Returns the minimum elemental damage for a missile at a given level. Same structure as GetMinDamage but reads D2MissilesTxt EMin + MinELev1 level breakpoint and EDmgSymPerCalc calc expression. Result is shifted left by HitShift. Returns 0 for non-missile units or invalid IDs.
-int32_t __stdcall GetMinElemDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
+int64_t __stdcall GetMinElemDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
 // Returns the maximum elemental damage for a missile at a given level. Mirrors GetMinElemDamage but uses EMax + MaxELev1 from D2MissilesTxt. Optionally scales by EDmgSymPerCalc, then shifts by HitShift. Returns 0 for non-missile units or invalid IDs.
-int32_t __stdcall GetMaxElemDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
+int64_t __stdcall GetMaxElemDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
 int32_t __stdcall GetElementalLength(struct UNIT * nUnused, struct UNIT * pUnit, int32_t nMissileId, int32_t nLevel);
 // Evaluates missile calc expression using missile/owner context and resolved missile id/level; dispatches into the calc VM callback path.
 int32_t __stdcall EvalMissileCalc(struct UNIT * pMissile, struct UNIT * pOwner, uint32_t nCalcExpression, int32_t nMissileId, int32_t nMissileLevel);

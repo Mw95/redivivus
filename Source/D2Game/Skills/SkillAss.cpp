@@ -31,7 +31,6 @@
 #include "Source/D2Headers/D2UnitAccess.h"
 #include "Source/D2Game/Unwritten.h"
 
-static_assert(sizeof(void*) != 4 || sizeof(D2DamageStrc) == 0x70, "D2DamageStrc is copied as 0x70 bytes");
 
 // The clamps use the Windows SDK min/max macros, as windef.h defines them for VC8.
 #ifndef min
@@ -119,7 +118,7 @@ BOOL __fastcall SrvDoFuncPsychicHammer(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2S
     if (nChance > 0 && (int)(D2_SeedRoll(&pUnit->sSeed) % 100) < nChance) {
       sDamage.wResultFlags |= 8;
     }
-    if (!(D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_HITPOINTS, 0) & 0xffffff00)) {
+    if (!(D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_HITPOINTS, 0) >> 8)) {
       sDamage.wResultFlags |= 2;
     }
 
@@ -375,8 +374,8 @@ void __stdcall ApplyChargeUpDamage(::UNIT * pUnit, D2StatListExStrc * pStatList,
 
 // Applies Assassin charge-up damage conversion to pDamage. Resolves the charge-up skill and level from pStatList, upgrades to the unit's current skill level if higher, validates the skill's aurastat[0], then calls SetDamageOnEvent. For Cold element at charge level 3, adds freeze duration from dwColdLength/calc[0]. Converts a portion of dwPhysDamage to the skill's element type via AppendDamageToUnitEvent using calc[0] as the conversion percentage (clamped to 100%). Sets result flag 0x4000.
 static void __stdcall sApplyChargeUpConvertDamage(::UNIT * pUnit, D2StatListExStrc * pStatList, D2DamageStrc * pDamage) {
-    int32_t nPhysConvertPct;
-    int32_t nValue;
+    int64_t nPhysConvertPct;
+    int64_t nValue;
     eD2Skills eSkill = D2Common::Stats::StatsEx::GetBaseStatValue(pStatList, STATS_MODIFIERLIST_SKILL, 0);
     D2SkillsTxt* pSkillTxt = (int)eSkill >= 0 && (int)eSkill < D2Common::ITEMS::Items::sgptDataTable->nNumSkills ? D2Common::ITEMS::Items::sgptDataTable->pTxtSkills + eSkill : nullptr;
     if (!pSkillTxt) {
@@ -420,7 +419,7 @@ static void __stdcall sApplyChargeUpConvertDamage(::UNIT * pUnit, D2StatListExSt
     }
 
     nValue = pDamage->dwPhysDamage;
-    nPhysConvertPct = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nValue, nPhysConvertPct, 100);
+    nPhysConvertPct = D2ApplyPercent64(nValue, nPhysConvertPct, 100);
     if (nPhysConvertPct >= nValue) {
       nPhysConvertPct = nValue;
     }
@@ -614,7 +613,7 @@ BOOL __fastcall SrvDoFuncChargeReleaseAreaExplosion(::SGAMEDATA * pGame, ::UNIT 
 
     eSkill = nAoeRadius;
     memset(&sDamage, 0, sizeof(sDamage));
-    SkillsServer::AddRandomSkillDamage(pUnit, &sDamage.dwHitFlags, eSkillSaved, nSkillLvl);
+    SkillsServer::AddRandomSkillDamage(pUnit, &sDamage, eSkillSaved, nSkillLvl);
     SkillsServer::SetDamageOnEvent(pUnit, &sDamage, eSkillSaved, nSkillLvl);
     sDamage.wResultFlags |= 1;
     sDamage.dwHitFlags |= 1;
@@ -1134,22 +1133,22 @@ static void __stdcall sFillKickDamage(::SGAMEDATA * pGame, D2DamageStrc * pDamag
     ::UNIT* pUnit3;
     ApplyProgressiveDamageToTarget(pUnit2, pDamage);
     pDamage->dwHitFlags |= 3;
-    int nMinDmg = D2Common::Skills::CalcMinDamage(pUnit2, eSkill, pUnit1, 0);
-    int nMaxDmg = D2Common::Skills::CalcMaxDamage(pUnit2, eSkill, pUnit1, 0);
+    int64_t nMinDmg = D2Common::Skills::CalcMinDamage(pUnit2, eSkill, pUnit1, 0);
+    int64_t nMaxDmg = D2Common::Skills::CalcMaxDamage(pUnit2, eSkill, pUnit1, 0);
     int nEnhDmgPct = pDamage->dwEnDmgPct;
-    nMinDmg += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMinDmg, nEnhDmgPct, 100);
-    nMaxDmg += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMaxDmg, nEnhDmgPct, 100);
-    int nMinDmgKick = 0;
-    int nMaxDmgKick = 0;
+    nMinDmg += D2ApplyPercent64(nMinDmg, nEnhDmgPct, 100);
+    nMaxDmg += D2ApplyPercent64(nMaxDmg, nEnhDmgPct, 100);
+    int nMinKickPoints = 0;
+    int nMaxKickPoints = 0;
     int nKickDmgPct = nEnhDmgPct;
-    D2Common::Skills::CalcKickDamage(pUnit2, &nMinDmgKick, &nMaxDmgKick, &nKickDmgPct);
-    nMinDmgKick <<= 8;
-    nMaxDmgKick <<= 8;
-    nMinDmgKick += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMinDmgKick, nKickDmgPct, 100);
-    nMaxDmgKick += D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMaxDmgKick, nKickDmgPct, 100);
+    D2Common::Skills::CalcKickDamage(pUnit2, &nMinKickPoints, &nMaxKickPoints, &nKickDmgPct);
+    int64_t nMinDmgKick = (int64_t)nMinKickPoints << 8;
+    int64_t nMaxDmgKick = (int64_t)nMaxKickPoints << 8;
+    nMinDmgKick += D2ApplyPercent64(nMinDmgKick, nKickDmgPct, 100);
+    nMaxDmgKick += D2ApplyPercent64(nMaxDmgKick, nKickDmgPct, 100);
     nMinDmgKick += nMinDmg;
     nMaxDmgKick += nMaxDmg;
-    pDamage->dwPhysDamage += D2_SeedRollLimited(&pUnit2->sSeed, nMaxDmgKick - nMinDmgKick) + nMinDmgKick;
+    pDamage->dwPhysDamage += D2RollLife(&pUnit2->sSeed, nMaxDmgKick - nMinDmgKick) + nMinDmgKick;
     SkillsServer::SetDamageOnEvent(pUnit2, pDamage, eSkill, pUnit1);
     pInventory = pUnit2->pInventory;
     if (!pInventory) {
@@ -1941,10 +1940,10 @@ static void __stdcall sApplyLevelScaledBuffs(::SGAMEDATA * pGame, D2SkillsTxt * 
       nHpBonusPerLevelPct = pSkillsTxt2->Param[0];
     }
 
-    int32_t nValue = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
-    int32_t nHpBonus = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nValue, (nSkillLvl - 1) * nHpBonusPerLevelPct, 100);
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXHP, nValue + nHpBonus, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nValue + nHpBonus, 0);
+    int64_t nValue = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
+    int64_t nHpBonus = D2ApplyPercent64(nValue, (nSkillLvl - 1) * nHpBonusPerLevelPct, 100);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXHP, nValue + nHpBonus, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nValue + nHpBonus, 0);
     D2StatListExStrc* pStatsEx = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(pGame->pMemoryPool, 0, 0, !pUnit ? NUM_UNITTYPE : UnitGetType(pUnit), !pUnit ? -1 : UnitGetId(pUnit));
     if (!pStatsEx) {
       return;
@@ -1956,7 +1955,7 @@ static void __stdcall sApplyLevelScaledBuffs(::SGAMEDATA * pGame, D2SkillsTxt * 
     for (nStatsRemaining = 0; nStatsRemaining < 6; nStatsRemaining++) {
       if (*pStatPtr >= 0 && (int)*pStatPtr < D2Common::ITEMS::Items::sgptDataTable->nNumStats) {
         nValue = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->aurastatcalc[1], eSkill, nSkillLvl);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, (int)*pStatPtr, nValue, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, (int)*pStatPtr, (int32_t)nValue, 0);
       }
 
       pStatPtr++;
@@ -1966,7 +1965,7 @@ static void __stdcall sApplyLevelScaledBuffs(::SGAMEDATA * pGame, D2SkillsTxt * 
     for (nStatsRemaining = 0; nStatsRemaining < 5; nStatsRemaining++) {
       if (*pStatPtr >= 0 && (int)*pStatPtr < D2Common::ITEMS::Items::sgptDataTable->nNumStats) {
         nValue = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->passivecalc[1], eSkill, nSkillLvl);
-        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, (int)*pStatPtr, nValue, 0);
+        D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatsEx, (int)*pStatPtr, (int32_t)nValue, 0);
       }
 
       pStatPtr++;
@@ -2108,7 +2107,7 @@ BOOL __fastcall SrvDoFuncDragonTailFireExplosion(::SGAMEDATA * pGame, ::UNIT * p
     UNIT::SUnitDmg::DamageProcessCombatQueueEntry(pGame, pUnit, pTarget, 0);
     if (!UnitIsDead(pUnit)) {
       memset(&sFireExplosionDamage, 0, sizeof(sFireExplosionDamage));
-      sFireExplosionDamage.dwFireDmg = D2Common::DATATBLS::DataTbls::D2ApplyPercent(sDamage.dwPhysDamage, D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkill, nSkillLvl) + D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_PASSIVE_FIRE_MASTERY, 0), 100);
+      sFireExplosionDamage.dwFireDmg = D2ApplyPercent64(sDamage.dwPhysDamage, D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->calc[0], eSkill, nSkillLvl) + D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_PASSIVE_FIRE_MASTERY, 0), 100);
       sFireExplosionDamage.wResultFlags = 9;
       nRadius = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillsTxt->aurarangecalc, eSkill, nSkillLvl);
       nCollisionFlags = 0;
@@ -2153,12 +2152,12 @@ void __fastcall OnConversionExpire(::UNIT * pUnit, eD2States eState, D2StatListE
     if (pConversionStats) {
       int nConvLevel = D2Common::Stats::StatsEx::GetBaseStatValue(pConversionStats, STATS_CONVERSION_LEVEL, 0);
       int nConvMaxHp = D2Common::Stats::StatsEx::GetBaseStatValue(pConversionStats, STATS_CONVERSION_MAXHP, 0);
-      int nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
-      int nHp = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nConvMaxHp, D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) >> 8, nMaxHp);
+      int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) >> 8;
+      int64_t nHp = D2ApplyPercent64(nConvMaxHp, D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) >> 8, nMaxHp);
       nHp = min(max(nHp, 1), nMaxHp); // steer-ok: windef.h min/max macros
       D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_LEVEL, nConvLevel, 0);
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nHp << 8, 0);
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXHP, nConvMaxHp << 8, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nHp << 8, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXHP, (int64_t)nConvMaxHp << 8, 0);
       D2Common::Stats::StatsEx::RemoveAndRecalc(pUnit, pConversionStats);
       D2Common::Stats::StatsEx::FreeStatList(&pConversionStats->sStatList);
     }
@@ -2172,19 +2171,19 @@ void __fastcall OnConversionExpire(::UNIT * pUnit, eD2States eState, D2StatListE
 // Server-side application of the Conversion effect (Assassin/Druid "convert enemy to ally") to pUnit, cast by pUnit2 with skill data at pMindBlastArg. RNG-rolls success; on success allocates/refreshes a UNIT_STATE_CONVERSION statlist with an expiry frame (game frame + base + random duration), sets the OnConversionExpire callback, frees the converted unit's existing minions, sets it to alignment 2 (ally), retargets it, and creates a unit node. Also caps the convert's level/HP/maxhp against the caster via a UNIT_STATE_CONVERSION_SAVE snapshot when the convert out-levels the caster. Returns 1 on success, 0 if the roll fails or stat allocation fails. Custom register calling convention (pUnit@ECX, pMindBlastArg@EAX).
 static BOOL __stdcall sApplyConversionToUnit(::UNIT * pUnit, ::SGAMEDATA * pGame, ::UNIT * pUnit2, D2MindBlastArgStrc * pMindBlastArg) {
     UNIT_TYPE eOwnerUnitType;
-    int nHpResultLo;
-    int32_t nMaxHpShifted;
-    int nHpScaledFull;
+    int64_t nHpResultLo;
+    int64_t nMaxHpShifted;
+    int64_t nHpScaledFull;
     uint32_t nAlignment;
     uint32_t nConvertRoll = sRollMindBlastConversion(pUnit2, pMindBlastArg->nConvertChance, pUnit);
     if (!nConvertRoll) {
       return 0;
     }
 
-    int nExpireFrame = D2Common::Seed::UnitGetModuloFromSeed(&pUnit2->sSeed, pMindBlastArg->nConvertLengthRange) + pGame->dwGameFrame + pMindBlastArg->nConvertLength;
+    int64_t nExpireFrame = D2Common::Seed::UnitGetModuloFromSeed(&pUnit2->sSeed, pMindBlastArg->nConvertLengthRange) + pGame->dwGameFrame + pMindBlastArg->nConvertLength;
     D2StatListExStrc* pStatList = D2Common::Stats::StatsEx::GetStatsByState(pUnit, UNIT_STATE_CONVERSION);
     if (!pStatList) {
-      pStatList = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(pGame->pMemoryPool, 0x802, nExpireFrame, !pUnit2 ? NUM_UNITTYPE : UnitGetType(pUnit2), !pUnit2 ? -1 : UnitGetId(pUnit2));
+      pStatList = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(pGame->pMemoryPool, 0x802, (int32_t)nExpireFrame, !pUnit2 ? NUM_UNITTYPE : UnitGetType(pUnit2), !pUnit2 ? -1 : UnitGetId(pUnit2));
       if (!pStatList) {
         return 0;
       }
@@ -2195,8 +2194,8 @@ static BOOL __stdcall sApplyConversionToUnit(::UNIT * pUnit, ::SGAMEDATA * pGame
       D2Common::DATATBLS::ItemStats::SetState(pUnit, UNIT_STATE_CONVERSION, 1);
     }
 
-    D2Common::Stats::StatsEx::SetStatListTimeout(pStatList, nExpireFrame);
-    GAME::Event::SetEvent(pGame, pUnit, 0xc, nExpireFrame, 0, 0);
+    D2Common::Stats::StatsEx::SetStatListTimeout(pStatList, (int32_t)nExpireFrame);
+    GAME::Event::SetEvent(pGame, pUnit, 0xc, (int32_t)nExpireFrame, 0, 0);
     SkillsServer::FreeMonsterMinions(pUnit);
     UNIT::SUnit::SetAlignment(pUnit, '\x02', 1);
     GAME::Targets::CreateUnitNode(pGame, pUnit, nullptr, pUnit2->nListNo);
@@ -2220,16 +2219,16 @@ static BOOL __stdcall sApplyConversionToUnit(::UNIT * pUnit, ::SGAMEDATA * pGame
     }
     pStatList = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(pGame->pMemoryPool, 0, 0, !pUnit ? NUM_UNITTYPE : UnitGetType(pUnit), !pUnit ? -1 : UnitGetId(pUnit));
     if (pStatList) {
-      int32_t nHpShifted;
+      int64_t nHpShifted;
       D2Common::Stats::StatsEx::SetState(pStatList, UNIT_STATE_CONVERSION_SAVE);
       D2Common::Stats::StatsEx::AttachStatListToUnit(pUnit, pStatList, 1);
-      nHpScaledFull = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) >> 8;
-      nMaxHpShifted = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit) >> 8;
-      D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_CONVERSION_LEVEL, nExpireFrame, 0);
-      D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_CONVERSION_MAXHP, nMaxHpShifted, 0);
-      nHpShifted = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nHpScaledFull, nCasterLevel, nExpireFrame);
+      nHpScaledFull = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) >> 8;
+      nMaxHpShifted = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit) >> 8;
+      D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_CONVERSION_LEVEL, (int32_t)nExpireFrame, 0);
+      D2Common::Stats::StatsEx::D2AddStatToStatsListEx(pStatList, STATS_CONVERSION_MAXHP, (int32_t)nMaxHpShifted, 0);
+      nHpShifted = D2ApplyPercent64(nHpScaledFull, nCasterLevel, nExpireFrame);
       nHpScaledFull = nHpShifted * 0x100;
-      nMaxHpShifted = D2Common::DATATBLS::DataTbls::D2ApplyPercent(nMaxHpShifted, nCasterLevel, nExpireFrame);
+      nMaxHpShifted = D2ApplyPercent64(nMaxHpShifted, nCasterLevel, nExpireFrame);
       nExpireFrame = nMaxHpShifted * 0x100;
       if (nExpireFrame < 1) {
         nExpireFrame = 1;
@@ -2249,8 +2248,8 @@ static BOOL __stdcall sApplyConversionToUnit(::UNIT * pUnit, ::SGAMEDATA * pGame
       }
 
       D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_LEVEL, nCasterLevel, 0);
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nHpScaledFull, 0);
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXHP, nExpireFrame, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nHpScaledFull, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXHP, nExpireFrame, 0);
     }
 
     return 1;
@@ -2304,7 +2303,7 @@ BOOL __fastcall SrvDoFuncMindBlast(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skill
 
     nSkillLvl = nRange;
     memset(&sDamage, 0, sizeof(sDamage));
-    SkillsServer::AddRandomSkillDamage(pUnitCopy, &sDamage.dwHitFlags, eSkill, nSkillLvlOrig);
+    SkillsServer::AddRandomSkillDamage(pUnitCopy, &sDamage, eSkill, nSkillLvlOrig);
     SkillsServer::SetDamageOnEvent(pUnitCopy, &sDamage, eSkill, nSkillLvlOrig);
     sDamage.wResultFlags |= pSkillTxt->ResultFlags;
     sDamage.dwHitFlags |= pSkillTxt->HitFlags;
@@ -2455,7 +2454,7 @@ BOOL __fastcall SrvDoFuncVenomBladeShieldAreaPulse(::SGAMEDATA * pGame, ::UNIT *
     eSkill = nAuraRange;
     memset(&sDamage, 0, sizeof(sDamage));
     sDamage.dwHitFlags = 2;
-    SkillsServer::AddRandomSkillDamage(pUnit, &sDamage.dwHitFlags, eSkillOrig, nSkillLvl);
+    SkillsServer::AddRandomSkillDamage(pUnit, &sDamage, eSkillOrig, nSkillLvl);
     SkillsServer::SetDamageOnEvent(pUnit, &sDamage, eSkillOrig, nSkillLvl);
     if (pSkillTxt->HitClass) {
       sDamage.dwHitClass = pSkillTxt->HitClass;
@@ -2507,7 +2506,7 @@ BOOL __fastcall SrvDoFuncBladeShieldSpinDamage(::SGAMEDATA * pGame, ::UNIT * pUn
     eSkill = eChargeOrRange;
     memset(&sDamage, 0, sizeof(sDamage));
     sDamage.dwHitFlags = 2;
-    SkillsServer::AddRandomSkillDamage(pUnit, &sDamage.dwHitFlags, eSkillId, nSkillLvl);
+    SkillsServer::AddRandomSkillDamage(pUnit, &sDamage, eSkillId, nSkillLvl);
     SkillsServer::SetDamageOnEvent(pUnit, &sDamage, eSkillId, nSkillLvl);
     if (pSkillsTxt->HitClass) {
       sDamage.dwHitClass = pSkillsTxt->HitClass;

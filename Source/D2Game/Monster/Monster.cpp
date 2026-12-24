@@ -33,7 +33,7 @@
 
 #ifndef RECON_FPTD_fpStatListExChangeCb
 #define RECON_FPTD_fpStatListExChangeCb
-typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pItemOwner, eD2Skills eSkill, int32_t nOldValue, int32_t nNewValue);
+typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pItemOwner, eD2Skills eSkill, int64_t nOldValue, int64_t nNewValue);
 #endif
 
 uint32_t PlayerMultiplyer[9] = {
@@ -581,15 +581,15 @@ static void __stdcall sInitStats(::SGAMEDATA * pGame, ROOM * pRoom, D2MonsterReg
     D2MonStatsInitStrc sMonStats;
     memset(&sMonStats, 0, sizeof(sMonStats));
     D2Common::DATATBLS::MonsterTbls::CalcLevelScaledStats(!pUnit ? -1 : UnitGetClass(pUnit), bMultiplayer, nDifficulty, nMonLevel, 7, &sMonStats);
-    int nHitpoints = D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, sMonStats.nMaxHP - sMonStats.nMinHP + 1) + sMonStats.nMinHP;
-    nHitpoints += D2Common::DATATBLS::DataTbls::D2ApplyPercent(nHitpoints, monLevelData.nPlayerMultiplyer, 100);
-    if (nHitpoints >= 0x800000) {
-      nHitpoints = 0x7fffff;
+    int64_t nHitpoints = D2RollLife(&pUnit->sSeed, (int64_t)sMonStats.nMaxHP - sMonStats.nMinHP + 1) + sMonStats.nMinHP;
+    nHitpoints += D2ApplyPercent64(nHitpoints, monLevelData.nPlayerMultiplyer, 100);
+    if (nHitpoints > D2_LIFE_MAX_POINTS) {
+      nHitpoints = D2_LIFE_MAX_POINTS;
     }
 
-    int nMaxHp = nHitpoints << HITPOINT_SHIFT;
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MAXHP, nMaxHp, 0);
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nMaxHp, 0);
+    int64_t nMaxHp = nHitpoints << HITPOINT_SHIFT;
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_MAXHP, nMaxHp, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nMaxHp, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ARMORCLASS, sMonStats.nAC, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_EXPERIENCE, sMonStats.nExp + D2Common::DATATBLS::DataTbls::D2ApplyPercent(sMonStats.nExp, monLevelData.nPlayerMultiplyer2, 100), 0);
     int nRegen = pMonStatsTxt->nRegenRate;
@@ -602,7 +602,7 @@ static void __stdcall sInitStats(::SGAMEDATA * pGame, ROOM * pRoom, D2MonsterReg
       exit(-1);
     }
 
-    int nHpRegen = 0;
+    int64_t nHpRegen = 0;
     if (nRegen) {
       if (nMaxHp > 0x7fffffff / nRegen) {
         nHpRegen = (nMaxHp >> 12) * nRegen;
@@ -611,7 +611,7 @@ static void __stdcall sInitStats(::SGAMEDATA * pGame, ROOM * pRoom, D2MonsterReg
       }
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HPREGEN, nHpRegen, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HPREGEN, nHpRegen, 0);
     D2Common::Monsters::MONSTERS::ApplyDifficultyScaling(pUnit, pGame->fExpansion, pGame->bDifficultyLevel);
     D2StatListExStrc* pStatList = (D2StatListExStrc*)D2Common::Stats::StatsEx::AllocStatList(pGame->pMemoryPool, 1, 0, UNIT_MONSTER, !pUnit ? -1 : UnitGetId(pUnit));
     D2Common::Stats::StatsEx::AttachStatListToUnit(pUnit, pStatList, 1);

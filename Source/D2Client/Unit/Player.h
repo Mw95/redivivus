@@ -100,7 +100,7 @@ namespace D2Client::UNIT::Player {
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Client)
 // Client-side reaction handler invoked when a unit stat changes; dwStatIdAndSubIndex packs the stat id (high 16 bits, eD2UnitStat) and a sub-index (low 16 bits), nValue is the new value. Dispatches on stat id: item_lightradius/item_lightcolor update the unit's rendered light; item_nonclassskill/item_singleskill add or remove a granted skill on a player (AddSkill when newly granted and class-eligible, RemoveSkillCallback when value drops to 0 and skill level is gone); item_charged_skill adds/removes a charged item skill (decoding charge level/max from the sub-index and item charge count, gated on the item owner matching the player). All other stats are no-ops here. Player/UI-side only.
 // @sourcefile .\UNIT\Player.cpp
-void __fastcall OnStatChanged(uint32_t dwUnused, struct UNIT * pUnit, struct UNIT * pItem, uint32_t dwStatIdAndSubIndex, uint32_t dwUnused2, int32_t nValue);
+void __fastcall OnStatChanged(uint32_t dwUnused, struct UNIT * pUnit, struct UNIT * pItem, uint32_t dwStatIdAndSubIndex, int64_t dwUnused2, int64_t nNewValue);
 // Initialises a player unit entering a room on the client side: registers the unit in the active slot, allocates a dynamic path, creates inventory and skill list, allocates stat list with base rates at 100, sets unit flags, handles dead/corpse collision state, allocates a light map (dimmed for other players), seeds the RNG direction for non-local players, and preloads adjacent-room monster COFs.
 void __fastcall JoinRoomSetup(struct UNIT * pUnit, struct ROOM * pRoom, int32_t nX, int32_t nY);
 void __fastcall FreePlayerUnit(struct UNIT * pUnit);

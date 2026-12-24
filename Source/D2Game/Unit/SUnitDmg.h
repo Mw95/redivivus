@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/D2LifeDamage.h"
 #include "Source/D2Game/D2DamageStrc.h"
 #include "Source/D2Headers/D2MaxPlayers.h"
 
@@ -53,7 +54,7 @@ struct D2DamageContext {
     /* 0x10 */ int bAttackerIsMonster; // attacker is non-merc monster
     /* 0x14 */ int bDefenderIsMonster; // defender is non-merc monster
     /* 0x18 */ struct D2DamageStrc * pDamage; // damage result struct
-    /* 0x1C */ int anDamageReduction[3]; // indexed by D2ResistTableEntry.nDisplayIndex: [0]=0, [1]=normal damage reduction<<8 after pierce, [2]=magic damage reduction<<8 after pierce
+    /* 0x1C */ int64_t anDamageReduction[3]; // indexed by D2ResistTableEntry.nDisplayIndex: [0]=0, [1]=normal damage reduction<<8 after pierce, [2]=magic damage reduction<<8 after pierce
 };
 
 #endif // D2_MODULE_D2Game
@@ -123,7 +124,7 @@ void __fastcall DamageOnColdExpire(struct UNIT * pUnit, eD2States eState, struct
 int32_t __fastcall DamageGetMonsterColdEffect(::SGAMEDATA * pGame, struct UNIT * pMonster);
 void __fastcall StatExpireCallbackResumeAI(struct UNIT * pUnit, eD2States eState, struct D2StatListExStrc * pStatList);
 // Computes the physical damage total in nDamage throughout the body; the only caller (DamageCalcOffensiveDamage) assigns the never-set local nPhysDmgResult straight from this call's result into pDmgStrc->dwPhysDamage, proving the value is meant to flow back. The final D2ApplyPercent(nDamage,...) call (when byScale!=0x80) also drops its own int32_t return, which is this function's true final value.
-uint32_t __fastcall DamageCalcPhysicalDamage(struct UNIT * pUnit, int32_t bUseWeaponStats, struct UNIT * pWeapon, int32_t nMinDmg, int32_t nMaxDmg, int32_t nBonusPercent, uint32_t nFlatDamage, uint8_t byScale);
+int64_t __fastcall DamageCalcPhysicalDamage(struct UNIT * pUnit, int32_t bUseWeaponStats, struct UNIT * pWeapon, int64_t nMinDmg, int64_t nMaxDmg, int32_t nBonusPercent, int64_t nFlatDamage, uint8_t byScale);
 // Server-side computation of a unit's full outgoing attack damage into pDmgStrc. Recalcs dual-wield/equipped weapon stats for weapon slot bResetWeaponStats, then accumulates: target-AC penetration and demon/undead/monster-type bonus vs monster targets; physical damage with crit/deadly-strike/critical-strike rolls (doubles phys, sets wResultFlags 0x2000); per-element (fire/light/cold/magic) rolls scaled by the byScale attack-rating-percent (0x80=100%); life/mana/stamina leech, poison (+length), cold/stun/burn lengths; and damage-conversion (nConvType) reallocating phys into an element. Dispatches the on-attack unit event and applies monster crit. byScale defaults to 0x80 if 0.
 void __fastcall DamageCalcOffensiveDamage(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pTarget, struct D2DamageStrc * pDmgStrc, int32_t bResetWeaponStats, uint8_t byScale);
 // DEFENSIVE REDUCTION: Resistance, absorb, and DR pipeline.

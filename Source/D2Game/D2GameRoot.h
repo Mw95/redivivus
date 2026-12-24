@@ -50,14 +50,14 @@ void __fastcall DebugTraceHitRoll(::SGAMEDATA * pGame, struct UNIT * pAttacker, 
 void __fastcall SunitDmgDebugTraceAvoidRoll(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pDefender, uint32_t nChance, uint32_t nRoll, char * szAction);
 // @wasnamed nullsub - one name on two different functions.
 // @evidence RET 0x1C (c2 1c 00) - seven dword arguments.
-void __fastcall DebugTraceElementalResist(::SGAMEDATA * pGame, struct UNIT * pAttacker, struct UNIT * pUnit, uint32_t nPrevDamage, uint32_t nResist, uint32_t nDamageReduction, uint32_t nDamage, char * szElementName, uint32_t dwUnused);
+void __fastcall DebugTraceElementalResist(::SGAMEDATA * pGame, struct UNIT * pAttacker, struct UNIT * pUnit, int64_t nPrevDamage, uint32_t nResist, int64_t nDamageReduction, int64_t nDamage, char * szElementName, uint32_t dwUnused);
 // One of four empty stubs at 005347b0/c0/d0/e0. 005347b0 and this one are both RET 0xC
 // (bytes c2 0c 00). The two 0xC stubs are byte-identical empty hooks with no recoverable semantics -
 // 005347b0 is called from D2Common::Unit::SUnitDmg::DamageRollAttackHit, this one from
 // D2Common::Unit::SUnitDmg::sDamageApplyElementalDamageWithResist, both __fastcall shaped
 // (ECX and EDX loaded, three dwords pushed). The _B suffix is a disambiguator, not a claim
 // about behaviour.
-void __fastcall DebugTraceElementalAbsorb(::SGAMEDATA * pGame, struct UNIT * pAttacker, struct UNIT * pUnit, uint32_t nAbsorbedDamage, char * szElementName);
+void __fastcall DebugTraceElementalAbsorb(::SGAMEDATA * pGame, struct UNIT * pAttacker, struct UNIT * pUnit, int64_t nAbsorbedDamage, char * szElementName);
 int __stdcall QServerCountClientsWithStatusFlag0x20();
 void __fastcall QuestsSetDebugPrint(BOOL bResult);
 // Clears the global gbQuestReconnectMode flag (sets to 0), disabling quest-reconnect mode. Called during game teardown or after reconnect handling is complete.

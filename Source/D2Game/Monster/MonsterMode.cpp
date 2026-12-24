@@ -579,9 +579,9 @@ static void SetAiState(::UNIT * pUnit, uint32_t nNewAiState) {
 void __fastcall RegenAndPsnDecreaser(::SGAMEDATA * pGame, ::UNIT * pUnit, int32_t nUnused, int32_t nUnused2) {
     ROOM* pUnitRoom;
     eD2States aPoisonStateSearch[2];
-    int32_t nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HPREGEN, 0);
+    int64_t nHpRegen = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HPREGEN, 0);
     if (D2Common::DATATBLS::ItemStats::StatesHasLifeFlagState(pUnit)) {
-      nHpRegen -= D2Common::Stats::StatsEx::GetUnitStat(pUnit, STATS_HPREGEN, 0);
+      nHpRegen -= D2Common::Stats::StatsEx::GetUnitStat64(pUnit, STATS_HPREGEN, 0);
     }
 
     if (D2Common::DATATBLS::ItemStats::StatsGetState(pUnit, UNIT_STATE_PREVENTHEAL) && nHpRegen >= 0) {
@@ -594,8 +594,8 @@ void __fastcall RegenAndPsnDecreaser(::SGAMEDATA * pGame, ::UNIT * pUnit, int32_
       return;
     }
 
-    int nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-    int nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
+    int64_t nHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
     if (nHpRegen < 0 && nHp < 0x100) {
       pUnitRoom = D2Common::Units::UnitGetRoom(pUnit);
       if (!pUnitRoom || D2Common::DUNGEON::Dungeon::DungeonTestRoomTown(pUnitRoom)) {
@@ -612,7 +612,7 @@ void __fastcall RegenAndPsnDecreaser(::SGAMEDATA * pGame, ::UNIT * pUnit, int32_
       nHp = 0;
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nHp, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nHp, 0);
     uint8_t nPrevHpPct = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_LAST_SENT_HP_PCT, 0);
     uint8_t nHpPct = Monsters::GetHpPercent128(pUnit);
     int nDiff = nPrevHpPct - nHpPct;
@@ -863,7 +863,7 @@ static void sApplyDeathAreaDamage(::SGAMEDATA * pGame, ::UNIT * pUnit) {
     BOOL _bInRange;
     bool bInRange;
     int32_t nDamage;
-    int nTargetHp;
+    int64_t nTargetHp;
     D2DamageStrc sDamage;
     ::UNIT* pTarget;
     ROOM* pRoom = D2Common::Units::UnitGetRoom(pUnit);
@@ -874,7 +874,7 @@ static void sApplyDeathAreaDamage(::SGAMEDATA * pGame, ::UNIT * pUnit) {
           _bInRange = D2Common::Units::TestCollisionBetweenInteractingUnits(pTarget, pUnit, 0x3c01);
           if (!_bInRange) {
             memset(&sDamage, 0, sizeof(sDamage));
-            nTargetHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pTarget, STATS_HITPOINTS, 0) >> 5;
+            nTargetHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pTarget, STATS_HITPOINTS, 0) >> 5;
             sDamage.dwPhysDamage = nTargetHp;
             sDamage.wResultFlags = 1;
             _bInRange = D2Common::DATATBLS::ItemStats::StatsGetState(pTarget, UNIT_STATE_UNINTERRUPTABLE);
@@ -976,11 +976,11 @@ BOOL __fastcall OnDeathDispatch(::SGAMEDATA * pGame, D2ModeChangeStrc * pMonster
           memset(&sMonStatsInit, 0, sizeof(sMonStatsInit));
           int32_t nClassId = UnitGetClass(pUnit);
           D2Common::DATATBLS::MonsterTbls::CalcLevelScaledStats(nClassId, pGame->eGameType, pGame->bDifficultyLevel, D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_LEVEL, 0), 1, &sMonStatsInit);
-          int32_t nMaxDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercent(sMonStatsInit.nMaxHP, pDifficultyLevels->MonsterCEDamagePercent, 100);
-          int32_t nMinDamage = D2Common::DATATBLS::DataTbls::D2ApplyPercentInline(nMaxDamage, 60, 100);
+          int64_t nMaxDamage = D2ApplyPercent64(sMonStatsInit.nMaxHP, pDifficultyLevels->MonsterCEDamagePercent, 100);
+          int64_t nMinDamage = D2ApplyPercent64(nMaxDamage, 60, 100);
           D2DamageStrc sDamage;
           memset(&sDamage, 0, sizeof(sDamage));
-          sDamage.dwPhysDamage = (D2Common::Seed::RandomRandomNumberSelector(&pUnit->sSeed, nMaxDamage - nMinDamage) + nMinDamage) << 7;
+          sDamage.dwPhysDamage = (D2RollLife(&pUnit->sSeed, nMaxDamage - nMinDamage) + nMinDamage) << 7;
           UNIT::SUnitDmg::DamageApplyAreaOfEffectDamage(pGame, pMissile, nX, nY, 5, &sDamage, 0, 0, nullptr, 0x581);
           break;
         }

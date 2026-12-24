@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstddef>
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/D2LifeDamage.h"
 #include "Source/Fog/Fog.h"
 
 // Forward declarations
@@ -270,7 +271,7 @@ typedef int (__fastcall *fpMissileSrvDoFuncData)(struct UNIT * pUnit, void * pCo
 #endif
 #ifndef RECON_FPTD_fpStatListExChangeCb
 #define RECON_FPTD_fpStatListExChangeCb
-typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pItemOwner, eD2Skills eSkill, int32_t nOldValue, int32_t nNewValue);
+typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pItemOwner, eD2Skills eSkill, int64_t nOldValue, int64_t nNewValue);
 #endif
 #ifndef RECON_FPTD_fpUnitTest
 #define RECON_FPTD_fpUnitTest
@@ -3866,7 +3867,7 @@ struct D2StaticPathStrc {
 #ifndef D2_DEFINED_D2StatInfoStrc
 #define D2_DEFINED_D2StatInfoStrc
 struct D2StatInfoStrc {
-    /* 0x00 */ struct D2StatStrc * pStatInfo; // Pointer to sorted array of D2StatStrc
+    /* 0x00 */ struct D2StatEntryStrc * pStatInfo; // Pointer to sorted array of D2StatEntryStrc
     /* 0x04 */ short wStatCount; // Number of stats in array
     /* 0x06 */ short wStatCapacity; // Allocated capacity (grows by 4)
 };
@@ -3916,10 +3917,19 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2StatListExStrc {
     /* 0x48 */ D2StatInfoStrc sFullStats; // Combined/full stat array (base + all child contributions)
     /* 0x50 */ D2ChangedStatArrayStrc sChangedStats; // Array of changed packed stat IDs for network sync (4 bytes each)
     /* 0x58 */ int * pdwState; // Dynamic bitfield array: [0..N-1]=active states, [N..2N-1]=changed states
-    /* 0x5C */ void (__fastcall *fpCallback)(::SGAMEDATA *, struct UNIT *, struct UNIT *, eD2Skills, int32_t, int32_t); // Stat-change callback installed by AllocStatListEx. The only value ever stored in 1.14d is D2Game::ITEMS::ItemMode::StatsListExFuncCallback @0055b800 (__fastcall: ECX=pGame, EDX=pUnit, then pItemOwner/eSkill/fOld/fNew on the stack), written from sInitPlayer and the monster alloc path. No indirect call through this field exists in 1.14d Game.exe.
+    /* 0x5C */ void (__fastcall *fpCallback)(::SGAMEDATA *, struct UNIT *, struct UNIT *, eD2Skills, int64_t, int64_t); // Stat-change callback installed by AllocStatListEx. The only value ever stored in 1.14d is D2Game::ITEMS::ItemMode::StatsListExFuncCallback @0055b800 (__fastcall: ECX=pGame, EDX=pUnit, then pItemOwner/eSkill/fOld/fNew on the stack), written from sInitPlayer and the monster alloc path. No indirect call through this field exists in 1.14d Game.exe.
     /* 0x60 */ struct SGAMEDATA * pGame; // Game context pointer
 }; D2_PACKED_END
 #endif // D2_DEFINED_D2StatListExStrc
+#ifndef D2_DEFINED_D2StatEntryStrc
+#define D2_DEFINED_D2StatEntryStrc
+// A stat as the stat lists store it. 1.14d stores D2StatStrc here; the value is wider for life and
+// damage (D2LifeDamage.h). D2StatStrc stays the element of the buffers stats are copied out to.
+D2_PACKED_BEGIN struct __attribute__((packed)) D2StatEntryStrc {
+    /* 0x00 */ D2StatKeyUnion uKey; // stat key: halves or packed (see D2StatKeyUnion)
+    /* 0x04 */ D2LifeField nStatValue;
+}; D2_PACKED_END
+#endif // D2_DEFINED_D2StatEntryStrc
 #ifndef D2_DEFINED_D2StatStrc
 #define D2_DEFINED_D2StatStrc
 D2_PACKED_BEGIN struct __attribute__((packed)) D2StatStrc {
@@ -5223,8 +5233,8 @@ int32_t __stdcall GetTotalSkillLevel(struct UNIT * pUnit, eD2Skills eSkill);
 // Heart of skill scaling system.
 int32_t __stdcall CalcManaCost(eD2Skills eSkillId, int32_t nSkillLevel);
 // Calculates the minimum elemental damage for a skill at a given level. Looks up the skill in sgptDataTable, computes base min damage from EMinLev breakpoints and EMin, then optionally evaluates the EDmgSymPerCalc formula via SKILLS_CompileSkillFormula, and if bApplyMastery is set, further scales by the caster's elemental mastery passive stat. Returns 0 if skill ID or level is invalid.
-int32_t __stdcall MinDamage(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, BOOL bApplyMastery);
-int32_t __stdcall MaxDamage(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, int32_t bApplyElemBonus);
+int64_t __stdcall MinDamage(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, BOOL bApplyMastery);
+int64_t __stdcall MaxDamage(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, int32_t bApplyElemBonus);
 // Computes the synergy duration/length bonus for a skill at a given level. Uses the ELevLen breakpoint array (three tiers: levels 1-8, 9-16, 17+) to compute a scaled length offset added to ELen, then optionally evaluates ELenSymPerCalc formula for a percent modifier. Used to calculate e.g. cold duration granted by a synergy skill. Returns 0 if skill or level is invalid.
 int32_t __stdcall GetElementalLength(struct UNIT * pUnit, int32_t eSkillId, int32_t nSkillLevel, int32_t nUnused);
 int32_t __stdcall GetCharClassFromSkillId(int32_t eSkillId);
@@ -5281,9 +5291,9 @@ void __stdcall SetSkillLevelBonus(struct UNIT * pUnit, eD2Skills eSkill, int32_t
 // Adjusts the +skill-level bonus (nLevelBonus) for the given skill on a unit's innate skill list (owner GUID -1). Searches the unit's skill list for the matching skill; if absent and nDelta>0, allocates it (initializing nLevel to 0 and updating passive stats). Adds nDelta to nLevelBonus, clamping the result to a floor of 0. No-op for negative delta when the skill isn't present.
 void __stdcall AdjustSkillLevelBonus(struct UNIT * pUnit, eD2Skills eSkill, int32_t nDelta);
 // Calculates the minimum damage for a skill at a given level. For kick skills (skills.txt Kick flag, D2SkillsTxt byte +5 mask 0x2), derives base from STR+DEX-20 (player) or level×3 (non-player), floored at 1, returned as /4 shifted left 8. For other skills, optionally sources weapon min-damage (SrcDam scaled by percentage) using two-handed detection; adds MinDam txt value plus level-breakpoint bonus (MinLevDam). If DmgSymPerCalc is set, adds a skill-calc percentage bonus. Returns the result shifted left by HitShift bits.
-int32_t __stdcall CalcMinDamage(struct UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage);
+int64_t __stdcall CalcMinDamage(struct UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage);
 // Calculates the maximum damage for a skill at a given level. For kick skills (skills.txt Kick flag, D2SkillsTxt byte +5 mask 0x2), delegates to sCalcBaseDamageFromStats: STR+DEX-20 (player) or level×3, floored at 1, /3 shifted left 8. Otherwise, optionally scales weapon max damage by SrcDam (handling two-handed weapons), adds MaxLev breakpoint bonus and MaxDam base, optionally applies DmgSymPerCalc formula percent modifier, and finally left-shifts by HitShift. bUseWeaponDamage controls whether weapon damage contributes.
-int32_t __stdcall CalcMaxDamage(struct UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage);
+int64_t __stdcall CalcMaxDamage(struct UNIT * pUnit, int32_t nSkillId, int32_t nSkillLevel, int32_t bUseWeaponDamage);
 // Initialises a unit's skill list with class default skills if not already populated. Checks whether the base Attack skill (skill 0, nOwnerGUID -1) is present; if not, allocates it plus all class-specific skills from CharStats.txt (up to 10 entries). Also ensures left and right skill slots are assigned, defaulting to Attack (left) and skill 0 (right) if unset.
 void __stdcall FillSkillsList(struct UNIT * pUnit);
 } // namespace D2Common::Skills
@@ -5301,9 +5311,11 @@ eD2States __stdcall GetState(struct D2StatListExStrc * pStatList);
 void __stdcall SetTimeoutWithFlag(struct D2StatListExStrc * pStatList, int32_t nTimeout);
 int __stdcall GetExpireFrame(struct D2StatListExStrc * pStatList);
 int32_t __stdcall GetUnitStat(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer);
+int64_t __stdcall GetUnitStat64(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer);
 // Returns unsigned stat value for the given stat ID and layer from the unit's D2StatListExStrc. Uses ItemStatCost.txt minimum/shifted calculation.
 // @blizzard StatsGetCurrentStat
 int __stdcall StatsGetCurrentStat(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer);
+int64_t __stdcall StatsGetCurrentStat64(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer);
 int32_t __stdcall UnitGetStatValueUnchecked(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint32_t nLayer);
 int32_t __stdcall GetStatBonusFromLists(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint32_t nLayer);
 struct D2StatListExStrc * __stdcall GetStatsByState(struct UNIT * pUnit, eD2States eState);
@@ -5324,7 +5336,9 @@ int32_t __stdcall GetStatByState(struct D2StatListExStrc * pStatList, eD2UnitSta
 int32_t __stdcall CopyStatsToBuffer(struct D2StatListExStrc * pStatListEx, struct D2StatStrc * pOutput, int32_t nOutputSize);
 void __stdcall SetExpireFunc(struct D2StatListExStrc * pStatsEx, PFN_StatExpireCallback pfnExpire);
 int __stdcall GetBaseStatValue(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint32_t nLayer);
+int64_t __stdcall GetBaseStatValue64(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint32_t nLayer);
 int32_t __stdcall StatsGetCurrentMaxHP(struct UNIT * pUnit);
+int64_t __stdcall StatsGetCurrentMaxHP64(struct UNIT * pUnit);
 int32_t __stdcall GetMaxManaFromUnit(struct UNIT * pUnit);
 int32_t __stdcall GetMaxStaminaFromUnit(struct UNIT * pUnit);
 int32_t __stdcall StatsGetCurrentMaxDurability(struct UNIT * pUnit);
@@ -5346,12 +5360,17 @@ struct D2StatListExStrc * __stdcall AllocStatListEx(struct UNIT * pUnit, uint32_
 void __stdcall AttachStatListToUnit(struct UNIT * pOp45Owner, struct D2StatListExStrc * pStatsEx, int32_t bActive);
 // Adds nValue to stat (eUnitStat, nSubIndex) in pStatsEx's base array. Inserts the stat entry if absent; removes it if the result is zero. Propagates the delta up the parent chain via PropagateStatChange. Tracks the stat in the changed-stat list for player-owned root stat lists.
 void __stdcall AddStatValue(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nSubIndex);
+void __stdcall AddStatValue64(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int64_t nValue, uint16_t nSubIndex);
 // Sets a stat to an absolute value in a D2StatListExStrc's base-stat array. Packs (eUnitStat, low subindex) into a single key, binary-searches the sorted stat array, and either updates an existing entry or inserts a new one. If nValue==0, removes the entry entirely. Computes the delta and propagates it via PropagateStatChange. For player-owned stat lists with the dirty flag set, records the changed stat via sTrackChangedStat for client sync. Returns 1 if the value changed, 0 if already equal or list is null.
 BOOL __stdcall SetStatValue(struct D2StatListExStrc * pStatEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t low);
+BOOL __stdcall SetStatValue64(struct D2StatListExStrc * pStatEx, eD2UnitStat eUnitStat, int64_t nValue, uint16_t low);
 void __stdcall D2AddStatToStatsListEx(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer);
+void __stdcall D2AddStatToStatsListEx64(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int64_t nValue, uint16_t nLayer);
 void __stdcall SetStatValueInBaseArraySafe(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nValue, uint32_t nLayer, struct UNIT * pUnit);
 void __stdcall SetUnitStat(struct UNIT * pUnit, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer);
+void __stdcall SetUnitStat64(struct UNIT * pUnit, eD2UnitStat eUnitStat, int64_t nValue, uint16_t nLayer);
 void __stdcall AddUnitStat(struct UNIT * pUnit, eD2UnitStat eUnitStat, int32_t nValue, int16_t nLayer);
+void __stdcall AddUnitStat64(struct UNIT * pUnit, eD2UnitStat eUnitStat, int64_t nValue, int16_t nLayer);
 void __stdcall MarkUnitStatsChanged(struct UNIT * pUnit);
 // Iteratively removes all stats from pStatList whose value is non-zero (treating them as child-list references). For each iteration, binary-searches the base stat array for the first stat entry, removes it via sRemoveStatFromArray, propagates the negated value through PropagateStatChange, and if the owner is a player notifies the stat tracking system. Loops until no stats remain. No-op on NULL input.
 void __stdcall RemoveAllStats(struct D2StatListExStrc * pStatList);
@@ -5592,14 +5611,14 @@ int32_t __stdcall GetTargetY(struct UNIT * pUnit);
 // Writes all damage stats from a D2MissileDamageDataStrc onto a missile unit via SetUnitStat. Covers physical, fire, lightning, magic, cold, poison, life/mana/stamina drain, stun, burning, demon/undead damage%, target-AC, and bypass flags. Also copies damage-vs-montype bonus layers from the caster (pUnit) to the missile if pUnit is non-null.
 void __stdcall SetDamageStats(struct UNIT * pUnit, struct UNIT * pMissile, struct D2MissileDamageDataStrc * pMissileDamageData, int32_t nLevel);
 // Returns the minimum physical damage for a missile at a given level. Resolves nMissileId and nLevel from the pUnit missile if not provided. Looks up D2MissilesTxt base MinDamage + level breakpoint bonus (MinLevDam1), optionally scales by DmgSymPerCalc calc expression, then shifts result left by HitShift. Returns 0 for non-missile units or invalid missile IDs.
-int32_t __stdcall GetMinDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
+int64_t __stdcall GetMinDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
 // Returns the maximum physical damage for a missile at a given level. Mirrors GetMinDamage but uses MaxDamage + MaxLevDam1 from D2MissilesTxt. Optionally scales by DmgSymPerCalc, then shifts by HitShift. Returns 0 for non-missile units or invalid missile IDs.
-int32_t __stdcall GetMaxDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
+int64_t __stdcall GetMaxDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
 uint8_t __stdcall GetElemTypeFromMissileId(int32_t nMissileId);
 // Returns the minimum elemental damage for a missile at a given level. Same structure as GetMinDamage but reads D2MissilesTxt EMin + MinELev1 level breakpoint and EDmgSymPerCalc calc expression. Result is shifted left by HitShift. Returns 0 for non-missile units or invalid IDs.
-int32_t __stdcall GetMinElemDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
+int64_t __stdcall GetMinElemDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
 // Returns the maximum elemental damage for a missile at a given level. Mirrors GetMinElemDamage but uses EMax + MaxELev1 from D2MissilesTxt. Optionally scales by EDmgSymPerCalc, then shifts by HitShift. Returns 0 for non-missile units or invalid IDs.
-int32_t __stdcall GetMaxElemDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
+int64_t __stdcall GetMaxElemDamage(struct UNIT * pUnit, struct UNIT * pOwner, int32_t nMissileId, int32_t nLevel);
 int32_t __stdcall GetElementalLength(struct UNIT * nUnused, struct UNIT * pUnit, int32_t nMissileId, int32_t nLevel);
 // Evaluates missile calc expression using missile/owner context and resolved missile id/level; dispatches into the calc VM callback path.
 int32_t __stdcall EvalMissileCalc(struct UNIT * pMissile, struct UNIT * pOwner, uint32_t nCalcExpression, int32_t nMissileId, int32_t nMissileLevel);

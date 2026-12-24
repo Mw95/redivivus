@@ -471,7 +471,7 @@ void __stdcall DrawHealthOrb() {
       return;
     }
 
-    int nPercentHideFromBottom = nLife * 0x50 / nMaxLife;
+    int nPercentHideFromBottom = (int)((int64_t)nLife * 0x50 / nMaxLife);
     if (nPercentHideFromBottom >= 0x1 && nPercentHideFromBottom <= 0x2) {
       pUnit = UNIT::Player::GetPlayerUnitUI();
       if (pUnit && UnitGetType(pUnit) == UNIT_PLAYER && UnitGetMode(pUnit) != PMODE_DEAD) {

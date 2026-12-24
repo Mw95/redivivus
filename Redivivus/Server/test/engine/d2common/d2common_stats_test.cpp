@@ -48,11 +48,11 @@ struct ChangeRecord {
 };
 std::vector<ChangeRecord> gChanges;
 
-void __fastcall RecordChange(::SGAMEDATA *, UNIT *, UNIT *, eD2Skills eKey, int32_t nOld, int32_t nNew) {
+void __fastcall RecordChange(::SGAMEDATA *, UNIT *, UNIT *, eD2Skills eKey, int64_t nOld, int64_t nNew) {
     ChangeRecord r;
     r.nKey = (int32_t)eKey;
-    r.nOld = nOld;
-    r.nNew = nNew;
+    r.nOld = (int32_t)nOld;
+    r.nNew = (int32_t)nNew;
     gChanges.push_back(r);
 }
 

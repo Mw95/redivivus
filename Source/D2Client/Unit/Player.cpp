@@ -204,7 +204,7 @@
 
 #ifndef RECON_FPTD_fpStatListExChangeCb
 #define RECON_FPTD_fpStatListExChangeCb
-typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pItemOwner, eD2Skills eSkill, int32_t nOldValue, int32_t nNewValue);
+typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * pItemOwner, eD2Skills eSkill, int64_t nOldValue, int64_t nNewValue);
 #endif
 
 static BOOL gbPlayerInTown = 0; D2_STATIC_GUARD(gbPlayerInTown, "gbPlayerInTown");
@@ -251,7 +251,8 @@ static void __stdcall sSetAnimModeAndMoveToCurrentPos(::UNIT * pUnit, eD2PlayerA
 
 // Client-side reaction handler invoked when a unit stat changes; dwStatIdAndSubIndex packs the stat id (high 16 bits, eD2UnitStat) and a sub-index (low 16 bits), nValue is the new value. Dispatches on stat id: item_lightradius/item_lightcolor update the unit's rendered light; item_nonclassskill/item_singleskill add or remove a granted skill on a player (AddSkill when newly granted and class-eligible, RemoveSkillCallback when value drops to 0 and skill level is gone); item_charged_skill adds/removes a charged item skill (decoding charge level/max from the sub-index and item charge count, gated on the item owner matching the player). All other stats are no-ops here. Player/UI-side only.
 // @sourcefile .\UNIT\Player.cpp
-void __fastcall OnStatChanged(uint32_t dwUnused, ::UNIT * pUnit, ::UNIT * pItem, uint32_t dwStatIdAndSubIndex, uint32_t dwUnused2, int32_t nValue) {
+void __fastcall OnStatChanged(uint32_t dwUnused, ::UNIT * pUnit, ::UNIT * pItem, uint32_t dwStatIdAndSubIndex, int64_t dwUnused2, int64_t nNewValue) {
+    const int32_t nValue = D2ClampToInt32(nNewValue);
     if (!pUnit) {
       return;
     }

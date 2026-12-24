@@ -74,7 +74,7 @@ BOOL __fastcall SrvDoFuncSummonRaven(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Ski
     }
 
     pSummon->eUnitFlags &= ~UNITFLAG_CANBEATTACKED;
-    D2Common::Stats::StatsEx::SetUnitStat(pSummon, STATS_HPREGEN, 0, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pSummon, STATS_HPREGEN, 0, 0);
     int32_t nSummonLvl = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[1], eSkill, nSkillLvl);
     if (nSummonLvl < 1) {
       nSummonLvl = 1;
@@ -854,7 +854,7 @@ BOOL __fastcall SrvDoFuncHunger(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skills e
     memset(&sDamage, 0, sizeof(sDamage));
     SkillsServer::CalcToHitAndApply(pGame, pUnit, pTarget, pSkillTxt, eSkill, nSkillLvl, &sDamage, 0);
     if (sDamage.wResultFlags & 1U) {
-      int32_t nBonusDmg;
+      int64_t nBonusDmg;
       sDamage.dwHitFlags |= 2;
       sDamage.dwHitFlags |= pSkillTxt->HitFlags;
       sDamage.wResultFlags |= pSkillTxt->ResultFlags;
@@ -865,7 +865,7 @@ BOOL __fastcall SrvDoFuncHunger(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skills e
       UNIT::SUnitDmg::DamageCalcOffensiveDamage(pGame, pUnit, pTarget, &sDamage, 0, pSkillTxt->SrcDam);
       SkillsServer::SetDamageOnEvent(pUnit, &sDamage, eSkill, nSkillLvl);
       nBonusDmg = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[0], eSkill, nSkillLvl);
-      nBonusDmg = D2Common::DATATBLS::DataTbls::D2ApplyPercent(sDamage.dwPhysDamage, nBonusDmg, 100);
+      nBonusDmg = D2ApplyPercent64(sDamage.dwPhysDamage, nBonusDmg, 100);
       sDamage.dwPhysDamage += nBonusDmg;
       nBonusDmg = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[1], eSkill, nSkillLvl);
       nManaLeechBonus = D2Common::Skills::D2GetSkillCalc(pUnit, pSkillTxt->calc[2], eSkill, nSkillLvl);
@@ -1020,7 +1020,7 @@ BOOL __fastcall SrvDoFuncHurricane(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Skill
     }
 
     memset(&sDamage, 0, sizeof(sDamage));
-    SkillsServer::AddRandomSkillDamage(pUnit, &sDamage.dwHitFlags, eSkill, nSkillLvl);
+    SkillsServer::AddRandomSkillDamage(pUnit, &sDamage, eSkill, nSkillLvl);
     SkillsServer::SetDamageOnEvent(pUnit, &sDamage, eSkill, nSkillLvl);
     sDamage.wResultFlags |= pSkillTxt->ResultFlags;
     sDamage.dwHitFlags |= pSkillTxt->HitFlags;
@@ -1116,13 +1116,13 @@ static inline int SKILLDRUID_Abs(int nValue) {
     return nValue < 0 ? -nValue : nValue;
 }
 
-static int32_t sGetSummonHealthBonus(int * pnAbsorb, int32_t nAbsorbDelta) {
+static int32_t sGetSummonHealthBonus(int64_t * pnAbsorb, int32_t nAbsorbDelta) {
     if (nAbsorbDelta <= *pnAbsorb) {
       *pnAbsorb -= nAbsorbDelta;
       return 0;
     }
 
-    nAbsorbDelta -= *pnAbsorb;
+    nAbsorbDelta -= (int32_t)*pnAbsorb;
     *pnAbsorb = 0;
     return nAbsorbDelta;
 }

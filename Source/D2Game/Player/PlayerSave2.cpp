@@ -1249,7 +1249,7 @@ int __fastcall LoadMerc2(::SGAMEDATA * pGame, ::UNIT * pPlayer, ::UNIT * pUnit, 
       ITEMS::ItemMode::OnInventoryRefreshed(pGame, pUnit, 0);
       bIsDead = UnitIsDead(pUnit);
       if (!bIsDead) {
-        D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit), (uint16_t)bIsDead);
+        D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit), (uint16_t)bIsDead);
       }
     }
 
@@ -1396,7 +1396,7 @@ int32_t __fastcall HotkeyGetAssignedItemGUID(::SGAMEDATA * pGame, ::UNIT * pUnit
 // Post-load fixup of a player unit's stats and hotkey/skill bindings (player save-restore path, PlrSave2.cpp). Clamps gold and stashed gold (goldbank) to their inventory/stash limits (zeroing if invalid), resets stamina to max, then remaps all 16 client hotkey item GUIDs and the four selected-skill owner GUIDs (left/right/switch) from save-relative to live unit GUIDs via HotkeyGetAssignedItemGUID. Re-selects left/right skills (SelectSkill) when not SKILL_ATTACK, sets hitpoints/mana to the passed nHitpoints/nMana, resets attackrate/velocity%/animrate to 100, recomputes nextexp from the class' experience table, and sends a 0x97 weapon-switch packet if the client is on the swapped weapon set. __fastcall(pGameStrc,pUnit,nHitpoints,nMana).
 // @sourcefile .\PLAYER\PlrSave2.cpp
 // 1.14d mac: 0020d3cb
-void __fastcall SetStatsAndHotkeys(::SGAMEDATA * pGameStrc, ::UNIT * pUnit, int32_t nHitpoints, int32_t nMana) {
+void __fastcall SetStatsAndHotkeys(::SGAMEDATA * pGameStrc, ::UNIT * pUnit, int64_t nHitpoints, int32_t nMana) {
     uint32_t nGoldLimit;
     int32_t nScratch;
     int nSkillId;
@@ -1472,7 +1472,7 @@ void __fastcall SetStatsAndHotkeys(::SGAMEDATA * pGameStrc, ::UNIT * pUnit, int3
       SKILLS::SkillsServer::SelectSkill(pUnit, 0, pPlayerData->eRightSkillId, pPlayerData->nRightSkillOwnerGUID);
     }
 
-    D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nHitpoints, 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nHitpoints, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MANA, nMana, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_ATTACKRATE, 100, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_VELOCITYPERCENT, 100, 0);
@@ -1534,7 +1534,7 @@ int32_t __fastcall LoadModernFormat(::SGAMEDATA * pGame, SCLIENT * pClient, D2Sa
     ::UNIT* pUnit = nullptr;
     *ppUnit = nullptr;
     int nLoadError;
-    int nSavedHitpoints;
+    int64_t nSavedHitpoints;
     int nSavedMana;
     // codegen-chosen: success kept in a flag of its own, tested after the chain as the original does.
     BOOL bLoaded = 0;
@@ -1557,7 +1557,7 @@ int32_t __fastcall LoadModernFormat(::SGAMEDATA * pGame, SCLIENT * pClient, D2Sa
             if (!nLoadError) {
               nLoadError = ReadStats(pGame, pUnit, (short int**)&pReadPos, (short int*)pBufEnd, dwFileVersion, pSaveHeader->nConst16);
               if (!nLoadError) {
-                nSavedHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+                nSavedHitpoints = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
                 nSavedMana = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MANA, 0);
                 nLoadError = LoadHardSkills(pGame, pUnit, (short int**)&pReadPos, (short int*)pBufEnd, dwFileVersion, pSaveHeader->nMaxSkillsCount);
                 if (!nLoadError) {

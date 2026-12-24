@@ -31,7 +31,7 @@ D2DamageStrc Zero() {
 }
 
 // The field each type writes (AddElementalDamageBonus's jump table: freeze shares the cold field).
-int32_t * Field(D2DamageStrc & t, int e) {
+int64_t * Field(D2DamageStrc & t, int e) {
     switch (e) {
         case ELEMENTAL_NONE: return &t.dwPhysDamage;
         case ELEMENTAL_FIRE: return &t.dwFireDmg;

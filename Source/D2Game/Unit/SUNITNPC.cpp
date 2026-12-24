@@ -1866,10 +1866,10 @@ BOOL __fastcall RemoveCurableStates(::UNIT * pUnit) {
 
 // 1.14d mac: 0028b24a
 static void __fastcall HealByPlayerPetsByNPC(::SGAMEDATA * pGame, ::UNIT * pOwner, ::UNIT * pUnit, BOOL * pbChanged) {
-    int nCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-    int32_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
+    int64_t nCurHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+    int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
     if (nCurHp < nMaxHp) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nMaxHp, 0);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nMaxHp, 0);
       *(uint8_t*)pbChanged = 1;
     }
 
@@ -1906,27 +1906,27 @@ void __fastcall HealByPlayerByNPC(::SGAMEDATA * pGame, ::UNIT * pUnit, ::UNIT * 
     }
 
     BOOL bChangedAny = 0;
-    uint32_t nMaxStat = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
-    uint32_t nCurStat = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
+    int64_t nMaxStat = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
+    int64_t nCurStat = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
     if (nCurStat < nMaxStat) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_HITPOINTS, nMaxStat, 0);
-      PLAYER::PlayerMsg::SendAttributeUpdate(pUnit, 6, nMaxStat, pUnit);
+      D2Common::Stats::StatsEx::SetUnitStat64(pUnit, STATS_HITPOINTS, nMaxStat, 0);
+      PLAYER::PlayerMsg::SendAttributeUpdate(pUnit, 6, D2ClampToInt32(nMaxStat), pUnit);
       bChangedAny = 1;
     }
 
     nMaxStat = D2Common::Stats::StatsEx::GetMaxManaFromUnit(pUnit);
     nCurStat = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_MANA, 0);
     if (nCurStat < nMaxStat) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MANA, nMaxStat, 0);
-      PLAYER::PlayerMsg::SendAttributeUpdate(pUnit, 8, nMaxStat, pUnit);
+      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_MANA, (int32_t)nMaxStat, 0);
+      PLAYER::PlayerMsg::SendAttributeUpdate(pUnit, 8, (int32_t)nMaxStat, pUnit);
       bChangedAny = 1;
     }
 
     nMaxStat = D2Common::Stats::StatsEx::GetMaxStaminaFromUnit(pUnit);
     nCurStat = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_STAMINA, 0);
     if (nCurStat < nMaxStat) {
-      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_STAMINA, nMaxStat, 0);
-      PLAYER::PlayerMsg::SendAttributeUpdate(pUnit, 10, nMaxStat, pUnit);
+      D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_STAMINA, (int32_t)nMaxStat, 0);
+      PLAYER::PlayerMsg::SendAttributeUpdate(pUnit, 10, (int32_t)nMaxStat, pUnit);
       bChangedAny = 1;
     }
 
@@ -1985,8 +1985,8 @@ void __fastcall ExecutePray(::SGAMEDATA * pGame, ::UNIT * pUnit, DWORD nNpcGUID)
     }
 
     BOOL bNeedsHealing = FALSE;
-    int nMaxLife = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit); // steer-ok: the original reads the max life before the current hit points
-    if (D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0) != nMaxLife) {
+    int64_t nMaxLife = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit); // steer-ok: the original reads the max life before the current hit points
+    if (D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0) != nMaxLife) {
       bNeedsHealing = TRUE;
     }
 
@@ -2429,7 +2429,7 @@ void __fastcall ResurrectHireling(::SGAMEDATA * pGame, ::UNIT * pPlayer, ::UNIT 
     }
 
     D2Common::Units::ChangeAnimMode(pHireling, MMODE_NEUTRAL);
-    D2Common::Stats::StatsEx::SetUnitStat(pHireling, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pHireling), 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pHireling, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pHireling), 0);
     PLAYER::PlayerPets::PetsResummonPetByUnit(pGame, pPlayer, pHireling);
     GAME::Targets::CreateUnitNode(pGame, pHireling, nullptr, pPlayer->nListNo);
     D2Common::DATATBLS::ItemStats::SetState(pHireling, UNIT_STATE_FREEZE, 0);
@@ -2480,7 +2480,7 @@ void __fastcall ResurrectMerc(::SGAMEDATA * pGame, ::UNIT * pUnit, DWORD nNpcGUI
 
     pMerc->eUnitFlags &= ~UNITFLAG_ISDEAD;
     D2Common::Units::ChangeAnimMode(pMerc, MMODE_NEUTRAL);
-    D2Common::Stats::StatsEx::SetUnitStat(pMerc, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pMerc), 0);
+    D2Common::Stats::StatsEx::SetUnitStat64(pMerc, STATS_HITPOINTS, D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pMerc), 0);
     ResurrectHireling(pGame, pUnit, pMerc);
     GAME::SCmd::SendMercReviveCost(SUnit::UnitGetClientDebug(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x99d), 0xffff, 0);
     GAME::SCmd::SendNpcTransaction(SUnit::UnitGetClientDebug(pUnit, ".\\UNIT\\SUNITNPC.CPP", 0x99e), 0x2a, 5, D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_GOLD, 0), GetGUIDInline(pMerc), 0);

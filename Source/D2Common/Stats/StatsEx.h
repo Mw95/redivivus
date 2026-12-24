@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/D2LifeDamage.h"
 
 // Forward declarations
 struct D2ChangedStatArrayStrc;
@@ -35,7 +36,7 @@ typedef void (__fastcall *PFN_StatExpireCallback)(struct UNIT * pUnit, eD2States
 #endif
 #ifndef RECON_FPTD_fpStatListExChangeCb
 #define RECON_FPTD_fpStatListExChangeCb
-typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pItemOwner, eD2Skills eSkill, int32_t nOldValue, int32_t nNewValue);
+typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pItemOwner, eD2Skills eSkill, int64_t nOldValue, int64_t nNewValue);
 #endif
 #ifndef RECON_FPTD_pfnStatChangedCb
 #define RECON_FPTD_pfnStatChangedCb
@@ -66,9 +67,11 @@ eD2States __stdcall GetState(struct D2StatListExStrc * pStatList);
 void __stdcall SetTimeoutWithFlag(struct D2StatListExStrc * pStatList, int32_t nTimeout);
 int __stdcall GetExpireFrame(struct D2StatListExStrc * pStatList);
 int32_t __stdcall GetUnitStat(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer);
+int64_t __stdcall GetUnitStat64(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer);
 // Returns unsigned stat value for the given stat ID and layer from the unit's D2StatListExStrc. Uses ItemStatCost.txt minimum/shifted calculation.
 // @blizzard StatsGetCurrentStat
 int __stdcall StatsGetCurrentStat(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer);
+int64_t __stdcall StatsGetCurrentStat64(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer);
 int32_t __stdcall UnitGetStatValueUnchecked(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint32_t nLayer);
 int32_t __stdcall GetStatBonusFromLists(struct UNIT * pUnit, eD2UnitStat eUnitStat, uint32_t nLayer);
 struct D2StatListExStrc * __stdcall GetStatsByState(struct UNIT * pUnit, eD2States eState);
@@ -89,7 +92,9 @@ int32_t __stdcall GetStatByState(struct D2StatListExStrc * pStatList, eD2UnitSta
 int32_t __stdcall CopyStatsToBuffer(struct D2StatListExStrc * pStatListEx, struct D2StatStrc * pOutput, int32_t nOutputSize);
 void __stdcall SetExpireFunc(struct D2StatListExStrc * pStatsEx, PFN_StatExpireCallback pfnExpire);
 int __stdcall GetBaseStatValue(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint32_t nLayer);
+int64_t __stdcall GetBaseStatValue64(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint32_t nLayer);
 int32_t __stdcall StatsGetCurrentMaxHP(struct UNIT * pUnit);
+int64_t __stdcall StatsGetCurrentMaxHP64(struct UNIT * pUnit);
 int32_t __stdcall GetMaxManaFromUnit(struct UNIT * pUnit);
 int32_t __stdcall GetMaxStaminaFromUnit(struct UNIT * pUnit);
 int32_t __stdcall StatsGetCurrentMaxDurability(struct UNIT * pUnit);
@@ -111,12 +116,17 @@ struct D2StatListExStrc * __stdcall AllocStatListEx(struct UNIT * pUnit, uint32_
 void __stdcall AttachStatListToUnit(struct UNIT * pOp45Owner, struct D2StatListExStrc * pStatsEx, int32_t bActive);
 // Adds nValue to stat (eUnitStat, nSubIndex) in pStatsEx's base array. Inserts the stat entry if absent; removes it if the result is zero. Propagates the delta up the parent chain via PropagateStatChange. Tracks the stat in the changed-stat list for player-owned root stat lists.
 void __stdcall AddStatValue(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nSubIndex);
+void __stdcall AddStatValue64(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int64_t nValue, uint16_t nSubIndex);
 // Sets a stat to an absolute value in a D2StatListExStrc's base-stat array. Packs (eUnitStat, low subindex) into a single key, binary-searches the sorted stat array, and either updates an existing entry or inserts a new one. If nValue==0, removes the entry entirely. Computes the delta and propagates it via PropagateStatChange. For player-owned stat lists with the dirty flag set, records the changed stat via sTrackChangedStat for client sync. Returns 1 if the value changed, 0 if already equal or list is null.
 BOOL __stdcall SetStatValue(struct D2StatListExStrc * pStatEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t low);
+BOOL __stdcall SetStatValue64(struct D2StatListExStrc * pStatEx, eD2UnitStat eUnitStat, int64_t nValue, uint16_t low);
 void __stdcall D2AddStatToStatsListEx(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer);
+void __stdcall D2AddStatToStatsListEx64(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int64_t nValue, uint16_t nLayer);
 void __stdcall SetStatValueInBaseArraySafe(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nValue, uint32_t nLayer, struct UNIT * pUnit);
 void __stdcall SetUnitStat(struct UNIT * pUnit, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer);
+void __stdcall SetUnitStat64(struct UNIT * pUnit, eD2UnitStat eUnitStat, int64_t nValue, uint16_t nLayer);
 void __stdcall AddUnitStat(struct UNIT * pUnit, eD2UnitStat eUnitStat, int32_t nValue, int16_t nLayer);
+void __stdcall AddUnitStat64(struct UNIT * pUnit, eD2UnitStat eUnitStat, int64_t nValue, int16_t nLayer);
 void __stdcall MarkUnitStatsChanged(struct UNIT * pUnit);
 // Iteratively removes all stats from pStatList whose value is non-zero (treating them as child-list references). For each iteration, binary-searches the base stat array for the first stat entry, removes it via sRemoveStatFromArray, propagates the negated value through PropagateStatChange, and if the owner is a player notifies the stat tracking system. Loops until no stats remain. No-op on NULL input.
 void __stdcall RemoveAllStats(struct D2StatListExStrc * pStatList);
@@ -136,7 +146,9 @@ void __stdcall SetItemStatActive(struct UNIT * pUnit, struct UNIT * pItem, int32
 #if !defined(D2_MODULE_LIBRARIES) || defined(D2_MODULE_D2Common)
 int32_t __stdcall GetStatCountFromStatList(struct D2StatListExStrc * pStatList);
 int32_t __stdcall GetStatFromBaseArray(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint16_t nLayer);
+int64_t __stdcall GetStatFromBaseArray64(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint16_t nLayer);
 int32_t __stdcall GetStatValueByIdAndLayer(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, uint16_t nLayer);
+int64_t __stdcall GetStatValueByIdAndLayer64(struct D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, uint16_t nLayer);
 int32_t __stdcall GetStatFromBaseArrayThunk(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint32_t nLayer);
 int32_t __stdcall GetMinimalStatValueShiftedThunk(struct D2StatListExStrc * pStatListEx, eD2UnitStat eUnitStat, uint32_t nLayer);
 int __stdcall GetStatBonusFromList(struct D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint32_t nLayer);
@@ -155,11 +167,11 @@ int32_t __stdcall CopyStatsToBuffer2(struct UNIT * pUnit, struct D2StatStrc * pS
 int32_t __stdcall GetMaxThrowDamageFromUnit(struct UNIT * pUnit);
 int32_t __stdcall GetMinThrowDamageFromUnit(struct UNIT * pUnit);
 // Calculates the combined value of a stat for a D2StatListExStrc, including all ItemStatCost formula operations (op types 1-13). Reads base value from CalcFullStatFromChildren, then applies complex stat formulas involving other stats, character class bonuses, and time-of-day modifiers.
-int32_t __fastcall CalcCombinedStatValue(struct D2StatListExStrc * pStatList, int32_t nStatShifted);
+int64_t __fastcall CalcCombinedStatValue(struct D2StatListExStrc * pStatList, int32_t nStatShifted);
 // Recursively computes and stores an item-stat-cost stat value that has dependent/related stats (op formula). pStatList=stat list, nStatKey=stat id packed in high word, pItemStatCostStat=pointer into the ItemStatCost record for this stat, pUnitOwner=owner. First computes the combined base value; if the stat has no related-stats flag (offset+0x51==0) it just stores and returns. Otherwise it recurses over up to 3 related stats, and per the itemstatcost.txt "op" column (byte at +0x2a, enum eD2ItemStatOp) decides whether the owner/attached unit qualifies; if all related contributions are zero it then propagates the value to a secondary list of up to 0x40 stats. Returns the stat value. Mutates stat-list entries via sSetFullStatValue.
-int32_t __fastcall ApplyComplexStatFormula(struct D2StatListExStrc * pStatList, int32_t nStatKey, struct D2ItemStatCostTxt * pItemStatCostStat, struct UNIT * pUnitOwner);
+int64_t __fastcall ApplyComplexStatFormula(struct D2StatListExStrc * pStatList, int32_t nStatKey, struct D2ItemStatCostTxt * pItemStatCostStat, struct UNIT * pUnitOwner);
 // Propagates a stat change delta up the parent chain. For each parent D2StatListExStrc, updates the full stat array via PropagateStatDelta or ApplyComplexStatFormula. Stops propagation at inactive (0x2000) or NOCALCBONUS (0x40000000) boundaries.
-void __fastcall PropagateStatChange(struct D2StatListExStrc * pStatsEx, int32_t nShiftedStat, int32_t nDelta, struct UNIT * pUnit);
+void __fastcall PropagateStatChange(struct D2StatListExStrc * pStatsEx, int32_t nShiftedStat, int64_t nDelta, struct UNIT * pUnit);
 // Detaches a stat list (e.g. an item's or a state's contribution) from its parent unit's stat tree and rolls back its effect. Unlinks the node from parent active/inactive heads and the sibling prev/next chain, clears its attached unit. Unless the list is flagged ephemeral (0x2000): re-applies any Op4/Op5-dependent complex stat formulas, then propagates the negation of each of its (base or full) stats up to the parent via PropagateStatChange (skipping damage-related stats when the 0x40000000 flag is set), and finally invokes the list's fpExpire callback if it had an attached unit. Pure side-effect on the stat tree; no return.
 void __stdcall DetachAndRecalc(struct D2StatListExStrc * pStatListEx);
 // Detaches pStatsEx from its parent (DetachAndRecalc), then frees all associated memory: base stat array, full-stat array, changed-stat ID array, state flags, and recursively frees non-root child stat lists. Finally frees the D2StatListExStrc itself.

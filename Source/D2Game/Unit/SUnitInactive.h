@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include "Source/D2Headers/d2_platform.h"
+#include "Source/D2Headers/D2LifeDamage.h"
 #include "Source/D2Client/UI/Automap.h"
 
 // Forward declarations
@@ -72,8 +73,8 @@ struct D2InactiveMonsterRecordStrc {
     /* 0x3E */ uint8_t field_0x3e;
     /* 0x3F */ uint8_t field_0x3f;
     /* 0x40 */ int nExperience;
-    /* 0x44 */ int nMaxHp;
-    /* 0x48 */ int nHitpoints;
+    /* 0x44 */ D2LifeField nMaxHp;
+    /* 0x48 */ D2LifeField nHitpoints;
     /* 0x4C */ int nAiArgument;
     /* 0x50 */ int nAiArgument2;
     /* 0x54 */ int nGameFrame;

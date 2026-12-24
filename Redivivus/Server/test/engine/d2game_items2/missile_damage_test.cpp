@@ -20,7 +20,7 @@ namespace d2game_items2_mdmg {
 namespace MMode = D2Game::MISSILES::MissilesMode;
 
 // The D2DamageStrc field each element type maps to.
-int D2DamageStrc::*FieldOf(int eElem) {
+int64_t D2DamageStrc::*FieldOf(int eElem) {
     switch (eElem) {
         case 0: return &D2DamageStrc::dwPhysDamage;   // ELEMENTAL_NONE
         case 1: return &D2DamageStrc::dwFireDmg;      // FIRE
@@ -39,7 +39,7 @@ int D2DamageStrc::*FieldOf(int eElem) {
 }
 
 // The length a zero damage clears in SetElementalDamageField, and SetDamageByElementType writes.
-int D2DamageStrc::*LengthOf(int eElem) {
+int64_t D2DamageStrc::*LengthOf(int eElem) {
     switch (eElem) {
         case 4: return &D2DamageStrc::dwColdLength;
         case 5: return &D2DamageStrc::dwPoisLength;
@@ -49,7 +49,7 @@ int D2DamageStrc::*LengthOf(int eElem) {
     return nullptr;
 }
 
-int D2DamageStrc::*const kAllFields[] = {
+int64_t D2DamageStrc::*const kAllFields[] = {
     &D2DamageStrc::dwPhysDamage, &D2DamageStrc::dwFireDmg,   &D2DamageStrc::dwBurnDmg,    &D2DamageStrc::dwBurnLen,
     &D2DamageStrc::dwLtngDamage, &D2DamageStrc::dwMagDamage, &D2DamageStrc::dwColdDmg,    &D2DamageStrc::dwPoisDamage,
     &D2DamageStrc::dwPoisLength, &D2DamageStrc::dwColdLength, &D2DamageStrc::dwFrzLength, &D2DamageStrc::dwLifeLeech,
@@ -68,7 +68,7 @@ D2DamageStrc Filled() {
 }
 
 // Fields other than the ones named that differ between a and b.
-int OthersChanged(const D2DamageStrc & a, const D2DamageStrc & b, int D2DamageStrc::*p1, int D2DamageStrc::*p2 = nullptr) {
+int OthersChanged(const D2DamageStrc & a, const D2DamageStrc & b, int64_t D2DamageStrc::*p1, int64_t D2DamageStrc::*p2 = nullptr) {
     int n = 0;
     for (int i = 0; i < kFieldCount; i++) {
         if (kAllFields[i] == p1 || kAllFields[i] == p2) {
@@ -145,8 +145,8 @@ TEST_CASE("d2game items2: the missile damage-field helpers follow the missile's 
             CHECK(MMode::GetElementalDamageField(0, pMissile, 0, &d, 0) == 0);
             continue;
         }
-        int D2DamageStrc::*pField = FieldOf(eElem);
-        int D2DamageStrc::*pLength = LengthOf(eElem);
+        int64_t D2DamageStrc::*pField = FieldOf(eElem);
+        int64_t D2DamageStrc::*pLength = LengthOf(eElem);
 
         // SetElementalDamageField writes the element's field only.
         D2DamageStrc d0 = Filled();
@@ -177,7 +177,7 @@ TEST_CASE("d2game items2: the missile damage-field helpers follow the missile's 
         // SetDamageByElementType writes the duration of cold, poison, stun, burning and freeze.
         d = d0;
         MMode::SetDamageByElementType(t.pGame, pMissile, nullptr, &d, 33);
-        int D2DamageStrc::*pDuration = eElem == 9 ? &D2DamageStrc::dwStunLen : pLength;
+        int64_t D2DamageStrc::*pDuration = eElem == 9 ? &D2DamageStrc::dwStunLen : pLength;
         if (pDuration) {
             CHECK(d.*pDuration == 33);
         }

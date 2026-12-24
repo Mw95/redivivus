@@ -200,7 +200,7 @@ BOOL __fastcall ItemEventBloodGolemLifeSteal(::SGAMEDATA * pGame, uint32_t nUnit
 BOOL __fastcall ItemEventBloodGolemShareDamage(::SGAMEDATA * pGame, uint32_t nUnitEvent, struct UNIT * pUnit, struct UNIT * pTarget, struct D2DamageStrc * pDamage, eD2Skills eSkill, int32_t nSkillLvl);
 // Item-event callback that applies the Slows Target item modifier to pTarget. Reads STATS_ITEM_SLOW from pUnit's gear, caps it at 50% for players/slow-immune monsters or 90% for normal monsters, then applies UNIT_STATE_SLOWED via SetStateWithExpiryTime (750-frame duration) and additionally slows STATS_ATTACKRATE and STATS_OTHER_ANIMRATE by the same amount, triggering an animation-speed update.
 BOOL __fastcall ItemEventItemSlowTarget(::SGAMEDATA * pGame, uint32_t nUnitEvent, struct UNIT * pUnit, struct UNIT * pTarget, struct D2DamageStrc * pDamage, eD2Skills eSkill, int32_t nSkillLvl);
-int32_t __fastcall BloodGolemLifeLeech(::SGAMEDATA * pGame, struct UNIT * pUnit, int32_t nHealAmount);
+int64_t __fastcall BloodGolemLifeLeech(::SGAMEDATA * pGame, struct UNIT * pUnit, int64_t nHealAmount);
 #endif // D2_MODULE_D2Game
 // 9 internal functions (defined in .cpp)
 

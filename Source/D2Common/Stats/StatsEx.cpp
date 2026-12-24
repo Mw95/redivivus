@@ -17,6 +17,8 @@
 #define D2_REALLOC_POOL_AT(pPool, p, size, szFile, nLine) Fog::Memory::ReAllocServerMemory((pPool), (p), (size), (szFile), (nLine), 0)
 #endif
 
+#include "Source/D2Headers/D2LifeDamage.h"
+
 #ifndef D2_ALLOC_POOL_AT
 #define D2_ALLOC_POOL_AT(pPool, size, szFile, nLine) Fog::Memory::AllocServerMemory((pPool), (size), (szFile), (nLine), 0)
 #endif
@@ -32,7 +34,8 @@ static_assert(sizeof(void*) != 4 || sizeof(::D2StatListStrc) == 0x3c, "D2_NEW_AT
 #endif
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2StatListExStrc) == 0x64, "D2_NEW_AT(D2StatListExStrc): the 32-bit layout must be the 0x64 bytes 1.14d allocates");
-static_assert(sizeof(void*) != 4 || sizeof(D2StatStrc) == 0x8, "D2StatStrc is 0x8 bytes on x86");
+static_assert(sizeof(D2StatStrc) == 0x8, "D2StatStrc is 0x8 bytes");
+static_assert(sizeof(D2StatEntryStrc) == 0xc, "D2StatEntryStrc is packed: a key and an int64_t");
 
 
 #ifndef RECON_FPTD_pfnStatChangedCb
@@ -45,7 +48,7 @@ typedef void (__fastcall *PFN_StatExpireCallback)(UNIT * pUnit, eD2States eState
 #endif
 #ifndef RECON_FPTD_fpStatListExChangeCb
 #define RECON_FPTD_fpStatListExChangeCb
-typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, UNIT * pUnit, UNIT * pItemOwner, eD2Skills eSkill, int32_t nOldValue, int32_t nNewValue);
+typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, UNIT * pUnit, UNIT * pItemOwner, eD2Skills eSkill, int64_t nOldValue, int64_t nNewValue);
 #endif
 
 namespace D2Common::Stats::StatsEx {
@@ -53,7 +56,7 @@ namespace D2Common::Stats::StatsEx {
 // Binary search for a stat entry by ID in a sorted stat array. Takes stat ID in EDI and pointer to stat array descriptor in EAX. Returns index on success, -1 if not found.
 // codegen-chosen: the array before the key, which decides the registers of CalcCombinedStatValue
 static inline long sBinarySearchStatById(D2StatInfoStrc * pStatInfo, int32_t nStatKey) {
-    const D2StatStrc* pEntries = pStatInfo->pStatInfo;
+    const D2StatEntryStrc* pEntries = pStatInfo->pStatInfo;
     int nLo = 0;
     int nHi = pStatInfo->wStatCount;
     while (nLo < nHi) {
@@ -72,7 +75,7 @@ static inline long sBinarySearchStatById(D2StatInfoStrc * pStatInfo, int32_t nSt
 }
 
 static int32_t sBinarySearchInsertPos(int32_t nStatKey, D2StatInfoStrc * pStatInfo) {
-    D2StatStrc* pStats = pStatInfo->pStatInfo;
+    D2StatEntryStrc* pStats = pStatInfo->pStatInfo;
     int nHi = pStatInfo->wStatCount;
     int nLo = 0;
     while (nLo < nHi) {
@@ -93,7 +96,7 @@ static int32_t sBinarySearchInsertPos(int32_t nStatKey, D2StatInfoStrc * pStatIn
 static int32_t __stdcall sBinarySearchStatInfoArray(int32_t nStatKey, D2StatInfoStrc * pStatInfo) {
     int nHi = (int)pStatInfo->wStatCount;
     int nLo = 0;
-    D2StatStrc* pStats = pStatInfo->pStatInfo;
+    D2StatEntryStrc* pStats = pStatInfo->pStatInfo;
     while (nLo < nHi) {
       int nMid = (nHi - nLo) / 2 + nLo;
       int nEntryKey = pStats[nMid].uKey.nPackedStatId;
@@ -113,7 +116,7 @@ static int32_t __stdcall sBinarySearchStatInfoArray(int32_t nStatKey, D2StatInfo
 }
 
 // The stat-array entry with this packed stat key, or nullptr.
-static inline D2StatStrc * FindStatByKeyInline(int32_t nStatKey, D2StatInfoStrc * pStatInfo) {
+static inline D2StatEntryStrc * FindStatByKeyInline(int32_t nStatKey, D2StatInfoStrc * pStatInfo) {
     long nStatIdx = sBinarySearchStatById(pStatInfo, nStatKey);
     if (nStatIdx < 0) {
       return nullptr;
@@ -123,19 +126,19 @@ static inline D2StatStrc * FindStatByKeyInline(int32_t nStatKey, D2StatInfoStrc 
 }
 
 // 1.14d mac: 00195cde
-static D2StatStrc * __stdcall sInsertStatIntoArray(D2StatInfoStrc * pStatInfo, int32_t nStatKey, D2PoolManagerStrc * pStatList) {
-    D2StatStrc* pReallocBuf;
+static D2StatEntryStrc * __stdcall sInsertStatIntoArray(D2StatInfoStrc * pStatInfo, int32_t nStatKey, D2PoolManagerStrc * pStatList) {
+    D2StatEntryStrc* pReallocBuf;
     int32_t nInsertPos = sBinarySearchInsertPos(nStatKey, pStatInfo);
     if (nInsertPos < 0) {
       return nullptr;
     }
     if (pStatInfo->wStatCount >= pStatInfo->wStatCapacity) {
       pStatInfo->wStatCapacity += 4;
-      pReallocBuf = (D2StatStrc*)D2_REALLOC_POOL_AT(pStatList, pStatInfo->pStatInfo, pStatInfo->wStatCapacity * sizeof(D2StatStrc), ".\\Stats\\StatsEx.cpp", 0xe8);
+      pReallocBuf = (D2StatEntryStrc*)D2_REALLOC_POOL_AT(pStatList, pStatInfo->pStatInfo, pStatInfo->wStatCapacity * sizeof(D2StatEntryStrc), ".\\Stats\\StatsEx.cpp", 0xe8);
       pStatInfo->pStatInfo = pReallocBuf;
     }
     if (nInsertPos < pStatInfo->wStatCount) {
-      memmove(pStatInfo->pStatInfo + nInsertPos + 1, pStatInfo->pStatInfo + nInsertPos, (pStatInfo->wStatCount - nInsertPos) * sizeof(D2StatStrc));
+      memmove(pStatInfo->pStatInfo + nInsertPos + 1, pStatInfo->pStatInfo + nInsertPos, (pStatInfo->wStatCount - nInsertPos) * sizeof(D2StatEntryStrc));
     }
 
     pReallocBuf = pStatInfo->pStatInfo + nInsertPos;
@@ -146,14 +149,14 @@ static D2StatStrc * __stdcall sInsertStatIntoArray(D2StatInfoStrc * pStatInfo, i
 }
 
 // 1.14d mac: 00195deb
-static void __stdcall sRemoveStatFromArray(D2PoolManagerStrc * pPoolManager1, D2StatStrc * pStat, D2PoolManagerStrc * pPoolManager2, D2StatInfoStrc * ppStatArray) {
+static void __stdcall sRemoveStatFromArray(D2PoolManagerStrc * pPoolManager1, D2StatEntryStrc * pStat, D2PoolManagerStrc * pPoolManager2, D2StatInfoStrc * ppStatArray) {
     int nCount = (int)ppStatArray->wStatCount;
     int nRemoveIdx = (int)(pStat - ppStatArray->pStatInfo);
     if (nRemoveIdx >= nCount) {
       return;
     }
     if (nRemoveIdx < nCount - 1) {
-      memmove(pStat, pStat + 1, (nCount - nRemoveIdx) * sizeof(D2StatStrc) - sizeof(D2StatStrc));
+      memmove(pStat, pStat + 1, (nCount - nRemoveIdx) * sizeof(D2StatEntryStrc) - sizeof(D2StatEntryStrc));
     }
 
     ppStatArray->wStatCount--;
@@ -162,7 +165,7 @@ static void __stdcall sRemoveStatFromArray(D2PoolManagerStrc * pPoolManager1, D2
     }
 
     ppStatArray->wStatCapacity = ppStatArray->wStatCapacity - 4;
-    D2StatStrc* pReallocBuf = (D2StatStrc*)D2_REALLOC_POOL_AT(pPoolManager2, ppStatArray->pStatInfo, ppStatArray->wStatCapacity * sizeof(D2StatStrc), ".\\Stats\\StatsEx.cpp", 0x110);
+    D2StatEntryStrc* pReallocBuf = (D2StatEntryStrc*)D2_REALLOC_POOL_AT(pPoolManager2, ppStatArray->pStatInfo, ppStatArray->wStatCapacity * sizeof(D2StatEntryStrc), ".\\Stats\\StatsEx.cpp", 0x110);
     ppStatArray->pStatInfo = pReallocBuf;
 }
 
@@ -236,14 +239,14 @@ static void __stdcall sTrackChangedStat(int32_t nShiftedStat, D2StatListExStrc *
 }
 
 // Binary-searches the base stat array of pStatList for a packed stat key (wStatIndex:wSubIndex = nStatKey). If found and the ItemStatCost entry has FMIN flag set, the stat list is owned by a player/monster unit, and the raw value is below the minaccr threshold, returns minaccr left-shifted by valshift instead. Otherwise returns the raw stat value, or 0 if not found. Uses a custom calling convention (pStatList in EBX, nStatKey in EDI).
-static int32_t __stdcall sFindBaseStatWithMinAccr(D2StatListExStrc * pStatList, int32_t nStatKey, D2ItemStatCostTxt * pItemStatCostLine) {
+static int64_t __stdcall sFindBaseStatWithMinAccr(D2StatListExStrc * pStatList, int32_t nStatKey, D2ItemStatCostTxt * pItemStatCostLine) {
     D2StatInfoStrc* pStatInfo = &pStatList->sStatList.sBaseStats;
-    D2StatStrc* pStat = FindStatByKeyInline(nStatKey, pStatInfo);
+    D2StatEntryStrc* pStat = FindStatByKeyInline(nStatKey, pStatInfo);
     if (!pStat) {
       return 0;
     }
 
-    int nLo = pStat->nStatValue;
+    int64_t nLo = pStat->nStatValue;
     if (pItemStatCostLine && pItemStatCostLine->aItemStatFlags[1] & Fog::BitBuffer::gdwBitMasks[2] && pStatList->sStatList.dwFlags & (1 << STATS_UNITSTATS_FLAG)) {
       UNIT* pOwner;
       pOwner = pStatList->pOwner;
@@ -264,16 +267,16 @@ static D2StatInfoStrc * sGetEffectiveStatsArray(D2StatListExStrc * pStatList) {
 }
 
 // Binary-searches pStatEx's stat array for the packed stat key (wStatIndex:wSubIndex == nStatKey), returns its nStatValue. If the ItemStatCost record has ITEMSTATCOSTFLAG_FMIN set and the owning unit is a player or monster and the found value is below minaccr, returns minaccr left-shifted by valshift instead. Returns 0 if stat not found.
-static int32_t __stdcall sGetStatValueByKey(D2StatListExStrc * pStatEx, int32_t nStatKey, D2ItemStatCostTxt * pItemStatCostLine) {
+static int64_t __stdcall sGetStatValueByKey(D2StatListExStrc * pStatEx, int32_t nStatKey, D2ItemStatCostTxt * pItemStatCostLine) {
     const uint32_t nListFlags = pStatEx->sStatList.dwFlags;
     D2StatInfoStrc* pStatInfoArray = (nListFlags & (1 << STATS_UNITSTATS_FLAG)) ? &pStatEx->sFullStats : &pStatEx->sStatList.sBaseStats;
 
-    D2StatStrc* pStatInfoRecord = FindStatByKeyInline(nStatKey, pStatInfoArray);
+    D2StatEntryStrc* pStatInfoRecord = FindStatByKeyInline(nStatKey, pStatInfoArray);
     if (!pStatInfoRecord) {
       return 0;
     }
 
-    int nLo = pStatInfoRecord->nStatValue;
+    int64_t nLo = pStatInfoRecord->nStatValue;
     if (pItemStatCostLine && pItemStatCostLine->aItemStatFlags[1] & Fog::BitBuffer::gdwBitMasks[2] && (nListFlags & (1 << STATS_UNITSTATS_FLAG))) {
       UNIT* pUnit;
       pUnit = pStatEx->pOwner;
@@ -286,7 +289,7 @@ static int32_t __stdcall sGetStatValueByKey(D2StatListExStrc * pStatEx, int32_t 
 }
 
 // 1.14d mac: 001948e4
-int32_t __stdcall GetUnitStat(UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer) {
+int64_t __stdcall GetUnitStat64(UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer) {
     if (!pUnit) {
       return 0;
     }
@@ -303,8 +306,12 @@ int32_t __stdcall GetUnitStat(UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLay
     return sFindBaseStatWithMinAccr(pStatList, (eUnitStat << 0x10) + (uint32_t)nLayer, pItemStatCostTxt);
 }
 
+int32_t __stdcall GetUnitStat(UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer) {
+    return D2ClampToInt32(GetUnitStat64(pUnit, eUnitStat, nLayer));
+}
+
 // 1.14d mac: 001963a1
-int32_t __stdcall GetStatValueByIdAndLayer(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, uint16_t nLayer) {
+int64_t __stdcall GetStatValueByIdAndLayer64(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, uint16_t nLayer) {
     if (!pStatsEx) {
       return 0;
     }
@@ -314,27 +321,32 @@ int32_t __stdcall GetStatValueByIdAndLayer(D2StatListExStrc * pStatsEx, eD2UnitS
       return 0;
     }
 
-    int32_t nStatValue = sGetStatValueByKey(pStatsEx, (eUnitStat << 0x10) + (uint32_t)nLayer, pItemStatCostTxt);
+    int64_t nStatValue = sGetStatValueByKey(pStatsEx, (eUnitStat << 0x10) + (uint32_t)nLayer, pItemStatCostTxt);
     return nStatValue;
 }
 
+int32_t __stdcall GetStatValueByIdAndLayer(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, uint16_t nLayer) {
+    return D2ClampToInt32(GetStatValueByIdAndLayer64(pStatsEx, eUnitStat, nLayer));
+}
+
 // Computes the aggregate value of one stat (packed key = wStatIndex<<16 | wSubIndex == nStatId) for a stat-list. Binary-searches the list's own base stats for the value, then if the list is a full/aggregating list (flags bit 0x80000000) walks its active child stat-lists and binary-searches each (its full stats, or base stats if the child isn't aggregating), summing their values. Damage-related stats (ItemStatCost flag) skip children flagged 0x40000000. Returns the summed total. sBinarySearchStatById is inlined here.
-static int32_t __stdcall sCalcFullStatFromChildren(int32_t nStatId, D2ItemStatCostTxt * pTxtItemStatCostLine, D2StatListExStrc * pStatListEx) {
+static int64_t __stdcall sCalcFullStatFromChildren(int32_t nStatId, D2ItemStatCostTxt * pTxtItemStatCostLine, D2StatListExStrc * pStatListEx) {
     D2StatInfoStrc* pBaseStats = &pStatListEx->sStatList.sBaseStats;
     long nStatIdx = sBinarySearchStatById(pBaseStats, nStatId);
-    D2StatStrc* pStat = nStatIdx >= 0 ? pBaseStats->pStatInfo + nStatIdx : nullptr;
-    int32_t nTotalValue = !pStat ? 0 : pStat->nStatValue;
+    D2StatEntryStrc* pStat = nStatIdx >= 0 ? pBaseStats->pStatInfo + nStatIdx : nullptr;
+    int64_t nTotalValue = !pStat ? 0 : pStat->nStatValue;
 
     BOOL bDirectStat = pTxtItemStatCostLine->aItemStatFlags[0] & Fog::BitBuffer::gdwBitMasks[2];
     if (!(pStatListEx->sStatList.dwFlags & (1 << STATS_UNITSTATS_FLAG))) {
       return nTotalValue;
     }
 
+    const int nStatIndex = nStatId >> 0x10 & 0xffff;
     for (D2StatListExStrc* pChild = pStatListEx->pActiveHead; pChild; pChild = pChild->sStatList.pPrevLink) {
       if (!bDirectStat || !(pChild->sStatList.dwFlags & 0x40000000U)) {
         D2StatInfoStrc* pChildStatArray = (pChild->sStatList.dwFlags & (1 << STATS_UNITSTATS_FLAG)) ? &pChild->sFullStats : &pChild->sStatList.sBaseStats;
         int nHigh = pChildStatArray->wStatCount;
-        D2StatStrc* pEntries = pChildStatArray->pStatInfo;
+        D2StatEntryStrc* pEntries = pChildStatArray->pStatInfo;
         int nLow = 0;
         int nFoundIdx = -1;
         while (nLow < nHigh) {
@@ -350,8 +362,8 @@ static int32_t __stdcall sCalcFullStatFromChildren(int32_t nStatId, D2ItemStatCo
           }
         }
 
-        D2StatStrc* pChildStat = nFoundIdx >= 0 ? pEntries + nFoundIdx : nullptr;
-        nTotalValue += !pChildStat ? 0 : pChildStat->nStatValue;
+        D2StatEntryStrc* pChildStat = nFoundIdx >= 0 ? pEntries + nFoundIdx : nullptr;
+        nTotalValue = D2NormalizeStatValue(nStatIndex, nTotalValue + (!pChildStat ? 0 : pChildStat->nStatValue));
       }
     }
 
@@ -359,8 +371,8 @@ static int32_t __stdcall sCalcFullStatFromChildren(int32_t nStatId, D2ItemStatCo
 }
 
 // Applies an additive delta (nDelta) to a packed stat entry identified by a combined stat+subindex key (nShiftedStat) within a stat array (pStatArray inferred from pSkillsTxt). Uses an inlined binary search (sBinarySearchStatById) to find the entry; inserts a new entry via sInsertStatIntoArray if not found. After updating nStatValue, sets a dirty flag (bit 0x20000000) if the result is positive and a condition at pItemStatCostTxt+0x53 is set. Removes the entry if the new value is zero and pItemStatCostTxt+0x50 permits. Fires a registered change-callback (pSkillsTxt->aurastat+4) if present and the stat flags at pItemStatCostTxt+5 have bit 8 set. Returns the new stat value.
-static int32_t __stdcall sPropagateStatDelta(int32_t nShiftedStat, int32_t nDelta, D2ItemStatCostTxt * pItemStatCostTxt, UNIT * nCallbackArg, D2StatListExStrc * pSkillsTxt) {
-    D2StatStrc* pStatEntry;
+static int64_t __stdcall sPropagateStatDelta(int32_t nShiftedStat, int64_t nDelta, D2ItemStatCostTxt * pItemStatCostTxt, UNIT * nCallbackArg, D2StatListExStrc * pSkillsTxt) {
+    D2StatEntryStrc* pStatEntry;
     D2StatInfoStrc* pStatArray;
     D2StatInfoStrc* pStatInfo = &pSkillsTxt->sFullStats;
     long int nStatIdx = sBinarySearchStatById(pStatInfo, nShiftedStat);
@@ -368,8 +380,8 @@ static int32_t __stdcall sPropagateStatDelta(int32_t nShiftedStat, int32_t nDelt
       pStatEntry = sInsertStatIntoArray(pStatInfo, nShiftedStat, pSkillsTxt->sStatList.pMemory);
     }
 
-    int nOldValue = pStatEntry->nStatValue;
-    int nNewValue = nOldValue + nDelta;
+    int64_t nOldValue = pStatEntry->nStatValue;
+    int64_t nNewValue = D2NormalizeStatValue(nShiftedStat >> 0x10 & 0xffff, nOldValue + nDelta);
     pStatEntry->nStatValue = nNewValue;
     if (nNewValue > 0 && pItemStatCostTxt->bHasOp4Or5Dependency) {
       pSkillsTxt->sStatList.dwFlags |= 0x20000000;
@@ -387,8 +399,8 @@ static int32_t __stdcall sPropagateStatDelta(int32_t nShiftedStat, int32_t nDelt
 }
 
 // Writes a stat value (nNewValue) identified by composite key nStatKey (wStatIndex:wSubIndex packed) into a stat array. Binary-searches the D2StatInfoStrc array for the key; inserts a new entry if absent and value is non-zero, or removes the entry if value is zero and the stat has no keep-flag. If the stat has ITEMSTATCOSTFLAG_UPDATEANIMRATE, sets the animation-dirty flag on the stat list. Fires the stat-change callback (pSkillsTxt+4) when the value changes and the notify bit is set.
-static void __stdcall sSetFullStatValue(int32_t nStatKey, int32_t nNewValue, D2ItemStatCostTxt * pItemStatCostTxt, UNIT * pCallbackUnit, D2StatListExStrc * pSkillsTxt) {
-    D2StatStrc* pStatEntry;
+static void __stdcall sSetFullStatValue(int32_t nStatKey, int64_t nNewValue, D2ItemStatCostTxt * pItemStatCostTxt, UNIT * pCallbackUnit, D2StatListExStrc * pSkillsTxt) {
+    D2StatEntryStrc* pStatEntry;
     D2StatInfoStrc* pStatArray;
     D2StatInfoStrc* pStatInfo = &pSkillsTxt->sFullStats;
     long int nStatIdx = sBinarySearchStatById(pStatInfo, nStatKey);
@@ -400,7 +412,7 @@ static void __stdcall sSetFullStatValue(int32_t nStatKey, int32_t nNewValue, D2I
       pStatEntry = sInsertStatIntoArray(pStatInfo, nStatKey, pSkillsTxt->sStatList.pMemory);
     }
 
-    int nOldValue = pStatEntry->nStatValue;
+    int64_t nOldValue = pStatEntry->nStatValue;
     if (!nNewValue && pItemStatCostTxt->keepzero == '\0') {
       D2PoolManagerStrc* pPoolManager1;
       pPoolManager1 = pSkillsTxt->sStatList.pMemory;
@@ -506,7 +518,7 @@ int __stdcall GetExpireFrame(D2StatListExStrc * pStatList) {
 }
 
 // 1.14d mac: 001962ab
-int32_t __stdcall GetStatFromBaseArray(D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint16_t nLayer) {
+int64_t __stdcall GetStatFromBaseArray64(D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint16_t nLayer) {
     if (!pStatList) {
       return 0;
     }
@@ -516,14 +528,18 @@ int32_t __stdcall GetStatFromBaseArray(D2StatListExStrc * pStatList, eD2UnitStat
       return 0;
     }
 
-    int32_t nStatValue = sFindBaseStatWithMinAccr(pStatList, (eUnitStat << 0x10) + (uint32_t)nLayer, pItemStatCostTxt);
+    int64_t nStatValue = sFindBaseStatWithMinAccr(pStatList, (eUnitStat << 0x10) + (uint32_t)nLayer, pItemStatCostTxt);
     return nStatValue;
+}
+
+int32_t __stdcall GetStatFromBaseArray(D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint16_t nLayer) {
+    return D2ClampToInt32(GetStatFromBaseArray64(pStatList, eUnitStat, nLayer));
 }
 
 // Returns unsigned stat value for the given stat ID and layer from the unit's D2StatListExStrc. Uses ItemStatCost.txt minimum/shifted calculation.
 // @blizzard StatsGetCurrentStat
 // 1.14d mac: 001949e8
-int __stdcall StatsGetCurrentStat(UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer) {
+int64_t __stdcall StatsGetCurrentStat64(UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer) {
     if (!pUnit) {
       return 0;
     }
@@ -537,6 +553,10 @@ int __stdcall StatsGetCurrentStat(UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t 
     }
 
     return sGetStatValueByKey(pUnit->pStatsEx, (eUnitStat << 0x10) + (uint32_t)nLayer, pItemStatCostTxt);
+}
+
+int __stdcall StatsGetCurrentStat(UNIT * pUnit, eD2UnitStat eUnitStat, uint16_t nLayer) {
+    return D2ClampToInt32(StatsGetCurrentStat64(pUnit, eUnitStat, nLayer));
 }
 
 // 1.14d mac: 001964b3
@@ -603,7 +623,7 @@ int32_t __stdcall GetStatValueByIndex(D2StatListExStrc * pStatList, int32_t nInd
       return 0;
     }
 
-    return pStatList->sStatList.sBaseStats.pStatInfo[nIndex].nStatValue;
+    return D2ClampToInt32(pStatList->sStatList.sBaseStats.pStatInfo[nIndex].nStatValue);
 }
 
 // 1.14d mac: 0019661e
@@ -804,12 +824,12 @@ void __stdcall DispatchUnchangedStatToCallback(UNIT * pUnit, UNIT * pUnit2, eD2U
     }
 
     D2StatInfoStrc* pBaseStats = &pStatListEx->sStatList.sBaseStats;
-    D2StatStrc* pStat = FindStatByKeyInline(eUnitStat << 0x10, pBaseStats);
+    D2StatEntryStrc* pStat = FindStatByKeyInline(eUnitStat << 0x10, pBaseStats);
     if (!pStat) {
       return;
     }
 
-    (*pfnCallback)(pUnit, eUnitStat, pStat->nStatValue, pUnit2);
+    (*pfnCallback)(pUnit, eUnitStat, (uint32_t)D2ClampToInt32(pStat->nStatValue), pUnit2);
 }
 
 // Iterates all changed-stat IDs in pUnit's StatsEx, binary-searches each into the base stat array to get the current value, and invokes pfnCallback as a callback(nStatValue, pUnit2) for each. Only runs if pUnit has a root StatsEx with at least one changed stat.
@@ -826,11 +846,11 @@ void __stdcall IterateChangedStats(UNIT * pUnit, UNIT * pUnit2, pfnStatChangedCb
 
     for (int nChangedIdx = 0; nChangedIdx < pStatsEx->sChangedStats.wCount; nChangedIdx++) {
       int32_t nStatKey = pStatsEx->sChangedStats.pChangedStatIds[nChangedIdx];
-      D2StatStrc* pStat = FindStatByKeyInline(nStatKey, &pStatsEx->sStatList.sBaseStats);
+      D2StatEntryStrc* pStat = FindStatByKeyInline(nStatKey, &pStatsEx->sStatList.sBaseStats);
       if (!pStat) {
         (*pfnCallback)(pUnit, (nStatKey >> 0x10) & 0xffff, 0, pUnit2);
       } else {
-        (*pfnCallback)(pUnit, pStat->uKey.sKey.wStatIndex, pStat->nStatValue, pUnit2);
+        (*pfnCallback)(pUnit, pStat->uKey.sKey.wStatIndex, (uint32_t)D2ClampToInt32(pStat->nStatValue), pUnit2);
       }
     }
 }
@@ -1012,11 +1032,11 @@ int32_t __stdcall CopyStatsToBuffer2(UNIT * pUnit, D2StatStrc * pStatBuf, int32_
       nCopyCount = nMaxCount;
     }
 
-    D2StatKeyUnion* pStatCur = &pStatsEx->sFullStats.pStatInfo->uKey;
-    D2StatKeyUnion* pStatEnd = pStatCur + nCopyCount * 2;
-    for (; pStatCur < pStatEnd; pStatCur += 2) {
-      pStatBuf->uKey = *pStatCur;
-      pStatBuf->nStatValue = (int)d2_bits_of(pStatCur[1]);
+    const D2StatEntryStrc* pStatCur = pStatsEx->sFullStats.pStatInfo;
+    const D2StatEntryStrc* pStatEnd = pStatCur + nCopyCount;
+    for (; pStatCur < pStatEnd; pStatCur++) {
+      pStatBuf->uKey = pStatCur->uKey;
+      pStatBuf->nStatValue = D2ClampToInt32(pStatCur->nStatValue);
       pStatBuf++;
     }
 
@@ -1034,11 +1054,11 @@ int32_t __stdcall CopyStatsToBuffer(D2StatListExStrc * pStatListEx, D2StatStrc *
       nStatsCount = nOutputSize;
     }
 
-    D2StatKeyUnion* pStatCur = &pStatListEx->sStatList.sBaseStats.pStatInfo->uKey;
-    D2StatKeyUnion* pStatEnd = pStatCur + nStatsCount * 2;
-    for (; pStatCur < pStatEnd; pStatCur += 2) {
-      pOutput->uKey = *pStatCur;
-      pOutput->nStatValue = (int)d2_bits_of(pStatCur[1]);
+    const D2StatEntryStrc* pStatCur = pStatListEx->sStatList.sBaseStats.pStatInfo;
+    const D2StatEntryStrc* pStatEnd = pStatCur + nStatsCount;
+    for (; pStatCur < pStatEnd; pStatCur++) {
+      pOutput->uKey = pStatCur->uKey;
+      pOutput->nStatValue = D2ClampToInt32(pStatCur->nStatValue);
       pOutput++;
     }
 
@@ -1060,8 +1080,12 @@ int __stdcall GetBaseStatValue(D2StatListExStrc * pStatList, eD2UnitStat eUnitSt
     return nResult;
 }
 
+int64_t __stdcall GetBaseStatValue64(D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, uint32_t nLayer) {
+    return GetStatFromBaseArray64(pStatList, eUnitStat, (uint16_t)nLayer);
+}
+
 // 1.14d mac: 001972ef
-int32_t __stdcall StatsGetCurrentMaxHP(UNIT * pUnit) {
+int64_t __stdcall StatsGetCurrentMaxHP64(UNIT * pUnit) {
     if (!pUnit) {
       return 0;
     }
@@ -1071,6 +1095,10 @@ int32_t __stdcall StatsGetCurrentMaxHP(UNIT * pUnit) {
     }
 
     return sGetStatValueByKey(pUnit->pStatsEx, 0x70000, pCostLine);
+}
+
+int32_t __stdcall StatsGetCurrentMaxHP(UNIT * pUnit) {
+    return D2ClampToInt32(StatsGetCurrentMaxHP64(pUnit));
 }
 
 // 1.14d mac: 001972c9
@@ -1083,7 +1111,7 @@ int32_t __stdcall GetMaxManaFromUnit(UNIT * pUnit) {
       return 0;
     }
 
-    return sGetStatValueByKey(pUnit->pStatsEx, 0x90000, pCostLine);
+    return (int32_t)sGetStatValueByKey(pUnit->pStatsEx, 0x90000, pCostLine);
 }
 
 // 1.14d mac: 001972a3
@@ -1096,7 +1124,7 @@ int32_t __stdcall GetMaxStaminaFromUnit(UNIT * pUnit) {
       return 0;
     }
 
-    return sGetStatValueByKey(pUnit->pStatsEx, 0xb0000, pCostLine);
+    return (int32_t)sGetStatValueByKey(pUnit->pStatsEx, 0xb0000, pCostLine);
 }
 
 // 1.14d mac: 001975ac
@@ -1119,7 +1147,7 @@ int32_t __stdcall GetMaxDamageFromUnit(UNIT * pUnit, BOOL bCheckSecondaryDamage)
       if (!pCostLine) {
         return 0;
       }
-      return sGetStatValueByKey(pUnit->pStatsEx, 0x180000, pCostLine);
+      return D2ClampToInt32(sGetStatValueByKey(pUnit->pStatsEx, 0x180000, pCostLine));
     }
     if (!pUnit) {
       return 0;
@@ -1129,7 +1157,7 @@ int32_t __stdcall GetMaxDamageFromUnit(UNIT * pUnit, BOOL bCheckSecondaryDamage)
     if (!pCostLine) {
       return 0;
     }
-    return sGetStatValueByKey(pUnit->pStatsEx, 0x160000, pCostLine);
+    return D2ClampToInt32(sGetStatValueByKey(pUnit->pStatsEx, 0x160000, pCostLine));
 }
 
 // 1.14d mac: 00197635
@@ -1143,7 +1171,7 @@ int32_t __stdcall GetMinDamageFromUnit(UNIT * pUnit, BOOL bCheckSecondaryDamage)
       if (!pCostLine) {
         return 0;
       }
-      return sGetStatValueByKey(pUnit->pStatsEx, 0x170000, pCostLine);
+      return D2ClampToInt32(sGetStatValueByKey(pUnit->pStatsEx, 0x170000, pCostLine));
     }
     if (!pUnit) {
       return 0;
@@ -1153,7 +1181,7 @@ int32_t __stdcall GetMinDamageFromUnit(UNIT * pUnit, BOOL bCheckSecondaryDamage)
     if (!pCostLine) {
       return 0;
     }
-    return sGetStatValueByKey(pUnit->pStatsEx, 0x150000, pCostLine);
+    return D2ClampToInt32(sGetStatValueByKey(pUnit->pStatsEx, 0x150000, pCostLine));
 }
 
 int32_t __stdcall GetMaxThrowDamageFromUnit(UNIT * pUnit) {
@@ -1165,7 +1193,7 @@ int32_t __stdcall GetMaxThrowDamageFromUnit(UNIT * pUnit) {
       return 0;
     }
 
-    return sGetStatValueByKey(pUnit->pStatsEx, 0xa00000, pCostLine);
+    return D2ClampToInt32(sGetStatValueByKey(pUnit->pStatsEx, 0xa00000, pCostLine));
 }
 
 int32_t __stdcall GetMinThrowDamageFromUnit(UNIT * pUnit) {
@@ -1177,7 +1205,7 @@ int32_t __stdcall GetMinThrowDamageFromUnit(UNIT * pUnit) {
       return 0;
     }
 
-    return sGetStatValueByKey(pUnit->pStatsEx, 0x9f0000, pCostLine);
+    return D2ClampToInt32(sGetStatValueByKey(pUnit->pStatsEx, 0x9f0000, pCostLine));
 }
 
 // 1.14d mac: 00197676
@@ -1190,7 +1218,7 @@ int32_t __stdcall GetDefenseFromUnit(UNIT * pUnit) {
       return 0;
     }
 
-    return sGetStatValueByKey(pUnit->pStatsEx, 0x1f0000, pCostLine);
+    return D2ClampToInt32(sGetStatValueByKey(pUnit->pStatsEx, 0x1f0000, pCostLine));
 }
 
 int32_t __stdcall GetStatForDamageCalc(UNIT * pUnit2, UNIT * pUnit, eD2UnitStat eUnitStat) {
@@ -1252,7 +1280,7 @@ static int __stdcall sCopyStatPairsByStatIndex(D2StatStrc * pOutStatPairs, uint3
     }
 
     int32_t nWritten = 0;
-    D2StatStrc* pStat = &pStatsInfoArr->pStatInfo[nStatIdx];
+    D2StatEntryStrc* pStat = &pStatsInfoArr->pStatInfo[nStatIdx];
     while (nStatIdx < pStatsInfoArr->wStatCount) {
       int32_t nPackedStatId = pStat->uKey.nPackedStatId;
       if ((nPackedStatId >> 0x10 & 0xffffU) != nStatId) {
@@ -1263,7 +1291,7 @@ static int __stdcall sCopyStatPairsByStatIndex(D2StatStrc * pOutStatPairs, uint3
       }
 
       pOutStatPairs->uKey.nPackedStatId = nPackedStatId;
-      pOutStatPairs->nStatValue = pStat->nStatValue;
+      pOutStatPairs->nStatValue = D2ClampToInt32(pStat->nStatValue);
       nWritten++;
       nStatIdx++;
       pStat++;
@@ -1293,17 +1321,26 @@ int32_t __stdcall GetItemStatBonusValues(UNIT * pItem, uint32_t nStatIndex, D2St
     return nResult;
 }
 
+// A percentage of a stat's value, as wide as the stat is stored.
+static int64_t sApplyPercentToStat(int nStatId, int64_t nValue, int64_t nPercent, int32_t n100Percent) {
+    if (D2StatIsLifeOrDamage(nStatId)) {
+      return D2ApplyPercent64(nValue, nPercent, n100Percent);
+    }
+
+    return DATATBLS::DataTbls::D2ApplyPercent((int32_t)nValue, (int32_t)nPercent, n100Percent);
+}
+
 // Calculates the combined value of a stat for a D2StatListExStrc, including all ItemStatCost formula operations (op types 1-13). Reads base value from CalcFullStatFromChildren, then applies complex stat formulas involving other stats, character class bonuses, and time-of-day modifiers.
 // 1.14d mac: 00193e18
-int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t nStatShifted) {
+int64_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t nStatShifted) {
     const int nStatId = nStatShifted >> 0x10 & 0xffff;
     D2ItemStatCostTxt* pItemStatCostLine = ITEMS::Items::TXT_ItemStatCost_GetLineInline(nStatId);
     if (!pItemStatCostLine) {
       return 0;
     }
 
-    int32_t nOwnerStat = sCalcFullStatFromChildren(nStatShifted, pItemStatCostLine, pStatList);
-    int32_t nCombinedValue = nOwnerStat;
+    int64_t nOwnerStat = sCalcFullStatFromChildren(nStatShifted, pItemStatCostLine, pStatList);
+    int64_t nCombinedValue = nOwnerStat;
     if (!pItemStatCostLine->bReferencedByOpStat) {
       return nCombinedValue;
     }
@@ -1320,13 +1357,13 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
         case 1:
           if (pStatList->pOwner) {
             if (UnitGetType(pStatList->pOwner) == UNIT_ITEM) {
-              nOwnerStat = GetUnitStat(pStatList->pOwner, nStatId, 0);
+              nOwnerStat = GetUnitStat64(pStatList->pOwner, nStatId, 0);
             }
 
             if (nOwnerStat) {
-              const int32_t nOpStatValue = CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10);
+              const int32_t nOpStatValue = (int32_t)CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10);
               if (nOpStatValue) {
-                nCombinedValue += DATATBLS::DataTbls::D2ApplyPercent(nOwnerStat, nOpStatValue, 100);
+                nCombinedValue += sApplyPercentToStat(nStatId, nOwnerStat, nOpStatValue, 100);
               }
             }
           }
@@ -1338,10 +1375,10 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
             if (wBaseStat != INVALID_STATMOD) {
               D2ItemStatCostTxt* pBaseStatCostLine = DATATBLS::ItemStats::DataTablesGetStatsDesc((eD2UnitStat)wBaseStat);
               if (pBaseStatCostLine) {
-                const int32_t nBaseValue = sGetStatValueByKey(pStatList, (uint32_t)wBaseStat << 0x10, nullptr) >> D2_SHIFT_COUNT(pBaseStatCostLine->valshift);
+                const int64_t nBaseValue = sGetStatValueByKey(pStatList, (uint32_t)wBaseStat << 0x10, nullptr) >> D2_SHIFT_COUNT(pBaseStatCostLine->valshift);
                 if (nBaseValue > 0) {
                   const int32_t nOpStatKey = (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10;
-                  const int32_t nOpStatValue = CalcCombinedStatValue(pStatList, nOpStatKey);
+                  const int32_t nOpStatValue = (int32_t)CalcCombinedStatValue(pStatList, nOpStatKey);
                   if (nOpStatValue) {
                     nCombinedValue += nBaseValue * nOpStatValue >> D2_SHIFT_COUNT(pOpRelation->nSourceOpParam);
                   }
@@ -1357,12 +1394,12 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
             if (wBaseStat != INVALID_STATMOD) {
               D2ItemStatCostTxt* pBaseStatCostLine = DATATBLS::ItemStats::DataTablesGetStatsDesc((eD2UnitStat)wBaseStat);
               if (pBaseStatCostLine) {
-                const int32_t nBaseValue = sGetStatValueByKey(pStatList, (uint32_t)wBaseStat << 0x10, nullptr) >> D2_SHIFT_COUNT(pBaseStatCostLine->valshift);
+                const int64_t nBaseValue = sGetStatValueByKey(pStatList, (uint32_t)wBaseStat << 0x10, nullptr) >> D2_SHIFT_COUNT(pBaseStatCostLine->valshift);
                 if (nBaseValue > 0) {
                   const int32_t nOpStatKey = (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10;
-                  const int32_t nOpStatValue = CalcCombinedStatValue(pStatList, nOpStatKey);
+                  const int32_t nOpStatValue = (int32_t)CalcCombinedStatValue(pStatList, nOpStatKey);
                   if (nOpStatValue) {
-                    nCombinedValue += DATATBLS::DataTbls::D2ApplyPercent(nOwnerStat, nBaseValue * nOpStatValue >> D2_SHIFT_COUNT(pOpRelation->nSourceOpParam), 100);
+                    nCombinedValue += sApplyPercentToStat(nStatId, nOwnerStat, nBaseValue * nOpStatValue >> D2_SHIFT_COUNT(pOpRelation->nSourceOpParam), 100);
                   }
                 }
               }
@@ -1377,10 +1414,10 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
               D2ItemStatCostTxt* pBaseStatCostLine = DATATBLS::ItemStats::DataTablesGetStatsDesc((eD2UnitStat)wBaseStat);
               if (pBaseStatCostLine) {
                 UNIT* const pUnit = pStatList->sStatList.pUnitAttached;
-                const int32_t nBaseValue = StatsGetCurrentStat(pUnit, (eD2UnitStat)wBaseStat, 0) >> D2_SHIFT_COUNT(pBaseStatCostLine->valshift);
+                const int64_t nBaseValue = StatsGetCurrentStat64(pUnit, (eD2UnitStat)wBaseStat, 0) >> D2_SHIFT_COUNT(pBaseStatCostLine->valshift);
                 if (nBaseValue > 0) {
                   const int32_t nOpStatKey = (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10;
-                  const int32_t nOpStatValue = CalcCombinedStatValue(pStatList, nOpStatKey);
+                  const int32_t nOpStatValue = (int32_t)CalcCombinedStatValue(pStatList, nOpStatKey);
                   if (nOpStatValue) {
                     nCombinedValue += nBaseValue * nOpStatValue >> D2_SHIFT_COUNT(pOpRelation->nSourceOpParam);
                   }
@@ -1397,12 +1434,12 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
               D2ItemStatCostTxt* pBaseStatCostLine = DATATBLS::ItemStats::DataTablesGetStatsDesc((eD2UnitStat)wBaseStat);
               if (pBaseStatCostLine) {
                 UNIT* const pUnit = pStatList->sStatList.pUnitAttached;
-                const int32_t nBaseValue = StatsGetCurrentStat(pUnit, (eD2UnitStat)wBaseStat, 0) >> D2_SHIFT_COUNT(pBaseStatCostLine->valshift);
+                const int64_t nBaseValue = StatsGetCurrentStat64(pUnit, (eD2UnitStat)wBaseStat, 0) >> D2_SHIFT_COUNT(pBaseStatCostLine->valshift);
                 if (nBaseValue > 0) {
                   const int32_t nOpStatKey = (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10;
-                  const int32_t nOpStatValue = CalcCombinedStatValue(pStatList, nOpStatKey);
+                  const int32_t nOpStatValue = (int32_t)CalcCombinedStatValue(pStatList, nOpStatKey);
                   if (nOpStatValue) {
-                    nCombinedValue += DATATBLS::DataTbls::D2ApplyPercent(nOwnerStat, nBaseValue * nOpStatValue >> D2_SHIFT_COUNT(pOpRelation->nSourceOpParam), 100);
+                    nCombinedValue += sApplyPercentToStat(nStatId, nOwnerStat, nBaseValue * nOpStatValue >> D2_SHIFT_COUNT(pOpRelation->nSourceOpParam), 100);
                   }
                 }
               }
@@ -1413,7 +1450,7 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
         case 6:
           if (pStatList->pOwner) {
             if (ACT* pDrlgAct = pStatList->pOwner->pDrlgAct) {
-              if (const int32_t nOpStatValue = CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10)) {
+              if (const int32_t nOpStatValue = (int32_t)CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10)) {
                 nPeriod = 0;
                 const int32_t nPeriodOfDay = Environment::DrlgEnvGetPeriodOfDayFromAct(pDrlgAct, &nPeriod);
                 nCombinedValue += ITEMS::ItemMods::GetByTimeAdjustment(nOpStatValue, nPeriodOfDay, nPeriod, nullptr, nullptr, nullptr);
@@ -1425,10 +1462,10 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
         case 7:
           if (pStatList->pOwner) {
             if (ACT* pDrlgAct = pStatList->pOwner->pDrlgAct) {
-              if (const int32_t nOpStatValue = CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10)) {
+              if (const int32_t nOpStatValue = (int32_t)CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10)) {
                 nPeriod2 = 0;
                 const int32_t nPeriodOfDay = Environment::DrlgEnvGetPeriodOfDayFromAct(pDrlgAct, &nPeriod2);
-                nCombinedValue += DATATBLS::DataTbls::D2ApplyPercent(nCombinedValue, ITEMS::ItemMods::GetByTimeAdjustment(nOpStatValue, nPeriodOfDay, nPeriod2, nullptr, nullptr, nullptr), 100);
+                nCombinedValue += sApplyPercentToStat(nStatId, nCombinedValue, ITEMS::ItemMods::GetByTimeAdjustment(nOpStatValue, nPeriodOfDay, nPeriod2, nullptr, nullptr, nullptr), 100);
               }
             }
           }
@@ -1438,10 +1475,10 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
           if (pStatList->pOwner && UnitGetType(pStatList->pOwner) == UNIT_PLAYER) {
             if (D2CharStatsTxt* pCharStatsTxt = DATATBLS::DataTbls::InvGetCharStatsTxtLine(UnitGetClass(pStatList->pOwner))) {
               const int32_t nIndex = sBinarySearchStatById(&pStatList->sStatList.sBaseStats, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10);
-              D2StatStrc* pBaseStat = nIndex < 0 ? nullptr : &pStatList->sStatList.sBaseStats.pStatInfo[nIndex];
-              const int32_t nBaseStatValue = !pBaseStat ? 0 : pBaseStat->nStatValue;
+              D2StatEntryStrc* pBaseStat = nIndex < 0 ? nullptr : &pStatList->sStatList.sBaseStats.pStatInfo[nIndex];
+              const int64_t nBaseStatValue = !pBaseStat ? 0 : pBaseStat->nStatValue;
 
-              const int32_t nBonus = CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10) - nBaseStatValue;
+              const int64_t nBonus = CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10) - nBaseStatValue;
               if (nBonus) {
                 nCombinedValue += nBonus * pCharStatsTxt->ManaPerMagic << 6;
               }
@@ -1453,10 +1490,10 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
           if (pStatList->pOwner && UnitGetType(pStatList->pOwner) == UNIT_PLAYER) {
             if (D2CharStatsTxt* pCharStatsTxt = DATATBLS::DataTbls::InvGetCharStatsTxtLine(UnitGetClass(pStatList->pOwner))) {
               const int32_t nIndex = sBinarySearchStatById(&pStatList->sStatList.sBaseStats, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10);
-              D2StatStrc* pBaseStat = nIndex < 0 ? nullptr : &pStatList->sStatList.sBaseStats.pStatInfo[nIndex];
-              const int32_t nBaseStatValue = !pBaseStat ? 0 : pBaseStat->nStatValue;
+              D2StatEntryStrc* pBaseStat = nIndex < 0 ? nullptr : &pStatList->sStatList.sBaseStats.pStatInfo[nIndex];
+              const int64_t nBaseStatValue = !pBaseStat ? 0 : pBaseStat->nStatValue;
 
-              const int32_t nBonus = CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10) - nBaseStatValue;
+              const int64_t nBonus = CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10) - nBaseStatValue;
               if (nBonus) {
                 if (nStatId == STATS_MAXSTAMINA) {
                   nCombinedValue += nBonus * pCharStatsTxt->StaminaPerVitality << 6;
@@ -1471,9 +1508,9 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
         case 0xb:
           if (nOwnerStat) {
             if ((pStatList->pOwner && UnitGetType(pStatList->pOwner) == UNIT_PLAYER) || (pStatList->pOwner && UnitGetType(pStatList->pOwner) == UNIT_MONSTER)) {
-              const int32_t nOpStatValue = CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10);
+              const int32_t nOpStatValue = (int32_t)CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10);
               if (nOpStatValue) {
-                nCombinedValue += DATATBLS::DataTbls::D2ApplyPercent(nOwnerStat, nOpStatValue, 100);
+                nCombinedValue += sApplyPercentToStat(nStatId, nOwnerStat, nOpStatValue, 100);
               }
             }
           }
@@ -1481,11 +1518,11 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
 
         case 0xd:
           if (pStatList->pOwner && UnitGetType(pStatList->pOwner) == UNIT_ITEM) {
-            nOwnerStat = GetUnitStat(pStatList->pOwner, nStatId, 0);
+            nOwnerStat = GetUnitStat64(pStatList->pOwner, nStatId, 0);
             if (nOwnerStat) {
-              const int32_t nOpStatValue = CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10);
+              const int32_t nOpStatValue = (int32_t)CalcCombinedStatValue(pStatList, (uint32_t)(uint16_t)pOpRelation->nSourceStat << 0x10);
               if (nOpStatValue) {
-                nCombinedValue += DATATBLS::DataTbls::D2ApplyPercent(nOwnerStat, nOpStatValue, 100);
+                nCombinedValue += sApplyPercentToStat(nStatId, nOwnerStat, nOpStatValue, 100);
               }
             }
           }
@@ -1496,13 +1533,13 @@ int32_t __fastcall CalcCombinedStatValue(D2StatListExStrc * pStatList, int32_t n
       }
     }
 
-    return nCombinedValue;
+    return D2NormalizeStatValue(nStatId, nCombinedValue);
 }
 
 // Recursively computes and stores an item-stat-cost stat value that has dependent/related stats (op formula). pStatList=stat list, nStatKey=stat id packed in high word, pItemStatCostStat=pointer into the ItemStatCost record for this stat, pUnitOwner=owner. First computes the combined base value; if the stat has no related-stats flag (offset+0x51==0) it just stores and returns. Otherwise it recurses over up to 3 related stats, and per the itemstatcost.txt "op" column (byte at +0x2a, enum eD2ItemStatOp) decides whether the owner/attached unit qualifies; if all related contributions are zero it then propagates the value to a secondary list of up to 0x40 stats. Returns the stat value. Mutates stat-list entries via sSetFullStatValue.
 // 1.14d mac: 00194b08
-int32_t __fastcall ApplyComplexStatFormula(D2StatListExStrc * pStatList, int32_t nStatKey, D2ItemStatCostTxt * pItemStatCostStat, UNIT * pUnitOwner) {
-    int32_t nStatValue = CalcCombinedStatValue(pStatList, nStatKey);
+int64_t __fastcall ApplyComplexStatFormula(D2StatListExStrc * pStatList, int32_t nStatKey, D2ItemStatCostTxt * pItemStatCostStat, UNIT * pUnitOwner) {
+    int64_t nStatValue = CalcCombinedStatValue(pStatList, nStatKey);
     if (!pItemStatCostStat->bHasOpBaseDependencies) {
       sSetFullStatValue(nStatKey, nStatValue, pItemStatCostStat, pUnitOwner, pStatList);
       return nStatValue;
@@ -1524,7 +1561,7 @@ int32_t __fastcall ApplyComplexStatFormula(D2StatListExStrc * pStatList, int32_t
 
       D2ItemStatCostTxt* pOpStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(wOpStat);
       int32_t nOpStatKey = wOpStat << 0x10;
-      int32_t nOpStatValue = ApplyComplexStatFormula(pStatList, nOpStatKey, pOpStatCostTxt, pUnitOwner);
+      int64_t nOpStatValue = ApplyComplexStatFormula(pStatList, nOpStatKey, pOpStatCostTxt, pUnitOwner);
       sSetFullStatValue(nOpStatKey, nOpStatValue, pOpStatCostTxt, pUnitOwner, pStatList);
       if (!nOpStatValue) {
         continue;
@@ -1587,7 +1624,7 @@ int32_t __fastcall ApplyComplexStatFormula(D2StatListExStrc * pStatList, int32_t
 
         D2ItemStatCostTxt* pDependentStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(wDependentStat);
         int32_t nDependentStatKey = wDependentStat << 0x10;
-        int32_t nDependentValue = ApplyComplexStatFormula(pStatList, nDependentStatKey, pDependentStatCostTxt, pUnitOwner);
+        int64_t nDependentValue = ApplyComplexStatFormula(pStatList, nDependentStatKey, pDependentStatCostTxt, pUnitOwner);
         sSetFullStatValue(nDependentStatKey, nDependentValue, pDependentStatCostTxt, pUnitOwner, pStatList);
       }
     }
@@ -1597,7 +1634,7 @@ int32_t __fastcall ApplyComplexStatFormula(D2StatListExStrc * pStatList, int32_t
 
 // Propagates a stat change delta up the parent chain. For each parent D2StatListExStrc, updates the full stat array via PropagateStatDelta or ApplyComplexStatFormula. Stops propagation at inactive (0x2000) or NOCALCBONUS (0x40000000) boundaries.
 // 1.14d mac: 001951b0
-void __fastcall PropagateStatChange(D2StatListExStrc * pStatsEx, int32_t nShiftedStat, int32_t nDelta, UNIT * pUnit) {
+void __fastcall PropagateStatChange(D2StatListExStrc * pStatsEx, int32_t nShiftedStat, int64_t nDelta, UNIT * pUnit) {
     if (!nDelta) {
       return;
     }
@@ -1681,8 +1718,8 @@ void __stdcall DetachAndRecalc(D2StatListExStrc * pStatListEx) {
 
     if (pStatListEx->sStatList.dwFlags & (1 << STATS_UNITSTATS_FLAG) && pStatListEx->sStatList.dwFlags & 0x20000000) {
       int32_t nOp45Count = 0;
-      D2StatStrc* pStat = pStatListEx->sFullStats.pStatInfo;
-      D2StatStrc* pStatEnd = &pStat[pStatListEx->sFullStats.wStatCount];
+      D2StatEntryStrc* pStat = pStatListEx->sFullStats.pStatInfo;
+      D2StatEntryStrc* pStatEnd = &pStat[pStatListEx->sFullStats.wStatCount];
       for (; pStat < pStatEnd; pStat++) {
         D2ItemStatCostTxt* pItemStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(pStat->uKey.nPackedStatId >> 16 & 0xffff);
         if (pItemStatCostTxt && pItemStatCostTxt->bHasOp4Or5Dependency) {
@@ -1702,8 +1739,8 @@ void __stdcall DetachAndRecalc(D2StatListExStrc * pStatListEx) {
     if (pParent) {
       int32_t bNoDamageStats = pStatListEx->sStatList.dwFlags & 0x40000000;
       D2StatInfoStrc* pStatsArray = pStatListEx->sStatList.dwFlags & (1 << STATS_UNITSTATS_FLAG) ? &pStatListEx->sFullStats : &pStatListEx->sStatList.sBaseStats;
-      D2StatStrc* pStat = pStatsArray->pStatInfo;
-      D2StatStrc* pStatEnd = &pStat[pStatsArray->wStatCount];
+      D2StatEntryStrc* pStat = pStatsArray->pStatInfo;
+      D2StatEntryStrc* pStatEnd = &pStat[pStatsArray->wStatCount];
       if (bNoDamageStats) {
         for (; pStat < pStatEnd; pStat++) {
           D2ItemStatCostTxt* pItemStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(pStat->uKey.nPackedStatId >> 16 & 0xffff);
@@ -1729,7 +1766,7 @@ void __fastcall FreeAnyStatList(D2StatListExStrc * pPlayerStatsEx) {
     D2StatListExStrc* pChildNext;
     D2StatListExStrc* pChildStatsEx;
     DetachAndRecalc(pPlayerStatsEx);
-    D2StatStrc* pStatInfoToFree = pPlayerStatsEx->sStatList.sBaseStats.pStatInfo;
+    D2StatEntryStrc* pStatInfoToFree = pPlayerStatsEx->sStatList.sBaseStats.pStatInfo;
     if (pStatInfoToFree) {
       D2_FREE_POOL_AT(pPlayerStatsEx->sStatList.pMemory, pStatInfoToFree, ".\\Stats\\StatsEx.cpp", 0x4d8);
     }
@@ -1873,8 +1910,8 @@ void __stdcall AttachStatListToUnit(UNIT * pOp45Owner, D2StatListExStrc * pStats
     if (pStatsEx->sStatList.dwFlags & (1 << STATS_UNITSTATS_FLAG) && pStatsEx->sStatList.dwFlags & 0x20000000) {
       int32_t anOp45Stats[16];
       D2StatInfoStrc* pEffectiveStats = sGetEffectiveStatsArray(pStatsEx);
-      D2StatStrc* pStat = pEffectiveStats->pStatInfo;
-      D2StatStrc* pStatEnd = &pStat[pEffectiveStats->wStatCount];
+      D2StatEntryStrc* pStat = pEffectiveStats->pStatInfo;
+      D2StatEntryStrc* pStatEnd = &pStat[pEffectiveStats->wStatCount];
       int32_t nOp45Count = 0;
       for (; pStat < pStatEnd; pStat++) {
         int32_t nPackedStatId = pStat->uKey.nPackedStatId;
@@ -1895,8 +1932,8 @@ void __stdcall AttachStatListToUnit(UNIT * pOp45Owner, D2StatListExStrc * pStats
 
     uint32_t dwListFlags = pStatsEx->sStatList.dwFlags;
     D2StatInfoStrc* pStatsArray = dwListFlags & (1 << STATS_UNITSTATS_FLAG) ? &pStatsEx->sFullStats : &pStatsEx->sStatList.sBaseStats;
-    D2StatStrc* pStat = pStatsArray->pStatInfo;
-    D2StatStrc* pStatEnd = &pStat[pStatsArray->wStatCount];
+    D2StatEntryStrc* pStat = pStatsArray->pStatInfo;
+    D2StatEntryStrc* pStatEnd = &pStat[pStatsArray->wStatCount];
     if (bActive) {
       pStatsEx->sStatList.dwFlags = dwListFlags & ~0x40000000;
       for (; pStat < pStatEnd; pStat++) {
@@ -1916,9 +1953,9 @@ void __stdcall AttachStatListToUnit(UNIT * pOp45Owner, D2StatListExStrc * pStats
 
 // Adds nValue to stat (eUnitStat, nSubIndex) in pStatsEx's base array. Inserts the stat entry if absent; removes it if the result is zero. Propagates the delta up the parent chain via PropagateStatChange. Tracks the stat in the changed-stat list for player-owned root stat lists.
 // 1.14d mac: 00195c0d
-void __stdcall AddStatValue(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nSubIndex) {
+void __stdcall AddStatValue64(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int64_t nValue, uint16_t nSubIndex) {
     int32_t nSearchIdx;
-    D2StatStrc* pStatEntry;
+    D2StatEntryStrc* pStatEntry;
     int32_t nLo;
     int32_t nHi;
     if (!(pStatsEx && nValue)) {
@@ -1932,9 +1969,8 @@ void __stdcall AddStatValue(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, 
       pStatEntry = sInsertStatIntoArray(pStatInfo, nShiftedStat, pStatsEx->sStatList.pMemory);
     }
 
-    int* pnBaseStatValue = &pStatEntry->nStatValue;
-    *pnBaseStatValue += nValue;
-    if (!*pnBaseStatValue) {
+    pStatEntry->nStatValue = D2NormalizeStatValue(eUnitStat, pStatEntry->nStatValue + nValue);
+    if (!pStatEntry->nStatValue) {
       sRemoveStatFromArray(pStatsEx->sStatList.pMemory, pStatEntry, pStatsEx->sStatList.pMemory, pStatInfo);
     }
 
@@ -1948,9 +1984,10 @@ void __stdcall AddStatValue(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, 
 
 // Sets a stat to an absolute value in a D2StatListExStrc's base-stat array. Packs (eUnitStat, low subindex) into a single key, binary-searches the sorted stat array, and either updates an existing entry or inserts a new one. If nValue==0, removes the entry entirely. Computes the delta and propagates it via PropagateStatChange. For player-owned stat lists with the dirty flag set, records the changed stat via sTrackChangedStat for client sync. Returns 1 if the value changed, 0 if already equal or list is null.
 // 1.14d mac: 00195fee
-BOOL __stdcall SetStatValue(D2StatListExStrc * pStatEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t low) {
+BOOL __stdcall SetStatValue64(D2StatListExStrc * pStatEx, eD2UnitStat eUnitStat, int64_t nValue, uint16_t low) {
+    nValue = D2NormalizeStatValue(eUnitStat, nValue);
     int32_t nSearchIdx;
-    D2StatStrc* pStatEntry;
+    D2StatEntryStrc* pStatEntry;
     int32_t nHi;
     D2PoolManagerStrc* pMemory;
     if (!pStatEx) {
@@ -1968,7 +2005,7 @@ BOOL __stdcall SetStatValue(D2StatListExStrc * pStatEx, eD2UnitStat eUnitStat, i
       pStatEntry = sInsertStatIntoArray(pStatInfo, nShiftedStat, pStatEx->sStatList.pMemory);
     }
 
-    int32_t nValueDelta = nValue - pStatEntry->nStatValue;
+    int64_t nValueDelta = nValue - pStatEntry->nStatValue;
     if (!nValueDelta) {
       return 0;
     }
@@ -1987,6 +2024,14 @@ BOOL __stdcall SetStatValue(D2StatListExStrc * pStatEx, eD2UnitStat eUnitStat, i
     return 1;
 }
 
+void __stdcall AddStatValue(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nSubIndex) {
+    AddStatValue64(pStatsEx, eUnitStat, nValue, nSubIndex);
+}
+
+BOOL __stdcall SetStatValue(D2StatListExStrc * pStatEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t low) {
+    return SetStatValue64(pStatEx, eUnitStat, nValue, low);
+}
+
 // 1.14d mac: 001960cc
 void __stdcall D2AddStatToStatsListEx(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer) {
     if (pStatsEx) {
@@ -1994,11 +2039,17 @@ void __stdcall D2AddStatToStatsListEx(D2StatListExStrc * pStatsEx, eD2UnitStat e
     }
 }
 
+void __stdcall D2AddStatToStatsListEx64(D2StatListExStrc * pStatsEx, eD2UnitStat eUnitStat, int64_t nValue, uint16_t nLayer) {
+    if (pStatsEx) {
+      SetStatValue64(pStatsEx, eUnitStat, nValue, nLayer);
+    }
+}
+
 // Sets a stat value in the unit's base stat array by binary search on the packed (statId<<16|layer) key. Inserts a new entry if missing and value != 0; removes entry if value == 0; propagates the delta to all dependent stat lists via PropagateStatChange. Also enqueues a change notification for player-owned stat lists (flag 0x80000000). Returns 1 on change, 0 on no-op.
 // 1.14d mac: 00196101
 BOOL __stdcall SetStatValueInBaseArray(D2StatListExStrc * pStatList, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer, UNIT * pUnit) {
     int32_t nSearchIdx;
-    D2StatStrc* pStatEntry;
+    D2StatEntryStrc* pStatEntry;
     int32_t nHi;
     D2PoolManagerStrc* pMemory;
     if (!pStatList) {
@@ -2016,7 +2067,7 @@ BOOL __stdcall SetStatValueInBaseArray(D2StatListExStrc * pStatList, eD2UnitStat
       pStatEntry = sInsertStatIntoArray(pStatInfo, nShiftedStat, pStatList->sStatList.pMemory);
     }
 
-    int32_t nValueDelta = nValue - pStatEntry->nStatValue;
+    int64_t nValueDelta = nValue - pStatEntry->nStatValue;
     if (!nValueDelta) {
       return 0;
     }
@@ -2050,7 +2101,12 @@ void __stdcall SetStatValueThunk(D2StatListExStrc * pStatList, eD2UnitStat eUnit
 
 // 1.14d mac: 0019621d
 void __stdcall SetUnitStat(UNIT * pUnit, eD2UnitStat eUnitStat, int32_t nValue, uint16_t nLayer) {
-    BOOL bChanged = SetStatValue(pUnit->pStatsEx, eUnitStat, nValue, nLayer);
+    SetUnitStat64(pUnit, eUnitStat, nValue, nLayer);
+}
+
+// SetUnitStat for life and damage, past what an int32 holds.
+void __stdcall SetUnitStat64(UNIT * pUnit, eD2UnitStat eUnitStat, int64_t nValue, uint16_t nLayer) {
+    BOOL bChanged = SetStatValue64(pUnit->pStatsEx, eUnitStat, nValue, nLayer);
     if (!(bChanged && UnitGetType(pUnit) == UNIT_PLAYER)) {
       return;
     }
@@ -2064,11 +2120,16 @@ void __stdcall AddStatValueThunk(D2StatListExStrc * pStatList, eD2UnitStat eUnit
 
 // 1.14d mac: 00196273
 void __stdcall AddUnitStat(UNIT * pUnit, eD2UnitStat eUnitStat, int32_t nValue, int16_t nLayer) {
+    AddUnitStat64(pUnit, eUnitStat, nValue, nLayer);
+}
+
+// AddUnitStat for life and damage, past what an int32 holds.
+void __stdcall AddUnitStat64(UNIT * pUnit, eD2UnitStat eUnitStat, int64_t nValue, int16_t nLayer) {
     if (!nValue) {
       return;
     }
 
-    AddStatValue(pUnit->pStatsEx, eUnitStat, nValue, nLayer);
+    AddStatValue64(pUnit->pStatsEx, eUnitStat, nValue, nLayer);
 }
 
 // 1.14d mac: 0019655c
@@ -2187,10 +2248,10 @@ void __stdcall MergeBaseStats(D2StatListExStrc * pStatListExDest, D2StatListExSt
       return;
     }
 
-    D2StatStrc* pStatInfo = pStatListExSource->sStatList.sBaseStats.pStatInfo;
-    D2StatStrc* pStatEnd = pStatInfo + pStatListExSource->sStatList.sBaseStats.wStatCount;
+    D2StatEntryStrc* pStatInfo = pStatListExSource->sStatList.sBaseStats.pStatInfo;
+    D2StatEntryStrc* pStatEnd = pStatInfo + pStatListExSource->sStatList.sBaseStats.wStatCount;
     for (; pStatInfo < pStatEnd; pStatInfo++) {
-      AddStatValue(pStatListExDest, (eD2UnitStat)pStatInfo->uKey.sKey.wStatIndex, pStatInfo->nStatValue, pStatInfo->uKey.sKey.wSubIndex);
+      AddStatValue64(pStatListExDest, (eD2UnitStat)pStatInfo->uKey.sKey.wStatIndex, pStatInfo->nStatValue, pStatInfo->uKey.sKey.wSubIndex);
     }
 }
 
@@ -2252,13 +2313,10 @@ void __stdcall UpdateResourceStats(UNIT * pUnit) {
     }
 
     pStatsEx = pUnit->pStatsEx;
-    nValue = StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-    nMaxValue = StatsGetCurrentMaxHP(pUnit);
-    if (nValue > nMaxValue) {
-      const int32_t nDiff = nMaxValue - nValue;
-      if (nDiff) {
-        AddStatValue(pStatsEx, STATS_HITPOINTS, nDiff, 0);
-      }
+    const int64_t nLife = StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+    const int64_t nMaxLife = StatsGetCurrentMaxHP64(pUnit);
+    if (nLife > nMaxLife) {
+      AddStatValue64(pStatsEx, STATS_HITPOINTS, nMaxLife - nLife, 0);
     }
 }
 
@@ -2274,7 +2332,7 @@ void __stdcall ItemUpdateStatsAfterSocketing(UNIT * pUnit, UNIT * pUnit2) {
       return;
     }
 
-    for (D2StatStrc* pStat = pItemStatsEx->sFullStats.pStatInfo, *pStatEnd = &pStat[pItemStatsEx->sFullStats.wStatCount]; pStat < pStatEnd; pStat++) {
+    for (D2StatEntryStrc* pStat = pItemStatsEx->sFullStats.pStatInfo, *pStatEnd = &pStat[pItemStatsEx->sFullStats.wStatCount]; pStat < pStatEnd; pStat++) {
       uint16_t wStatIndex = pStat->uKey.sKey.wStatIndex;
       D2ItemStatCostTxt* pStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(wStatIndex);
       switch (pStatCostTxt->op) {
@@ -2290,7 +2348,7 @@ void __stdcall ItemUpdateStatsAfterSocketing(UNIT * pUnit, UNIT * pUnit2) {
 
             D2ItemStatCostTxt* pOpStatCostTxt = ITEMS::Items::TXT_ItemStatCost_GetLineInline(wOpStat);
             int32_t nOpStatKey = wOpStat << 0x10;
-            int32_t nOpStatValue = CalcCombinedStatValue(pUnit->pStatsEx, nOpStatKey);
+            int64_t nOpStatValue = CalcCombinedStatValue(pUnit->pStatsEx, nOpStatKey);
             sSetFullStatValue(nOpStatKey, nOpStatValue, pOpStatCostTxt, pUnit, pUnit->pStatsEx);
             pnOpStat++;
           }
@@ -2328,7 +2386,7 @@ int32_t __stdcall UnitsCalcCombinedStatValue(UNIT * pUnit, eD2UnitStat eUnitStat
       return 0;
     }
 
-    int32_t nResult = CalcCombinedStatValue(pStatsEx, eUnitStat << 0x10);
+    int32_t nResult = D2ClampToInt32(CalcCombinedStatValue(pStatsEx, eUnitStat << 0x10));
     return nResult;
 }
 
@@ -2338,7 +2396,7 @@ BOOL __stdcall ActivateItemStats(UNIT * pUnit, UNIT * pItem) {
     int nShiftedStat;
     D2StatInfoStrc* pEffectiveStats;
     D2ItemStatCostTxt* pStatCostTxt;
-    D2StatStrc* pStatEntry;
+    D2StatEntryStrc* pStatEntry;
     uint32_t nFlags;
     D2StatListExStrc* pStatsEx;
     if (!(pUnit && pItem)) {
@@ -2353,7 +2411,7 @@ BOOL __stdcall ActivateItemStats(UNIT * pUnit, UNIT * pItem) {
       SetItemStatActive(pUnit, pItem, 1);
       return 0;
     } else {
-      D2StatStrc* pStatEnd;
+      D2StatEntryStrc* pStatEnd;
       pStatsEx = pUnit->pStatsEx;
       if (pStatsEx && pStatsEx->sStatList.dwFlags & (1 << STATS_UNITSTATS_FLAG)) {
         nFlags = pItemStatsEx->sStatList.dwFlags;
@@ -2452,7 +2510,7 @@ BOOL __stdcall DeactivateItemStats(UNIT * pUnit, UNIT * pItem) {
     int nShiftedStat;
     D2StatInfoStrc* pEffectiveStats;
     D2ItemStatCostTxt* pStatCostTxt;
-    D2StatStrc* pStatEntry;
+    D2StatEntryStrc* pStatEntry;
     uint32_t nFlags;
     D2StatListExStrc* pStatsEx;
     if (!(pUnit && pItem)) {
@@ -2467,7 +2525,7 @@ BOOL __stdcall DeactivateItemStats(UNIT * pUnit, UNIT * pItem) {
       SetItemStatActive(pUnit, pItem, 0);
       return 0;
     } else {
-      D2StatStrc* pStatEnd;
+      D2StatEntryStrc* pStatEnd;
       pStatsEx = pUnit->pStatsEx;
       if (pStatsEx && pStatsEx->sStatList.dwFlags & (1 << STATS_UNITSTATS_FLAG)) {
         nFlags = pItemStatsEx->sStatList.dwFlags;

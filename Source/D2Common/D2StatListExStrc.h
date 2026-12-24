@@ -29,7 +29,7 @@ typedef void (__fastcall *PFN_StatExpireCallback)(struct UNIT * pUnit, eD2States
 #endif
 #ifndef RECON_FPTD_fpStatListExChangeCb
 #define RECON_FPTD_fpStatListExChangeCb
-typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pItemOwner, eD2Skills eSkill, int32_t nOldValue, int32_t nNewValue);
+typedef void (__fastcall *fpStatListExChangeCb)(::SGAMEDATA * pGame, struct UNIT * pUnit, struct UNIT * pItemOwner, eD2Skills eSkill, int64_t nOldValue, int64_t nNewValue);
 #endif
 
 struct D2StatListExStrc;
@@ -74,7 +74,7 @@ D2_PACKED_BEGIN struct __attribute__((packed)) D2StatListExStrc {
     /* 0x48 */ D2StatInfoStrc sFullStats; // Combined/full stat array (base + all child contributions)
     /* 0x50 */ D2ChangedStatArrayStrc sChangedStats; // Array of changed packed stat IDs for network sync (4 bytes each)
     /* 0x58 */ int * pdwState; // Dynamic bitfield array: [0..N-1]=active states, [N..2N-1]=changed states
-    /* 0x5C */ void (__fastcall *fpCallback)(::SGAMEDATA *, struct UNIT *, struct UNIT *, eD2Skills, int32_t, int32_t); // Stat-change callback installed by AllocStatListEx. The only value ever stored in 1.14d is D2Game::ITEMS::ItemMode::StatsListExFuncCallback @0055b800 (__fastcall: ECX=pGame, EDX=pUnit, then pItemOwner/eSkill/fOld/fNew on the stack), written from sInitPlayer and the monster alloc path. No indirect call through this field exists in 1.14d Game.exe.
+    /* 0x5C */ void (__fastcall *fpCallback)(::SGAMEDATA *, struct UNIT *, struct UNIT *, eD2Skills, int64_t, int64_t); // Stat-change callback installed by AllocStatListEx. The only value ever stored in 1.14d is D2Game::ITEMS::ItemMode::StatsListExFuncCallback @0055b800 (__fastcall: ECX=pGame, EDX=pUnit, then pItemOwner/eSkill/fOld/fNew on the stack), written from sInitPlayer and the monster alloc path. No indirect call through this field exists in 1.14d Game.exe.
     /* 0x60 */ struct SGAMEDATA * pGame; // Game context pointer
 }; D2_PACKED_END
 

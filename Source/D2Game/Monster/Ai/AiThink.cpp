@@ -567,14 +567,14 @@ BOOL __fastcall CheckIfBossNeedsToTeleport(::SGAMEDATA * pGame, ::UNIT * pUnit, 
         ROOM* pTargetRoom = D2Common::Collision::DungeonFindRoomGame(pRoom, nSpawnX, nSpawnY);
         if (pTargetRoom && !D2Common::DUNGEON::Dungeon::DungeonTestRoomTown(pTargetRoom)) {
           if (nLifePct < 0x1e && (int)D2Common::Seed::UnitGetModuloFromSeed(&pUnit->sSeed, 100) < 0x19 && !D2Common::DATATBLS::ItemStats::StatsGetState(pUnit, UNIT_STATE_PREVENTHEAL)) {
-            int nHeal = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_LEVEL, 0) << 8;
-            const int nCurrentHp = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_HITPOINTS, 0);
-            const int32_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP(pUnit);
+            int64_t nHeal = D2Common::Stats::StatsEx::StatsGetCurrentStat(pUnit, STATS_LEVEL, 0) << 8;
+            const int64_t nCurrentHp = D2Common::Stats::StatsEx::StatsGetCurrentStat64(pUnit, STATS_HITPOINTS, 0);
+            const int64_t nMaxHp = D2Common::Stats::StatsEx::StatsGetCurrentMaxHP64(pUnit);
             if (nCurrentHp + nHeal > nMaxHp) {
               nHeal = nMaxHp - nCurrentHp;
             }
 
-            D2Common::Stats::StatsEx::AddUnitStat(pUnit, STATS_HITPOINTS, nHeal, 0);
+            D2Common::Stats::StatsEx::AddUnitStat64(pUnit, STATS_HITPOINTS, nHeal, 0);
           }
 
           UnitCastSkill(pGame, pUnit, MMODE_ATTACK1, SKILL_MONTELEPORT, nullptr, nSpawnX, nSpawnY);

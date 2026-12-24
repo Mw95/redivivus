@@ -30,6 +30,7 @@ const struct {
     {"D2RoomExStrc", "DRLG_ROOM"},
     {"D2DrlgLevelStrc", "DRLG_LEVEL"},
     {"D2ClientStrc", "SCLIENT"},
+    {"D2StatStrc", "D2StatEntryStrc"},
 };
 
 const struct {
