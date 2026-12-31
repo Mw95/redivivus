@@ -223,6 +223,7 @@
 #include "Source/Storm/Source/SFile.h"
 #include "Source/Storm/Source/SMem.h"
 #include "Source/Storm/StormRoot.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Game.data.h"
 #include "Source/D2Client/Game/SCmd.data.h"
@@ -1500,8 +1501,10 @@ void __fastcall SCmdEndGame(char * pBytes) {
 // 1.14d mac: 0007791d
 void __fastcall SCmdNewRoom(char * pBytes) {
     ROOM* pRoomCache;
-    uint16_t nX = *(uint16_t*)(pBytes + 1);
-    uint16_t nY = *(uint16_t*)(pBytes + 3);
+    const uint16_t nPackedX = *(uint16_t*)(pBytes + 1);
+    const uint16_t nPackedY = *(uint16_t*)(pBytes + 3);
+    const uint16_t nX = D2UnpackRoomTile(nPackedX);
+    const uint16_t nY = D2UnpackRoomTile(nPackedY);
     if (!Game::ghAct) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x58a);
       exit(-1);
@@ -1514,14 +1517,16 @@ void __fastcall SCmdNewRoom(char * pBytes) {
       pRoomCache = 0;
     }
 
-    D2Common::DUNGEON::Dungeon::AddRoomData(Game::ghAct, (eD2LevelId)(uint8_t)pBytes[5], (uint32_t)nX, (uint32_t)nY, pRoomCache);
+    D2Common::DUNGEON::Dungeon::AddRoomData(Game::ghAct, (eD2LevelId)D2UnpackRoomLevelId((uint8_t)pBytes[5], nPackedX, nPackedY), (uint32_t)nX, (uint32_t)nY, pRoomCache);
 }
 
 // 1.14d mac: 000779a8
 void __fastcall SCmdRemoveRoom(char * pBytes) {
     ROOM* pRoom;
-    uint16_t nX = *(uint16_t*)(pBytes + 1);
-    uint16_t nY = *(uint16_t*)(pBytes + 3);
+    const uint16_t nPackedX = *(uint16_t*)(pBytes + 1);
+    const uint16_t nPackedY = *(uint16_t*)(pBytes + 3);
+    const uint16_t nX = D2UnpackRoomTile(nPackedX);
+    const uint16_t nY = D2UnpackRoomTile(nPackedY);
     if (!Game::ghAct) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x59e);
       exit(-1);
@@ -1534,7 +1539,7 @@ void __fastcall SCmdRemoveRoom(char * pBytes) {
       pRoom = 0;
     }
 
-    D2Common::DUNGEON::Dungeon::RemoveRoomData(Game::ghAct, (eD2LevelId)(uint8_t)pBytes[5], (uint32_t)nX, (uint32_t)nY, pRoom);
+    D2Common::DUNGEON::Dungeon::RemoveRoomData(Game::ghAct, (eD2LevelId)D2UnpackRoomLevelId((uint8_t)pBytes[5], nPackedX, nPackedY), (uint32_t)nX, (uint32_t)nY, pRoom);
 }
 
 // 1.14d mac: 00077a33

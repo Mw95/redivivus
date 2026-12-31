@@ -6,8 +6,11 @@
 // NET_D2GS_CLIENT_INCOMING_SIZE); field offsets are the client handlers' reads listed per opcode in
 // docs/packets/scmd-world.md, scmd-items-ui.md and gap.md. None needs the tables.
 #include "Source/D2Client/SCLIENT.h"
+#include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/Unit.h"
 #include "Source/D2Game/Game/Clients.h"
 #include "Source/D2Game/Game/SCmd.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Redivivus/Server/test/engine/engine_test.h"
 
 #include <string.h>
@@ -158,8 +161,8 @@ TEST_CASE("d2game scmd: 0x15 warp, 0x07/0x08 rooms, 0x09 new unit, 0x0A remove u
     CHECK(c.Take() == Bytes().u8(0x15).u8(0).u32(0xcafe).u16(0x13ec).u16(0x13f0).u8(1).a);
     // 0x07 NEWROOM / 0x08 REMOVEROOM, 6: tile x u16 @1, tile y u16 @3, level u8 @5 (the public D2GS
     // layout of 0x07/0x08; SCmdNewRoom 0045cab0 passes them on as AddRoomData(act, level, x, y)).
-    SCmd::SendMapReveal(&c.sClient, 0x101, 0x0203, 0x0405);  // the level id keeps its low byte
-    CHECK(c.Take() == Bytes().u8(0x07).u16(0x0203).u16(0x0405).u8(0x01).a);
+    SCmd::SendMapReveal(&c.sClient, 0xff, 0x0203, 0x0405);
+    CHECK(c.Take() == Bytes().u8(0x07).u16(0x0203).u16(0x0405).u8(0xff).a);
     SCmd::SendRemoveRoom(&c.sClient, 4, 10, 11);
     CHECK(c.Take() == Bytes().u8(0x08).u16(10).u16(11).u8(4).a);
     // 0x09 NEWUNIT, 11: type @1, guid @2, class u8 @6, x @7, y @9.
@@ -170,6 +173,45 @@ TEST_CASE("d2game scmd: 0x15 warp, 0x07/0x08 rooms, 0x09 new unit, 0x0A remove u
     CHECK(c.Take() == Bytes().u8(0x0a).u8(1).u32(0x42).a);
     SCmd::SendRemoveUnit(&c.sClient, 0x0a, UNIT_MISSILE, 0x42);
     CHECK(c.Take().empty());
+}
+
+TEST_CASE("d2game scmd: a level id past 255 goes into spare bits of the room packets") {
+    Capture c;
+    // Bits 8-9 of the id in the top bits of the tile x, 10-11 in those of the tile y (D2MaxLevels.h).
+    SCmd::SendMapReveal(&c.sClient, 0x101, 0x0203, 0x0405);
+    CHECK(c.Take() == Bytes().u8(0x07).u16(0x4203).u16(0x0405).u8(0x01).a);
+    SCmd::SendRemoveRoom(&c.sClient, 0x3fe, 10, 11);
+    CHECK(c.Take() == Bytes().u8(0x08).u16(0xc00a).u16(11).u8(0xfe).a);
+    SCmd::SendRemoveRoom(&c.sClient, 0xfff, 0x3333, 0x3333);
+    CHECK(c.Take() == Bytes().u8(0x08).u16(0xf333).u16(0xf333).u8(0xff).a);
+    for (uint32_t nId = 0; nId < 0x1000; ++nId) {
+        const uint16_t nX = D2PackRoomTileX(0x3fff, nId);
+        const uint16_t nY = D2PackRoomTileY(0x1234, nId);
+        REQUIRE(D2UnpackRoomTile(nX) == 0x3fff);
+        REQUIRE(D2UnpackRoomTile(nY) == 0x1234);
+        REQUIRE(D2UnpackRoomLevelId((uint8_t)nId, nX, nY) == nId);
+        REQUIRE(D2UnpackPortalLevelId((uint8_t)nId, D2PackPortalFlags(7, nId)) == nId);
+    }
+}
+
+TEST_CASE("d2game scmd: 0x60 portal destination carries a level id past 255 in its flags byte") {
+    Capture c;
+    UNIT tPortal;
+    D2UnitDataObjectStrc tData;
+    memset((void *)&tPortal, 0, sizeof(tPortal));
+    memset((void *)&tData, 0, sizeof(tData));
+    tPortal.eType = UNIT_OBJECT;
+    tPortal.dwId = 0x01020304;
+    tPortal.uTypeData.pUnitDataObject = &tData;
+    tData.nPortalFlags = 3;
+    // 7 bytes: flags u8 @1, level u8 @2, guid @3. 1.14d's bytes up to 255.
+    D2SetPortalLevelId(&tData, 0xff);
+    SCmd::SendSetWarpDest(&c.sClient, &tPortal);
+    CHECK(c.Take() == Bytes().u8(0x60).u8(3).u8(0xff).u32(0x01020304).a);
+    D2SetPortalLevelId(&tData, 0x3a5);
+    CHECK(D2GetPortalLevelId(&tData) == 0x3a5);
+    SCmd::SendSetWarpDest(&c.sClient, &tPortal);
+    CHECK(c.Take() == Bytes().u8(0x60).u8(0x33).u8(0xa5).u32(0x01020304).a);
 }
 
 TEST_CASE("d2game scmd: experience picks 0x1A, 0x1B or 0x1C by the delta") {

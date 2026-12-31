@@ -189,6 +189,7 @@
 #include "Source/Storm/Source/SFile.h"
 #include "Source/Storm/Source/SMem.h"
 #include "Source/Storm/StormRoot.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/Game/Game.data.h"
 #include "Source/D2Client/UI/Automap.data.h"
@@ -850,8 +851,33 @@ static void __stdcall sAddCellForUnit(int32_t nCellNo, D2AutomapCellStrc * * pAu
     exit(-1);
 }
 
+// A slot's file indexes 100 layers. 1.14d has the one file, .ma0 to .ma3; a layer from 100 on goes
+// into a further file of the slot, .ma0_1 and so on, a hundred layers each in the same format.
+enum { AUTOMAP_LAYERS_PER_FILE = 100, AUTOMAP_FILES_PER_SLOT = (D2_MAX_LEVELS + AUTOMAP_LAYERS_PER_FILE - 1) / AUTOMAP_LAYERS_PER_FILE };
+
+static BOOL sLayerHasFile(int32_t nLayer) {
+    return nLayer >= 0 && nLayer < AUTOMAP_LAYERS_PER_FILE * AUTOMAP_FILES_PER_SLOT;
+}
+
+static void sFormatMapFileName(char (&szFileName)[260], const char * szSavePath, int nSlot, int nFile) {
+    if (nFile) {
+      snprintf(szFileName, sizeof(szFileName), "%s%s.ma%d_%d", szSavePath, D2Game::Save::gszPlrName, nSlot, nFile);
+    } else {
+      snprintf(szFileName, sizeof(szFileName), "%s%s.ma%d", szSavePath, D2Game::Save::gszPlrName, nSlot);
+    }
+}
+
+static void sDeleteMapFiles(const char * szSavePath, int nSlot) {
+    char szFileName[260];
+    for (int nFile = 0; nFile < AUTOMAP_FILES_PER_SLOT; nFile++) {
+      sFormatMapFileName(szFileName, szSavePath, nSlot, nFile);
+      Fog::Source::SFile::DeleteFileAThunk(szFileName);
+    }
+}
+
+// Opens the map file of the current seed that holds the layer.
 // 1.14d mac: 0009b2c0
-HANDLE __stdcall GetMapFileHandle() {
+HANDLE __stdcall GetMapFileHandle(int32_t nLayer) {
     HANDLE hFile;
     char szRealmPath[260];
     char szSavePath[260];
@@ -893,8 +919,7 @@ HANDLE __stdcall GetMapFileHandle() {
       sSeedHeader.nSlotCursor = 1;
       sSeedHeader.anSeedSlots[0] = GAME::Game::D2GameGame0x546->nInitSeed;
       for (nSlot = 0; nSlot < 4; nSlot++) {
-        sprintf(szFileName, "%s%s.ma%d", szSavePath, D2Game::Save::gszPlrName, nSlot);
-        Fog::Source::SFile::DeleteFileAThunk(szFileName);
+        sDeleteMapFiles(szSavePath, nSlot);
       }
 
       nSlot = 0;
@@ -912,15 +937,14 @@ HANDLE __stdcall GetMapFileHandle() {
       nSlot = sSeedHeader.nSlotCursor;
       sSeedHeader.nSlotCursor = (int)(nSlot + 1) % 4;
       sSeedHeader.anSeedSlots[nSlot] = GAME::Game::D2GameGame0x546->nInitSeed;
-      sprintf(szFileName, "%s%s.ma%d", szSavePath, D2Game::Save::gszPlrName, nSlot);
-      Fog::Source::SFile::DeleteFileAThunk(szFileName);
+      sDeleteMapFiles(szSavePath, nSlot);
     }
 
     Fog::Source::SFile::Win32SetFilePointer(hFile, 0, (PLONG)0x0, 0);
     Fog::Source::SFile::WriteFileThunk(hFile, (LPCVOID)&sSeedHeader, 0x18, &dwBytesRead, (LPOVERLAPPED)0x0);
     open_slot_file:
     Fog::Source::SFile::Win32CloseHandle(hFile);
-    sprintf(szFileName, "%s%s.ma%d", szSavePath, D2Game::Save::gszPlrName, nSlot);
+    sFormatMapFileName(szFileName, szSavePath, nSlot, nLayer / AUTOMAP_LAYERS_PER_FILE);
     return Fog::Source::SFile::CreateFileAThunk(szFileName, 0xc0000000, 0, (LPSECURITY_ATTRIBUTES)0x0, 4, 0x80, (HANDLE)0x0);
 }
 
@@ -934,8 +958,12 @@ static void sSaveLayerToFile(D2AutomapFileEntryStrc * pEntry) {
     };
     static_assert(sizeof(void*) != 4 || sizeof(__frame0_t) == 12, "frame group __frame0_t must reproduce the Ghidra frame layout");
     __frame0_t __frame0;
-    int dwHeader[100];
-    HANDLE hFile = GetMapFileHandle();
+    int dwHeader[AUTOMAP_LAYERS_PER_FILE];
+    if (!sLayerHasFile(pEntry->nLayer)) {
+      return;
+    }
+
+    HANDLE hFile = GetMapFileHandle(pEntry->nLayer);
     if (hFile == (HANDLE)-1) {
       return;
     }
@@ -950,7 +978,7 @@ static void sSaveLayerToFile(D2AutomapFileEntryStrc * pEntry) {
       Fog::Source::SFile::WriteFileThunk(hFile, (LPCVOID)dwHeader, 400, &__frame0.dwBytesTransferred, (LPOVERLAPPED)0x0);
     }
 
-    __frame0.nEntryOffset = dwHeader[pEntry->nLayer];
+    __frame0.nEntryOffset = dwHeader[pEntry->nLayer % AUTOMAP_LAYERS_PER_FILE];
     __frame0.dwFileSize = GetFileSize(hFile, (LPDWORD)0x0);
     if (__frame0.nEntryOffset) {
       int nPrevEntryOffset;
@@ -963,7 +991,7 @@ static void sSaveLayerToFile(D2AutomapFileEntryStrc * pEntry) {
       Fog::Source::SFile::Win32SetFilePointer(hFile, nPrevEntryOffset, (PLONG)0x0, 0);
       Fog::Source::SFile::WriteFileThunk(hFile, (LPCVOID)&__frame0.dwFileSize, 4, &__frame0.dwBytesTransferred, (LPOVERLAPPED)0x0);
     } else {
-      dwHeader[pEntry->nLayer] = __frame0.dwFileSize;
+      dwHeader[pEntry->nLayer % AUTOMAP_LAYERS_PER_FILE] = __frame0.dwFileSize;
     }
 
     Fog::Source::SFile::Win32SetFilePointer(hFile, 0, (PLONG)0x0, 0);
@@ -1115,28 +1143,28 @@ static void __stdcall sInvalidateLayerEntry(int32_t nEntryOffset, HANDLE hFile, 
       return;
     }
 
-    pLayerOffsets[sgptCurrLayer->nLayer] = 0;
+    pLayerOffsets[sgptCurrLayer->nLayer % AUTOMAP_LAYERS_PER_FILE] = 0;
     Fog::Source::SFile::Win32SetFilePointer(hFile, 0, (PLONG)0x0, 0);
     Fog::Source::SFile::WriteFileThunk(hFile, (LPCVOID)pLayerOffsets, 400, &dwBytesWritten, (LPOVERLAPPED)0x0);
 }
 
 // @sourcefile .\UI\automap.cpp
 void __stdcall LoadLayerFromFile() {
-    if (!sgptCurrLayer) {
+    if (!sgptCurrLayer || !sLayerHasFile(sgptCurrLayer->nLayer)) {
       return;
     }
 
-    HANDLE hFile = GetMapFileHandle();
+    HANDLE hFile = GetMapFileHandle(sgptCurrLayer->nLayer);
     if (hFile == (HANDLE)-1) {
       return;
     }
 
-    uint32_t anLayerOffsets[100] = {0};
+    uint32_t anLayerOffsets[AUTOMAP_LAYERS_PER_FILE] = {0};
     DWORD dwBytes = 0;
     Fog::Source::SFile::ReadFileThunk(hFile, anLayerOffsets, sizeof(anLayerOffsets), &dwBytes, (LPOVERLAPPED)0x0);
     if (dwBytes == sizeof(anLayerOffsets)) {
       int32_t nEntryOffset = 0;
-      int32_t nNextOffset = anLayerOffsets[sgptCurrLayer->nLayer];
+      int32_t nNextOffset = anLayerOffsets[sgptCurrLayer->nLayer % AUTOMAP_LAYERS_PER_FILE];
       uint16_t* pCellData;
       uint32_t nWordCount;
       uint32_t nWord;

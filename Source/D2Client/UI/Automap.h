@@ -157,7 +157,7 @@ int32_t __fastcall InsertCellIntoTree(struct D2AutomapCellStrc * pAutomapCell1, 
 // @sourcefile .\UI\automap.cpp
 struct D2AutomapCellStrc * __stdcall AllocCell();
 void __stdcall AddCellByCoords(int16_t nCellNo, int16_t nPixelX, int16_t nPixelY, struct D2AutomapCellStrc * * ppTree, BOOL fSaved);
-HANDLE __stdcall GetMapFileHandle();
+HANDLE __stdcall GetMapFileHandle(int32_t nLayer);
 void __fastcall CalcCellTreeSize(struct D2AutomapCellStrc * pAutomapCell, uint32_t * nSize);
 void __fastcall SerializeCellTree(struct D2AutomapCellStrc * pAutomapCell);
 // @sourcefile .\UI\automap.cpp

@@ -12,6 +12,7 @@
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/Fog/Fog.h"
 #include "Source/D2Common/D2Common.globals.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/DataTbls/LvlTbls.data.h"
 #include "Source/D2Headers/D2Arch.h"
@@ -70,7 +71,7 @@ static D2SeedStrc * psDataTableSeed = (D2SeedStrc *)&D2Common::DATATBLS::LvlTbls
 namespace D2Common::DATATBLS::LvlTbls {
 D2SeedStrc gsAutoMapSeed = D2SeedStrc(); D2_GLOBAL_GUARD(gsAutoMapSeed, "D2Common::DATATBLS::LvlTbls::gsAutoMapSeed");
 } // namespace D2Common::DATATBLS::LvlTbls
-static D2AutomapRelatedTxt gpaAutoMapRelated[NUM_LEVEL_TYPES] = {}; D2_STATIC_GUARD(gpaAutoMapRelated, "gpaAutoMapRelated");
+static D2AutomapRelatedTxt gpaAutoMapRelated[D2_MAX_LEVEL_TYPES] = {}; D2_STATIC_GUARD(gpaAutoMapRelated, "gpaAutoMapRelated");
 static eD2LevelId * gpPortalLevelArray = 0; D2_STATIC_GUARD(gpPortalLevelArray, "gpPortalLevelArray");
 static unsigned int sgnPortalLevels = {}; D2_STATIC_GUARD(sgnPortalLevels, "sgnPortalLevels");
 namespace D2Common::DATATBLS::LvlTbls {
@@ -95,16 +96,15 @@ int GetLvlPrestTxtCount() {
     return ITEMS::Items::sgptDataTable->nTxtLvlPrestSize;
 }
 
-// Builds the 142-column field-descriptor table for Levels.txt (palette/act/teleport flags, monster levels and densities per difficulty, object groups/probabilities, the mon/nmon/umon/cmon spawn lists and their counts, themes, sound env, waypoint, and the LevelName/LevelWarp/EntryFile strings) and compiles it into sgtDataTables.pTxtLevels via CompileTxt (row stride 0x220). Halts via Fog ErrorManager if more than 0x3ff levels. Post-compile per level row: converts LevelName/LevelWarp keys to wide strings via the string table, and counts the populated entries in the mon/nmon/umon lists (terminated by a negative id, max 0x19), storing the three counts in bytes preceding the mon array. __fastcall, pMemory = data-table pool. Called once at data-table load.
+// Builds the 142-column field-descriptor table for Levels.txt (palette/act/teleport flags, monster levels and densities per difficulty, object groups/probabilities, the mon/nmon/umon/cmon spawn lists and their counts, themes, sound env, waypoint, and the LevelName/LevelWarp/EntryFile strings) and compiles it into sgtDataTables.pTxtLevels via CompileTxt (row stride 0x220). Halts via Fog ErrorManager if more than D2_MAX_LEVELS levels (0x3ff in 1.14d). Post-compile per level row: converts LevelName/LevelWarp keys to wide strings via the string table, and counts the populated entries in the mon/nmon/umon lists (terminated by a negative id, max 0x19), storing the three counts in bytes preceding the mon array. __fastcall, pMemory = data-table pool. Called once at data-table load.
 // 1.14d mac: 00144de6
 void __fastcall AllocTxtLevels(D2PoolManagerStrc * pMemory) {
     uint16_t* pwszLevelName;
     int nMonCount;
     short int* pMonEntry;
-    int iLevelIdx;
     size_t nWideCharBufLen;
     D2BinFieldInputStrc levels[142] = {
-      {"Id", FIELDTYPE_CHAR, 0, 0, 0},
+      {"Id", FIELDTYPE_SHORT, 0, 0, 0}, // the record has 16 bits for it; 1.14d reads 8
       {"Pal", FIELDTYPE_CHAR, 0, 2, 0},
       {"Act", FIELDTYPE_CHAR, 0, 3, 0},
       {"Teleport", FIELDTYPE_CHAR, 0, 4, 0},
@@ -248,7 +248,7 @@ void __fastcall AllocTxtLevels(D2PoolManagerStrc * pMemory) {
       {"end", FIELDTYPE_END, 0, 0, 0}
     };
     MonsterTbls::sgtDataTables.pTxtLevels = (D2LevelsTxt*)DataTbls::CompileTxt(pMemory, "levels", levels, &MonsterTbls::sgtDataTables.nTxtLevelsSize, 0x220);
-    if (MonsterTbls::sgtDataTables.nTxtLevelsSize >= 0x400) {
+    if (MonsterTbls::sgtDataTables.nTxtLevelsSize > D2_MAX_LEVELS) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 199);
       exit(-1);
     }
@@ -269,48 +269,30 @@ void __fastcall AllocTxtLevels(D2PoolManagerStrc * pMemory) {
       pLevelTxt[i].wszLevelName[39] = 0;
       D2Lang::Unicode::UNISYS::strncpy((uint16_t*)&pLevelTxt[i].wszLevelWarp[0], D2Lang::StrTable::strtable::GetStringByKey((uint8_t*)&pLevelTxt[i].LevelWarp[0]), nWideCharBufLen);
       pLevelTxt[i].wszLevelWarp[39] = 0;
-      iLevelIdx = 0;
-      /* Count mon, nmon, umon entries */ if (MonsterTbls::sgtDataTables.nTxtLevelsSize > 0) {
-        do {
-          nMonCount = 0;
-          pMonEntry = pLevelTxt[i].mon;
-          do {
-            if (*pMonEntry < 0) {
-              break;
-            }
-
-            nMonCount++;
-            pMonEntry++;
-          } while (nMonCount < 0x19);
-
-          pLevelTxt[i].bMonTot = (char)nMonCount;
-          nMonCount = 0;
-          pMonEntry = pLevelTxt[i].nmon;
-          do {
-            if (*pMonEntry < 0) {
-              break;
-            }
-
-            nMonCount++;
-            pMonEntry++;
-          } while (nMonCount < 0x19);
-
-          pLevelTxt[i].nValinNMonCount = (char)nMonCount;
-          nMonCount = 0;
-          pMonEntry = pLevelTxt[i].umon;
-          do {
-            if (*pMonEntry < 0) {
-              break;
-            }
-
-            nMonCount++;
-            pMonEntry++;
-          } while (nMonCount < 0x19);
-
-          pLevelTxt[i].nValidUMonCount = (char)nMonCount;
-          iLevelIdx++;
-        } while (iLevelIdx < MonsterTbls::sgtDataTables.nTxtLevelsSize);
+      /* Count mon, nmon, umon entries. 1.14d counted each row once per level of the table. */
+      nMonCount = 0;
+      pMonEntry = pLevelTxt[i].mon;
+      while (nMonCount < 0x19 && *pMonEntry >= 0) {
+        nMonCount++;
+        pMonEntry++;
       }
+      pLevelTxt[i].bMonTot = (char)nMonCount;
+
+      nMonCount = 0;
+      pMonEntry = pLevelTxt[i].nmon;
+      while (nMonCount < 0x19 && *pMonEntry >= 0) {
+        nMonCount++;
+        pMonEntry++;
+      }
+      pLevelTxt[i].nValinNMonCount = (char)nMonCount;
+
+      nMonCount = 0;
+      pMonEntry = pLevelTxt[i].umon;
+      while (nMonCount < 0x19 && *pMonEntry >= 0) {
+        nMonCount++;
+        pMonEntry++;
+      }
+      pLevelTxt[i].nValidUMonCount = (char)nMonCount;
 
       i++;
     } while (i < MonsterTbls::sgtDataTables.nTxtLevelsSize);
@@ -587,14 +569,22 @@ D2LvlTypesTxt * __stdcall LvlTypesGetLine(int32_t nLvlTypeId) {
     return sgptDrlgLevelTypeDefs + nLvlTypeId;
 }
 
+// The number of LvlTypes.txt records. Not in 1.14d, whose callers count to 36.
+int32_t __stdcall GetLvlTypesTxtCount() {
+    return nTxtLvlTypesSize;
+}
+
 // 1.14d mac: 001455c8
 BOOL __stdcall LvlTypesCheckIfTypeIsAssignedToAct(int32_t nLvlTypeId, char nAct) {
     if (!sgptDrlgLevelTypeDefs) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x251);
       exit(-1);
     }
+    if (nLvlTypeId < 0 || nLvlTypeId >= nTxtLvlTypesSize) {
+      return 0;
+    }
     D2LvlTypesTxt* pRecord = &sgptDrlgLevelTypeDefs[nLvlTypeId];
-    if (pRecord && pRecord->Act == (uint8_t)nAct) {
+    if (pRecord->Act == (uint8_t)nAct) {
       return 1;
     }
 
@@ -1667,6 +1657,17 @@ static int32_t sGetAutomapLevelId(char * szLevelName) {
         }
       }
 
+      // Not in 1.14d: a level type past the names above goes by its number, its row in lvltypes.txt.
+      int nLevelType = 0;
+      const char* pcDigit = szLevelName;
+      while (*pcDigit >= '0' && *pcDigit <= '9' && nLevelType < D2_MAX_LEVEL_TYPES) {
+        nLevelType = nLevelType * 10 + (*pcDigit - '0');
+        pcDigit++;
+      }
+      if (!*pcDigit && pcDigit != szLevelName && nLevelType < D2_MAX_LEVEL_TYPES) {
+        return nLevelType;
+      }
+
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x4a5);
       exit(-1);
     }
@@ -1781,7 +1782,7 @@ void __fastcall AllocTxtAutomap(D2PoolManagerStrc * pMemory) {
 
 // 1.14d mac: 00146543
 int32_t __fastcall GetRandomCellNo(int32_t eLevelType, int32_t nOrientation, int32_t nIndex, int32_t nSubIndex) {
-    if (eLevelType == LEVEL_TYPE_NONE) {
+    if (eLevelType <= LEVEL_TYPE_NONE || eLevelType >= D2_MAX_LEVEL_TYPES) {
       return -1;
     }
 

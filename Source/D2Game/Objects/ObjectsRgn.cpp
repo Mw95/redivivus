@@ -10,6 +10,7 @@
 #include "Source/D2Game/Monster/D2MonsterRegionStrc.h"
 #include "Source/D2Game/Player/PlayerMsg.h"
 #include "Source/Fog/Fog.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Headers/D2UnitAccess.h"
 
@@ -23,7 +24,7 @@
 #define D2_NEW_POOL_AT(pPool, T, szFile, nLine) ((T*)D2_ALLOC_POOL_AT((pPool), sizeof(T), (szFile), (nLine)))
 #endif
 
-static_assert(sizeof(void*) != 4 || sizeof(::D2ObjectControlStrc) == 0x1114, "D2_NEW_AT(D2ObjectControlStrc): the 32-bit layout must be the 0x1114 bytes 1.14d allocates");
+static_assert(sizeof(void*) != 4 || sizeof(::D2ObjectControlStrc) == 0x1114 + 4 * (D2_MAX_LEVELS - 1024), "D2_NEW_AT(D2ObjectControlStrc): the 32-bit layout must be the 0x1114 bytes 1.14d allocates (and a pointer more per level past 1024)");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2ObjectRngStrc) == 0x90, "D2_NEW_AT(D2ObjectRngStrc): the 32-bit layout must be the 0x90 bytes 1.14d allocates");
 

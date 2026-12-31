@@ -228,6 +228,7 @@
 #include "Source/Storm/Source/SMem.h"
 #include "Source/Storm/Storm.globals.h"
 #include "Source/Storm/StormRoot.h"
+#include "Source/D2Headers/D2MaxLevels.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/UIWidgetClasses.h"
 #include "Source/D2Client/Engine.data.h"
@@ -4930,7 +4931,7 @@ void __fastcall DrawUnitUnderMouse(::UNIT * pUnit) {
         if (nSubClass & 4) {
           uint16_t wszPortalOwner[0x80];
           Fog::File::CONTAINER_InitializeBuffer(wszPortalOwner, 2, 0x80, D2Lang::Unicode::UNISYS::StringZeroOneWCHAR);
-          D2Lang::Unicode::UNISYS::strcpy(wszText, GetLevelNameByLevelId((eD2LevelId)pUnit->uTypeData.pUnitDataObject->nShrineId));
+          D2Lang::Unicode::UNISYS::strcpy(wszText, GetLevelNameByLevelId((eD2LevelId)D2GetPortalLevelId(pUnit->uTypeData.pUnitDataObject)));
           if (gnGameType != GT_SINGLE_PLAYER && gnGameType != GAMETYPE_SINGLEPLAYER_UNCAPPED) {
             char szOwner[0x80];
             char* pszOwnerName = GAME::Roster::GetPortalOwnerName(UnitGetId(pUnit));
