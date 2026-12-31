@@ -5402,7 +5402,7 @@ constexpr PLAYER_CLASS PLAYERCLASS_PALADIN = 3;
 constexpr PLAYER_CLASS PLAYERCLASS_BARBARIAN = 4;
 constexpr PLAYER_CLASS PLAYERCLASS_DRUID = 5;
 constexpr PLAYER_CLASS PLAYERCLASS_ASSASSIN = 6;
-constexpr PLAYER_CLASS CLASS_COUNT = 7;
+constexpr PLAYER_CLASS CLASS_COUNT = 32; // 7 in 1.14d (NUM_PLAYERCLASS). Room for added classes, and the value for "no class".
 }
 using PLAYER_CLASS_ns::PLAYERCLASS_AMAZON;
 using PLAYER_CLASS_ns::PLAYERCLASS_SORCERESS;
@@ -5422,7 +5422,7 @@ constexpr eD2PlayerClassIDDWORD PLAYERCLASS_PALADIN = 3;
 constexpr eD2PlayerClassIDDWORD PLAYERCLASS_BARBARIAN = 4;
 constexpr eD2PlayerClassIDDWORD PLAYERCLASS_DRUID = 5;
 constexpr eD2PlayerClassIDDWORD PLAYERCLASS_ASSASSIN = 6;
-constexpr eD2PlayerClassIDDWORD CLASS_COUNT = 7;
+constexpr eD2PlayerClassIDDWORD CLASS_COUNT = 32; // 7 in 1.14d (NUM_PLAYERCLASS)
 }
 
 typedef uint16_t eD2PlayerStatus;

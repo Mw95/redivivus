@@ -56,6 +56,13 @@ struct D2CompCofListNodeStrc {
 #endif // D2_DEFINED_D2CompCofListNodeStrc
 namespace D2Win::Src::D2Comp {
 
+// The composites number the original classes 0 to 6, and the monsters they can also show from 7.
+// Classes that a mod adds (addedclass.txt) follow at this number plus their class id.
+constexpr uint32_t COMPCLASS_ADDED = 0x40;
+
+// The composite class of a player class; one without a row stays as it is, as in 1.14d.
+uint32_t CompClassFromPlayerClass(uint32_t nPlayerClass);
+
 // Function declarations
 void __stdcall DestroyCompositeUnit(struct D2CharSelCompStrc * pCompositeUnit, int32_t bUnlink);
 void __stdcall SetUnitDisplayStrings(struct D2CharSelCompStrc * pCompositeUnit, uint16_t * wszText1, uint16_t * wszText2, uint16_t * wszText3, uint16_t * wszText4, int32_t nDisplayFlags, int32_t nExtraData);

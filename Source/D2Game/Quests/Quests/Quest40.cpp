@@ -47,8 +47,8 @@ void __fastcall NpcActivateCallback(D2QuestDataStrc * pQuestData, D2QuestArgStrc
       nPlayerClassId = UnitGetClass(pUnit);
     }
 
-    int nGossipMsgAlt = 7;
-    int nGossipMsgIdx = 7;
+    int nGossipMsgAlt = CLASS_COUNT;
+    int nGossipMsgIdx = CLASS_COUNT;
     switch (nMonStatsId) {
       case MONSTERCLASS_DREHYA:
 

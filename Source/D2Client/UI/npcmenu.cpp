@@ -5379,7 +5379,8 @@ int __stdcall CainIdentifyCallback() {
         }
       }
     }
-    if (nPlayerClass == sgUIState.pCurrentSpeech->pBank[1].nPlayerClass) {
+    // 7 is a speech for every class there, not the first added class.
+    if (nPlayerClass < NUM_PLAYERCLASS && nPlayerClass == sgUIState.pCurrentSpeech->pBank[1].nPlayerClass) {
       sSendCainIdentifyItems('\0', 1);
       return 1;
     }

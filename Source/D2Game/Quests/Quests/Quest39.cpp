@@ -71,7 +71,7 @@ void __fastcall NpcActivateCallback(D2QuestDataStrc * pQuestData, D2QuestArgStrc
       nPlayerClassId = UnitGetClass(pUnit);
     }
 
-    int nAmazonClassId = 7;
+    int nAmazonClassId = CLASS_COUNT;
     switch (nMonStatsId) {
       case MonsterUnitDeckardCain3:
 

@@ -204,9 +204,9 @@ void __fastcall FormatItemStatLine(::UNIT * pUnit, uint16_t * wszText, int32_t n
 
       if (nStatId == 0x6b) {
         D2Lang::Unicode::UNISYS::toUnicode(wString2, wszText2);
-        int nCharClass = 7;
+        int nCharClass = CLASS_COUNT;
         if (D2Common::Skills::GetCharClassFromSkillIdValidated(nSkillId, &nCharClass)) {
-          if (nCharClass < 0 || nCharClass >= 7) {
+          if (nCharClass < 0 || nCharClass >= CLASS_COUNT) {
             D2Lang::Unicode::UNISYS::toUnicode(wString2, wszMinus);
             D2Lang::Unicode::UNISYS::toUnicode(wszText, wString2);
             return;
@@ -1465,11 +1465,11 @@ static BOOL __stdcall sItemStatCostDescFuncDGrpFunc(::UNIT * pUnit, D2StatListEx
         D2Lang::Unicode::UNISYS::toUnicode(wszOutputBuffer, wszSkillName);
         D2Lang::Unicode::UNISYS::toUnicode(wszOutputBuffer, wszSpace);
 
-        uSkillSlot.nCharClass = 7;
+        uSkillSlot.nCharClass = CLASS_COUNT;
         if (!D2Common::Skills::GetCharClassFromSkillIdValidated(nStatParam, &uSkillSlot.nCharClass)) {
           break;
         }
-        if (uSkillSlot.nCharClass < 0 || uSkillSlot.nCharClass > 6) {
+        if (uSkillSlot.nCharClass < 0 || uSkillSlot.nCharClass >= CLASS_COUNT) {
           break;
         }
 
