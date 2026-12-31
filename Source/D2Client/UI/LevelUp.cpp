@@ -5,6 +5,7 @@
 // call 00455f20. The name is from the content; no __FILE__ names it.
 
 #include "Source/D2Client/UI/ui.h"
+#include "Source/D2Common/DataTbls/ClassTbls.h"
 #include "Source/D2Client/D2Client.globals.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Client/UI/ui.data.h"
@@ -445,7 +446,7 @@ void __stdcall DrawNewStatPointsII() {
 
 // Returns a byte in AL (callers test AL); EAX is not an argument.
 bool __stdcall GetNewSkillPointsForClass(int32_t nCharClass) {
-    if (nCharClass == 3) {
+    if (PlayerLikeClass(nCharClass) == 3) {
       return true;
     }
 

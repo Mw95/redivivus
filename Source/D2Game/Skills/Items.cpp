@@ -211,7 +211,7 @@ void __stdcall StaffModRollStaffModSkills(::UNIT * pUnit, int32_t nItemLevel, in
 // 1.14d mac: 001c7cb3
 void __fastcall StaffMod(::UNIT * pUnit, D2ItemGenContextStrc * pItemData) {
     uint32_t nClassId = D2Common::ITEMS::Items::GetTxtItemTypesStaffmods(pUnit);
-    if (nClassId > 6) {
+    if (nClassId >= CLASS_COUNT) {
       return;
     }
 

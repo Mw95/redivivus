@@ -669,7 +669,7 @@ void __fastcall InitNewCharacterSaveFile(char * szCharacterName, BYTE nCharacter
     SAVEFILE.nFileSize = 0x14f;
     SAVEFILE.nConst16 = 0x10;
     SAVEFILE.nMaxSkillsCount = 0x1e;
-    if (nCharacterClass == '\x06' || nCharacterClass == '\x05') {
+    if ((uint8_t)nCharacterClass >= PLAYERCLASS_DRUID) {
       SAVEFILE.dwCharacterStatus |= 0x20;
     }
 

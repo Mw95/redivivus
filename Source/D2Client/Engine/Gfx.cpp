@@ -246,7 +246,7 @@ static uint32_t gaMonsterModePrecacheEntries[15] = {
 }; D2_STATIC_GUARD(gaMonsterModePrecacheEntries, "gaMonsterModePrecacheEntries");
 static int32_t gnMonsterModePrecacheCount = 0xf; D2_STATIC_GUARD(gnMonsterModePrecacheCount, "gnMonsterModePrecacheCount");
 static_assert(sizeof(void*) != 4 || sizeof(::D2ClientSpriteLoadStatusStrc) == 0xa0, "D2ClientSpriteLoadStatusStrc: the 32-bit layout must be the 0xa0-byte rows 1.14d clears");
-static D2ClientSpriteLoadStatusStrc gaSpriteLoadStatusTable[7] = {}; D2_STATIC_GUARD(gaSpriteLoadStatusTable, "gaSpriteLoadStatusTable");
+static D2ClientSpriteLoadStatusStrc gaSpriteLoadStatusTable[CLASS_COUNT] = {}; D2_STATIC_GUARD(gaSpriteLoadStatusTable, "gaSpriteLoadStatusTable");
 static D2CofCacheStrc gMonsterCofCache = {}; D2_STATIC_GUARD(gMonsterCofCache, "gMonsterCofCache");
 namespace D2Client::Engine::Gfx {
 static D2MonsterCofStatusEntryStrc * g_pMonsterSpriteCofStatusTable = 0; D2_STATIC_GUARD(g_pMonsterSpriteCofStatusTable, "D2Client::Engine::Gfx::g_pMonsterSpriteCofStatusTable");

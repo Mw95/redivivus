@@ -17,7 +17,7 @@
 struct DC6;
 
 namespace D2Client::UI::Hireables {
-extern DC6 * ClassIcons[7];
+extern DC6 * ClassIcons[CLASS_COUNT];
 extern uint8_t HealthBarGreen;
 extern uint8_t HealthBarYellowish;
 extern uint8_t HealthBarRed;

@@ -251,7 +251,7 @@ TEST_CASE("d2common: required attributes, shifted mana cost, class and flags of 
     CHECK(SK::GetCharClassFromSkillIdValidated(SKILL_FERALRAGE, &nClass) == 1);
     CHECK(nClass == kDruid);
     CHECK(SK::GetCharClassFromSkillIdValidated(-1, &nClass) == 0);
-    CHECK(nClass == 7);
+    CHECK(nClass == CLASS_COUNT);
     // CheckSkillFlagBit1 is the enhanceable flag: set on Fire Bolt, clear on Attack.
     CHECK(SK::CheckSkillFlagBit1(SKILL_FIREBOLT) != 0);
     CHECK(SK::CheckSkillFlagBit1(SKILL_ATTACK) == 0);

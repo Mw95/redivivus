@@ -356,7 +356,7 @@ TEST_CASE("d2common: GetInventoryRecordId maps classes and pages to inventory.tx
     CHECK(Units::GetInventoryRecordId(&pl->u, 0, TRUE) == 14);
     pl->u.nClassId = 6;   // assassin
     CHECK(Units::GetInventoryRecordId(&pl->u, 0, TRUE) == 15);
-    pl->u.nClassId = 7;
+    pl->u.nClassId = CLASS_COUNT;
     CHECK(Units::GetInventoryRecordId(&pl->u, 0, TRUE) == -1);
     CHECK(Units::GetInventoryRecordId(&pl->u, 1, TRUE) == 6);
     CHECK(Units::GetInventoryRecordId(&pl->u, 2, TRUE) == 7);

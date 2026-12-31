@@ -81,7 +81,7 @@ void __fastcall NpcActivateCallback(D2QuestDataStrc * pQuestData, D2QuestArgStrc
       nPlayerClassId = UnitGetClass(pUnit);
     }
 
-    int nExpectedPlayerClass = 7;
+    int nExpectedPlayerClass = CLASS_COUNT;
     switch (nMonStatsId) {
       case MONSTERCLASS_WARRIVACT2:
 
