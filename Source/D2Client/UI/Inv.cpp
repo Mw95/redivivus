@@ -31,6 +31,7 @@
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/NpcMenuTbls.h"
 #include "Source/D2Game/D2Game.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Win/D2Win.h"
@@ -3546,7 +3547,7 @@ void __stdcall InitNpcButtonsByClass() {
       // codegen-chosen: the class read with its null fallback, which decides how the switch is lowered
       nShopMode = -1;
       if (pNpcUnit) {
-        nShopMode = UnitGetClass(pNpcUnit);
+        nShopMode = D2Common::DATATBLS::NpcMenuTbls::GetVendorClass(UnitGetClass(pNpcUnit));
       }
       switch (nShopMode) {
         case MONSTERCLASS_GHEED:
@@ -8551,7 +8552,7 @@ void __stdcall SelectDefaultTabForNPC() {
     ::UNIT* pNpcUnit = UNIT::CUnit::UnitGetFromId(nNpcGuid, UNIT_MONSTER);
     BOOL bPageSelected = FALSE;
     if (pNpcUnit) {
-      switch ((uint32_t)UnitGetClass(pNpcUnit)) {
+      switch ((uint32_t)D2Common::DATATBLS::NpcMenuTbls::GetVendorClass(UnitGetClass(pNpcUnit))) {
         case 0x9a:
         case 0x1ff:
           CurrentInventoryPage = 1;

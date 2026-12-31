@@ -5,6 +5,7 @@
 #include "Source/D2Client/Unit/Item.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/NpcMenuTbls.h"
 #include "Source/D2Game/Items/ItemMode.h"
 #include "Source/D2Game/Items/Items/Drop.h"
 #include "Source/D2Game/Monster/MonsterAI.h"
@@ -36,7 +37,7 @@
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2SUnitProxyStrc_Line0x85) == 0x14, "D2_NEW_AT(D2SUnitProxyStrc_Line0x85): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
 
-static_assert(sizeof(void*) != 4 || sizeof(::D2GameNpcArrayStrc) == 0x1100, "D2_NEW_AT(D2GameNpcArrayStrc): the 32-bit layout must be the 0x1100 bytes 1.14d allocates");
+static_assert(sizeof(void*) != 4 || sizeof(::D2GameNpcArrayStrc) == 0x1100, "AllocNpcControl: 64 slots must be the 0x1100 bytes 1.14d allocates");
 
 static_assert(sizeof(void*) != 4 || sizeof(::D2GameNpcControlStrc) == 0x14, "D2_NEW_AT(D2GameNpcControlStrc): the 32-bit layout must be the 0x14 bytes 1.14d allocates");
 
@@ -77,12 +78,20 @@ D2MonsterAiStrc * __fastcall GetMonsterAI(::UNIT * pUnit) {
     return nullptr;
 }
 
+// How many slots the game's NPC array has for nNpcCount NPCs: 1.14d's 64, or more when monstats.txt
+// has more interactable rows. One slot always stays zeroed, because a lookup of class 0 (skeleton1,
+// which is no NPC) finds the first unused slot and halts the game when there is none.
+static int sGetNpcSlotCount(int nNpcCount) {
+    return nNpcCount < MAX_NPC ? MAX_NPC : nNpcCount + 1;
+}
+
 // 1.14d mac: 0028b940
 D2GameNpcStrc * __fastcall GetGameNpcbyClassId(::SGAMEDATA * pGame, int32_t mc, int * pNpcIndex) {
-    D2GameNpcArrayStrc* pNpcArray = pGame->pNpcControl->pNpc;
-    for (*pNpcIndex = 0; *pNpcIndex < 0x40; ++*pNpcIndex) {
-      if (pNpcArray->pNpc[*pNpcIndex].nMonStatsId == mc) {
-        return &pNpcArray->pNpc[*pNpcIndex];
+    D2GameNpcStrc* pNpcSlots = pGame->pNpcControl->pNpc->pNpc;
+    const int nSlotCount = sGetNpcSlotCount(pGame->pNpcControl->nNpcCount);
+    for (*pNpcIndex = 0; *pNpcIndex < nSlotCount; ++*pNpcIndex) {
+      if (pNpcSlots[*pNpcIndex].nMonStatsId == mc) {
+        return &pNpcSlots[*pNpcIndex];
       }
     }
 
@@ -131,6 +140,8 @@ void __fastcall AddItemToNpcProxy(::UNIT * pNpcUnit, ::SGAMEDATA * pGame, ::UNIT
     ITEMS::Items::Drop::DeleteItemAndFreeUnit(pGame, pUnit);
 }
 
+static void sInitAddedNpc(::SGAMEDATA * pGame, D2GameNpcStrc * pNpc, const D2NpcMenuTxt * pNpcMenu);
+
 // @sourcefile .\UNIT\sunitproxy.cpp
 // 1.14d mac: 0028bf48
 static void sInitNpcTradeItems(int32_t nNpcTableIdx, ::SGAMEDATA * pGame, D2NpcItemTablesStrc * pTradeList) {
@@ -150,7 +161,7 @@ static void sInitNpcTradeItems(int32_t nNpcTableIdx, ::SGAMEDATA * pGame, D2NpcI
     memcpy(nNpcTradeIdx, gaNpcItemTables[nNpcTableIdx].pQuestItems, gaNpcItemTables[nNpcTableIdx].nQuestCount * sizeof(uint32_t));
 }
 
-// Server-side init of the game's NPC control table. Allocates the D2GameNpcControlStrc and its 0x1100-byte NPC array from the game pool, seeds its RNG from the game seed, and iterates every monstats.txt row: for each monster flagged as an NPC (npc bit), allocates a player-style inventory, assigns a control-table slot (max 64, halts via ErrorManager if exceeded), and copies init data (flags/name) from the static gpNpcControlInitTable. For trade-enabled NPCs (flag==1) it dispatches on monster id to sInitNpcTradeItems with the per-vendor store index and marks the slot tradeable/repair. Stores the result in pGame->pNpcControl. __fastcall(pGame).
+// Server-side init of the game's NPC control table. Allocates the D2GameNpcControlStrc and its NPC array (64 slots of 0x44 bytes, more when monstats.txt has more NPCs) from the game pool, seeds its RNG from the game seed, and iterates every monstats.txt row: for each monster flagged as an NPC (npc bit), allocates a player-style inventory, assigns a control-table slot (1.14d halts past 64), and copies init data (flags/name) from the static gpNpcControlInitTable. For trade-enabled NPCs (flag==1) it dispatches on monster id to sInitNpcTradeItems with the per-vendor store index and marks the slot tradeable/repair. Stores the result in pGame->pNpcControl. __fastcall(pGame).
 // @sourcefile .\UNIT\sunitproxy.cpp
 // 1.14d mac: 0028ba6f
 void __fastcall AllocNpcControl(::SGAMEDATA * pGame) {
@@ -459,9 +470,18 @@ void __fastcall AllocNpcControl(::SGAMEDATA * pGame) {
     }
 }; D2_STATIC_GUARD(gaNpcControlInitTable, "D2Game::UNIT::sunitproxy::AllocNpcControl::gaNpcControlInitTable");
 
+    int nInteractRows = 0;
+    for (int nMonStatsIdx = 0; nMonStatsIdx < D2Common::ITEMS::Items::sgptDataTable->nMonsterStats; ++nMonStatsIdx) {
+      if (D2Common::ITEMS::Items::sgptDataTable->ptMonsterStats[nMonStatsIdx].aFlagBytes[1] & Fog::BitBuffer::gdwBitMasks[1]) {
+        ++nInteractRows;
+      }
+    }
+
+    const size_t nNpcArraySize = sGetNpcSlotCount(nInteractRows) * sizeof(D2GameNpcStrc);
     D2GameNpcArrayStrc* pNpcArray;
-    pNpcArray = D2_NEW_POOL_AT(pGame->pMemoryPool, D2GameNpcArrayStrc, ".\\UNIT\\sunitproxy.cpp", 0xb7);
-    memset(pNpcArray, 0, sizeof(*pNpcArray));
+    pNpcArray = (D2GameNpcArrayStrc*)D2_ALLOC_POOL_AT(pGame->pMemoryPool, nNpcArraySize, ".\\UNIT\\sunitproxy.cpp", 0xb7);
+    memset(pNpcArray, 0, nNpcArraySize);
+    D2GameNpcStrc* pNpcSlots = pNpcArray->pNpc;
     D2GameNpcControlStrc* pNpcControl;
     pNpcControl = D2_NEW_POOL_AT(pGame->pMemoryPool, D2GameNpcControlStrc, ".\\UNIT\\sunitproxy.cpp", 0xb9);
     pNpcControl->pNpc = 0;
@@ -495,7 +515,7 @@ void __fastcall AllocNpcControl(::SGAMEDATA * pGame) {
         continue;
       }
 
-      D2GameNpcStrc* pNpc = &pNpcArray->pNpc[nIndex];
+      D2GameNpcStrc* pNpc = &pNpcSlots[nIndex];
       pNpc->nMonStatsId = nMonStatsIdx;
       pNpc->bTrading = 0;
       ++pNpcControl->TxtCtr;
@@ -508,11 +528,6 @@ void __fastcall AllocNpcControl(::SGAMEDATA * pGame) {
       pNpc->pPlayerInteractions = 0;
       pNpc->pProxyInventories = 0;
       pNpc->bGambler = 0;
-      if (nIndex >= MAX_NPC) {
-        Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe6);
-        exit(-1);
-      }
-
       const int nNpcControlTableSize = gnNpcControlInitCount;
       ++pNpcControl->nNpcCount;
       int nControlTableIdx = 0;
@@ -613,6 +628,8 @@ init_trade_with_all_flags:
           pNpc->sTrade.pTradeList1 = 0;
           pNpc->sTrade.pTradeList2 = 0;
         }
+      } else if (const D2NpcMenuTxt* pNpcMenu = D2Common::DATATBLS::NpcMenuTbls::GetLine(nMonStatsIdx)) {
+        sInitAddedNpc(pGame, pNpc, pNpcMenu);
       }
 
       ++nIndex;
@@ -696,9 +713,9 @@ static void __stdcall sFreeNpcProxyData(::SGAMEDATA * pGame, D2GameNpcStrc * pNp
 // 1.14d mac: 0028c059
 void __fastcall FreeNpcControl(::SGAMEDATA * pGame) {
     D2GameNpcControlStrc* pNpcControl = pGame->pNpcControl;
-    D2GameNpcArrayStrc* pNpcArray = pNpcControl->pNpc; // steer-ok: the original loads the array before GetTickCount; folded, 00537230 loses MATCH
+    D2GameNpcStrc* pNpcSlots = pNpcControl->pNpc->pNpc;
     for (int i = 0; i < pNpcControl->nNpcCount; i++) {
-      D2NpcPlayerInteractionStrc* pInteraction = pNpcArray->pNpc[i].pPlayerInteractions;
+      D2NpcPlayerInteractionStrc* pInteraction = pNpcSlots[i].pPlayerInteractions;
       if (pInteraction) {
         do {
           D2NpcPlayerInteractionStrc* pNextInteraction = pInteraction->pNext;
@@ -706,24 +723,24 @@ void __fastcall FreeNpcControl(::SGAMEDATA * pGame) {
           pInteraction = pNextInteraction;
         } while (pInteraction);
 
-        pNpcArray->pNpc[i].pPlayerInteractions = 0;
+        pNpcSlots[i].pPlayerInteractions = 0;
       }
 
-      sFreeNpcProxyData(pGame, &pNpcArray->pNpc[i]);
-      if (pNpcArray->pNpc[i].sTrade.pTradeList1) {
-        D2_FREE_POOL_AT(pGame->pMemoryPool, pNpcArray->pNpc[i].sTrade.pTradeList1, ".\\UNIT\\sunitproxy.cpp", 0x227);
-        pNpcArray->pNpc[i].sTrade.pTradeList1 = 0;
+      sFreeNpcProxyData(pGame, &pNpcSlots[i]);
+      if (pNpcSlots[i].sTrade.pTradeList1) {
+        D2_FREE_POOL_AT(pGame->pMemoryPool, pNpcSlots[i].sTrade.pTradeList1, ".\\UNIT\\sunitproxy.cpp", 0x227);
+        pNpcSlots[i].sTrade.pTradeList1 = 0;
       }
-      if (pNpcArray->pNpc[i].sTrade.pTradeList2) {
-        D2_FREE_POOL_AT(pGame->pMemoryPool, pNpcArray->pNpc[i].sTrade.pTradeList2, ".\\UNIT\\sunitproxy.cpp", 0x22c);
-        pNpcArray->pNpc[i].sTrade.pTradeList2 = 0;
+      if (pNpcSlots[i].sTrade.pTradeList2) {
+        D2_FREE_POOL_AT(pGame->pMemoryPool, pNpcSlots[i].sTrade.pTradeList2, ".\\UNIT\\sunitproxy.cpp", 0x22c);
+        pNpcSlots[i].sTrade.pTradeList2 = 0;
       }
-      if (pNpcArray->pNpc[i].pHirelingSlots) {
-        D2_FREE_POOL_AT(pGame->pMemoryPool, pNpcArray->pNpc[i].pHirelingSlots, ".\\UNIT\\sunitproxy.cpp", 0x237);
-        pNpcArray->pNpc[i].pHirelingSlots = 0;
+      if (pNpcSlots[i].pHirelingSlots) {
+        D2_FREE_POOL_AT(pGame->pMemoryPool, pNpcSlots[i].pHirelingSlots, ".\\UNIT\\sunitproxy.cpp", 0x237);
+        pNpcSlots[i].pHirelingSlots = 0;
       }
 
-      pNpcArray->pNpc[i].pProxyQueue = 0;
+      pNpcSlots[i].pProxyQueue = 0;
     }
 
     D2_FREE_POOL_AT(pGame->pMemoryPool, pNpcControl->pNpc, ".\\UNIT\\sunitproxy.cpp", 0x242);
@@ -1120,61 +1137,114 @@ void __stdcall BuildNpcItemTables(int32_t nNpcIndex) {
     }
 }
 
-// One-time startup initializer that walks the full monster stats table and calls BuildNpcItemTables for every monster flagged as interactive (interact != 0). Maps well-known NPC monster IDs (Akara, Charsi, Gheed, Drognan, etc. through Act 5 vendors) to their fixed NPC item table indices (0..0x10). NPCs without a recognised ID are silently skipped.
+// The item columns (0..0x10: Akara, Gheed, Charsi, ...) an original vendor sells from, or -1.
+static int32_t sGetStoreColumns(int32_t nNpcClassId) {
+    switch (nNpcClassId) {
+      case MONSTERCLASS_AKARA:
+        return 0;
+      case MONSTERCLASS_GHEED:
+        return 1;
+      case MONSTERCLASS_CHARSI:
+        return 2;
+      case MONSTERCLASS_FARA:
+        return 3;
+      case MONSTERCLASS_LYSANDER:
+        return 4;
+      case MONSTERCLASS_DROGNAN:
+        return 5;
+      case MONSTERCLASS_HRATLI:
+        return 6;
+      case MONSTERCLASS_ALKOR:
+        return 7;
+      case MONSTERCLASS_ORMUS:
+        return 8;
+      case MONSTERCLASS_ELZIX:
+        return 9;
+      case MONSTERCLASS_ASHEARA:
+        return 10;
+      case MONSTERCLASS_HALBU:
+        return 12;
+      case MONSTERCLASS_JAMELLA:
+        return 13;
+      case MONSTERCLASS_MALAH:
+        return 14;
+      case MONSTERCLASS_LARZUK:
+        return 15;
+      case MONSTERCLASS_DREHYA:
+      case MONSTERCLASS_NIHLATHAK_TOWN:
+        return 16;
+    }
+
+    return -1;
+}
+
+// One-time startup initializer that walks the full monster stats table and calls BuildNpcItemTables for every interactive monster (interact != 0) that has item columns: the original vendors, and the vendor an npcmenu.txt NPC copies. NPCs without a recognised ID are silently skipped.
 void __stdcall InitAllNpcItemTables() {
     const int32_t nMonStatsCount = D2Common::ITEMS::Items::sgptDataTable->nMonsterStats;
     for (int32_t nMonIdx = 0; nMonIdx < nMonStatsCount; ++nMonIdx) {
       if (D2Common::DATATBLS::MonsterTbls::MONSTATS_TestFlagInline(D2Common::DATATBLS::MonsterTbls::TXT_MonStats_GetLineInline(nMonIdx), MONFLAG_INTERACT)) {
-        switch (nMonIdx) {
-          case MONSTERCLASS_HALBU:
-            BuildNpcItemTables(12);
-            break;
-          case MONSTERCLASS_ALKOR:
-            BuildNpcItemTables(7);
-            break;
-          case MONSTERCLASS_CHARSI:
-            BuildNpcItemTables(2);
-            break;
-          case MONSTERCLASS_FARA:
-            BuildNpcItemTables(3);
-            break;
-          case MONSTERCLASS_ASHEARA:
-            BuildNpcItemTables(10);
-            break;
-          case MONSTERCLASS_HRATLI:
-            BuildNpcItemTables(6);
-            break;
-          case MONSTERCLASS_AKARA:
-            BuildNpcItemTables(0);
-            break;
-          case MONSTERCLASS_DROGNAN:
-            BuildNpcItemTables(5);
-            break;
-          case MONSTERCLASS_LYSANDER:
-            BuildNpcItemTables(4);
-            break;
-          case MONSTERCLASS_ORMUS:
-            BuildNpcItemTables(8);
-            break;
-          case MONSTERCLASS_GHEED:
-            BuildNpcItemTables(1);
-            break;
-          case MONSTERCLASS_ELZIX:
-            BuildNpcItemTables(9);
-            break;
-          case MONSTERCLASS_JAMELLA:
-            BuildNpcItemTables(13);
-            break;
-          case MONSTERCLASS_DREHYA:
-          case MONSTERCLASS_NIHLATHAK_TOWN:
-            BuildNpcItemTables(16);
-            break;
-          case MONSTERCLASS_MALAH:
-            BuildNpcItemTables(14);
-            break;
-          case MONSTERCLASS_LARZUK:
-            BuildNpcItemTables(15);
-            break;
+        const D2NpcMenuTxt* pNpcMenu = D2Common::DATATBLS::NpcMenuTbls::GetLine(nMonIdx);
+        const int32_t nColumns = sGetStoreColumns(pNpcMenu ? pNpcMenu->nStoreLike : nMonIdx);
+        if (nColumns >= 0) {
+          BuildNpcItemTables(nColumns);
+        }
+      }
+    }
+}
+
+// The trade state of an NPC that npcmenu.txt adds: its act, and the items it sells, which are those
+// of the vendor it copies followed by its npcstock.txt rows.
+static void sInitAddedNpc(::SGAMEDATA * pGame, D2GameNpcStrc * pNpc, const D2NpcMenuTxt * pNpcMenu) {
+    pNpc->bGambler = pNpcMenu->bGamble != 0;
+    pNpc->sTrade.nAct = pNpcMenu->nAct - 1;
+    pNpc->sTrade.bHasStore = pNpcMenu->bTrade || pNpcMenu->bGamble;
+    if (!pNpcMenu->bTrade) {
+      return;
+    }
+
+    const int32_t nColumns = sGetStoreColumns(pNpcMenu->nStoreLike);
+    static const D2NpcItemTablesStrc tNoItems = {};
+    const D2NpcItemTablesStrc* pCopied = nColumns >= 0 ? &gaNpcItemTables[nColumns] : &tNoItems;
+    const D2ItemsTableStrc* pItems = D2Common::DATATBLS::ItemTbls::ItemsGetSize();
+    int nStockRows;
+    const D2NpcStockTxt* pStock = D2Common::DATATBLS::NpcMenuTbls::GetStock(&nStockRows);
+    int nTradeCount = pCopied->nTradeCount;
+    int nPermanentCount = pCopied->nQuestCount;
+    for (int i = 0; i < nStockRows; i++) {
+      if (pStock[i].nNpc == pNpc->nMonStatsId && pStock[i].nItem >= 0 && pStock[i].nItem < pItems->nSize) {
+        ++(pStock[i].bPermanent ? nPermanentCount : nTradeCount);
+      }
+    }
+
+    if (nTradeCount) {
+      pNpc->sTrade.pTradeList1 = (D2NpcTradeItemStrc*)D2_ALLOC_POOL_AT(pGame->pMemoryPool, nTradeCount * sizeof(D2NpcTradeItemStrc), ".\\UNIT\\sunitproxy.cpp", __LINE__);
+      memset(pNpc->sTrade.pTradeList1, 0, nTradeCount * sizeof(D2NpcTradeItemStrc));
+      if (pCopied->nTradeCount) {
+        memcpy(pNpc->sTrade.pTradeList1, pCopied->pTradeItems, pCopied->nTradeCount * sizeof(D2NpcTradeItemStrc));
+      }
+    }
+    if (nPermanentCount) {
+      pNpc->sTrade.pTradeList2 = (uint32_t*)D2_ALLOC_POOL_AT(pGame->pMemoryPool, nPermanentCount * sizeof(uint32_t), ".\\UNIT\\sunitproxy.cpp", __LINE__);
+      if (pCopied->nQuestCount) {
+        memcpy(pNpc->sTrade.pTradeList2, pCopied->pQuestItems, pCopied->nQuestCount * sizeof(uint32_t));
+      }
+    }
+
+    pNpc->sTrade.nTradeList1 = pCopied->nTradeCount;
+    pNpc->sTrade.nTradeList2 = pCopied->nQuestCount;
+    for (int i = 0; i < nStockRows; i++) {
+      if (pStock[i].nNpc == pNpc->nMonStatsId && pStock[i].nItem >= 0 && pStock[i].nItem < pItems->nSize) {
+        const uint32_t dwCode = pItems->ptItemStats[pStock[i].nItem].dwCode;
+        if (pStock[i].bPermanent) {
+          pNpc->sTrade.pTradeList2[pNpc->sTrade.nTradeList2++] = dwCode;
+        } else {
+          D2NpcTradeItemStrc* pItem = &pNpc->sTrade.pTradeList1[pNpc->sTrade.nTradeList1++];
+          pItem->nMin = pStock[i].nMin;
+          pItem->nMax = pStock[i].nMax;
+          pItem->nMagicMin = pStock[i].nMagicMin;
+          pItem->nMagicMax = pStock[i].nMagicMax;
+          pItem->nMagicLvl = pStock[i].nMagicLvl;
+          pItem->dwItemCode = dwCode;
         }
       }
     }

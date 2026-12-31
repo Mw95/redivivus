@@ -6,6 +6,7 @@
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
+#include "Source/D2Common/DataTbls/NpcMenuTbls.h"
 #include "Source/D2Common/Items/Items.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/Fog/Fog.h"
@@ -1698,6 +1699,20 @@ D2NpcTxt * __stdcall NpcGetLine(int32_t nNpc) {
         return pNpcTxt;
       }
     }
+
+    // An NPC that npcmenu.txt adds uses the prices of the vendor its store copies, or Akara's: the
+    // price code halts without a row.
+    const D2NpcMenuTxt* pNpcMenu = NpcMenuTbls::GetLine(nNpc);
+    if (pNpcMenu) {
+      const int32_t aPriceNpcs[] = { pNpcMenu->nStoreLike, MONSTERCLASS_AKARA };
+      for (int32_t nPriceNpc : aPriceNpcs) {
+        for (int nIndex = 0; nIndex < sgtDataTables.nTxtNpcSize; nIndex++) {
+          if (sgtDataTables.pTxtNpc[nIndex].npc == nPriceNpc) {
+            return &sgtDataTables.pTxtNpc[nIndex];
+          }
+        }
+      }
+    }
     return nullptr;
 }
 
@@ -2501,6 +2516,7 @@ void __stdcall UnloadMonsterTxts() {
     }
 
     DataTbls::UnloadBin(sgtDataTables.pTxtNpc);
+    NpcMenuTbls::UnloadTables();
     FreeHirelingTxt();
     FreeMonPresetTxt();
     if (sgtDataTables.pTxtSuperUniquesLink) {
@@ -2643,6 +2659,7 @@ void __fastcall AllocMonsterTables(D2PoolManagerStrc * pMemory) {
     AllocTxtMonpreset(pMemory);
     AllocTxtHireling(pMemory);
     AllocTxtNpc(pMemory);
+    NpcMenuTbls::AllocTables(pMemory);
     AllocTxtMonEquip(pMemory);
 }
 
