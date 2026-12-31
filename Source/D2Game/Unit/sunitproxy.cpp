@@ -5,6 +5,7 @@
 #include "Source/D2Client/Unit/Item.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Game/Items/ItemMode.h"
 #include "Source/D2Game/Items/Items/Drop.h"
 #include "Source/D2Game/Monster/MonsterAI.h"
@@ -1319,6 +1320,12 @@ void __fastcall IterateNpcIntroUnits(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2Lev
         SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)CountPlayerInLevel, &sArgs);
         UpdateNpcProxiesForAct(pGame, 4, !sArgs.nCount);
         break;
+      default:
+        if (D2Common::DATATBLS::ActTbls::GetActOfAddedTown(eLevel) >= 0) {
+          SUnit::IterateAllUnits(pGame, (fpSUnitIterateCallback)CountPlayerInLevel, &sArgs);
+          UpdateNpcProxiesForAct(pGame, D2Common::DATATBLS::ActTbls::GetActOfAddedTown(eLevel), !sArgs.nCount);
+        }
+        break;
     }
 
     switch (eLevelIdTwo) {
@@ -1357,7 +1364,11 @@ void __fastcall OnClientRemoved(::SGAMEDATA * pGame, ::UNIT * pPlayer) {
         nActByte = '\0';
       break;
       default:
-        return;
+        nActByte = (char)D2Common::DATATBLS::ActTbls::GetActOfAddedTown(sArgs.eLevelId);
+        if (nActByte < 0) {
+          return;
+        }
+      break;
       case LEVEL_LutGholein:
         nActByte = '\x01';
       break;

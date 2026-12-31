@@ -5,6 +5,7 @@
 #include "Source/D2Client/Unit/Object.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Game/Game/SCmd.h"
 #include "Source/D2Game/Game/Server.h"
 #include "Source/D2Game/Monster/D2MonsterRegionStrc.h"
@@ -421,7 +422,7 @@ int32_t __fastcall GetTrapMonsterClassId(D2ObjectModeArg * pObjectModeArg) {
     int nMonCount;
     int anActMonIds[6];
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(D2Common::Units::UnitGetRoom(pObjectModeArg->hObject));
-    eAct eActNo = D2Common::Drlg::DrlgGetActNum(eLevel);
+    eAct eActNo = LikeAct(D2Common::Drlg::DrlgGetActNum(eLevel));
     pLevelRng = pObjectModeArg->pGame->pObjectControl->aLevelsRng[eLevel];
     if (pLevelRng->nMonClassId < 0 || pLevelRng->nMonClassId >= D2Common::ITEMS::Items::sgptDataTable->nMonsterStats) {
       nDefaultMonId = 5;

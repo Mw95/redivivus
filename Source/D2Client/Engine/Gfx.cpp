@@ -10,6 +10,7 @@
 #include "Source/D2Client/D2LightMapStrc.h"
 #include "Source/D2Client/Draw/dLightMap.h"
 #include "Source/D2Client/Engine/GfxUtil.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Headers/D2MinMax.h"
 #include "Source/D2Client/Engine/Particle.h"
 #include "Source/D2Client/Game/Game.h"
@@ -1464,7 +1465,7 @@ void __fastcall LoadMonsterCofArchive(uint8_t nCofNameIndex) {
     static char * gpszMonsterCofNameTable[5] = { (char*)"cmncof_a1.d2", (char*)"cmncof_a2.d2", (char*)"cmncof_a3.d2", (char*)"cmncof_a4.d2", (char*)"cmncof_a6.d2" }; D2_STATIC_GUARD(gpszMonsterCofNameTable, "D2Client::Engine::Gfx::LoadMonsterCofArchive::gpszMonsterCofNameTable");
 
     char szCofPath[260];
-    wsprintfA(szCofPath, "%s\\%s", "DATA\\GLOBAL", gpszMonsterCofNameTable[nCofNameIndex]);
+    wsprintfA(szCofPath, "%s\\%s", "DATA\\GLOBAL", gpszMonsterCofNameTable[LikeAct(nCofNameIndex)]);
     sLoadAndHashCofArchive(szCofPath, &gMonsterCofCache);
 }
 

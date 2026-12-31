@@ -386,12 +386,12 @@ void __fastcall AllocObjectData(::UNIT * pUnit, ROOM * pRoom, int32_t nXPos, int
           eLevelId = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
           nAct = D2Common::Drlg::DrlgGetActNum(eLevelId);
           eLevelId = D2Common::DUNGEON::Dungeon::GetTownLevelIdFromActNo(nAct);
-          if ((int)eLevelId > 0xff) {
+          if ((int)eLevelId >= D2_MAX_LEVELS) {
             Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x95);
             exit(-1);
           }
 
-          pUnit->uTypeData.pUnitDataObject->nShrineId = (uint8_t)eLevelId;
+          D2SetPortalLevelId(pUnit->uTypeData.pUnitDataObject, eLevelId);
           break;
         }
       case 0x3c:

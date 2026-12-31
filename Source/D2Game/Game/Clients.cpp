@@ -35,6 +35,7 @@
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Common/Units/Units.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Game/Level.h"
@@ -764,7 +765,7 @@ void __fastcall SetAct(SCLIENT * pClient, uint8_t nAct) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7ea);
       exit(-1);
     } else {
-      if (!(nAct < NUM_ACTS)) {
+      if (!(nAct < D2ActCount())) {
         Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x7eb);
         exit(-1);
       }
@@ -1646,8 +1647,8 @@ void __fastcall PlacePlayerInRoom(SCLIENT * pClient, ::UNIT * pUnit, ::SGAMEDATA
     int32_t nSpawnX;
     int32_t nSpawnY;
     if (!pRoom) {
-      const eD2LevelId eTownLevelId = (eD2LevelId)D2Common::DUNGEON::Dungeon::GetTownLevelIdFromAct(pGame->pAct[bActNo]);
-      pRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(pGame->pAct[bActNo], eTownLevelId, 0, &nSpawnX, &nSpawnY, D2Common::Units::UnitCalculateSizeX(pUnit));
+      const eD2LevelId eTownLevelId = (eD2LevelId)D2Common::DUNGEON::Dungeon::GetTownLevelIdFromAct(GameAct(pGame, bActNo));
+      pRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(GameAct(pGame, bActNo), eTownLevelId, 0, &nSpawnX, &nSpawnY, D2Common::Units::UnitCalculateSizeX(pUnit));
       if (!pRoom) {
         Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x1a1);
         exit(-1);
@@ -1685,7 +1686,7 @@ void __fastcall PlacePlayerInRoom(SCLIENT * pClient, ::UNIT * pUnit, ::SGAMEDATA
           const eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::GetTownLevelIdFromActNo(bActNo);
           int32_t nCorpseX = 0;
           int32_t nCorpseY = 0;
-          ROOM* pCorpseRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(pGame->pAct[bActNo], eLevelId, 0, &nCorpseX, &nCorpseY, D2Common::Units::UnitCalculateSizeX(pCorpsePlayer));
+          ROOM* pCorpseRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(GameAct(pGame, bActNo), eLevelId, 0, &nCorpseX, &nCorpseY, D2Common::Units::UnitCalculateSizeX(pCorpsePlayer));
           POINT ptCorpsePos;
           ptCorpsePos.x = nCorpseX;
           ptCorpsePos.y = nCorpseY;
@@ -2269,11 +2270,9 @@ void __fastcall UpdateFuncForUnits(ROOM * pRoom, SCLIENT * pClient) {
 // 1.14d mac: 001afa46
 void __fastcall FreePendingDrlgDeletes(::SGAMEDATA * pGame) {
     ROOM* pRoom;
-    ACT** ppAct = pGame->pAct;
-    int nActsLeft = 5;
-    do {
+    for (int nAct = 0; nAct < D2ActCount(); nAct++) {
       ACT* pDrlgAct;
-      pDrlgAct = *ppAct;
+      pDrlgAct = GameAct(pGame, nAct);
       if (pDrlgAct && pDrlgAct->bDrlgDeleteIsSet) {
         for (pRoom = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(pDrlgAct); pRoom; pRoom = pRoom->pDrlgRoomNext) {
           D2Common::DUNGEON::Dungeon::DrlgRoomFreeDrlgDelete(pRoom);
@@ -2281,10 +2280,7 @@ void __fastcall FreePendingDrlgDeletes(::SGAMEDATA * pGame) {
 
         pDrlgAct->bDrlgDeleteIsSet = 0;
       }
-
-      ppAct++;
-      nActsLeft--;
-    } while (nActsLeft);
+    }
 }
 
 // Clears a player's or monster's target when it is pUnit.

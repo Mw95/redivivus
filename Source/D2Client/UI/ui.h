@@ -182,6 +182,8 @@ void * __fastcall LoadFileToMemory(LPCSTR szFilename, DWORD * pSize);
 void __stdcall PaletteLoadLoadingScreenPalette();
 void __fastcall SetActNo(int32_t nActNo);
 int32_t __stdcall DrawGetLoadedActNo();
+// The palette of an act, for an added one that has none its Like act's. Not in 1.14d.
+void __fastcall LoadPaletteOfAct(uint8_t nAct);
 void __stdcall CleanupAfterLoadingAct();
 int32_t __stdcall DrawGetLastPanelId();
 BOOL __stdcall DrawCheckTickRateLimiter();

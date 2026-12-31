@@ -13,6 +13,7 @@
 #include "Source/D2Common/D2InventoryStrc.h"
 #include "Source/D2Common/D2MissilesTxt.h"
 #include "Source/D2Common/D2MonStatsTxt.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/ROOM.h"
 #include "Source/D2Common/D2SkillStrc.h"
 #include "Source/D2Common/D2SkillsTxt.h"
@@ -156,6 +157,10 @@ static int gnActCount = 0x5; D2_STATIC_GUARD(gnActCount, "gnActCount");
 namespace D2Game::UNIT::SUnitMsg {
 
 static void __stdcall sPlayerSetStartingLevelForAct(uint8_t nAct, ::SGAMEDATA * pGame, ::UNIT * pUnit) {
+    if (const D2AddedActTxt* pAddedAct = D2Common::DATATBLS::ActTbls::GetLine(nAct)) {
+      SUnitDmg::DamageSetUnitToLevel(pGame, pUnit, pAddedAct->nStartLevel);
+      return;
+    }
     if (nAct >= 5) {
       nAct = 4;
     }
@@ -171,6 +176,7 @@ using ::D2Common::Units::GetClassIdInline;
 // Sets all base stats for a newly created player unit from CharStats.txt (str, dex, vit, energy, HP, mana, stamina at fixed-point *256, level=1, nextexp for level 1, attack/velocity/animrate=100). If nAct != 0, also raises the unit to gaStartingLevelByAct[nAct] via DamageSetUnitToLevel. The third argument is the act (both call sites pass D2Game::Game::Clients::GetAct(pClient)), not a character class.
 // 1.14d mac: 001faa79
 void __fastcall PlayerInitBaseStats(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t nAct) {
+    const D2AddedActTxt* pAddedAct = D2Common::DATATBLS::ActTbls::GetLine(nAct);
     if (nAct >= 5) {
       nAct = 4;
     }
@@ -202,6 +208,10 @@ void __fastcall PlayerInitBaseStats(::SGAMEDATA * pGame, ::UNIT * pUnit, uint8_t
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_VELOCITYPERCENT, 100, 0);
     D2Common::Stats::StatsEx::SetUnitStat(pUnit, STATS_OTHER_ANIMRATE, 100, 0);
     if (nAct <= 0) {
+      return;
+    }
+    if (pAddedAct) {
+      SUnitDmg::DamageSetUnitToLevel(pGame, pUnit, pAddedAct->nStartLevel);
       return;
     }
     uint8_t nActIndex = nAct;

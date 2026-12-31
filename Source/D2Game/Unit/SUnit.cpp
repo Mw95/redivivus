@@ -46,6 +46,7 @@
 #include "Source/D2Game/Ai/AiGeneral.h"
 #include "Source/D2Game/D2DamageStrc.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Clients.h"
 #include "Source/D2Game/Game/Event.h"
@@ -772,8 +773,8 @@ void __fastcall SetStaticPathRoomCoords(::UNIT * pUnit, ROOM * pRoom, int32_t nX
     const int32_t nActNo = D2Common::Drlg::DrlgGetActNum((eD2LevelId)nDestLevelId);
     const int32_t nX = pPortal->uTypeData.pUnitDataObject->nX;
     const int32_t nY = pPortal->uTypeData.pUnitDataObject->nY;
-    if (!D2Common::DUNGEON::Dungeon::FindRoomBySubtileCoordinates(pGame->pAct[nActNo], nX, nY)) {
-      ROOM* pFoundRoom = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromActAndCoord(pGame->pAct[nActNo], nX, nY);
+    if (!D2Common::DUNGEON::Dungeon::FindRoomBySubtileCoordinates(GameAct(pGame, nActNo), nX, nY)) {
+      ROOM* pFoundRoom = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromActAndCoord(GameAct(pGame, nActNo), nX, nY);
       if (pFoundRoom) {
         GAME::Server::SetSomeRoomFlags(pGame, pFoundRoom);
       }
@@ -1488,7 +1489,7 @@ ROOM * __fastcall GetTargetRoom(::SGAMEDATA * pGame, ::UNIT * pUnit) {
     if (eLevel != LEVEL_ID_NONE) {
       eAct neAct;
       neAct = D2Common::Drlg::DrlgGetActNum(eLevel);
-      for (pCurrentRoom = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(pGame->pAct[neAct]); pCurrentRoom; pCurrentRoom = pCurrentRoom->pDrlgRoomNext) {
+      for (pCurrentRoom = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(GameAct(pGame, neAct)); pCurrentRoom; pCurrentRoom = pCurrentRoom->pDrlgRoomNext) {
         if (pCurrentRoom == pNextRoom) {
           return pNextRoom;
         }
@@ -1635,7 +1636,7 @@ void __fastcall PlaceUnitInRoom(::UNIT * pUnit, int32_t nX, int32_t nY, ::SGAMED
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
     eAct neAct = D2Common::Drlg::DrlgGetActNum(eLevel);
     pUnit->nAct = neAct;
-    pUnit->pDrlgAct = pGame->pAct[neAct];
+    pUnit->pDrlgAct = GameAct(pGame, neAct);
     switch (UnitGetType(pUnit)) {
       case UNIT_PLAYER:
         D2Common::PATH::DynamicPath::AllocDynamicPath(pGame->pMemoryPool, pRoom, nX, nY, pUnit, 0);
@@ -1718,7 +1719,7 @@ void __fastcall RelocateUnitToRoom(::SGAMEDATA * pGame, ::UNIT * pUnit, ROOM * p
     }
 
     pUnit->nAct = D2Common::Drlg::DrlgGetActNum(D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom));
-    pUnit->pDrlgAct = pGame->pAct[pUnit->nAct];
+    pUnit->pDrlgAct = GameAct(pGame, pUnit->nAct);
     pUnit->eUnitFlagsEx &= ~UNITFLAGEX_HASBEENDELETED;
     switch (UnitGetType(pUnit)) {
       case UNIT_PLAYER:
@@ -2115,7 +2116,7 @@ void __fastcall TakeStairs(::SGAMEDATA * pGame, ::UNIT * pTarget, ::UNIT * pObje
     nLevelId = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
     eUnitAct = D2Common::Drlg::DrlgGetActNum(nLevelId);
     pAllocUnit->nAct = eUnitAct;
-    pAllocUnit->pDrlgAct = pGame->pAct[eUnitAct];
+    pAllocUnit->pDrlgAct = GameAct(pGame, eUnitAct);
     pAllocUnit->uSideData.pServerSide.pQuestEventList = nullptr;
     if (eUnitType != UNIT_PLAYER) {
       SUnit::SetSeed(pAllocUnit, &pGame->pGameSeed);

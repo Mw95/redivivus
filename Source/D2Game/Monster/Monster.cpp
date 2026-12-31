@@ -7,6 +7,7 @@
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Game/Ai/AiGeneral.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Items/ItemMode.h"
 #include "Source/D2Game/Items/Items/Drop.h"
@@ -453,11 +454,11 @@ void __fastcall KillAllInLevel(::SGAMEDATA * pGame, int32_t nAltMonClassId, int3
     ::SGAMEDATA* pGameSaved = pGame;
     int nTargetClassId = nAltMonClassId;
     eAct neAct = D2Common::Drlg::DrlgGetActNum(eLevel);
-    if (!pGame->pAct[neAct]) {
+    if (!GameAct(pGame, neAct)) {
       return;
     }
 
-    for (pRoom = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(pGame->pAct[neAct]); pRoom; pRoom = pRoom->pDrlgRoomNext) {
+    for (pRoom = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(GameAct(pGame, neAct)); pRoom; pRoom = pRoom->pDrlgRoomNext) {
       eD2LevelId eRoomLevelId;
       if (eLevel == LEVEL_ID_NONE || (eRoomLevelId = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom) , eRoomLevelId == eLevel)) {
         pNextUnit = pRoom->pUnitList;

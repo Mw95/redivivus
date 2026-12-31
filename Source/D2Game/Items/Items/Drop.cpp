@@ -7,6 +7,7 @@
 #include "Source/D2Common/D2UnitStrc.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Clients.h"
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Game/SCmd.h"
@@ -2067,12 +2068,12 @@ void __fastcall FreeUnusedItems(::SGAMEDATA * pGame, int32_t nAct) {
     ROOM* pRoomIter;
     int nExpireFrame;
     ::UNIT* pUnit;
-    if (!pGame->pAct[nAct]) {
+    if (!GameAct(pGame, nAct)) {
       return;
     }
 
     int nGameFrame = pGame->dwGameFrame;
-    for (pRoomIter = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(pGame->pAct[nAct]); pRoomIter; pRoomIter = pRoomIter->pDrlgRoomNext) {
+    for (pRoomIter = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(GameAct(pGame, nAct)); pRoomIter; pRoomIter = pRoomIter->pDrlgRoomNext) {
       ::UNIT* pUnitNext = pRoomIter->pUnitList;
       while (pUnitNext) {
         pUnit = pUnitNext;

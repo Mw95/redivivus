@@ -531,6 +531,8 @@ void __stdcall DrawSetOrReloadPalleteMain();
 void __fastcall SetPaletteIndex(int32_t bEnableGammaShift);
 uint8_t __stdcall GetColorFromCurrentPallete(uint8_t nRed, uint8_t nGreen, uint8_t nBlue);
 void __fastcall CopyPalette(void * pDest);
+// Whether the archives hold a palette for this act (5 is Act VI, palette\act6). Not in 1.14d.
+BOOL __fastcall HasActPalette(uint8_t nAct);
 BOOL __fastcall LoadActPalette(uint8_t nAct);
 int __stdcall LoadPalette(char * szDatFile, char * szPl2File);
 void __fastcall SetCompactLineSpacing(BOOL bCompactLineSpacingMode);

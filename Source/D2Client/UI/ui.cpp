@@ -64,6 +64,7 @@
 #include "Source/D2Common/D2MissilesTxt.h"
 #include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/DRLG_ROOM.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/ROOM.h"
 #include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatInfoStrc.h"
@@ -4578,6 +4579,11 @@ int32_t __stdcall DrawGetLoadedActNo() {
     return nLoadedActNo;
 }
 
+// The palette of an act, for an added one that has none its Like act's. Not in 1.14d.
+void __fastcall LoadPaletteOfAct(uint8_t nAct) {
+    D2Win::Src::D2WinPalette::LoadActPalette(nAct < NUM_ACTS || D2Win::Src::D2WinPalette::HasActPalette(nAct) ? nAct : LikeAct(nAct));
+}
+
 // 1.14d mac: 000f9a93
 void __stdcall CleanupAfterLoadingAct() {
     // Static local variables (originally global data)
@@ -4586,7 +4592,7 @@ void __stdcall CleanupAfterLoadingAct() {
     if (sghLoadScreenProgress) {
       Core::Archive::DC6FreeAndDelete(sghLoadScreenProgress);
       sghLoadScreenProgress = 0;
-      D2Win::Src::D2WinPalette::LoadActPalette((uint8_t)nLoadedActNo);
+      LoadPaletteOfAct((uint8_t)nLoadedActNo);
       D2CMP::Pallete::PaletteSetAct(nLoadedActNo);
       Automap::InitPaletteColors();
       Inv::InitColors();

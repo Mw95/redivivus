@@ -2,6 +2,7 @@
 
 #include "Source/D2Common/DataTbls/OverlayTbls.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/Dungeon/Dungeon.h"
@@ -252,7 +253,7 @@ uint32_t __stdcall MonsterGetComponentOverlay(UNIT * pUnit, uint32_t nComponentI
 
       uint32_t nResult = DataTbls::GetCompCodeByIndex((uint32_t)pMonStats2->aCompCodes[nVariantIdx + nComponentIdx * 0xc]);
       ROOM* pRoom = Units::UnitGetRoom(pUnit);
-      if (pRoom && Drlg::DrlgGetActNum(DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom)) == ACT_II) {
+      if (pRoom && LikeAct(Drlg::DrlgGetActNum(DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom))) == ACT_II) {
         int32_t nBaseClassId = MonsterTbls::CheckClassId(MonsterTbls::MonsterGetClassBase(pUnit));
         if (nBaseClassId) {
           if (nBaseClassId == 0xaa && gnOverlayTblsMaxId[nComponentIdx]) {

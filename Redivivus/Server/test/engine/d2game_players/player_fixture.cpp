@@ -56,8 +56,18 @@ TestPlayer::TestPlayer(const uint8_t * pSave, uint32_t nSize, uint8_t nClass, co
     Join(pSave, nSize, nClass, szName);
 }
 
+TestPlayer::TestPlayer(::SGAMEDATA * pOwnGame, uint8_t nClass, const char * szName) : pGame(pOwnGame) {
+    Join(nullptr, 0, nClass, szName);
+}
+
+TestPlayer::TestPlayer(::SGAMEDATA * pOwnGame, const uint8_t * pSave, uint32_t nSize, uint8_t nClass, const char * szName) : pGame(pOwnGame) {
+    Join(pSave, nSize, nClass, szName);
+}
+
 void TestPlayer::Join(const uint8_t * pSave, uint32_t nSize, uint8_t nClass, const char * szName, const TestPlayer * pNear) {
-    pGame = EngineTest::SharedGame();
+    if (!pGame) {
+        pGame = EngineTest::SharedGame();
+    }
     if (!pGame) {
         return;
     }

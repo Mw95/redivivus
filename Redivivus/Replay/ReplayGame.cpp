@@ -26,6 +26,7 @@
 #include "Source/D2Common/Dungeon/Dungeon.h"
 #include "Source/D2Common/StaleRead.h"
 #include "Source/D2Game/D2Game.globals.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Clients.data.h"
 #include "Source/D2Game/Game/Clients.h"
@@ -457,10 +458,10 @@ void EmptyForRestore(::SGAMEDATA * pGame) {
     D2Game::GAME::Event::FreeTimerQueue(pGame);
     D2Game::UNIT::Party::FreePartyControl(pGame);
     D2Game::GAME::Arena::FreeArenaControl(pGame);
-    for (int i = 0; i < 5; i++) {
-        if (pGame->pAct[i]) {
-            D2Common::DUNGEON::Dungeon::FreeAct(pGame->pAct[i]);
-            pGame->pAct[i] = nullptr;
+    for (int i = 0; i < D2_MAX_ACTS; i++) {
+        if (GameAct(pGame, i)) {
+            D2Common::DUNGEON::Dungeon::FreeAct(GameAct(pGame, i));
+            GameAct(pGame, i) = nullptr;
         }
     }
     // Every field that is game state goes to zero; the restore writes them all.

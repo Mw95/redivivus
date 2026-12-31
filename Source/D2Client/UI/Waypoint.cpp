@@ -22,6 +22,7 @@ extern int gWaypointPhasePad0, gWaypointPhasePad1, gWaypointPhasePad2, gWaypoint
 #include "Source/D2Client/UI/ui.h"
 #include "Source/D2Client/Unit/Player.h"
 #include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2gfx/D2gfx.public.h"
@@ -116,6 +117,71 @@ static int32_t sGetActIndexFromMouse(int32_t nMouseX, int32_t nMouseY) {
       }
 
       return nMouseX >= 0xf0 ? 3 : 2;
+    }
+}
+
+// The buttons of the acts a mod adds: a row of numerals left of the close button. The tabs image has
+// no room for more than five.
+constexpr int kActButtonX = 0x11;
+constexpr int kActButtonY = 0x185;
+constexpr int kActButtonWidth = 0x26;
+constexpr int kActButtonHeight = 0x1c;
+constexpr int kActButtonStep = 0x2c;
+
+static int sGetPlayerAct() {
+    ::UNIT* pPlayer = UNIT::Player::GetPlayerUnitUI();
+    ROOM* pRoom = pPlayer ? D2Common::Units::UnitGetRoom(pPlayer) : nullptr;
+    return pRoom ? (int)D2Common::Drlg::DrlgGetActNum(D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom)) : 0;
+}
+
+// An added act is offered to a player who is in it or has one of its waypoints.
+static bool sIsAddedActOffered(int nAct) {
+    if (nAct < NUM_ACTS || nAct >= D2ActCount()) {
+      return false;
+    }
+    if (nAct == sGetPlayerAct()) {
+      return true;
+    }
+
+    for (int eLevel = 1; eLevel < D2Common::ITEMS::Items::sgptDataTable->nTxtLevelsSize; ++eLevel) {
+      int16_t nWaypointId;
+      if ((int)D2Common::Drlg::DrlgGetActNum(eLevel) == nAct && D2Common::Waypoints::WaypointRecordConvertLevelId(eLevel, &nWaypointId)
+          && nWaypointId < MAX_WAYPOINT_FIELDS && D2Common::Waypoints::WaypointRecordTestFlag(D2Client::Waypoint::pWaypoint, (uint16_t)nWaypointId)) {
+        return true;
+      }
+    }
+
+    return false;
+}
+
+static int sGetAddedActFromMouse(int nMouseX, int nMouseY) {
+    for (int nAct = NUM_ACTS; nAct < D2ActCount(); ++nAct) {
+      const int nX = kActButtonX + (nAct - NUM_ACTS) * kActButtonStep;
+      if (nMouseX >= nX && nMouseX < nX + kActButtonWidth && nMouseY >= kActButtonY && nMouseY < kActButtonY + kActButtonHeight && sIsAddedActOffered(nAct)) {
+        return nAct;
+      }
+    }
+
+    return -1;
+}
+
+static void sDrawAddedActButtons() {
+    static const char* const aszNumerals[] = { "VI", "VII", "VIII", "IX", "X" };
+    static_assert(D2_MAX_ACTS - NUM_ACTS <= (int)_countof(aszNumerals), "a numeral for each added act");
+
+    for (int nAct = NUM_ACTS; nAct < D2ActCount(); ++nAct) {
+      if (!sIsAddedActOffered(nAct)) {
+        continue;
+      }
+
+      uint16_t wszText[8];
+      D2Lang::toUnicode(wszText, (char*)aszNumerals[nAct - NUM_ACTS], (int)_countof(wszText));
+      const int nX = Inv::gnPanelOffsetX + kActButtonX + (nAct - NUM_ACTS) * kActButtonStep;
+      const int nY = kActButtonY - Inv::gnPanelOffsetY;
+      const int nWidth = D2Win::Src::D2WinFont::DrawText0(wszText);
+      const bool bSelected = (uint32_t)nAct == WaypointCurrentSelectedAct;
+      D2gfx::D2GFX::DrawSolidRectEx(nX, nY, nX + kActButtonWidth, nY + kActButtonHeight, 0, bSelected ? DRAW_SOLID : DRAW_LESSTRANSPARENT);
+      D2Win::Src::D2WinFont::D2WinFontDrawText(wszText, nX + (kActButtonWidth - nWidth) / 2, nY + 0x14, bSelected ? 3 : 0, 0);
     }
 }
 
@@ -216,6 +282,11 @@ void __stdcall Shutdown() {
 
 // 1.14d mac: 000fc417
 static void sSetWaypointArea(int32_t nAct) {
+    if (sIsAddedActOffered(nAct)) {
+      WaypointCurrentSelectedAct = nAct;
+      return;
+    }
+
     BOOL bQuestComplete;
     eD2Quests eQuestId;
     eD2QuestState eQuestState;
@@ -280,7 +351,7 @@ void __stdcall PopulateList() {
       gaWaypointListEntries[i].bActivated = 0;
     }
 
-    if (WaypointCurrentSelectedAct > 5) {
+    if (WaypointCurrentSelectedAct >= (uint32_t)D2ActCount()) {
       D2Client::Waypoint::bNeedAllocation = false;
       return;
     }
@@ -420,6 +491,7 @@ void __stdcall DrawWaypoint() {
       D2gfx::D2GFX::DrawImage(&sGfxData, anTabX[nAct] + Inv::gnPanelOffsetX, nTabYOffset - Inv::gnPanelOffsetY + 0x21, -1, DRAW_SOLID, nullptr);
     }
 
+    sDrawAddedActButtons();
     sGfxData.pDC6 = ui::GetBuySellBtnDC6();
     sGfxData.dwCel = 10 + (gbWaypointButtonPressed != 0);
     D2gfx::D2GFX::DrawImage(&sGfxData, Inv::gnPanelOffsetX + 0x111, 0x1a1 - Inv::gnPanelOffsetY, -1, DRAW_SOLID, nullptr);
@@ -601,6 +673,9 @@ void __stdcall InputWaypointMouseDown(PARAMS * pMsg) {
     nMouseX -= Inv::gnPanelOffsetX;
     nMouseY += Inv::gnPanelOffsetY;
     int32_t nAct = sGetActIndexFromMouse(nMouseX, nMouseY);
+    if (nAct == -1) {
+      nAct = sGetAddedActFromMouse(nMouseX, nMouseY);
+    }
     if (nAct != -1) {
       if (nAct != WaypointCurrentSelectedAct) {
         Sound::SoundPlaySound(ESOUND_CURSOR_SWITCH, nullptr, 0, 0, 0);

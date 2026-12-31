@@ -181,12 +181,25 @@ BOOL __stdcall LoadPaletteFiles(char * szText1, char * szText2) {
     return 1;
 }
 
+// Whether the archives hold a palette for this act (5 is Act VI, palette\\act6). Not in 1.14d.
+BOOL __fastcall HasActPalette(uint8_t nAct) {
+    char szDatPath[260];
+    FILEREC* pFile = nullptr;
+    sprintf(szDatPath, "%s\\palette\\act%d\\%s", "DATA\\GLOBAL", nAct + 1, "pal.dat");
+    if (!D2Hell::CheckIfFileExists(nullptr, szDatPath, &pFile, 1)) {
+      return 0;
+    }
+
+    D2Hell::D2FileCloseFile(nullptr, pFile);
+    return 1;
+}
+
 // 1.14d mac: 0004bd41
 BOOL __fastcall LoadActPalette(uint8_t nAct) {
     char szDatPath[260];
     char szPl2Path[260];
     int32_t nActIndex = nAct + 1;
-    if (nActIndex < 1 || nActIndex > 5) {
+    if (nActIndex < 1 || nActIndex > 5 && !HasActPalette(nAct)) {
       nActIndex = 1;
     }
 

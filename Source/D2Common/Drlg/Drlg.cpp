@@ -3,6 +3,7 @@
 #include "Source/D2Common/Drlg/Drlg.h"
 #include "Source/D2CMP/D2CMP.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/DataTbls/LvlTbls.h"
 #include "Source/D2Common/Drlg/D2DrlgActWarpsInfoStrc.h"
 #include "Source/D2Common/Drlg/D2DrlgFileStrc.h"
@@ -304,7 +305,7 @@ void __fastcall PlayerSetSkillHitFlagAndStoreTarget(UNIT * pUnit, eD2Skills eSki
 // Loads act-specific town tile project (.dt1) for Acts I–III by building a DATA\GLOBAL\Tiles path and loading into pDrlg->apTileProjects.
 void __fastcall LoadTileProjects(DRLG * pDrlg) {
     char szPath[260] = {0};
-    switch (pDrlg->nActNo) {
+    switch (LikeAct(pDrlg->nActNo)) {
       case 0:
         wsprintfA(szPath, "%s\\Tiles\\Act1\\Town\\Floor.dt1", "DATA\\GLOBAL");
         break;
@@ -704,7 +705,7 @@ BOOL __fastcall LevelCheckIfLevelIsTown(eD2LevelId eLevel) {
         return 1;
     }
 
-    return 0;
+    return DATATBLS::ActTbls::GetActOfAddedTown(eLevel) >= 0;
 }
 
 // 1.14d mac: 0014d435
@@ -749,7 +750,8 @@ int __fastcall GetRoomByCoordsByLevel(DRLG * pDrlg, int32_t nX, int32_t nY) {
 }
 
 // A level up to D2_LAST_ORIGINAL_LEVEL belongs to an act by its id, as in 1.14d. A later one belongs
-// to the act its levels.txt row names (0 to 4); 1.14d put all of them in Act V.
+// to the act its levels.txt row names (0 to 4, and more with addedact.txt); 1.14d put all of them in
+// Act V.
 // 1.14d mac: 0014d4c7
 eAct __stdcall DrlgGetActNum(eD2LevelId eLevel) {
     // Static local variables (originally global data)
@@ -757,7 +759,7 @@ eAct __stdcall DrlgGetActNum(eD2LevelId eLevel) {
 
     if ((int)eLevel > D2_LAST_ORIGINAL_LEVEL) {
       D2LevelsTxt* pLevelsTxt = DATATBLS::LvlTbls::LevelsGetLine(eLevel);
-      if (pLevelsTxt && (uint8_t)pLevelsTxt->Act < NUM_ACTS) {
+      if (pLevelsTxt && (uint8_t)pLevelsTxt->Act < D2ActCount()) {
         return (eAct)pLevelsTxt->Act;
       }
     }
@@ -881,7 +883,7 @@ void __fastcall InitCache(DRLG * pDrlg, D2DrlgTileDataStrc * pTile) {
       exit(-1);
     } else {
       memset(pTile, 0, sizeof(D2DrlgTileDataStrc));
-      byActNo = pDrlg->nActNo;
+      byActNo = LikeAct(pDrlg->nActNo);
       nSubIndex = 0;
       nTileSubType = 0;
       switch (byActNo) {
@@ -952,6 +954,10 @@ DRLG_LEVEL * __fastcall AllocDrlgLevel(DRLG * pDrlg, eD2LevelId eLevel) {
       case DRLG_TYPE_OUTDOOR:
         {
           Outdoors::InitWithWildernessLevel(pLevel);
+          // Redivivus: the acts' own tables place the original outdoor levels (OutPlace.cpp); one a mod adds is placed by its own Offset and Depend, like the other types.
+          if ((int)eLevel > D2_LAST_ORIGINAL_LEVEL) {
+            SetLevelSizeAndAlignVsDependentLevel(pDrlg, pLevel);
+          }
           break;
         }
     }

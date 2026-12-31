@@ -31,6 +31,9 @@ struct TestPlayer {
     TestPlayer(uint8_t nClass, const char * szName, const TestPlayer & tNear);
     // A character loaded from a .d2s image, as the realm delivers one.
     TestPlayer(const uint8_t * pSave, uint32_t nSize, uint8_t nClass, const char * szName);
+    // The same in a game of the case's own instead of the shared one.
+    TestPlayer(::SGAMEDATA * pOwnGame, uint8_t nClass, const char * szName);
+    TestPlayer(::SGAMEDATA * pOwnGame, const uint8_t * pSave, uint32_t nSize, uint8_t nClass, const char * szName);
     ~TestPlayer();
     TestPlayer(const TestPlayer &) = delete;
     TestPlayer & operator=(const TestPlayer &) = delete;

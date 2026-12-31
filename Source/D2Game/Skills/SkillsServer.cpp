@@ -49,6 +49,7 @@
 #include "Source/D2Game/D2DamageStrc.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
 #include "Source/D2Game/D2StateExArgStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Clients.h"
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Game/SCmd.h"
@@ -1798,7 +1799,7 @@ int32_t __fastcall SetPeriodicStatOrSkillTimer(::SGAMEDATA * pGame, ::UNIT * pUn
     int32_t nLine;
     eD2LevelId eSrcLevelId = eLevel;
     eAct neAct = D2Common::Drlg::DrlgGetActNum(eLevel);
-    ROOM* pRoomDest = D2Common::DUNGEON::Dungeon::SpawnUnit(pGame->pAct[neAct], eSrcLevelId, 0xb, &nSpawnX, &nSpawnY, 3);
+    ROOM* pRoomDest = D2Common::DUNGEON::Dungeon::SpawnUnit(GameAct(pGame, neAct), eSrcLevelId, 0xb, &nSpawnX, &nSpawnY, 3);
     ROOM* pSpawnRoom = pRoomDest;
     GAME::Server::SetSomeRoomFlags(pGame, pRoomDest);
     if (!pRoomDest) {
@@ -1827,7 +1828,7 @@ int32_t __fastcall SetPeriodicStatOrSkillTimer(::SGAMEDATA * pGame, ::UNIT * pUn
     }
 
     pRoomDest = D2Common::Collision::GetFreeCoordinatesWithIncrementValue(pRoomDest, &ptPortalPos, 3, 0xbe11, 5);
-    if (!pRoomDest && (pRoomDest = D2Common::DUNGEON::Dungeon::SpawnUnit(pGame->pAct[neAct], eSrcLevelId, 0xb, &nSpawnX, &nSpawnY, 3) , !pRoomDest) && (pRoomDest = pSpawnRoom , !pSpawnRoom)) {
+    if (!pRoomDest && (pRoomDest = D2Common::DUNGEON::Dungeon::SpawnUnit(GameAct(pGame, neAct), eSrcLevelId, 0xb, &nSpawnX, &nSpawnY, 3) , !pRoomDest) && (pRoomDest = pSpawnRoom , !pSpawnRoom)) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xe08);
       exit(-1);
     } else {

@@ -6,6 +6,7 @@
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/CCmd.h"
 #include "Source/D2Game/Game/Clients.h"
@@ -841,17 +842,14 @@ void __fastcall DestroyGame(uint32_t nGameToken, ::SGAMEDATA * pGame) {
     Event::FreeTimerQueue(pGame);
     UNIT::Party::FreePartyControl(pGame);
     Arena::FreeArenaControl(pGame);
-    ACT** ppAct = pGame->pAct;
-    int nActIdx = 5;
-    do {
-      if (*ppAct) {
-        D2Common::DUNGEON::Dungeon::FreeAct(*ppAct);
-        *ppAct = 0;
+    // Every slot, not only those the table still names.
+    for (int nAct = 0; nAct < D2_MAX_ACTS; nAct++) {
+      ACT*& pAct = GameAct(pGame, nAct);
+      if (pAct) {
+        D2Common::DUNGEON::Dungeon::FreeAct(pAct);
+        pAct = nullptr;
       }
-
-      ppAct++;
-      nActIdx--;
-    } while (nActIdx);
+    }
 
     if (pGame->pMemoryPool) {
       Fog::Memory::FreeMemoryPool(pGame->pMemoryPool);
@@ -1162,10 +1160,8 @@ static void sInitNewRooms(::SGAMEDATA * pGame) {
       exit(-1);
     }
 
-    ACT** ppActLoop = pGame->pAct;
-    int nActRemaining = 5;
-    do {
-      pAct = *ppActLoop;
+    for (int nAct = 0; nAct < D2ActCount(); nAct++) {
+      pAct = GameAct(pGame, nAct);
       if (pAct && pAct->bRoomDirty) {
         for (pRoomLoop = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(pAct); pRoomLoop; pRoomLoop = pRoomLoop->pDrlgRoomNext) {
           Monsters::Spawn::TrySpawnWanderingMonster(pGame, pRoomLoop);
@@ -1185,15 +1181,9 @@ static void sInitNewRooms(::SGAMEDATA * pGame) {
           }
         }
 
-        (*ppActLoop)->bRoomDirty = 0;
+        pAct->bRoomDirty = 0;
       }
-
-      ppActLoop++;
-      nActRemaining--;
-      if (!nActRemaining) {
-        return;
-      }
-    } while (true);
+    }
 }
 
 // Frees idle rooms across all 5 acts to conserve memory. For each act, iterates active rooms and checks idle tick count via DrlgRoomGetIdleTicks. Rooms idle for 10+ frames and passing TestRoomCanUntile (no players nearby) are candidates for cleanup. Moves all units in room to inactive lists via SERVER_GAME_UNIT_method, then removes room from act via RemoveRoomFromAct. Called every 12 frames from GAME_ServerGameLoop. Critical for dynamic memory management in large games.
@@ -1204,16 +1194,15 @@ void __stdcall FreeIdleRooms(::SGAMEDATA * pGame) {
     ROOM* pRoom;
     ::UNIT* pUnit;
     ::UNIT* pUnitNext;
-    ACT** ppActLoop = pGame->pAct;
-    int nActRemaining = 5;
-    do {
-      if (*ppActLoop) {
-        pRoomNext = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(*ppActLoop);
+    for (int nAct = 0; nAct < D2ActCount(); nAct++) {
+      ACT* pAct = GameAct(pGame, nAct);
+      if (pAct) {
+        pRoomNext = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(pAct);
         while (pRoom = pRoomNext) {
           pRoomNext = pRoom->pDrlgRoomNext;
           nIdleTicks = D2Common::DUNGEON::Dungeon::DrlgRoomGetIdleTicks(pRoom);
           if (nIdleTicks > 10) {
-            bCanUntile = D2Common::DUNGEON::Dungeon::DrlgRoomTestRoomCanUntile(*ppActLoop, pRoom);
+            bCanUntile = D2Common::DUNGEON::Dungeon::DrlgRoomTestRoomCanUntile(pAct, pRoom);
             if (bCanUntile) {
               pUnit = pRoom->pUnitList;
               while (pUnit) {
@@ -1222,22 +1211,19 @@ void __stdcall FreeIdleRooms(::SGAMEDATA * pGame) {
                 pUnit = pUnitNext;
               }
 
-              D2Common::DUNGEON::Dungeon::DrlgRoomRemoveRoomFromAct(*ppActLoop, pRoom);
+              D2Common::DUNGEON::Dungeon::DrlgRoomRemoveRoomFromAct(pAct, pRoom);
             }
           }
         }
       }
-
-      ppActLoop++;
-      nActRemaining--;
-    } while (nActRemaining);
+    }
 }
 
 // Frees the dungeon data of each of the game's acts that exists.
 static D2_FORCEINLINE void FreeActDungeons(::SGAMEDATA * pGame) {
-    for (int nAct = 0; nAct < (int)_countof(pGame->pAct); nAct++) {
-      if (pGame->pAct[nAct]) {
-        D2Common::DUNGEON::Dungeon::FreeDungeons(pGame->pAct[nAct]);
+    for (int nAct = 0; nAct < D2ActCount(); nAct++) {
+      if (GameAct(pGame, nAct)) {
+        D2Common::DUNGEON::Dungeon::FreeDungeons(GameAct(pGame, nAct));
       }
     }
 }
@@ -1253,7 +1239,7 @@ static void sFreeUnusedItemsPeriodic(::SGAMEDATA * pGamee) {
       ITEMS::Items::Drop::FreeUnusedItems(pGamee, nActIndex);
       UNIT::SUnitInactive::FreeUnusedItems(pGamee, nActIndex);
       nActIndex++;
-    } while (nActIndex < 5);
+    } while (nActIndex < D2ActCount());
 }
 
 // Checks all clients for connection timeouts. If timeout exceeded and client has file flag 0x4 set with 10+ heartbeat samples and 10+ seconds idle, OR 45+ seconds idle, OR forced timeout flag set, saves that player and disconnects them. Two timeout thresholds: strict (10 seconds with heartbeat monitoring) and lenient (45 seconds absolute). Sets *pbAnyDisconnected if any disconnects occur, triggering full game save. Only active when gnClientTimeoutCheckInterval enabled.
@@ -1418,13 +1404,12 @@ void __fastcall UpdateActEnvironments(::SGAMEDATA * pGame) {
     int nTicksOut;
     int nCycleOut;
     SCLIENT* pClient;
-    uint32_t nActIndex = 0;
-    ACT** ppActLoop = pGame->pAct;
-    do {
-      if (*ppActLoop) {
-        bCycleChanged = D2Common::Environment::DrlgEnvUpdateCycleIndex(*ppActLoop, nActIndex);
+    for (uint32_t nActIndex = 0; (int)nActIndex < D2ActCount(); nActIndex++) {
+      ACT* pAct = GameAct(pGame, nActIndex);
+      if (pAct) {
+        bCycleChanged = D2Common::Environment::DrlgEnvUpdateCycleIndex(pAct, nActIndex);
         if (bCycleChanged) {
-          D2Common::Environment::DrlgEnvGetCycleIndexTicksEclipseFromAct(*ppActLoop, &nCycleOut, &nTicksOut, &bEclipseOut);
+          D2Common::Environment::DrlgEnvGetCycleIndexTicksEclipseFromAct(pAct, &nCycleOut, &nTicksOut, &bEclipseOut);
           pClient = pGame->pClient;
           packet0x53.nHeader = 'S';
           // The original fills the rest of the 0x53 frame from the three out-params here
@@ -1446,10 +1431,7 @@ void __fastcall UpdateActEnvironments(::SGAMEDATA * pGame) {
           }
         }
       }
-
-      nActIndex++;
-      ppActLoop++;
-    } while ((int)nActIndex < 5);
+    }
 }
 
 // Core 25 FPS server game loop. Updates environment→metrics→rooms→timers(missiles/players/monsters/objects/items)→clients→unit flags. Periodic cleanup: quests every 20 frames, idle rooms every 12 frames, dungeon levels every 11 frames, dropped items every 1500 frames (60 seconds). Debug modes 1-4 trigger crashes/allocs for testing. Called from QSERVER_TickAllGames (cooperative loop) or GameTickCallback (BNet task scheduler).
@@ -1491,6 +1473,7 @@ void __fastcall ServerGameLoop(::SGAMEDATA * pGame) {
     }
 
     /* Every 1500 frames (60 seconds) */ sFreeUnusedItemsPeriodic(pGame);
+    AddedActs::UpdatePortals(pGame);
 }
 
 // Sends player vital stats (life/mana/stamina/position). The client arrives in ESI - 0052d982 MOV ECX,ESI reads it on entry. Modelled as a local, the reconstruction read it uninitialised and faulted on the server thread before the packet flush, so no 0x04 SCMD_STARTACT ever reached the client.
@@ -3268,7 +3251,7 @@ uint32_t __stdcall CreateBattleNetGame(char * szGameName, char * szGamePassword,
 
     /* LPCRITICAL_SECTION lpCriticalSection for EnterCriticalSection */ EnterCriticalSection(&sgptGameDataTbl->tSync.m_critsect);
     uint32_t nHashToken = self->GenerateUniqueHandle();
-    ::SGAMEDATA* pGame = self->TSHashTable<::SGAMEDATA, HASHKEY_NONE>::New(nHashToken, &self->tKey, 0, 0);
+    ::SGAMEDATA* pGame = self->TSHashTable<::SGAMEDATA, HASHKEY_NONE>::New(nHashToken, &self->tKey, ADDEDACTS_EXTRA_BYTES, 0);
     /* LPCRITICAL_SECTION lpCriticalSection for LeaveCriticalSection */ LeaveCriticalSection(&sgptGameDataTbl->tSync.m_critsect);
     if (!pGame) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x319);
@@ -3352,7 +3335,7 @@ void __fastcall CreateSingleplayerGame(int32_t nClientId, char * szGameName, eD2
     TSExportTableSync<::SGAMEDATA, HSGAMEDATA__*, HSGAMEDATALOCK__*, CCritSect, 0>* pGameState = sgptGameDataTbl;
     EnterCriticalSection(&pGameState->tSync.m_critsect);
     uint32_t dwGameToken = pGameState->GenerateUniqueHandle();
-    ::SGAMEDATA* pGame = pGameState->TSHashTable<::SGAMEDATA, HASHKEY_NONE>::New(dwGameToken, &pGameState->tKey, 0, 0);
+    ::SGAMEDATA* pGame = pGameState->TSHashTable<::SGAMEDATA, HASHKEY_NONE>::New(dwGameToken, &pGameState->tKey, ADDEDACTS_EXTRA_BYTES, 0);
     LeaveCriticalSection(&sgptGameDataTbl->tSync.m_critsect);
     if (!pGame) {
       return;
