@@ -52,6 +52,7 @@
 #include "Source/D2Game/D2ObjectOperateFnArg.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
 #include "Source/D2Game/D2StateExArgStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Clients.h"
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Game/Level.h"
@@ -380,6 +381,10 @@ void __fastcall ObjmodeUpdateDayNightState(::SGAMEDATA * pGame, ::UNIT * pUnit) 
 
 // 1.14d mac: 001ef192
 void __fastcall ObjmodeCreateRedPortal(::SGAMEDATA * pGame, ::UNIT * pUnit) {
+    if (GAME::AddedActs::LeadsToOtherAct(pUnit, pUnit)) {
+      return; // the way to an added act has no far end
+    }
+
     eD2LevelId nLevelId2 = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(D2Common::Units::UnitGetRoom(pUnit));
     eD2LevelId eLevel = LEVEL_InfernalPit;
     switch (nLevelId2) {
@@ -548,7 +553,7 @@ void __fastcall ObjmodeDispatchChestType(::SGAMEDATA * pGame, ::UNIT * pUnit) {
       return;
     }
     if (bAttributes == 8) {
-      if (D2Common::Drlg::DrlgGetActNum(eLevelId) >= ACT_III) {
+      if (LikeAct(D2Common::Drlg::DrlgGetActNum(eLevelId)) >= ACT_III) {
         /* FARPROC lpfn for IsBadCodePtr */ bBadCallback = IsBadCodePtr((FARPROC)sgObjectTrapHandlers[OBJECT_TRAPPEDFIREBOLT]);
         if (bBadCallback) {
           Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x161);
@@ -559,7 +564,7 @@ void __fastcall ObjmodeDispatchChestType(::SGAMEDATA * pGame, ::UNIT * pUnit) {
         return;
       }
     } else if (bAttributes == 3) {
-      if (D2Common::Drlg::DrlgGetActNum(eLevelId) == ACT_I && eLevelId != LEVEL_TowerCellarLevel5) {
+      if (LikeAct(D2Common::Drlg::DrlgGetActNum(eLevelId)) == ACT_I && eLevelId != LEVEL_TowerCellarLevel5) {
         /* FARPROC lpfn for IsBadCodePtr */ bBadCallback = IsBadCodePtr((FARPROC)sgObjectTrapHandlers[OBJECT_TRAPPEDFIREBOLT]);
         if (bBadCallback) {
           Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x16c);
@@ -569,7 +574,7 @@ void __fastcall ObjmodeDispatchChestType(::SGAMEDATA * pGame, ::UNIT * pUnit) {
         (*sgObjectTrapHandlers[OBJECT_TRAPPEDFIREBOLT])(pGame, pUnit);
         return;
       }
-    } else if ((bAttributes == 1 || bAttributes == 4) && D2Common::Drlg::DrlgGetActNum(eLevelId) == ACT_I) {
+    } else if ((bAttributes == 1 || bAttributes == 4) && LikeAct(D2Common::Drlg::DrlgGetActNum(eLevelId)) == ACT_I) {
       /* FARPROC lpfn for IsBadCodePtr */ bBadCallback = IsBadCodePtr((FARPROC)sgObjectTrapHandlers[OBJECT_TRAPPEDFIREBOLT]);
       if (bBadCallback) {
         Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x176);
@@ -1091,7 +1096,7 @@ static BOOL __stdcall sObjmodeCheckSpawnMonsterFromSkeletonActRestriction(ROOM *
     if (nMonClassId == 0xea && pRoom) {
       eAct eActNo;
       eLevel = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
-      eActNo = D2Common::Drlg::DrlgGetActNum(eLevel);
+      eActNo = LikeAct(D2Common::Drlg::DrlgGetActNum(eLevel));
       if (eActNo == ACT_I) {
         return 0;
       }
@@ -1111,7 +1116,7 @@ static void sObjmodeSpawnMonsterFromObject(D2ObjectModeArg * pObjectModeArg, int
     if (nMonsterId == 0xea && pRoom) {
       eAct eActNo;
       eLevel = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
-      eActNo = D2Common::Drlg::DrlgGetActNum(eLevel);
+      eActNo = LikeAct(D2Common::Drlg::DrlgGetActNum(eLevel));
       if (eActNo == ACT_I) {
         return;
       }
@@ -2699,6 +2704,11 @@ BOOL __fastcall OperateFuncPortal(D2ObjectOperateFnArg * pObjectParam) {
       return 0;
     }
 
+    if (GetTypeInline(pObjectParam->hPlayer) == UNIT_PLAYER && GAME::AddedActs::LeadsToOtherAct(pObjectParam->sArg.hObject, pObjectParam->hPlayer)) {
+      GAME::AddedActs::TakePortal(pObjectParam->sArg.pGame, pObjectParam->sArg.hObject, pObjectParam->hPlayer);
+      return 0;
+    }
+
     int32_t nPortalOwnerGUID = GetUnitGUIDFromUnitTimerArg(pObjectParam->sArg.hObject);
     ::UNIT* pPlayer = pObjectParam->hPlayer;
     if (nPortalOwnerGUID != -1 && nPortalOwnerGUID != GetGUIDInline(pPlayer)) {
@@ -2760,7 +2770,7 @@ BOOL __fastcall OperateFuncPortal(D2ObjectOperateFnArg * pObjectParam) {
       eD2LevelId eLevelId = (eD2LevelId)D2GetPortalLevelId(pObjectParam->sArg.hObject->uTypeData.pUnitDataObject);
       int nSpawnX;
       int nSpawnY;
-      pRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(pObjectParam->sArg.pGame->pAct[D2Common::Drlg::DrlgGetActNum(eLevelId)], eLevelId, 0, &nSpawnX, &nSpawnY, 3);
+      pRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(GameAct(pObjectParam->sArg.pGame, D2Common::Drlg::DrlgGetActNum(eLevelId)), eLevelId, 0, &nSpawnX, &nSpawnY, 3);
       ptDest.x = nSpawnX;
       ptDest.y = nSpawnY;
     } else {
@@ -2851,12 +2861,12 @@ BOOL __fastcall OperateFuncActivatePortalObject(D2ObjectOperateFnArg * pObjectPa
     int nSpawnX = 0;
     int nSpawnY = 0;
     const eAct bAct = D2Common::Drlg::DrlgGetActNum(eLevel);
-    if (bAct >= ACT_V + 1) {
+    if (bAct >= D2ActCount()) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xfcb);
       exit(-1);
     }
 
-    ROOM* pRoomDest = D2Common::DUNGEON::Dungeon::SpawnUnit(pObjectParam->sArg.pGame->pAct[bAct], eLevel, 0, &nSpawnX, &nSpawnY, D2Common::Units::UnitCalculateSizeX(pObjectParam->hPlayer));
+    ROOM* pRoomDest = D2Common::DUNGEON::Dungeon::SpawnUnit(GameAct(pObjectParam->sArg.pGame, bAct), eLevel, 0, &nSpawnX, &nSpawnY, D2Common::Units::UnitCalculateSizeX(pObjectParam->hPlayer));
     if (!pRoomDest) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xfcd);
       exit(-1);
@@ -2958,7 +2968,7 @@ void __fastcall TakeWaypoint(::SGAMEDATA * pGame, ::UNIT * pUnit, DWORD nwpId, u
       ROOM* pRoomSpawn;
       pY = &nSpawnY;
       pX = &nSpawnX;
-      pRoomSpawn = D2Common::DUNGEON::Dungeon::FindActSpawnLocation(pGame->pAct[D2Common::Drlg::DrlgGetActNum(eLevel)], eLevel, _nWaypointMasks, pX, pY);
+      pRoomSpawn = D2Common::DUNGEON::Dungeon::FindActSpawnLocation(GameAct(pGame, D2Common::Drlg::DrlgGetActNum(eLevel)), eLevel, _nWaypointMasks, pX, pY);
       if (pRoomOther == pRoomSpawn) {
         pClient = UNIT::SUnit::UnitGetClientDebug(pUnit, ".\\OBJECTS\\ObjMode.cpp", 0x1072);
         if (!pUnit) {
@@ -3560,8 +3570,11 @@ BOOL __fastcall OperateFuncActivateHealingWell(D2ObjectOperateFnArg * pOperation
         neAct = D2Common::Drlg::DrlgGetActNum(eLevel);
         nMonLvl = D2Common::DATATBLS::LvlTbls::LevelsGetMonLvlForDifficulty(eLevel, pGame->bDifficultyLevel, pGame->fExpansion);
         nAct = (uint32_t)neAct;
-        nActMonLvlMin = D2Common::DATATBLS::LvlTbls::LevelsGetMonLvlForDifficulty(eLevelId_ActLevels[nAct][0], pGame->bDifficultyLevel, pGame->fExpansion);
-        nVictimLevel = D2Common::DATATBLS::LvlTbls::LevelsGetMonLvlForDifficulty(eLevelId_ActLevels[nAct][1], pGame->bDifficultyLevel, pGame->fExpansion);
+        const D2AddedActTxt* pAddedAct = D2Common::DATATBLS::ActTbls::GetLine(nAct);
+        const bool bAddedLevels = pAddedAct && pAddedAct->nChestLevelMin;
+        const eAct nLikeAct = LikeAct(nAct);
+        nActMonLvlMin = D2Common::DATATBLS::LvlTbls::LevelsGetMonLvlForDifficulty(bAddedLevels ? (eD2LevelId)pAddedAct->nChestLevelMin : eLevelId_ActLevels[nLikeAct][0], pGame->bDifficultyLevel, pGame->fExpansion);
+        nVictimLevel = D2Common::DATATBLS::LvlTbls::LevelsGetMonLvlForDifficulty(bAddedLevels ? (eD2LevelId)pAddedAct->nChestLevelMax : eLevelId_ActLevels[nLikeAct][1], pGame->bDifficultyLevel, pGame->fExpansion);
         nVictimLevel -= nActMonLvlMin;
         if (nVictimLevel < 0) {
           nVictimLevel = -nVictimLevel;

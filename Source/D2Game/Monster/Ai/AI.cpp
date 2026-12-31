@@ -6,6 +6,7 @@
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2Client/Unit/Monster.h"
 #include "Source/D2Common/D2Common.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
 #include "Source/D2Common/Chat/Chat.h"
 #include "Source/D2Common/Collision.h"
@@ -5896,7 +5897,7 @@ int32_t __fastcall GetMonsterRegionBehaviorType(::SGAMEDATA * pGame, ::UNIT * pU
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
     D2MonsterRegionStrc* pRegionEntry = MonsterRegion::ReturnMonsterRegionEntryForLevel(pGame->pMonsterRegion, eLevel);
     if (pRegionEntry->nBehaviorType < 0) {
-      if (D2Common::Drlg::DrlgGetActNum(eLevel) == ACT_I) {
+      if (LikeAct(D2Common::Drlg::DrlgGetActNum(eLevel)) == ACT_I) {
         pRegionEntry->nBehaviorType = 0;
       } else {
         int32_t nBehaviorType = Seed::RollRange(&pUnit->sSeed, 0, 3);

@@ -6,7 +6,7 @@ How many areas (`levels.txt`) and tile sets (`lvltypes.txt`) a mod can have. The
 | | 1.14d | Redivivus |
 |---|---|---|
 |Rows of `levels.txt`|1023, but ids past 255 break on the wire, in portals and in the automap files|1024; a build with `D2_MAX_LEVELS` set takes up to 4096|
-|Act of a level past id 136|always Act V|the row's `Act` column (0 to 4)|
+|Act of a level past id 136|always Act V|the row's `Act` column (0 to 4, or higher for an [added act](adding-acts.md))|
 |Rows of `lvltypes.txt` whose tiles load|36|every row|
 |Level types with an automap|36|1024 (`D2_MAX_LEVEL_TYPES`)|
 |Automap layers saved to disk (`Layer`)|100|as many as there are levels|
@@ -15,6 +15,8 @@ How many areas (`levels.txt`) and tile sets (`lvltypes.txt`) a mod can have. The
 
 - Add the row at the end of `levels.txt`. `Id` is the row's number.
 - Set `Act`. Levels 0 to 136 belong to an act by their id, as in 1.14d.
+- An outdoor level (`DrlgType` 3) also needs its size and position in the row:
+  [adding-acts.md](adding-acts.md#outdoor-levels).
 - Automap layers from 100 on are saved beside the character in further files, `<name>.ma0_1` and so
   on. The first hundred stay in 1.14d's `.ma0` to `.ma3`.
 

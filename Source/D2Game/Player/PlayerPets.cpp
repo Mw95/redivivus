@@ -36,6 +36,7 @@
 #include "Source/D2Common/Units/Units.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
 #include "Source/D2Game/D2UnitDataPlayerPetsStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Clients.h"
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Game/SCmd.h"
@@ -581,7 +582,7 @@ static void __stdcall sPetsTeleportToRoom(::UNIT * pUnit, ::SGAMEDATA * pGame, u
     eD2LevelId eLevel = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pPrevRoom);
     uint8_t eNewAct = D2Common::Drlg::DrlgGetActNum(eLevel);
     pUnit->nAct = eNewAct;
-    pUnit->pDrlgAct = pGame->pAct[eNewAct];
+    pUnit->pDrlgAct = GameAct(pGame, eNewAct);
     D2Common::Unit::RoomLinkUnitToUpdateList(pUnit);
     pUnit->eUnitFlagsEx |= UNITFLAGEX_TELEPORTED;
     D2Common::Unit::RoomLinkUnitToUpdateList(pUnit);

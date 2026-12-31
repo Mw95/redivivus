@@ -23,6 +23,7 @@
 #include "Source/D2Common/Skills/Skills.h"
 #include "Source/D2Common/Unit.h"
 #include "Source/D2Common/Units/Units.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Arena.h"
 #include "Source/D2Game/Game/Clients.h"
 #include "Source/D2Game/Game/Event.h"
@@ -178,7 +179,7 @@ void __fastcall SendAdjacentRoomUpdates(::SGAMEDATA * pGame, ROOM * pRoom, SCLIE
     SCLIENT* pRoomEnd = pClient;
     ::SGAMEDATA* pGameSave;
     uint8_t bActNo = Clients::GetAct(pClient);
-    if (pGame->pAct[bActNo]->eLevelIdFirst == LEVEL_ID_NONE) {
+    if (GameAct(pGame, bActNo)->eLevelIdFirst == LEVEL_ID_NONE) {
       return;
     }
     if (!pRoom) {
@@ -366,9 +367,9 @@ void __fastcall TellClientToLoadAct(::SGAMEDATA * pGame, SCLIENT * pClient) {
     uint32_t uTemp;
     uint8_t bActNo = Clients::GetAct(pClient);
     _byActNoArg = (uint32_t)((uint32_t)((uint32_t)uTemp & 0xffffffu) << 8 | (uint32_t)(uint8_t)bActNo);
-    eD2LevelId eTownLevelId = D2Common::DUNGEON::Dungeon::GetTownLevelIdFromAct(pGame->pAct[bActNo]);
+    eD2LevelId eTownLevelId = D2Common::DUNGEON::Dungeon::GetTownLevelIdFromAct(GameAct(pGame, bActNo));
     SCmd::SendNewAct(pClient, '\x03', (uint8_t)_byActNoArg, pGame->pInitSeed.nSeedLow, pGame->pInitSeed.nSeedHigh, (uint16_t)eTownLevelId);
-    D2Common::Environment::DrlgEnvGetCycleIndexTicksEclipseFromAct(pGame->pAct[bActNo], &nCycleOut, &nTicksOut, (BOOL*)bEclipseOut);
+    D2Common::Environment::DrlgEnvGetCycleIndexTicksEclipseFromAct(GameAct(pGame, bActNo), &nCycleOut, &nTicksOut, (BOOL*)bEclipseOut);
     sPacket.nHeader = 'S';
     sPacket.nCycleIndex = nCycleOut;
     sPacket.nTicks = nTicksOut;
@@ -387,7 +388,7 @@ static void sInitDrlgAct(::SGAMEDATA * pGame, char nActNo) {
     }
 
     ACT* pDrlgAct = D2Common::DUNGEON::Dungeon::AllocAct(nActNo, pGame->pInitSeed.nSeedLow, 0, pGame, pGame->bDifficultyLevel, pGame->pMemoryPool, townLevelId, nullptr, nullptr);
-    pGame->pAct[(uint8_t)nActNo] = pDrlgAct;
+    GameAct(pGame, (uint8_t)nActNo) = pDrlgAct;
     Quests::QUESTS::A2Q3::InitTaintedSunForAct(pGame, nActNo);
 }
 
@@ -418,8 +419,8 @@ void __fastcall WarpToAct(::SGAMEDATA * pGame, SCLIENT * pClient, eD2LevelId eLe
 
     {
       D2DynamicPathStrc* pDynamicPath;
-      ppSpawnActOut = pGame->pAct + bNewAct;
-      if (!pGame->pAct[bNewAct]) {
+      ppSpawnActOut = &GameAct(pGame, bNewAct);
+      if (!GameAct(pGame, bNewAct)) {
         sInitDrlgAct(pGame, bNewAct);
       }
 
@@ -512,7 +513,7 @@ void __fastcall InitLevel(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2LevelId eLevel
     }
 
     uint32_t uUnitSizeX = D2Common::Units::UnitCalculateSizeX(pUnit);
-    ROOM* pSpawnRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(pGame->pAct[eDestAct], eLevel, nMasks, (int*)&nSpawnX, (int*)&nSpawnY, uUnitSizeX);
+    ROOM* pSpawnRoom = D2Common::DUNGEON::Dungeon::SpawnUnit(GameAct(pGame, eDestAct), eLevel, nMasks, (int*)&nSpawnX, (int*)&nSpawnY, uUnitSizeX);
     if (!pSpawnRoom) {
       return;
     }
@@ -521,7 +522,7 @@ void __fastcall InitLevel(::SGAMEDATA * pGame, ::UNIT * pUnit, eD2LevelId eLevel
 }
 
 void __fastcall EnsureDrlgActLoaded(::SGAMEDATA * pGame, char nActNo) {
-    if (pGame->pAct[(uint8_t)nActNo]) {
+    if (GameAct(pGame, (uint8_t)nActNo)) {
       return;
     }
 
@@ -540,11 +541,9 @@ void __fastcall FreeAllUnits(::SGAMEDATA * pGame) {
 void __fastcall ProcessUnitUpdateFlags(::SGAMEDATA * pGame) {
     ROOM* pRoom;
     ::UNIT* pUnit;
-    ACT** act = pGame->pAct;
-    int maxAct = 5;
-    do {
+    for (int nAct = 0; nAct < D2ActCount(); nAct++) {
       ACT* pDrlgAct;
-      pDrlgAct = *act;
+      pDrlgAct = GameAct(pGame, nAct);
       if (pDrlgAct && pDrlgAct->eLevelIdFirst != LEVEL_ID_NONE) {
         for (pRoom = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(pDrlgAct); pRoom; pRoom = pRoom->pDrlgRoomNext) {
           for (pUnit = pRoom->pUnitUpdate; pUnit; pUnit = pUnit->ptChangedNext) {
@@ -554,25 +553,22 @@ void __fastcall ProcessUnitUpdateFlags(::SGAMEDATA * pGame) {
           D2Common::Unit::RoomClearUnitUpdateList(pRoom);
         }
 
-        (*act)->eLevelIdFirst = LEVEL_ID_NONE;
+        pDrlgAct->eLevelIdFirst = LEVEL_ID_NONE;
       }
-
-      act++;
-      maxAct--;
-    } while (maxAct);
+    }
 
     Arena::ClearUpdateFlag(pGame);
 }
 
-// Counts the rooms of pGame->pAct[nAct] (DrlgRoomGetRoomFromAct, pDrlgRoomNext chain); halts (line 660) when nAct >= 5.
+// Counts the rooms of the act (DrlgRoomGetRoomFromAct, pDrlgRoomNext chain); halts (line 660) when there is no such act.
 // Unreferenced in 1.14d (entry: aligned start after padding); was undefined code hidden by a CALL_RETURN override on its halt call. Lines from docs/data/win-assert-oracle.tsv.
 int __fastcall CountRoomsInAct(::SGAMEDATA * pGame, uint8_t nAct) {
-    if (nAct >= 5) {
+    if (nAct >= D2ActCount()) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x294);
       exit(-1);
     }
 
-    ACT* pAct = pGame->pAct[nAct];
+    ACT* pAct = GameAct(pGame, nAct);
     ROOM* pRoom = D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomFromAct(pAct);
     int nCount = 0;
     for (; pRoom; pRoom = pRoom->pDrlgRoomNext) {

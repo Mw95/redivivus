@@ -29,6 +29,7 @@
 #include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/D2RoomCoordListStrc.h"
 #include "Source/D2Common/DRLG_ROOM.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/ROOM.h"
 #include "Source/D2Common/D2SkillsTxt.h"
 #include "Source/D2Common/D2StatListExStrc.h"
@@ -1379,7 +1380,7 @@ void __stdcall RevealUnitsInRoom(ROOM * pRoom, D2AutomapCellStrc * * pAutomapCel
                 break;
               case 0x10b:
                 {
-                  eAct nAct = D2Common::Drlg::DrlgGetActNum(D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom));
+                  eAct nAct = LikeAct(D2Common::Drlg::DrlgGetActNum(D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom)));
                   if (nAct == ACT_III || nAct == ACT_IV) {
                     sAddCellForUnit(pObjectTxt->AutoMap, pAutomapCell, pUnit);
                   }
@@ -1768,7 +1769,7 @@ void __fastcall DrawCellTree(D2AutomapCellStrc * pCell, D2AutomapDrawCtxStrc * a
           nDrawMode = 1;
           break;
         case 3:
-          switch (UNIT::Player::GetPlayerUnitUI()->nAct) {
+          switch (LikeAct(UNIT::Player::GetPlayerUnitUI()->nAct)) {
             case ACT_I:
             case ACT_III:
               switch (MiniMapType) {

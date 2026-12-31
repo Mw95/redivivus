@@ -632,6 +632,7 @@ set(D2_MODULE_D2Game_UNITS
     Source/D2Game/Player/Player.cpp  # 00534800, 1 run
     Source/D2Game/Unit/sunitproxy.cpp  # 00535e80, 1 run
     Source/D2Game/Game/Clients.cpp  # 005376c0, 9 runs
+    Source/D2Game/Game/AddedActs.cpp
     Source/D2Game/Items/ItemMode.cpp  # 00538350, 6 runs
     Source/D2Game/Game/Level.cpp  # 0053a500, 4 runs
     Source/D2Game/Game/Server/ServerCmd.cpp  # 0053b0e0, 2 runs
@@ -841,6 +842,7 @@ set(D2_MODULE_D2Common_UNITS
     Source/D2Common/Composit/Composit.cpp  # 0064efe0, 1 run
     Source/D2Common/Path/Step.cpp  # 0064fad0, 1 run
     Source/D2Common/DataTbls/MonsterTbls.cpp  # 00650eb0, 4 runs
+    Source/D2Common/DataTbls/ActTbls.cpp
     Source/D2Common/Units/UnitFinds.cpp  # 0065a590, 1 run
     Source/D2Common/DataTbls/TokTbls.cpp  # 0065adc0, 2 runs
     Source/D2Common/DataTbls/InvTbls.cpp  # 0065b660, 1 run

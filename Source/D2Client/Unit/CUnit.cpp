@@ -1662,7 +1662,7 @@ void __fastcall TeleportUnitToPosition(::UNIT * pUnit, int32_t nX, int32_t nY, i
             if (pCurrentLevelsTxt->Pal != pLevelsTxt->Pal)
 #endif
             {
-              D2Win::Src::D2WinPalette::LoadActPalette(pLevelsTxt->Pal);
+              UI::ui::LoadPaletteOfAct(pLevelsTxt->Pal);
               D2CMP::Pallete::PaletteSetAct((uint32_t)(uint8_t)pLevelsTxt->Pal);
             }
           }

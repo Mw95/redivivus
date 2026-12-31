@@ -2,6 +2,7 @@
 
 #include "Source/D2Game/D2GameRoot.h"
 #include "Source/D2Client/SCLIENT.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Clients.h"
 #include "Source/D2Game/Game/Server.h"
 #include "Source/D2Game/Game/Task.h"
@@ -69,7 +70,7 @@ ACT * __stdcall QServerGetActFromFirstActiveGame(int32_t nActIndex) {
       exit(-1);
     }
 
-    ACT* pAct = pGame->pAct[nActIndex];
+    ACT* pAct = GameAct(pGame, nActIndex);
     GAME::Server::LeaveCriticalSectionLastGameServer();
     return pAct;
 }
@@ -102,12 +103,12 @@ int __stdcall QServerCountMonstersInFirstActiveGame() {
 
 ROOM * __stdcall QServerFindRoomInFirstActiveGame(uint8_t bAct, int32_t nSubtileX, int32_t nSubtileY) {
     ::SGAMEDATA* pFirstGame = GAME::Server::QServerGetFirstActiveGame();
-    if (bAct >= 5) {
+    if (bAct >= D2ActCount()) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x8d);
       exit(-1);
     }
 
-    ROOM* pFoundRoom = D2Common::DUNGEON::Dungeon::FindRoomBySubtileCoordinates(pFirstGame->pAct[bAct], nSubtileX, nSubtileY);
+    ROOM* pFoundRoom = D2Common::DUNGEON::Dungeon::FindRoomBySubtileCoordinates(GameAct(pFirstGame, bAct), nSubtileX, nSubtileY);
     GAME::Server::LeaveCriticalSectionLastGameServer();
     return pFoundRoom;
 }

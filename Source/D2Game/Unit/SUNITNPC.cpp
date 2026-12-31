@@ -14,6 +14,7 @@
 #include "Source/D2Common/D2MissilesTxt.h"
 #include "Source/D2Common/D2MonStatsTxt.h"
 #include "Source/D2Common/DRLG_ROOM.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/ROOM.h"
 #include "Source/D2Common/D2SeedStrc.h"
 #include "Source/D2Common/D2SkillStrc.h"
@@ -585,6 +586,8 @@ int32_t __fastcall GetActCappedLevel(::SGAMEDATA * pGame, ::UNIT * pUnit, int32_
       if (nEffectiveLevel >= nLevel) {
         return nLevel;
       }
+    } else if (const D2AddedActTxt* pAddedAct = D2Common::DATATBLS::ActTbls::GetLine(nAct)) {
+      return pAddedAct->nItemLevel < nLevel ? pAddedAct->nItemLevel : nLevel;
     }
 
     return nEffectiveLevel;

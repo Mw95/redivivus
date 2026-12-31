@@ -4,6 +4,7 @@
 #include "Source/D2Client/Game/Game/SGAMEDATA.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Targets.h"
 #include "Source/D2Game/Monster/Create.h"
 #include "Source/D2Game/Monster/MonsterRegion.h"
@@ -71,7 +72,7 @@ static BOOL __stdcall sCheckWarpSpawnCoords(ROOM * pRoom, ::SGAMEDATA * pGame, i
 
     int nActSpawnX;
     int nActSpawnY;
-    D2Common::DUNGEON::Dungeon::FindActSpawnLocation(pGame->pAct[D2Common::Drlg::DrlgGetActNum(eLevel)], eLevel, 0xb, &nActSpawnX, &nActSpawnY);
+    D2Common::DUNGEON::Dungeon::FindActSpawnLocation(GameAct(pGame, D2Common::Drlg::DrlgGetActNum(eLevel)), eLevel, 0xb, &nActSpawnX, &nActSpawnY);
     if (nActSpawnX > 0 && nActSpawnY > 0) {
       D2Common::Drlg::Transform::CoordsRoomToWorld(&nActSpawnX, &nActSpawnY);
       int nDX = nX - nActSpawnX;
@@ -708,7 +709,7 @@ static BOOL sCanSpawnInRoom(::SGAMEDATA * pGame, ROOM * pRoom) {
     }
     if (pMonsterRegion->nLevelRoomsCount < 0) {
       int32_t nLevelRoomCount;
-      nLevelRoomCount = D2Common::DUNGEON::Dungeon::GetNumberOfPopulatedRoomsInLevel(pGame->pAct[pMonsterRegion->nAct], eLevelId);
+      nLevelRoomCount = D2Common::DUNGEON::Dungeon::GetNumberOfPopulatedRoomsInLevel(GameAct(pGame, pMonsterRegion->nAct), eLevelId);
       pMonsterRegion->nLevelRoomsCount = nLevelRoomCount;
     }
     if (!pMonsterRegion->nMonsterDensity) {

@@ -40,6 +40,7 @@
 #include "Source/D2Game/Ai/AiGeneral.h"
 #include "Source/D2Game/Ai/D2AiGeneralStrc.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Game/Targets.h"
 #include "Source/D2Game/Items/ItemMode.h"
@@ -181,7 +182,7 @@ static void __stdcall sFindAndRemoveInactiveUnitsByRoom(D2InactiveUnitRecordStrc
     D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomCoordinates(pRoom, &sRoomCoords);
 
     D2InactiveUnitListStrc* pPrevious = nullptr;
-    for (D2InactiveUnitListStrc* pList = pGame->pInactiveUnitList[nAct]; pList; pList = pList->pNext) {
+    for (D2InactiveUnitListStrc* pList = GameInactiveUnits(pGame, nAct); pList; pList = pList->pNext) {
       if (sRoomCoords.nBackCornerGameX > pList->nX) {
         return;
       }
@@ -190,7 +191,7 @@ static void __stdcall sFindAndRemoveInactiveUnitsByRoom(D2InactiveUnitRecordStrc
         if (pPrevious) {
           pPrevious->pNext = pList->pNext;
         } else {
-          pGame->pInactiveUnitList[nAct] = pList->pNext;
+          GameInactiveUnits(pGame, nAct) = pList->pNext;
         }
 
         *ppInactiveUnits = pList->pInactiveUnits;
@@ -321,7 +322,7 @@ static void __stdcall sSerializeAndDeactivateItem(::SGAMEDATA * pGame, ::UNIT * 
 static void sRemoveInactiveMonsterByClassId(::SGAMEDATA * pGame, uint16_t nClassId, uint8_t byActNo) {
     D2InactiveMonsterRecordStrc* pCurMonster;
     D2InactiveMonsterRecordStrc** pNextLink;
-    D2InactiveUnitListStrc* pInactiveList = pGame->pInactiveUnitList[byActNo];
+    D2InactiveUnitListStrc* pInactiveList = GameInactiveUnits(pGame, byActNo);
     if (!pInactiveList) {
       return;
     }
@@ -370,7 +371,7 @@ static void sFreeInactiveMonsterList(::SGAMEDATA * pGame, D2InactiveUnitListStrc
 // 1.14d mac: 00283887
 static D2InactiveUnitListStrc * __stdcall sAllocOrFindInactiveList(::SGAMEDATA * pGame, int32_t nAct, int32_t nY, int32_t bCreate, int32_t x) {
     BOOL bFound = FALSE;
-    D2InactiveUnitListStrc* pCurrent = pGame->pInactiveUnitList[nAct];
+    D2InactiveUnitListStrc* pCurrent = GameInactiveUnits(pGame, nAct);
     D2InactiveUnitListStrc* pPrevious = nullptr;
     while (pCurrent) {
       if (x == pCurrent->nX && nY == pCurrent->nY) {
@@ -399,7 +400,7 @@ static D2InactiveUnitListStrc * __stdcall sAllocOrFindInactiveList(::SGAMEDATA *
       if (pPrevious) {
         pPrevious->pNext = pNew;
       } else {
-        pGame->pInactiveUnitList[nAct] = pNew;
+        GameInactiveUnits(pGame, nAct) = pNew;
       }
 
       pCurrent = pNew;
@@ -882,7 +883,7 @@ BOOL __fastcall CheckDeadMonsterAtCoords(::SGAMEDATA * pGame, ROOM * pRoomNear, 
     ROOM* pTargetRoom = D2Common::Collision::DungeonFindRoomGame(pRoomNear, nGameX, nGameY);
     int nAct = D2Common::Drlg::DrlgGetActNum(D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoomNear));
     if (!pTargetRoom) {
-      pTargetRoom = D2Common::DUNGEON::Dungeon::FindRoomBySubtileCoordinates(pGame->pAct[nAct], nGameX, nGameY);
+      pTargetRoom = D2Common::DUNGEON::Dungeon::FindRoomBySubtileCoordinates(GameAct(pGame, nAct), nGameX, nGameY);
     }
 
     if (pTargetRoom) {
@@ -909,7 +910,7 @@ BOOL __fastcall CheckDeadMonsterAtCoords(::SGAMEDATA * pGame, ROOM * pRoomNear, 
 // 1.14d mac: 00283965
 void __fastcall FreeUnusedItems(::SGAMEDATA * pGame, int32_t nAct) {
     D2InactiveUnitListStrc* pCurList;
-    for (pCurList = pGame->pInactiveUnitList[nAct]; pCurList; pCurList = pCurList->pNext) {
+    for (pCurList = GameInactiveUnits(pGame, nAct); pCurList; pCurList = pCurList->pNext) {
       D2InactiveItemRecordStrc* pPrevItemRec = nullptr;
       D2InactiveItemRecordStrc* pItemRec = pCurList->pInactiveItems;
       while (pItemRec) {
@@ -1055,7 +1056,7 @@ static void __stdcall sSaveInactiveUnit(::SGAMEDATA * pGame, ::UNIT * pUnit) {
     D2DrlgRoomCoordsStrc sRoomCoords;
     D2Common::DUNGEON::Dungeon::DrlgRoomGetRoomCoordinates(pRoom, &sRoomCoords);
 
-    D2InactiveUnitListStrc* pList = pGame->pInactiveUnitList[nAct];
+    D2InactiveUnitListStrc* pList = GameInactiveUnits(pGame, nAct);
     D2InactiveUnitListStrc* pPrevious = nullptr;
     while (pList) {
       if (sRoomCoords.nBackCornerGameX == pList->nX && sRoomCoords.nBackCornerGameY == pList->nY) {
@@ -1079,7 +1080,7 @@ static void __stdcall sSaveInactiveUnit(::SGAMEDATA * pGame, ::UNIT * pUnit) {
       if (pPrevious) {
         pPrevious->pNext = pNewList;
       } else {
-        pGame->pInactiveUnitList[nAct] = pNewList;
+        GameInactiveUnits(pGame, nAct) = pNewList;
       }
 
       pList = pNewList;
@@ -1139,7 +1140,7 @@ static void __stdcall sSaveInactiveUnit(::SGAMEDATA * pGame, ::UNIT * pUnit) {
     pList->pInactiveUnits = pRecord;
 }
 
-// Iterates all 5 acts in pGame->pInactiveUnitList and frees every D2InactiveUnitListStrc node, along with its linked D2InactiveUnitRecordStrc and D2InactiveItemRecordStrc chains and any inactive monster sub-list, releasing all memory back to the game pool.
+// Iterates all acts of GameInactiveUnits and frees every D2InactiveUnitListStrc node, along with its linked D2InactiveUnitRecordStrc and D2InactiveItemRecordStrc chains and any inactive monster sub-list, releasing all memory back to the game pool.
 // @sourcefile .\UNIT\SUnitInactive.cpp
 // 1.14d mac: 002826c7
 void __fastcall FreeAllInactiveLists(::SGAMEDATA * pGame) {
@@ -1149,9 +1150,8 @@ void __fastcall FreeAllInactiveLists(::SGAMEDATA * pGame) {
     D2InactiveUnitRecordStrc* pFreeUnitRecord;
     D2InactiveItemRecordStrc* pItemRecord;
     D2InactiveItemRecordStrc* pFreeItemRecord;
-    D2InactiveUnitListStrc** ppActList = pGame->pInactiveUnitList;
-    for (int nAct = 0; nAct < 5; nAct++) {
-      pList = *ppActList;
+    for (int nAct = 0; nAct < D2_MAX_ACTS; nAct++) {
+      pList = GameInactiveUnits(pGame, nAct);
       while (pList) {
         pFreeList = pList;
         pList = pList->pNext;
@@ -1172,8 +1172,6 @@ void __fastcall FreeAllInactiveLists(::SGAMEDATA * pGame) {
         sFreeInactiveMonsterList(pGame, pFreeList);
         D2_FREE_POOL_AT(pGame->pMemoryPool, pFreeList, ".\\UNIT\\SUnitInactive.cpp", 0x2ab);
       }
-
-      ppActList++;
     }
 }
 
@@ -1186,7 +1184,7 @@ void __fastcall RemoveInactiveUnitByTypeAndId(::SGAMEDATA * pGame, uint16_t nUni
       return;
     }
 
-    for (D2InactiveUnitListStrc* pCurListNode = pGame->pInactiveUnitList[byActNo]; pCurListNode; pCurListNode = pCurListNode->pNext) {
+    for (D2InactiveUnitListStrc* pCurListNode = GameInactiveUnits(pGame, byActNo); pCurListNode; pCurListNode = pCurListNode->pNext) {
       D2InactiveUnitRecordStrc* pPrevRecord = nullptr;
       for (D2InactiveUnitRecordStrc* pCurRecord = pCurListNode->pInactiveUnits; pCurRecord; pCurRecord = pCurRecord->pNext) {
         if (pCurRecord->eUnitType == nUnitType && pCurRecord->nClassId == nClassId) {

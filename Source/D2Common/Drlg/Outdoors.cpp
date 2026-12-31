@@ -2,6 +2,7 @@
 
 #include "Source/D2Common/Drlg/Outdoors.h"
 #include "Source/D2Common/D2UnkOutdoorStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/DataTbls/LvlTbls.h"
 #include "Source/D2Common/Drlg/DRLG_LEVEL.h"
 #include "Source/D2Common/Drlg/D2DrlgOrthStrc.h"
@@ -874,7 +875,7 @@ void __fastcall GenerateLevel(DRLG_LEVEL * pLevel) {
     DrlgGrid::InitGridCells(pMemory, &pDrlgLevelData->sGridLink, nWidth, nHeight);
     DrlgGrid::InitGridCells(pMemory, &pDrlgLevelData->sGridOutdoor, nWidth, nHeight);
     DrlgGrid::InitGridCells(pMemory, &pDrlgLevelData->sGridMisc, nWidth, nHeight);
-    eAct eActNo = DrlgGetActNum(pLevel->eLevelId);
+    eAct eActNo = LikeAct(DrlgGetActNum(pLevel->eLevelId));
     DrlgVer::CreateRoomVertices(pMemory, &pDrlgLevelData->pVertices, (D2DrlgCoordStrc*)&pLevel->sCoordinatesAndSize, '\0', pDrlgLevelData->pOrthData);
     sSimplifyOutdoorPoints(pMemory, &pDrlgLevelData->pVertices);
     if (pLevel->eLevelId == 134) {

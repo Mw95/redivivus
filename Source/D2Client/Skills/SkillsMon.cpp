@@ -10,6 +10,7 @@
 #include "Source/D2Client/Unit/UnitMode.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Headers/d2_platform.h"
 #include "Source/D2Common/Units/Units.inline.h"
 #include "Source/D2Common/Units/Units.twin.inline.h"
@@ -58,7 +59,7 @@ BOOL __fastcall CltStFuncMonInitAndSpawnCltMissile(::UNIT * pUnit, eD2Skills eSk
       eAct neAct;
       pRoom = D2Common::Units::UnitGetRoom(pUnit);
       eLevelId = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
-      neAct = D2Common::Drlg::DrlgGetActNum(eLevelId);
+      neAct = LikeAct(D2Common::Drlg::DrlgGetActNum(eLevelId));
       if (neAct == ACT_II) {
         sMissileB = pSkillTxt->cltmissile[2];
         if (sMissileB > 0 && (int)sMissileB < D2Common::ITEMS::Items::sgptDataTable->nTxtMissilesSize) {

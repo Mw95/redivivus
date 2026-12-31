@@ -3,6 +3,7 @@
 #include "Source/D2Common/DataTbls/MonsterTbls.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/DataTbls/ItemTbls.h"
@@ -1232,6 +1233,9 @@ D2ParsedTreasureClassStrc * __stdcall TcGetParsedTreasureClassByLevel(uint16_t n
     return nullptr;
 }
 
+// "Act 6 Chest A" and so on, for the acts a mod adds. sgtDataTables has room for five acts.
+static D2ParsedChestTreasureClassStrc gaAddedActChests[3][D2_MAX_ACTS - NUM_ACTS] = {};
+
 // 1.14d mac: 0014843a
 D2ParsedTreasureClassStrc * __stdcall GetChestTreasureClass(int32_t nDifficulty, int32_t nAct, int32_t nTier) {
     const int32_t nDiff = nDifficulty <= 0 ? 0 : nDifficulty;
@@ -1240,6 +1244,12 @@ D2ParsedTreasureClassStrc * __stdcall GetChestTreasureClass(int32_t nDifficulty,
     const int32_t nClampedAct = nActIdx < 4 ? nActIdx : 4; // steer-ok: the original clamps difficulty, then act, then chest; the order of the subscripts is unspecified
     const int32_t nChest = nTier <= 0 ? 0 : nTier;
     const int32_t nClampedChest = nChest < 2 ? nChest : 2; // steer-ok: the original clamps difficulty, then act, then chest; the order of the subscripts is unspecified
+    if (DATATBLS::ActTbls::GetLine(nAct)) {
+      if (D2ParsedTreasureClassStrc* pAdded = gaAddedActChests[nClampedDiff][nAct - NUM_ACTS].Chest[nClampedChest]) {
+        return pAdded;
+      }
+      return sgtDataTables.pParsedTreasureClassDiffActChestABC.Difficulty[nClampedDiff].Act[LikeAct(nAct)].Chest[nClampedChest];
+    }
     return sgtDataTables.pParsedTreasureClassDiffActChestABC.Difficulty[nClampedDiff].Act[nClampedAct].Chest[nClampedChest];
 }
 
@@ -2261,6 +2271,10 @@ void __fastcall LinkerMonsterPreset(char * pName, char * pRecord, int32_t nOffse
     *(short int*)(pRecord + 2) = (short int)nLinkIdx;
 }
 
+// The rows of monpreset.txt for the acts a mod adds. sgtDataTables has room for five acts.
+static D2MonPresetTxt * gapAddedMonPreset[D2_MAX_ACTS - NUM_ACTS] = {};
+static int ganAddedMonPresetCount[D2_MAX_ACTS - NUM_ACTS] = {};
+
 // Parses monpreset.txt (Act/CHAR + Place/LINKER_BIT) via CompileTxt, then builds the per-act index arrays sgtDataTables.pTxtMonPresetPerAct[] and pTxtMonPresetPerActId[] so presets can be looked up by act number. Side-effects: sgtDataTables.pTxtMonPresetPlace, pTxtMonPresetPerAct, pTxtMonPresetPerActId.
 // 1.14d mac: 0014a173
 void __fastcall AllocTxtMonpreset(D2PoolManagerStrc * pMemory) {
@@ -2282,7 +2296,22 @@ void __fastcall AllocTxtMonpreset(D2PoolManagerStrc * pMemory) {
     sgtDataTables.pTxtMonPresetPerAct[0] = pTxtMonPreset;
     int nActIdx = 0;
     int nPresetIdxInAct = 0;
+    memset(gapAddedMonPreset, 0, sizeof(gapAddedMonPreset));
+    memset(ganAddedMonPresetCount, 0, sizeof(ganAddedMonPresetCount));
     for (int i = 0; i < nMonPresetSize; i++) {
+      // 1.14d writes past its arrays for these.
+      if (pPreset->nAct > NUM_ACTS) {
+        const int nAdded = pPreset->nAct - NUM_ACTS - 1;
+        if (nAdded < (int)_countof(gapAddedMonPreset)) {
+          if (!gapAddedMonPreset[nAdded]) {
+            gapAddedMonPreset[nAdded] = pPreset;
+          }
+          ganAddedMonPresetCount[nAdded]++;
+        }
+        pPreset++;
+        continue;
+      }
+
       while (pPreset->nAct > nActIdx + 1) {
         sgtDataTables.pTxtMonPresetPerActId[nActIdx] = nPresetIdxInAct;
         nActIdx++;
@@ -2313,12 +2342,18 @@ void __stdcall FreeMonPresetTxt() {
     sgtDataTables.pTxtMonPresetPerActId[3] = 0;
     sgtDataTables.pTxtMonPresetPerAct[4] = 0;
     sgtDataTables.pTxtMonPresetPerActId[4] = 0;
+    memset(gapAddedMonPreset, 0, sizeof(gapAddedMonPreset));
+    memset(ganAddedMonPresetCount, 0, sizeof(ganAddedMonPresetCount));
 }
 
 // 1.14d mac: 0014a2cd
 D2MonPresetTxt * __stdcall GetMonPresetRecord(uint32_t nAct, int * pnRecordCount) {
     if (!pnRecordCount) {
       return nullptr;
+    }
+    if (nAct >= NUM_ACTS && nAct < D2_MAX_ACTS && ganAddedMonPresetCount[nAct - NUM_ACTS]) {
+      *pnRecordCount = ganAddedMonPresetCount[nAct - NUM_ACTS];
+      return gapAddedMonPreset[nAct - NUM_ACTS];
     }
     if (nAct <= 4 && sgtDataTables.pTxtMonPresetPlace) {
       *pnRecordCount = sgtDataTables.pTxtMonPresetPerActId[nAct];
@@ -2562,11 +2597,16 @@ void __stdcall AllocParsedTreasureClassDiffActChestABC() {
 
     char szTCName[256];
     for (int nDifficulty = 0; nDifficulty < (int)_countof(gapTreasureClassChestParsedData); nDifficulty++) {
-      for (int nAct = 0; nAct < (int)_countof(sgtDataTables.pParsedTreasureClassDiffActChestABC.Difficulty[nDifficulty].Act); nAct++) {
+      for (int nAct = 0; nAct < D2_MAX_ACTS; nAct++) {
         for (int nChest = 0; nChest < (int)_countof(gaszTreasureClassChestColumnNames); nChest++) {
           Storm::Source::SSTR::SStrPrintf(szTCName, sizeof(szTCName), "Act %d%s Chest %s", nAct + 1, gapTreasureClassChestParsedData[nDifficulty], gaszTreasureClassChestColumnNames[nChest]);
           int nTCIdx = Fog::Src::Excel::GetLinkNodeIndex(sgtDataTables.pTxtMonsterTblsLink, szTCName, 0);
-          sgtDataTables.pParsedTreasureClassDiffActChestABC.Difficulty[nDifficulty].Act[nAct].Chest[nChest] = nTCIdx >= 0 ? &sgtDataTables.pParsedTreasureClass[nTCIdx] : NULL;
+          D2ParsedTreasureClassStrc* pTC = nTCIdx >= 0 ? &sgtDataTables.pParsedTreasureClass[nTCIdx] : NULL;
+          if (nAct < NUM_ACTS) {
+            sgtDataTables.pParsedTreasureClassDiffActChestABC.Difficulty[nDifficulty].Act[nAct].Chest[nChest] = pTC;
+          } else {
+            gaAddedActChests[nDifficulty][nAct - NUM_ACTS].Chest[nChest] = pTC;
+          }
         }
       }
     }

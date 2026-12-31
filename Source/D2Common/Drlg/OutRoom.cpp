@@ -2,6 +2,7 @@
 
 #include "Source/D2Common/Drlg/OutRoom.h"
 #include "Source/D2Common/DRLG_ROOM.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/Drlg/DRLG_LEVEL.h"
 #include "Source/D2Common/Drlg/DrlgGrid.h"
 #include "Source/D2Common/Drlg/DrlgRoom.h"
@@ -39,7 +40,7 @@ void __fastcall AllocAndInitRoomGrids(DRLG_ROOM * pRoomEx) {
     DRLG_LEVEL* pLevel = pRoomEx->ptDrlgLevel;
     D2PoolManagerStrc* pMemory = pLevel->ptDrlg->pMemoryPool;
     eD2LevelId eLevel = pLevel->eLevelId;
-    eAct nAct = DrlgGetActNum(eLevel);
+    eAct nAct = LikeAct(DrlgGetActNum(eLevel));
     D2DrlgOutdoorRoomStrc* pOutdoorRoom = pRoomEx->pRoomExData.pRoomExDataOutdoorRoom;
     D2LevelDefsTxt* pLevelDef = DATATBLS::LvlTbls::LevelDefsGetLine(eLevel);
     int nWidth = pRoomEx->sCoords.nSizeTileX + 1;

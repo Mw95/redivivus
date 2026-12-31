@@ -11,6 +11,7 @@
 #include "Source/D2Client/Unit/Player.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Game/D2Game.h"
 #include "Source/D2Win/D2Win.h"
 #include "Source/D2gfx/D2gfx.public.h"
@@ -228,7 +229,7 @@ static int __stdcall UpdateStateAct5(int bForceDisable) {
     }
 
     const eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pCurrentRoom);
-    if (D2Common::Drlg::DrlgGetActNum(eLevelId) != ACT_V) {
+    if (LikeAct(D2Common::Drlg::DrlgGetActNum(eLevelId)) != ACT_V) {
       sSetEnabledState(0, 0);
       InitRngParams();
       return 0;
@@ -284,10 +285,10 @@ void __fastcall PrepareWeatherOverlay(eD2LevelId eLevel) {
     gnWeatherRainParticleTimingMs[1] = 0xfa;
     gnWeatherSplashSpawnIntervalMs = 3000;
     gnWeatherSplashMaxCount = 0x7d;
-    if (D2Common::Drlg::DrlgGetActNum(eLevel) == ACT_III) {
+    if (LikeAct(D2Common::Drlg::DrlgGetActNum(eLevel)) == ACT_III) {
       gnWeatherSplashSpawnIntervalMs *= 3;
     }
-    if (D2Common::Drlg::DrlgGetActNum(eLevel) == ACT_V) {
+    if (LikeAct(D2Common::Drlg::DrlgGetActNum(eLevel)) == ACT_V) {
       gnWeatherSplashSpawnIntervalMs *= 3;
     }
 

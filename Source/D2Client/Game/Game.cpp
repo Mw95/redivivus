@@ -40,6 +40,7 @@
 #include "Source/D2Client/Warden/WardenClient.h"
 #include "Source/D2Common/D2Common.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Hell/D2Hell.h"
 #include "Source/D2Lang/D2Lang.h"
 #include "Source/D2MCPClient/D2MCPClient.h"
@@ -1477,7 +1478,7 @@ void __fastcall StartingAct(D2IniConfigStrc * pIniConfig) {
     if (!nAct) {
       return;
     }
-    if (!(nAct < 6)) {
+    if (!(nAct <= D2ActCount())) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0xd26);
       exit(-1);
     }

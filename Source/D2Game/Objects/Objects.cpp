@@ -35,6 +35,7 @@
 #include "Source/D2Common/Units/Units.h"
 #include "Source/D2Game/D2ObjectInitFnArg.h"
 #include "Source/D2Common/D2ParsedTreasureClassStrc.h"
+#include "Source/D2Game/Game/AddedActs.h"
 #include "Source/D2Game/Game/Event.h"
 #include "Source/D2Game/Game/Targets.h"
 #include "Source/D2Game/Items/Items/Drop.h"
@@ -339,7 +340,7 @@ namespace D2Game::Objects {
 // Server-side object factory: spawns a random chest object unit in pRoom at (nPosX,nPosY), picking the chest class id from an act/level-specific table using the game's object-control seed (LCG-advanced via *0x6AC690C5). Act II Arcane Sanctuary, Act III Travincal, and generic act II/III have dedicated id sets; all other acts roll over a 13-entry default chest list. nMonStatsId==0x173 forces that specific chest id. Halts (unrecoverable) if pRoom is null. Returns the created UNIT_OBJECT chest (CreateUnit). Advances and writes back the object-control seed as a side effect.
 // 1.14d mac: 001ee205
 ::UNIT * __fastcall CreateRandomChest(::SGAMEDATA * pGame, ROOM * pRoom, int32_t nMonStatsId, int32_t nPosX, int32_t nPosY, BOOL bUseMonStats) {
-    eAct nAct = D2Common::Drlg::DrlgGetActNum(D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom));
+    eAct nAct = LikeAct(D2Common::Drlg::DrlgGetActNum(D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom)));
     D2SeedStrc* pCtrlSeed = ObjectsRgn::GetObjectControlSeed(pGame, pRoom);
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pRoom);
     int32_t nChestId;
@@ -1008,12 +1009,12 @@ void __fastcall InitFuncTownPortal(D2ObjectInitFnArg * pInitArg) {
     eD2LevelId eLevelId = D2Common::DUNGEON::Dungeon::DrlgRoomGetLevelIdFromRoom(pInitArg->pRoom);
     eAct eActNo = D2Common::Drlg::DrlgGetActNum(eLevelId);
     eLevelId = D2Common::DUNGEON::Dungeon::GetTownLevelIdFromActNo(eActNo);
-    if ((int)eLevelId > 0xff) {
+    if ((int)eLevelId >= D2_MAX_LEVELS) {
       Fog::Src::ErrorManager::UnrecoverableInternalErrorHalt("", Fog::Src::ErrorManager::GetInstructionPointer(), 0x46f);
       exit(-1);
     }
 
-    pInitArg->pObject->uTypeData.pUnitDataObject->nShrineId = (uint8_t)eLevelId;
+    D2SetPortalLevelId(pInitArg->pObject->uTypeData.pUnitDataObject, eLevelId);
     if (GetAnimModeInline(pInitArg->pObject) != OBJECT_MODE_OPERATING) {
       return;
     }
@@ -2019,7 +2020,7 @@ static BOOL __stdcall sPopulateRoomSpecialObjects(::SGAMEDATA * pGame, D2LevelsT
     }
 
     if (pObjRng->nLevelRooms == 0x7fffffff) {
-      pObjRng->nLevelRooms = D2Common::DUNGEON::Dungeon::GetNumberOfPopulatedRoomsInLevel(pGame->pAct[pObjRng->nAct], eLevelId);
+      pObjRng->nLevelRooms = D2Common::DUNGEON::Dungeon::GetNumberOfPopulatedRoomsInLevel(GameAct(pGame, pObjRng->nAct), eLevelId);
     }
 
     pObjRng->nRoomsProcessed += 1;

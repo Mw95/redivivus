@@ -3,6 +3,7 @@
 #include "Source/D2Common/DataTbls/DataTbls.h"
 #include "Source/D2Common/D2CharStatsTxt.h"
 #include "Source/D2Common/D2UnitStrc.h"
+#include "Source/D2Common/DataTbls/ActTbls.h"
 #include "Source/D2Common/DataTbls/AnimTbls.h"
 #include "Source/D2Common/DataTbls/ArenaTbls.h"
 #include "Source/D2Common/DataTbls/BeltsTbls.h"
@@ -2117,6 +2118,7 @@ void __stdcall InitTxtFiles(D2PoolManagerStrc * pMemory, int32_t nZero2, int32_t
     MonsterTbls::AllocMonsterTables(pMemory);
     LvlTbls::AllocTxtLevels(pMemory);
     LvlTbls::AllocTxtLeveldefs(pMemory);
+    ActTbls::Load(pMemory, MonsterTbls::sgtDataTables.bUseTxt);
     LvlTbls::AllocTxtLvltypes(pMemory);
     if (nZero2) {
       LvlTbls::LoadLvlTypeTileLibraries(pMemory);
